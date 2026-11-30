@@ -482,7 +482,7 @@ const GENERATORS = {
         return { type: 'rep', target, extra: {}, subject: 'Our public image', ask: `earn ${formatCount(target)} Reputation for the terminal`, hours: between(24, 48, rnd) }
     },
     connectContinent: (ctx, rnd) => {
-        const options = Object.entries(ctx.available?.continents || {}).filter(([, n]) => n > 0)
+        const options = Object.entries(ctx.available?.continents || {}).filter(([c, n]) => n > 0 && !(ctx.snap.continentCities?.[c] > 0))
         if (options.length === 0) return null
         const [continent] = pick(options, rnd)
         return { type: 'connectContinent', target: 1, extra: { continent }, subject: `Expanding into ${continent}`, ask: `connect a new city in ${continent}`, hours: between(36, 48, rnd) }
