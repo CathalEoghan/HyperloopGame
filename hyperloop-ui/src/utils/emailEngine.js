@@ -422,6 +422,16 @@ export const progressLabel = (email) => {
 
 const plural = (n, one, many) => (n === 1 ? one : many)
 
+// Whether a new milestone is close enough to ask for (App.jsx's milestoneNear): the next tier that would actually pay is at most
+// MILESTONE_NEAR away, and there are that many developments or cities to build or connect right now. `paid` is the highest tier
+// already paid this run: one reached again after removing a development or disconnecting a city doesn't pay twice, so the next
+// new one is counted from past it.
+export const MILESTONE_NEAR = 2
+export function milestoneWithinReach(tiers, have, paid = 0, room = Infinity) {
+    const next = (tiers || []).find(t => t.count > Math.max(have, paid))
+    return !!next && next.count - have <= Math.min(MILESTONE_NEAR, room)
+}
+
 // Greetings and farewells can only be given in the few minutes a loop is in, so they are only asked for while there are plenty of
 // them: at least LOOPS_PER_ASK a day for each one asked for (24 a day for 3, 40 for 5), so an hour or two of play over the
 // deadline sees enough of them. Left out by older callers, which keeps the old behaviour.
@@ -672,6 +682,9 @@ const GENERATORS = {
     },
     like: (ctx, rnd) => {
         const target = ctx.fixed ?? between(3, 8, rnd)
+        // New posts only appear while a loop is scheduled, so without one only the unliked posts already in the feed can be liked
+        // (left out by older callers: the old behaviour)
+        if (ctx.postsComing === false && (ctx.unlikedPosts || 0) < target) return null
         return { type: 'like', target, extra: {}, subject: 'Engaging online', ask: `like ${target} Hyper-Link ${plural(target, 'post', 'posts')}`, hours: between(24, 36, rnd) }
     },
 }

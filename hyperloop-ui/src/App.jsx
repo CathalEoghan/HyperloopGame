@@ -775,23 +775,25 @@ function App() {
     pm.purchasedDevelopments.forEach(d => { (out[d.category] ||= {})[d.name] = pm.getDevelopmentUpgradeLevel(d) })
     return out
   }
-  // Milestones reached so far (development counts, city counts, whole continents, rank gifts) and whether another is close
-  // (within two developments or cities), for the emails that ask the player to reach one
+  // Milestones reached so far (development counts, city counts, whole continents, rank gifts) and whether a new one is close
+  // (within two developments or cities that can be built or connected now, see emailEngine.milestoneWithinReach), for the
+  // emails that ask the player to reach one
   const milestoneState = (pm) => {
     let claimed = {}
     try { const saved = JSON.parse(localStorage.getItem('hyperloop_dev_milestones')); if (saved && typeof saved === 'object' && !Array.isArray(saved)) claimed = saved } catch { /* none saved yet */ }
     let reached = 0, near = false
+    const buildable = [...pm.unlockedDevelopments, ...pm.unlockedUpgrades].reduce((o, d) => ({ ...o, [d.category]: (o[d.category] || 0) + 1 }), {})
     MILESTONE_CATEGORIES.forEach(category => {
       const tiers = DEVELOPMENT_MILESTONES[category] || []
       const built = builtCount(category, pm.purchasedDevelopments, pm.purchasedUpgrades)
-      reached += tiers.filter(t => t.count <= (Number(claimed[category]) || 0)).length
-      const next = tiers.find(t => t.count > built)
-      if (next && next.count - built <= 2) near = true
+      const paid = Number(claimed[category]) || 0
+      reached += tiers.filter(t => t.count <= paid).length
+      if (emailEngine.milestoneWithinReach(tiers, built, paid, buildable[category] || 0)) near = true
     })
     const cities = pm.purchasedCities.length
-    reached += CITY_MILESTONES.filter(t => t.count <= (Number(claimed.Cities) || 0)).length
-    const nextCity = CITY_MILESTONES.find(t => t.count > cities)
-    if (nextCity && nextCity.count - cities <= 2) near = true
+    const citiesPaid = Number(claimed.Cities) || 0
+    reached += CITY_MILESTONES.filter(t => t.count <= citiesPaid).length
+    if (emailEngine.milestoneWithinReach(CITY_MILESTONES, cities, citiesPaid, pm.unlockedCities.length)) near = true
     reached += Object.keys(claimed).filter(k => k.startsWith('continent:')).length
     reached += claimedMilestones.current.size
     return { reached, near }
@@ -884,6 +886,9 @@ function App() {
       devLevelsLeft: pm.purchasedDevelopments.filter(d => d.revenue).reduce((n, d) => n + Math.max(0, MAX_DEV_LEVEL - pm.getDevelopmentUpgradeLevel(d)), 0),
       cityLevelsLeft: pm.purchasedCities.filter(c => pm.getCityLineUpgradeCostInfo(c)).reduce((n, c) => n + Math.max(0, MAX_LINE_LEVEL - pm.getCityLineLevel(c)), 0),
       available: { categories: [...cats], continents, citiesTotal: pm.unlockedCities.length, countries: pm.unlockedCities.reduce((o, c) => (c.country ? { ...o, [c.country]: (o[c.country] || 0) + 1 } : o), {}) },
+      // Hyper-Link only posts while a loop is scheduled; without one, the unliked posts already in the feed are all there is to like
+      postsComing: hasScheduledLoop(),
+      unlikedPosts: (() => { const liked = new Set(readStoredList('hyperloop_hyperlink_liked')); return readStoredList('hyperloop_hyperlink_feed').filter(p => p && !liked.has(p.id)).length })(),
       // A development or city milestone is within reach, and how many Progress rewards are waiting to be claimed
       milestoneNear: milestoneState(pm).near,
       rewardsWaiting: (() => {
@@ -972,7 +977,11 @@ function App() {
     if (progressionManager.purchasedCities.length >= 2) {
       const step = emailEngine.stepMeta(emailEngine.readMeta(), prev ? Math.min(now - prev, emailEngine.MAX_STEP_MS) : 0, now)
       let meta = step.meta
-      if (step.due) {
+      // Nothing is chosen while a city or development is being built (20 seconds to a few minutes): until it is finished it counts as
+      // neither there nor still to do, so an email picked now could ask for what the build is about to do ("Expanding into Africa"
+      // while the first African city goes up) or count on what it is about to use up. The email waits for the build to finish.
+      const building = progressionManager.citiesUnderConstruction.some(c => c.underConstruction) || progressionManager.developmentsUnderConstruction.some(d => d.underConstruction)
+      if (step.due && !building) {
         // No limit on how many can be open at once: only MAX_PER_DAY a day (stepMeta)
         const cast = emailEngine.ensureCast(emailEngine.readCast())
         emailEngine.writeCast(cast)
