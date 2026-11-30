@@ -3143,7 +3143,7 @@ function App() {
           departure={activeDeparture}
           economyManager={economyManager}
           onFarewell={(repGain) => giveFarewell(activeDeparture, repGain)}
-          onMiss={() => { finishDeparture(activeDeparture); if (activeDeparture.kind !== 'arrival') { const missedPost = { type: 'farewellMissed', readyAt: socialPostDelay() }; hyperLinkTriggerRef.current = missedPost; } }}
+          onMiss={() => { finishDeparture(activeDeparture); if (activeDeparture.kind !== 'arrival') { const missedPost = { type: 'farewellMissed', data: { city: activeDeparture.name }, readyAt: socialPostDelay() }; hyperLinkTriggerRef.current = missedPost; } }}
         />
       )}
 
