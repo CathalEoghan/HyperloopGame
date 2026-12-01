@@ -216,14 +216,6 @@ export default function EmailsModal({ emails, onRespond, onRead, onClose, cult =
                 <div className="emails-head">
                     <span className="emails-title"><MailIcon size={22} /> Mail</span>
                     <span className="emails-head-actions">
-                    <button
-                        className={`emails-close emails-mute emails-mute-on emails-cog${signing ? ' emails-cog-open' : ''}`}
-                        onMouseEnter={e => { playHoverSound(); setCogTip(e.currentTarget) }}
-                        onMouseLeave={() => setCogTip(null)}
-                        onClick={() => { playClickSound2(); setTypingId(null); setSigning(v => !v) }}
-                        aria-label="Your email profile"
-                        aria-pressed={signing}
-                    ><img src={cogIcon} alt="" draggable={false} /></button>
                     {onToggleMute && (
                         <button
                             className={`emails-close emails-mute${muted ? ' emails-mute-off' : ' emails-mute-on'}`}
@@ -234,6 +226,14 @@ export default function EmailsModal({ emails, onRespond, onRead, onClose, cult =
                             aria-pressed={muted}
                         ><img src={bellIcon} alt="" draggable={false} /></button>
                     )}
+                    <button
+                        className={`emails-close emails-mute emails-mute-on emails-cog${signing ? ' emails-cog-open' : ''}`}
+                        onMouseEnter={e => { playHoverSound(); setCogTip(e.currentTarget) }}
+                        onMouseLeave={() => setCogTip(null)}
+                        onClick={() => { playClickSound2(); setTypingId(null); setSigning(v => !v) }}
+                        aria-label="Your email profile"
+                        aria-pressed={signing}
+                    ><img src={cogIcon} alt="" draggable={false} /></button>
                     <button className="emails-close emails-mute emails-mute-on" onClick={() => { playClickSound2(); onClose() }} onMouseEnter={() => playHoverSound()} aria-label="Close"><img src={closeIcon} alt="" draggable={false} /></button>
                     </span>
                 </div>
