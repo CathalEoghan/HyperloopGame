@@ -14,8 +14,10 @@ fs.readdirSync(inputDir).forEach(file => {
     if (existing.has(outName.toLowerCase())) return
 
     sharp(path.join(inputDir, file))
-        .resize(400, 300, { fit: 'cover' })
-        .jpeg({ quality: 80 })
+        // The same size and finish as tools/make-thumbnails.py: 520 x 390 (about 2x the card), lightly sharpened
+        .resize(520, 390, { fit: 'cover' })
+        .sharpen({ sigma: 0.6 })
+        .jpeg({ quality: 78, progressive: true })
         .toFile(path.join(outputDir, outName))
         .then(() => console.log(`Done: ${outName}`))
         .catch(err => console.error(`Error: ${file}`, err.message))
