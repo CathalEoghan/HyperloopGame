@@ -1101,6 +1101,7 @@ cursor.png - <a href="https://www.flaticon.com/free-icons/cursor" title="cursor 
 pointerQuestion.png - <a href="https://www.flaticon.com/free-icons/click" title="click icons">Click icons created by Pixel perfect - Flaticon</a>
 fullHand.png - <a href="https://www.flaticon.com/free-icons/hand" title="hand icons">Hand icons created by Pixel perfect - Flaticon</a>
 plus.png - <a href="https://www.flaticon.com/free-icons/plus" title="plus icons">Plus icons created by Magnific - Flaticon</a>
+yourProfile.png - <a href="https://www.flaticon.com/free-icons/user" title="user icons">User icons created by Phoenix Group - Flaticon</a>
 
 WORK CLICK SOUNDS
 poltergeist1.mp3, poltergeist2.mp3, poltergeist3.mp3 - Universfield (Pixabay Content License)
