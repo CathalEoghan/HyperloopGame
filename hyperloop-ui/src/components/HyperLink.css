@@ -642,13 +642,7 @@
 }
 
 /* The Manager's own posts: a "+" in the header opens this box above the feed */
-.hyperlink-compose-btn span {
-    font-size: 1.35rem;
-    font-weight: 700;
-    line-height: 1;
-    color: var(--hl-accent-text, white);
-    margin-top: -2px;
-}
+.hyperlink-compose-btn img { width: 15px; height: 15px; border: none; border-radius: 0; display: block; pointer-events: none; }
 .hyperlink-compose {
     margin: 10px 12px 4px;
     padding: 10px 12px;

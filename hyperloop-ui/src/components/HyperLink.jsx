@@ -9,6 +9,7 @@ import signalIcon from '../assets/misc/signal.png'
 import bellIcon from '../assets/misc/bell.png'
 import closeIcon from '../assets/misc/close.png'
 import cogIcon from '../assets/misc/cog.png'
+import plusIcon from '../assets/misc/plus.png'
 import heartIcon from '../assets/misc/heart.png'
 import commentIcon from '../assets/misc/comment.png'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
@@ -267,7 +268,7 @@ function HyperLinkModal({ feed, onClose, terminalName, onLikeReward, muted = fal
                                     onMouseLeave={tip.leave}
                                     onClick={() => { playClickSound2(); setWaitMs(postCooldownLeft()); setEditingProfile(false); setComposing(true) }}
                                     aria-label="New post"
-                                ><span aria-hidden="true">+</span>{tip.show('compose', 'New post')}</button>
+                                ><img src={plusIcon} alt="" draggable={false} />{tip.show('compose', 'New post')}</button>
                             )}
                             {onToggleMute && (
                                 <button
