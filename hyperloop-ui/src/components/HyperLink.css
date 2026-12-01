@@ -748,3 +748,13 @@
 
 /* The Manager's own posts keep the line breaks typed into them */
 .hyperlink-post-text-lines { white-space: pre-line; }
+
+/* Very narrow phones: four buttons beside the name, so the header tightens up to keep "Hyper-Link" on one line */
+@media (max-width: 360px) {
+    .hyperlink-header { padding: 8px 10px 10px; }
+    .hyperlink-brand { gap: 6px; }
+    .hyperlink-logo-tile { width: 32px; height: 32px; }
+    .hyperlink-logo { font-size: 1rem; white-space: nowrap; }
+    .hyperlink-header-actions { gap: 6px; }
+    .hyperlink-header-actions .hyperlink-close { width: 29px; height: 29px; }
+}

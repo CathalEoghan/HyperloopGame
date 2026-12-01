@@ -49,7 +49,16 @@ export const isValidUpload = (value) => typeof value === 'string' && /^data:imag
 
 // What is shown when the player hasn't set their own: the Manager Name from Settings > Emails, or "Terminal Manager"
 function managerName() { return cleanUsername(read('hyperloop_player_name')) }
-export const defaultUsername = () => managerName() || 'Terminal Manager'
+// A Manager Name longer than a username can be is cut at the last whole word that fits ("Bartholomew", not "Bartholomew
+// Featherstone" from "Bartholomew Featherstonehaugh"), or hard at the limit when its first word alone is too long
+function fitName(raw) {
+    const full = String(raw ?? '').replace(/\p{Cc}/gu, ' ').replace(/\s+/g, ' ').trim()
+    if (full.length <= USERNAME_MAX_LENGTH) return full
+    const head = full.slice(0, USERNAME_MAX_LENGTH + 1)
+    const space = head.lastIndexOf(' ')
+    return space > 0 ? head.slice(0, space).trim() : full.slice(0, USERNAME_MAX_LENGTH).trim()
+}
+export const defaultUsername = () => fitName(read('hyperloop_player_name')) || 'Terminal Manager'
 export function defaultHandle(terminalName = '') {
     return cleanHandle(managerName()) || cleanHandle(`${terminalName}manager`) || 'terminalmanager'
 }
