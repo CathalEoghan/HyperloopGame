@@ -8,7 +8,7 @@ import batteryIcon from '../assets/misc/battery.png'
 import signalIcon from '../assets/misc/signal.png'
 import bellIcon from '../assets/misc/bell.png'
 import closeIcon from '../assets/misc/close.png'
-import cogIcon from '../assets/misc/cog.png'
+import profileIcon from '../assets/misc/yourProfile.png'
 import plusIcon from '../assets/misc/plus.png'
 import heartIcon from '../assets/misc/heart.png'
 import commentIcon from '../assets/misc/comment.png'
@@ -286,7 +286,7 @@ function HyperLinkModal({ feed, onClose, terminalName, onLikeReward, muted = fal
                                     onClick={() => { playClickSound2(); setComposing(false); setEditingProfile(v => !v) }}
                                     aria-label="Your profile"
                                     aria-pressed={editingProfile}
-                                ><img src={cogIcon} alt="" draggable={false} />{tip.show('profile', 'Your profile')}</button>
+                                ><img src={profileIcon} alt="" draggable={false} />{tip.show('profile', 'Your profile')}</button>
                             )}
                             <button className="hyperlink-close" onMouseEnter={e => { playHoverSound(); tip.enter(e, 'close') }} onMouseLeave={tip.leave} onClick={() => { playClickSound2(); onClose() }} aria-label="Close">{tip.show('close', 'Close')}<img className="hyperlink-close-icon" src={closeIcon} alt="" draggable={false} /></button>
                         </div>

@@ -738,7 +738,7 @@
 .hyperlink-compose-post:disabled { opacity: 0.45; cursor: var(--cursor-default, default); }
 
 /* The cog: the Manager's profile, edited without leaving Hyper-Link */
-.hyperlink-profile-btn img { width: 17px; height: 17px; border: none; border-radius: 0; }
+.hyperlink-profile-btn img { width: 22px; height: 22px; border: none; border-radius: 0; }
 .hyperlink-profile { gap: 6px; flex-shrink: 1; min-height: 0; max-height: 75%; overflow-y: auto; }
 .hyperlink-profile-label { font-size: 0.7rem; font-weight: 700; color: #666; text-transform: uppercase; letter-spacing: 0.04em; margin-top: 2px; }
 .hyperlink-profile-pfps { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 6px; }
