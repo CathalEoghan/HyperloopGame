@@ -705,8 +705,6 @@
 .hyperlink-compose-cancel { background: white; border: 1px solid #ccc; color: #444; }
 .hyperlink-compose-post { background: var(--hl-accent, #f5a623); border: 1px solid var(--hl-accent-dark, #e8941a); color: var(--hl-accent-text, white); }
 .hyperlink-compose-post:disabled { opacity: 0.45; cursor: var(--cursor-default, default); }
-/* The Manager's picture when it's one of the game's icons (not an uploaded photo): drawn smaller on white, inside the ring */
-.hyperlink-pfp.hyperlink-pfp-icon { object-fit: contain; padding: 7px; box-sizing: border-box; background: white; }
 
 /* The cog: the Manager's profile, edited without leaving Hyper-Link */
 .hyperlink-profile-btn img { width: 17px; height: 17px; border: none; border-radius: 0; }
@@ -718,7 +716,7 @@
     border-radius: 50%;
     border: 2px solid #e2e2e2;
     background: white;
-    padding: 5px;
+    padding: 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -727,10 +725,9 @@
     transition: border-color 0.12s ease, transform 0.12s ease;
 }
 .hyperlink-profile-pfp:hover { border-color: var(--hl-accent, #f5a623); transform: scale(1.06); }
-.hyperlink-profile-pfp img { width: 100%; height: 100%; object-fit: contain; border: none; border-radius: 0; }
+.hyperlink-profile-pfp img { width: 100%; height: 100%; object-fit: cover; border: none; border-radius: 50%; }
 .hyperlink-profile-pfp-on { border-color: var(--hl-accent, #f5a623); box-shadow: 0 0 0 2px var(--hl-accent, #f5a623); }
 .hyperlink-profile-upload { padding: 0; font-size: 0.55rem; font-weight: 700; color: #666; }
-.hyperlink-profile-upload img.hyperlink-profile-photo { object-fit: cover; border-radius: 50%; }
 .hyperlink-profile-input {
     width: 100%;
     box-sizing: border-box;

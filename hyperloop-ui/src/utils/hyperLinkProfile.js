@@ -1,22 +1,9 @@
 // The player's own Hyper-Link account: the Manager. It sits beside the terminal's official account (run by the terminal's
 // staff, unchanged) and is official too. Its name, handle and picture are set in Settings > Hyper-Link, and it can post from
 // the Hyper-Link phone every few minutes. Everything here is stored in this browser only (Settings keys, see SaveManager).
-import portfolioIcon from '../assets/misc/portfolio.png'
-import rocketIcon from '../assets/misc/rocket.png'
-import starIcon from '../assets/misc/star.png'
-import sparkleIcon from '../assets/misc/sparkle.png'
-import hyperloopIcon from '../assets/misc/hyperloop.png'
-import terminalIcon from '../assets/misc/terminal.png'
-import planetIcon from '../assets/misc/planet-earth.png'
-import crowdIcon from '../assets/misc/crowd.png'
-import musicIcon from '../assets/misc/music.png'
-import paletteIcon from '../assets/misc/palette.png'
-import fireworksIcon from '../assets/misc/fireworks.png'
-import heartIcon from '../assets/misc/heart.png'
-import helloIcon from '../assets/misc/hello.png'
-import graduationIcon from '../assets/misc/graduation.png'
-import giftIcon from '../assets/misc/gift.png'
-import growthIcon from '../assets/misc/growth.png'
+// The pictures to choose from: photos in assets/custom-profile-pics (credited in CREDITS.txt), shrunk to 160px squares
+const customPfpModules = import.meta.glob('../assets/custom-profile-pics/*.jpg', { eager: true })
+const customPfp = (n) => customPfpModules[`../assets/custom-profile-pics/${n}.jpg`]?.default
 
 export const HL_USERNAME_KEY = 'hyperloop_hl_username'
 export const HL_HANDLE_KEY = 'hyperloop_hl_handle'
@@ -36,15 +23,12 @@ const UPLOAD_SIZE = 128
 // A stored picture longer than this is ignored (an upload is far smaller; this guards an edited or imported value)
 export const UPLOAD_MAX_CHARS = 120000
 
-// The pictures to choose from, by id. 'upload' is the player's own picture.
-export const PFP_PRESETS = [
-    ['portfolio', portfolioIcon], ['terminal', terminalIcon], ['hyperloop', hyperloopIcon], ['rocket', rocketIcon],
-    ['star', starIcon], ['sparkle', sparkleIcon], ['planet', planetIcon], ['crowd', crowdIcon],
-    ['music', musicIcon], ['palette', paletteIcon], ['fireworks', fireworksIcon], ['heart', heartIcon],
-    ['hello', helloIcon], ['graduation', graduationIcon], ['gift', giftIcon], ['growth', growthIcon],
-]
+// The pictures to choose from, by id (in the order of the files). 'upload' is the player's own picture.
+const PFP_NAMES = ['fields', 'flowers', 'puppies', 'kitten', 'tree', 'galaxy', 'skyline', 'horse', 'car', 'earth',
+    'monkeys', 'castle', 'tulips', 'beach', 'swirl', 'forest', 'penguins', 'dolphins', 'desert', 'rainbow']
+export const PFP_PRESETS = PFP_NAMES.map((id, i) => [id, customPfp(String(i + 1).padStart(3, '0'))]).filter(([, src]) => src)
 const PRESET_BY_ID = Object.fromEntries(PFP_PRESETS)
-export const DEFAULT_PFP_ID = 'portfolio'
+export const DEFAULT_PFP_ID = 'earth'
 
 const read = (key) => { try { return localStorage.getItem(key) } catch { return null } }
 const write = (key, value) => {
@@ -76,7 +60,9 @@ export function getManagerProfile(terminalName = '') {
     const pfpId = read(HL_PFP_KEY) || DEFAULT_PFP_ID
     const upload = read(HL_PFP_UPLOAD_KEY)
     const pfp = pfpId === 'upload' && isValidUpload(upload) ? upload : (PRESET_BY_ID[pfpId] || PRESET_BY_ID[DEFAULT_PFP_ID])
-    return { username, handle, pfpId: pfpId === 'upload' && !isValidUpload(upload) ? DEFAULT_PFP_ID : pfpId, pfp }
+    // An id that's no longer a picture (the earlier icon set, or an edited value) shows the default, and is marked as it
+    const shownId = pfpId === 'upload' ? (isValidUpload(upload) ? 'upload' : DEFAULT_PFP_ID) : (PRESET_BY_ID[pfpId] ? pfpId : DEFAULT_PFP_ID)
+    return { username, handle, pfpId: shownId, pfp }
 }
 
 export const setUsername = (raw) => write(HL_USERNAME_KEY, cleanUsername(raw))

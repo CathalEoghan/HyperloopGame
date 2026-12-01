@@ -77,7 +77,7 @@ function ProfilePanel({ manager, terminalName, onDone }) {
     return (
         <div className="hyperlink-compose hyperlink-profile" role="dialog" aria-label="Your profile">
             <div className="hyperlink-compose-head">
-                <img src={manager.pfp} alt="" className={`hyperlink-pfp hyperlink-pfp-official${manager.pfpId !== 'upload' ? ' hyperlink-pfp-icon' : ''}`} />
+                <img src={manager.pfp} alt="" className="hyperlink-pfp hyperlink-pfp-official" />
                 <div>
                     <div className="hyperlink-display-name">{cleanUsername(nameInput) || defaultUsername()} <span className="hyperlink-official-badge">OFFICIAL</span></div>
                     <div className="hyperlink-handle">@{cleanHandle(handleInput) || defaultHandle(terminalName)}</div>
@@ -274,7 +274,7 @@ function HyperLinkModal({ feed, onClose, terminalName, onLikeReward, muted = fal
                     {composing && (
                         <div className="hyperlink-compose" role="dialog" aria-label="New post">
                             <div className="hyperlink-compose-head">
-                                <img src={manager.pfp} alt="" className={`hyperlink-pfp hyperlink-pfp-official${manager.pfpId !== 'upload' ? ' hyperlink-pfp-icon' : ''}`} />
+                                <img src={manager.pfp} alt="" className="hyperlink-pfp hyperlink-pfp-official" />
                                 <div>
                                     <div className="hyperlink-display-name">{manager.username} <span className="hyperlink-official-badge">OFFICIAL</span></div>
                                     <div className="hyperlink-handle">@{manager.handle}</div>
@@ -340,7 +340,7 @@ function HyperLinkModal({ feed, onClose, terminalName, onLikeReward, muted = fal
                                         <img
                                             src={pfp || defaultPfp}
                                             alt="pfp"
-                                            className={`${pfp ? 'hyperlink-pfp' : 'hyperlink-pfp-default'}${post.isOfficial || post.isManager ? ' hyperlink-pfp-official' : ''}${post.isManager && manager.pfpId !== 'upload' ? ' hyperlink-pfp-icon' : ''}`}
+                                            className={`${pfp ? 'hyperlink-pfp' : 'hyperlink-pfp-default'}${post.isOfficial || post.isManager ? ' hyperlink-pfp-official' : ''}`}
                                             onError={e => { e.target.src = defaultPfp }}
                                         />
                                         <div className="hyperlink-post-body">
