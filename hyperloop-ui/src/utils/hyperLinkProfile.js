@@ -109,11 +109,11 @@ export const cleanPostText = (raw) => String(raw ?? '').replace(/\r/g, '').repla
 // that over the next hour, like every post's does). Posting is allowed every 10 minutes, so this rewards the player for
 // being around without being a free Reputation tap.
 export const POST_OUTCOMES = [
-    { tier: 'flop', rep: -5, likes: [0, 10], title: 'Your post flopped', subtitle: 'Some people even disliked it.' },
-    { tier: 'quiet', rep: 0, likes: [0, 25], title: 'Your post was swallowed up in the feed', subtitle: 'It barely left an impression.' },
-    { tier: 'good', rep: 5, likes: [30, 70], title: 'Your post left a good impression!', subtitle: null },
-    { tier: 'great', rep: 10, likes: [100, 300], title: 'People really liked your post!', subtitle: null },
-    { tier: 'viral', rep: 15, likes: [1000, 2500], title: 'Your post went semi-viral! Awesome!', subtitle: null },
+    { tier: 'flop', rep: -5, likes: [0, 10], title: 'Your post is flopping', subtitle: 'Some people are even disliking it.' },
+    { tier: 'quiet', rep: 0, likes: [0, 25], title: 'Your post is getting swallowed up in the feed', subtitle: "It's barely leaving an impression." },
+    { tier: 'good', rep: 5, likes: [30, 70], title: 'Your post is leaving a good impression!', subtitle: null },
+    { tier: 'great', rep: 10, likes: [100, 300], title: 'People are really liking your post!', subtitle: null },
+    { tier: 'viral', rep: 15, likes: [1000, 2500], title: 'Your post is going semi-viral! Awesome!', subtitle: null },
 ]
 const between = (lo, hi, rnd) => lo + Math.floor(rnd() * (hi - lo + 1))
 // A new post from the Manager, with how it landed. The name, handle and picture are read live from the profile when it is

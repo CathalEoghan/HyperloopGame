@@ -39,6 +39,13 @@ function getGrowthFactor(ageMs) {
     // Never below 5%: the curve itself is only 2.5% at 30 seconds, which made the counts drop (bug #135)
     return Math.max(0.05, Math.min(1 - Math.exp(-ageMinutes / 20), 1))
 }
+// The Manager's own posts start from nothing and climb faster, so the player can watch the likes come in: about two thirds
+// of them in the first 6 minutes, nearly all within 20. The feed redraws every second while one is this fresh.
+const MANAGER_GROWTH_MINUTES = 6
+const MANAGER_FRESH_MS = 30 * 60000
+function getManagerGrowth(ageMs) {
+    return Math.max(0, Math.min(1 - Math.exp(-ageMs / 60000 / MANAGER_GROWTH_MINUTES), 1))
+}
 
 function formatTimestamp(ts) {
     const diff = Date.now() - ts
@@ -175,10 +182,16 @@ function HyperLinkModal({ feed, onClose, terminalName, onLikeReward, muted = fal
     const [atTop, setAtTop] = useState(true)
     const newCount = feed.reduce((n, p) => n + (seenIds.has(p.id) ? 0 : 1), 0)
 
+    // Times and counts refresh every 30 seconds, or every second while one of the Manager's posts is still gathering likes
     useEffect(() => {
-        const interval = setInterval(() => setTick(t => t + 1), 30000)
+        let n = 0
+        const interval = setInterval(() => {
+            n++
+            const fresh = feed.some(p => p.isManager && Date.now() - p.timestamp < MANAGER_FRESH_MS)
+            if (fresh || n % 30 === 0) setTick(t => t + 1)
+        }, 1000)
         return () => clearInterval(interval)
-    }, [])
+    }, [feed])
 
     useEffect(() => {
         if (!atTop || newCount === 0) return
@@ -314,7 +327,7 @@ function HyperLinkModal({ feed, onClose, terminalName, onLikeReward, muted = fal
                         ) : (
                             [...feed].reverse().map(post => {
                                 const ageMs = Date.now() - post.timestamp
-                                const growth = getGrowthFactor(ageMs)
+                                const growth = post.isManager ? getManagerGrowth(ageMs) : getGrowthFactor(ageMs)
                                 // The Manager's own posts end up with the likes their outcome gave them (see makeManagerPost)
                                 const maxLikes = post.isManager && Number.isFinite(post.targetLikes) ? post.targetLikes : hashNum(post.id, 847, 3)
                                 const maxReplies = post.isManager && Number.isFinite(post.targetReplies) ? post.targetReplies : hashNum(post.id + 'r', 47)
