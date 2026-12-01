@@ -670,6 +670,13 @@ function App() {
   // The prompt after the first city is connected (nothing departs until it is scheduled), and whether the board opens
   // straight onto the Schedule loop screen
   const [showFirstLoop, setShowFirstLoop] = useState(false)
+  // Read by the game tick (which can't see the state itself), and whether the prompt's own Automate button was used - then
+  // it stays up to show what was scheduled
+  const showFirstLoopRef = useRef(false)
+  useEffect(() => { showFirstLoopRef.current = showFirstLoop }, [showFirstLoop])
+  const firstLoopAutomatedRef = useRef(false)
+  // The first-loop prompt is answered (scheduled, automated, or put off with Later), so it isn't shown again
+  const markFirstLoopSeen = () => { try { localStorage.setItem(FIRST_LOOP_PROMPT_KEY, '1') } catch { /* storage blocked */ } }
   const [boardOpensSchedule, setBoardOpensSchedule] = useState(false)
   useEffect(() => { if (!showDepartureBoard) setBoardOpensSchedule(false); }, [showDepartureBoard]);
   const topOffset = activeEvent ? 145 : 113
@@ -1943,16 +1950,27 @@ function App() {
         newCities.forEach(city => {
           if (homeCity && city.name === homeCity.name) return;
           injectCityIntoSchedule(city, batchIndex++, batchSize);
-          // The first city connected: nothing leaves until a departure is scheduled, so say so once
-          try {
-            if (localStorage.getItem(FIRST_LOOP_PROMPT_KEY) === null && readTimetable().length === 0) {
-              localStorage.setItem(FIRST_LOOP_PROMPT_KEY, '1');
-              setShowFirstLoop(true);
-            }
-          } catch { /* storage blocked: no prompt */ }
           const newCityTrigger = { type: city.tier === 1 ? 'newCityTier1' : city.tier === 3 ? 'newCityTier3' : 'newCity', data: { city: city.name } }
           hyperLinkTriggerRef.current = newCityTrigger
         });
+      }
+
+      // The first-loop prompt: nothing leaves until a departure is scheduled, so a connected city with an empty timetable
+      // gets it, until the player has answered it once. Checked every tick rather than only when a city finishes building,
+      // so a first city that finished while the game was closed still gets it; and it is only marked as seen once answered
+      // (see markFirstLoopSeen), so closing or reloading the game with it open shows it again. Once anything has been on the
+      // timetable it is never needed, so it is marked as seen then too.
+      if (hasEnteredRef.current && progressionManager.purchasedCities.length > 1) {
+        try {
+          if (localStorage.getItem(FIRST_LOOP_PROMPT_KEY) === null) {
+            // A player who has put a loop on the timetable, or has ever had one leave, never needs it - even with the
+            // timetable cleared later (a game from before the prompt existed has no record of it being shown)
+            if (readTimetable().length > 0 || achievements.counter('departures') > 0) markFirstLoopSeen();
+            else setShowFirstLoop(true);
+          }
+          // A loop scheduled some other way (on the Terminal Board) while the prompt was waiting: it has nothing left to ask
+          if (showFirstLoopRef.current && !firstLoopAutomatedRef.current && readTimetable().length > 0) setShowFirstLoop(false);
+        } catch { /* storage blocked: no prompt */ }
       }
 
       const citiesChanged = progressionManager.purchasedCities.length !== prevPurchasedCount.current;
@@ -2880,10 +2898,10 @@ function App() {
           reputation={reputation}
           progressionManager={progressionManager}
           onSave={triggerSave}
-          onSchedule={() => { setShowFirstLoop(false); setBoardOpensSchedule(true); openBoardFromPrompt(); }}
-          onViewBoard={() => { setShowFirstLoop(false); openBoardFromPrompt(); }}
-          onAutomated={() => unlockAchievement('beepBoop')}
-          onClose={() => { setShowFirstLoop(false); triggerSave(); }}
+          onSchedule={() => { markFirstLoopSeen(); setShowFirstLoop(false); setBoardOpensSchedule(true); openBoardFromPrompt(); }}
+          onViewBoard={() => { markFirstLoopSeen(); setShowFirstLoop(false); openBoardFromPrompt(); }}
+          onAutomated={() => { firstLoopAutomatedRef.current = true; markFirstLoopSeen(); unlockAchievement('beepBoop'); }}
+          onClose={() => { markFirstLoopSeen(); setShowFirstLoop(false); triggerSave(); }}
         />
       )}
       {showDepartureBoard && (
@@ -2949,6 +2967,8 @@ function App() {
             cash: totalCashEarned,
             cities: purchasedCitiesCount,
             developments: progressionManager.purchasedDevelopments.length,
+            // The upgrades bought this run, which reset too (the Retire screen lists them with the developments)
+            upgrades: progressionManager.purchasedUpgrades.length,
             farewells: farewellsGiven,
             greets: progressionManager.greetingsGiven ?? 0,
             reputation,

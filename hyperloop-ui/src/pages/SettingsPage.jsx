@@ -173,6 +173,22 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                 row.style.display = show ? '' : 'none'
                 if (show) shown++
             })
+            // Sound Volumes isn't a settings row: it counts as one, found by its own title or by the name of any sound in
+            // it - showing just the sounds that match (the search box opens it)
+            const volumes = section.querySelector('.sound-volumes-toggle')
+            if (volumes) {
+                const volumesMatch = titleMatch || volumes.textContent.toLowerCase().includes(q)
+                let soundsMatched = 0
+                section.querySelectorAll('.sound-volume-row').forEach(row => {
+                    const show = !q || volumesMatch || row.textContent.toLowerCase().includes(q)
+                    row.style.display = show ? '' : 'none'
+                    if (show && q && !volumesMatch) soundsMatched++
+                })
+                const show = !q || volumesMatch || soundsMatched > 0
+                volumes.style.display = show ? '' : 'none'
+                if (volumes.nextElementSibling) volumes.nextElementSibling.style.display = show ? '' : 'none'
+                if (show) shown++
+            }
             const showSection = !q || shown > 0
             section.style.display = showSection ? '' : 'none'
             if (showSection) anyShown = true
@@ -326,7 +342,12 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                     placeholder="Search settings..."
                     aria-label="Search settings"
                     value={settingsQuery}
-                    onChange={e => setSettingsQuery(e.target.value)}
+                    onChange={e => {
+                        setSettingsQuery(e.target.value)
+                        // A search for one sound opens Sound Volumes, so the sound it found can be seen (see the search effect)
+                        const q = e.target.value.trim().toLowerCase()
+                        if (q && SOUND_CATEGORIES.some(c => c.label.toLowerCase().includes(q))) setSoundVolOpen(true)
+                    }}
                     onKeyDown={e => { if (e.key === 'Escape') setSettingsQuery('') }}
                 />
                 <div className="settings-search-empty" ref={searchEmptyRef} style={{ display: 'none' }}>No settings match "{settingsQuery.trim()}".</div>

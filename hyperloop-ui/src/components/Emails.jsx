@@ -133,7 +133,7 @@ export default function EmailsModal({ emails, onRespond, onRead, onClose, cult =
             <span className="emails-request-text">{selected.ask.charAt(0).toUpperCase() + selected.ask.slice(1)}</span>
             {selected.state === 'new'
                 ? <span className="emails-request-time"><img src={clockIcon} alt="" />Answer within <b>{formatLeft(timeLeft(selected, now))}</b> · then <b>{selected.hours} hours</b> to do it</span>
-                : selected.deadline ? <span className="emails-request-time"><img src={clockIcon} alt="" />Done by {new Date(selected.deadline).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</span> : null}
+                : selected.deadline ? <span className="emails-request-time"><img src={clockIcon} alt="" />Done by {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(selected.deadline).getDay()]} {formatClock(new Date(selected.deadline))}</span> : null}
         </div>
     ) : null
 

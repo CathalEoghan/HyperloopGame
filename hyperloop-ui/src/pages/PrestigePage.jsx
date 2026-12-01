@@ -236,7 +236,7 @@ function PrestigePage({ rank = 1, hasEarlyRetirement = false, runStats = null, o
                                         <li>Cash and rank (Rank {rank})</li>
                                         <li>Reputation ({runStats.reputation})</li>
                                         <li>Cities ({runStats.cities})</li>
-                                        <li>Developments and upgrades ({runStats.developments})</li>
+                                        <li>Developments and upgrades ({runStats.developments + (runStats.upgrades || 0)})</li>
                                         <li>Milestones ({runStats.milestones})</li>
                                         {runStats.underConstruction > 0 && <li>Work in progress ({runStats.underConstruction})</li>}
                                     </ul>
