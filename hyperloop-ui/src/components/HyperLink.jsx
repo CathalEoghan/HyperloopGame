@@ -15,6 +15,7 @@ import commentIcon from '../assets/misc/comment.png'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 import { defaultPfp, MALE_PFPS, FEMALE_PFPS, officialPfp } from '../assets/hyperLinkAssets.js'
 import { useHoverTip } from '../components/useHoverTip.jsx'
+import { makeHandle, seededRandom } from '../utils/hyperLinkHandles.js'
 import { getManagerProfile, HL_PROFILE_EVENT, POST_MAX_LENGTH, postCooldownLeft, cleanPostText, PFP_PRESETS, USERNAME_MAX_LENGTH, HANDLE_MAX_LENGTH,
     HL_USERNAME_KEY, HL_HANDLE_KEY, cleanUsername, cleanHandle, defaultUsername, defaultHandle, setUsername, setHandle, setPfpPreset, uploadPfp } from '../utils/hyperLinkProfile.js'
 export { MALE_PFPS, FEMALE_PFPS, defaultPfp, officialPfp } from '../assets/hyperLinkAssets.js'
@@ -123,6 +124,22 @@ function ProfilePanel({ manager, terminalName, onDone }) {
             </div>
         </div>
     )
+}
+
+// The feed's scrollbar shows while it is being scrolled, then fades (see .hyperlink-feed-scrolling)
+const scrollTimers = new WeakMap()
+function showScrollbar(el) {
+    el.classList.add('hyperlink-feed-scrolling')
+    clearTimeout(scrollTimers.get(el))
+    scrollTimers.set(el, setTimeout(() => el.classList.remove('hyperlink-feed-scrolling'), 900))
+}
+
+// Posts from before handles were made from names carry "@hyper-linkuser12345678": they get a name-based one instead,
+// the same every time for the same post
+function passengerHandle(post) {
+    if (typeof post.handle === 'string' && !/^@hyper-linkuser\d+$/.test(post.handle)) return post.handle
+    const [first = '', ...rest] = String(post.displayName || '').split(' ')
+    return makeHandle(first, rest.join(' '), seededRandom(post.id || ''))
 }
 
 // "4m 12s" until the Manager can post again
@@ -251,25 +268,6 @@ function HyperLinkModal({ feed, onClose, terminalName, onLikeReward, muted = fal
                             </div>
                         </div>
                         <div className="hyperlink-header-actions">
-                            {onPost && (
-                                <button
-                                    className="hyperlink-close hyperlink-profile-btn"
-                                    onMouseEnter={e => { playHoverSound(); tip.enter(e, 'profile') }}
-                                    onMouseLeave={tip.leave}
-                                    onClick={() => { playClickSound2(); setComposing(false); setEditingProfile(v => !v) }}
-                                    aria-label="Your profile"
-                                    aria-pressed={editingProfile}
-                                ><img src={cogIcon} alt="" draggable={false} />{tip.show('profile', 'Your profile')}</button>
-                            )}
-                            {onPost && (
-                                <button
-                                    className="hyperlink-close hyperlink-compose-btn"
-                                    onMouseEnter={e => { playHoverSound(); tip.enter(e, 'compose') }}
-                                    onMouseLeave={tip.leave}
-                                    onClick={() => { playClickSound2(); setWaitMs(postCooldownLeft()); setEditingProfile(false); setComposing(true) }}
-                                    aria-label="New post"
-                                ><img src={plusIcon} alt="" draggable={false} />{tip.show('compose', 'New post')}</button>
-                            )}
                             {onToggleMute && (
                                 <button
                                     className={`hyperlink-close hyperlink-mute${muted ? ' hyperlink-mute-off' : ' hyperlink-mute-on'}`}
@@ -279,6 +277,16 @@ function HyperLinkModal({ feed, onClose, terminalName, onLikeReward, muted = fal
                                     aria-label={muted ? 'Unmute notifications' : 'Mute notifications'}
                                     aria-pressed={muted}
                                 ><img src={bellIcon} alt="" draggable={false} />{tip.show('mute', muted ? 'Notifications are muted. Click to turn them on' : 'Notifications are on. Click to mute them')}</button>
+                            )}
+                            {onPost && (
+                                <button
+                                    className="hyperlink-close hyperlink-profile-btn"
+                                    onMouseEnter={e => { playHoverSound(); tip.enter(e, 'profile') }}
+                                    onMouseLeave={tip.leave}
+                                    onClick={() => { playClickSound2(); setComposing(false); setEditingProfile(v => !v) }}
+                                    aria-label="Your profile"
+                                    aria-pressed={editingProfile}
+                                ><img src={cogIcon} alt="" draggable={false} />{tip.show('profile', 'Your profile')}</button>
                             )}
                             <button className="hyperlink-close" onMouseEnter={e => { playHoverSound(); tip.enter(e, 'close') }} onMouseLeave={tip.leave} onClick={() => { playClickSound2(); onClose() }} aria-label="Close">{tip.show('close', 'Close')}<img className="hyperlink-close-icon" src={closeIcon} alt="" draggable={false} /></button>
                         </div>
@@ -314,12 +322,22 @@ function HyperLinkModal({ feed, onClose, terminalName, onLikeReward, muted = fal
                         </div>
                     )}
                     <div className="hyperlink-feed-wrap">
+                    {/* New post: a round button floating over the bottom of the feed, as on most social apps (hidden while writing) */}
+                    {onPost && !composing && (
+                        <button
+                            className="hyperlink-fab"
+                            onMouseEnter={e => { playHoverSound(); tip.enter(e, 'compose') }}
+                            onMouseLeave={tip.leave}
+                            onClick={() => { playClickSound2(); tip.leave(); setWaitMs(postCooldownLeft()); setEditingProfile(false); setComposing(true); feedRef.current?.scrollTo({ top: 0, behavior: 'smooth' }) }}
+                            aria-label="New post"
+                        ><img src={plusIcon} alt="" draggable={false} />{tip.show('compose', 'New post')}</button>
+                    )}
                     {!atTop && newCount > 0 && (
                         <button className="hyperlink-new-pill" onClick={showNewPosts} onMouseEnter={() => playHoverSound()}>
                             ↑ {newCount} new {newCount === 1 ? 'post' : 'posts'}
                         </button>
                     )}
-                    <div className="hyperlink-feed" ref={feedRef} onScroll={e => setAtTop(e.currentTarget.scrollTop < 48)}>
+                    <div className="hyperlink-feed" ref={feedRef} onScroll={e => { setAtTop(e.currentTarget.scrollTop < 48); showScrollbar(e.currentTarget) }}>
                         {needsLoop && (
                             <div className="hyperlink-tip"><strong>Tip:</strong> Schedule at least one loop for departure on the Terminal Board. Passengers only start posting once something is leaving.</div>
                         )}
@@ -371,7 +389,7 @@ function HyperLinkModal({ feed, onClose, terminalName, onLikeReward, muted = fal
                                                             ? `@${manager.handle}`
                                                             : post.isOfficial && terminalName
                                                             ? `@${terminalName.toLowerCase().replace(/[^a-z0-9]/g, '')}official`
-                                                            : post.handle}
+                                                            : passengerHandle(post)}
                                                     </span>
                                                     <span className="hyperlink-timestamp">{formatTimestamp(post.timestamp)}</span>
                                                 </div>

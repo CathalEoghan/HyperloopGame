@@ -3,6 +3,7 @@ import { formatClock } from './units.js'
 import { MALE_PFPS, FEMALE_PFPS } from '../assets/hyperLinkAssets.js'
 import { minutesUntilDeparture } from './time.js'
 import { PrestigeManager } from 'Managers/PrestigeManager/PrestigeManager.js'
+import { makeHandle } from './hyperLinkHandles.js'
 
 // Development names are written in title case ("Pharmacy"), but in a post people write them as ordinary words
 // ("the pharmacy"). Only names that are proper nouns or acronyms keep their capitals.
@@ -654,7 +655,7 @@ export function generateHyperLinkPost(gameState) {
         : FIRST_NAMES_FEMALE[Math.floor(Math.random() * FIRST_NAMES_FEMALE.length)]
     const surname = SURNAMES[Math.floor(Math.random() * SURNAMES.length)]
     const displayName = `${firstName} ${surname}`
-    const handle = `@hyper-linkuser${Math.floor(10000000 + Math.random() * 90000000)}`
+    const handle = makeHandle(firstName, surname)
 
     const { pfpId } = generateUser(gender, usedPfps, pfpLastUsed)
 

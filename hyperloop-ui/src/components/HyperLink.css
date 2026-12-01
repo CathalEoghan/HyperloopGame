@@ -227,6 +227,17 @@
     flex: 1;
     background: #f8f8f8;
 }
+/* A thin, faint scrollbar like a phone's: there while the feed is scrolled (or hovered, to find it), invisible otherwise */
+.hyperlink-feed::-webkit-scrollbar { width: 5px; }
+.hyperlink-feed::-webkit-scrollbar-track { background: transparent; }
+.hyperlink-feed::-webkit-scrollbar-thumb { background: transparent; border: none; border-radius: 3px; }
+.hyperlink-feed:hover::-webkit-scrollbar-thumb,
+.hyperlink-feed.hyperlink-feed-scrolling::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.28); }
+/* Firefox (the webkit rules above are for everything else, as in App.css) */
+@supports not selector(::-webkit-scrollbar) {
+    .hyperlink-feed { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+    .hyperlink-feed:hover, .hyperlink-feed.hyperlink-feed-scrolling { scrollbar-color: rgba(0, 0, 0, 0.28) transparent; }
+}
 
 /* "N new posts" - sits over the top of the feed while the reader is scrolled down */
 .hyperlink-new-pill {
@@ -637,12 +648,38 @@
     line-height: 1.3;
     padding: 3px 12px;
     /* The theme's own dark colour with 50% black over it, so the strip belongs to the header; white on it is 7:1 or better on every theme */
-    background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), var(--hl-accent-dark, #e8941a);
-    color: #fff;
+    background: #e6e6e6;
+    color: #555;
+    border-bottom: 1px solid #d9d9d9;
 }
 
 /* The Manager's own posts: a "+" in the header opens this box above the feed */
-.hyperlink-compose-btn img { width: 15px; height: 15px; border: none; border-radius: 0; display: block; pointer-events: none; }
+/* New post: floats over the bottom of the feed, in the middle */
+.hyperlink-fab {
+    position: absolute;
+    left: 0;
+    right: 0;
+    margin: 0 auto;
+    bottom: 14px;
+    z-index: 6;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: none;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--hl-accent, #f5a623), var(--hl-accent-dark, #e8941a));
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25), 0 0 0 2px rgba(255, 255, 255, 0.9);
+    cursor: var(--cursor-pointer, pointer);
+    transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+}
+.hyperlink-fab:hover { transform: translateY(-2px) scale(1.05); filter: brightness(1.05); box-shadow: 0 5px 14px rgba(0, 0, 0, 0.3), 0 0 0 2px #fff; }
+.hyperlink-fab:active { transform: scale(0.95); }
+.hyperlink-fab img { width: 20px; height: 20px; border: none; border-radius: 0; display: block; pointer-events: none; }
+/* The last post's like and reply counts stay clear of the button */
+.hyperlink-feed { padding-bottom: 70px; }
 .hyperlink-compose {
     margin: 10px 12px 4px;
     padding: 10px 12px;
