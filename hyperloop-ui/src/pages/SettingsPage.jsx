@@ -708,7 +708,7 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                 <div className="settings-row">
                     <div className="settings-label">
                         <span className="settings-label-title">Time</span>
-                        <span className="settings-label-desc">Show the clock in the top bar, your emails and Hyper-Link as 12-hour (2:46 pm) or 24-hour (14:46).</span>
+                        <span className="settings-label-desc">Show the clock in the top bar, your emails and Hyper-Link as 12-hour (02:46 pm) or 24-hour (14:46).</span>
                     </div>
                     <div className="settings-options">
                         <OptionBtn active={timeFormat === '12h'} onClick={() => handleTimeFormat('12h')}>12-hour</OptionBtn>

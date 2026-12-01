@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import './TickerBar.css'
-import { arrivalsKey, departuresKey, readSchedule, entryTimestamp, shiftDays, timeString } from '../utils/loops.js'
-import { readTimetable } from '../utils/timetable.js'
+import { arrivalsKey, departuresKey, readSchedule, entryTimestamp, shiftDays } from '../utils/loops.js'
+import { departuresForDay } from '../utils/timetable.js'
 import { loopCode } from '../utils/loopCodes.js'
 import { specialDayWishes } from '../utils/hyperLinkEngine.js'
 import tickerStar from '../assets/misc/tickerStar.png'
@@ -20,16 +20,13 @@ function TickerBar({ terminalName, purchasedCities }) {
     // Whole minutes from now until an entry on the given day's board (negative once it has gone)
     const minutesUntil = (entry, dayMs, nowMs) => Math.round(entryTimestamp(entry, dayMs) / 60000) - Math.floor(nowMs / 60000)
 
-    // Tomorrow's departures before its board exists (it is written at midnight): the timetable, which repeats every day
+    // Tomorrow's departures before its board exists (it is written at midnight): the board the timetable will give that
+    // day, the same as the Terminal Board's Tomorrow view - so a loop timetabled in an hour the clocks skip that night,
+    // which won't be on it, isn't announced either
     function tomorrowsDepartures(tomorrowMs) {
         const key = departuresKey(tomorrowMs)
         if (localStorage.getItem(key) !== null) return readSchedule(key)
-        const cities = purchasedCitiesRef.current || []
-        const connected = new Set(cities.slice(1).map(c => c.name))
-        return readTimetable().filter(e => connected.has(e.name)).map(e => ({
-            name: e.name, gate: e.gate, loopNumber: e.loopNumber, time: timeString(e.minuteOfDay),
-            hour: Math.floor(e.minuteOfDay / 60), minute: e.minuteOfDay % 60,
-        }))
+        return departuresForDay(purchasedCitiesRef.current || [], tomorrowMs)
     }
 
     function getActiveMessages(schedule, dayMs, nowMs) {

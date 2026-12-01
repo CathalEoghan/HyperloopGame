@@ -3,9 +3,9 @@ import { createPortal } from 'react-dom'
 import './ScheduleModal.css'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 import { playBoardClickSound as playClickSound2, playBoardHoverSound as playHoverSound, playSplitFlapShort } from '../utils/sound.js'
-import { NUM_GATES, timeString, entryTimestamp, formatDuration } from '../utils/loops.js'
+import { NUM_GATES, timeString, entryTimestamp, formatDuration, formatClock, departuresKey, readSchedule, entryDuration, entryPassengers, shiftDays } from '../utils/loops.js'
 import { formatPerHour } from '../utils/income.js'
-import { readTimetable, saveSlot, removeSlot, unscheduledCities, slotProblem, busyGates, busyLoopNumbers, availableLoopNumbers, previewLoop, MIN_LEAD } from '../utils/timetable.js'
+import { readTimetable, saveSlot, removeSlot, unscheduledCities, slotProblem, busyGates, busyLoopNumbers, availableLoopNumbers, previewLoop, departuresForDay, MIN_LEAD } from '../utils/timetable.js'
 import { getDeparturePool, loopCode } from '../utils/loopCodes.js'
 import { mechanicalLoopCode } from '../data/cityLoopCodes.js'
 import cashIcon from '../assets/misc/cash.png'
@@ -166,6 +166,13 @@ export default function ScheduleModal({ purchasedCities, terminalName, onChange 
         : loopPool.length === 0 ? 'No loop numbers are free yet.'
         : (!loopPool.includes(loopNumber) || loopBusy[loopNumber]) ? 'Pick a free loop number from your list.'
         : null
+
+    // Today's real departures, which the timetable rows below report on. They can differ from the timetable: a delay
+    // moves a loop later, and a loop added or moved too late for today only starts tomorrow (today's board is written
+    // at midnight, so for a moment after it the board is worked out from the timetable instead, as it will be written).
+    const nowMs = Date.now()
+    const boardKey = departuresKey(nowMs)
+    const todaysBoard = localStorage.getItem(boardKey) !== null ? readSchedule(boardKey) : departuresForDay(purchasedCities, nowMs)
 
     const refresh = () => { setVersion(v => v + 1); onChange() }
     // Changing the time may land on a gate that is busy then: move to one that is free. A loop number is
@@ -358,14 +365,24 @@ export default function ScheduleModal({ purchasedCities, terminalName, onChange 
                     ) : (
                         <ul className="sched-list">
                             {timetable.map(e => {
-                                const p = previewLoop(home.name, e.name, e.minuteOfDay)
-                                const left = entryTimestamp({ hour: Math.floor(e.minuteOfDay / 60), minute: e.minuteOfDay % 60 }, Date.now()) <= Date.now()
-                                const arrived = p.arriveTs <= Date.now()
+                                // This slot's loop on today's board (a delayed one keeps the time it was timetabled for as
+                                // originalTime). Without one, the slot only starts tomorrow, so the row is about tomorrow's
+                                // loop - it never says a loop left today, or when it landed, from the timetable alone.
+                                const today = todaysBoard.find(t => t.name === e.name && (t.originalTime || t.time) === timeString(e.minuteOfDay))
+                                const p = previewLoop(home.name, e.name, e.minuteOfDay, today ? nowMs : shiftDays(nowMs, 1))
+                                const departTs = today ? entryTimestamp(today, nowMs) : null
+                                const arriveTs = today ? departTs + entryDuration(today, 'departure', home.name, nowMs) * 60000 : p.arriveTs
+                                const left = !!today && departTs <= nowMs
+                                const arrived = arriveTs <= nowMs
+                                const passengers = today ? entryPassengers('departure', nowMs, today) : p.passengers
+                                const status = !today ? 'starts tomorrow'
+                                    : left ? (today.delayed ? `left today at ${today.time}` : 'left today')
+                                    : today.delayed ? `delayed to ${today.time}` : null
                                 return (
                                     <li key={e.name} className={`sched-row${editing === e.name ? ' sched-row-editing' : ''}`}>
                                         <span className="sched-row-time">{timeString(e.minuteOfDay)}</span>
-                                        <span className="sched-row-city">{e.name}{left && <small> · left today</small>}</span>
-                                        <span className="sched-row-detail">{loopCode(e.name, 'departure', purchasedCities, terminalName, e.loopNumber)} · Gate {e.gate} · {arrived ? 'arrived' : 'arrives'} {p.arriveClock} · {p.passengers} passengers {left ? 'onboard' : 'expected'}</span>
+                                        <span className="sched-row-city">{e.name}{status && <small> · {status}</small>}</span>
+                                        <span className="sched-row-detail">{loopCode(e.name, 'departure', purchasedCities, terminalName, e.loopNumber)} · Gate {e.gate} · {arrived ? 'arrived' : 'arrives'} {formatClock(arriveTs)} · {passengers} passengers {left ? (arrived ? 'carried' : 'onboard') : 'expected'}</span>
                                         <span className="sched-row-actions">
                                             <button className="sched-btn sched-btn-small" onMouseEnter={() => playHoverSound()} onClick={() => startEdit(e)}>Move</button>
                                             <button className="sched-btn sched-btn-small sched-btn-danger" onMouseEnter={() => playHoverSound()} onClick={() => remove(e)}>Remove</button>
