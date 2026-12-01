@@ -201,6 +201,8 @@ const SETTINGS_KEYS = [
     // How the player's email replies are signed off ("Best regards", or their own words), and the line under their name
     'hyperloop_email_sign_off',
     'hyperloop_email_job_title',
+    // The picture beside the player's email replies (one of the Hyper-Link collection)
+    'hyperloop_email_pfp',
     // The Manager's Hyper-Link account: name, @handle, picture (one of the game's or their own upload) and when they last posted
     'hyperloop_hl_username',
     'hyperloop_hl_handle',
@@ -234,6 +236,7 @@ const SIGN_OFF_KEY = 'hyperloop_email_sign_off'
 const cleanLine = (raw, max) => (typeof raw === 'string' ? raw.replace(/\p{Cc}/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, max).trim() : '')
 const EXPORTED_TEXT_SETTINGS = {
     hyperloop_email_job_title: (v) => cleanLine(v, 40),
+    hyperloop_email_pfp: (v) => (typeof v === 'string' && /^[a-z]{2,20}$/.test(v) ? v : ''),
     hyperloop_hl_username: (v) => cleanLine(v, 24),
     hyperloop_hl_handle: (v) => (typeof v === 'string' ? v.replace(/^@+/, '').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 20) : ''),
     hyperloop_hl_pfp: (v) => (typeof v === 'string' && /^[a-z]{2,20}$/.test(v) ? v : ''),

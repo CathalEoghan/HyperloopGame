@@ -10,8 +10,9 @@ import cogIcon from '../assets/misc/cog.png'
 import BoostTooltip from './BoostTooltip.jsx'
 import { playHoverSound, playClickSound2, startTypingSound } from '../utils/sound.js'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
+import { PFP_PRESETS, presetSrc } from '../utils/hyperLinkProfile.js'
 import { CHARACTERS, isOpen, outcomeShown, progressLabel, timeLeft, formatLeft, readMeta, MAX_PER_DAY,
-    getSignOff, getJobTitle, saveSignOff, saveJobTitle, cleanSignOff, cleanJobTitle, getPlayerName, DEFAULT_SIGN_OFF, SIGN_OFF_MAX_LENGTH, JOB_TITLE_MAX_LENGTH } from '../utils/emailEngine.js'
+    getSignOff, getJobTitle, saveSignOff, saveJobTitle, getEmailPfpId, saveEmailPfp, cleanSignOff, cleanJobTitle, getPlayerName, DEFAULT_SIGN_OFF, SIGN_OFF_MAX_LENGTH, JOB_TITLE_MAX_LENGTH } from '../utils/emailEngine.js'
 
 // Optional pictures: assets/emailPictures/thumbs/<picture name>.(jpg|png|webp), small copies of the full-size ones in
 // assets/emailPictures. A character's picture name is `picture` in CHARACTERS (utils/emailEngine.js). Without one, a coloured initial.
@@ -24,6 +25,14 @@ function Avatar({ email, size = 34 }) {
     return picture
         ? <img src={picture} alt="" className="emails-avatar" style={{ width: size, height: size }} />
         : <span className="emails-avatar emails-avatar-initial" style={{ width: size, height: size, background: color, fontSize: size * 0.45 }}>{email.sender.name.charAt(0)}</span>
+}
+
+// The player's own avatar on their replies: their chosen picture, or the orange "Me" circle
+function MeAvatar({ pfpId, size = 40 }) {
+    const src = presetSrc(pfpId)
+    return src
+        ? <img src={src} alt="" className="emails-avatar" style={{ width: size, height: size }} />
+        : <span className="emails-avatar emails-avatar-me" style={{ width: size, height: size }}>Me</span>
 }
 
 const MailIcon = ({ size = 34 }) => <img src={emailIcon} alt="" width={size} height={size} style={{ display: 'block', border: 'none', borderRadius: 0 }} />
@@ -95,20 +104,33 @@ function Message({ avatar, name, role, to, date, children, reply = false }) {
     )
 }
 
-// The cog in the header: how replies are signed (the same settings as Settings > Emails), with a preview of the ending
+// The cog in the header: the player's picture and how replies are signed (the same settings as Settings > Emails), with a
+// preview of a reply's ending
 function SignaturePanel({ onDone }) {
     const [jobTitle, setJobTitle] = useState(() => getJobTitle())
     const [signOff, setSignOff] = useState(() => getSignOff())
+    const [pfpId, setPfpId] = useState(() => getEmailPfpId())
     const name = getPlayerName() || 'Manager'
     const shownTitle = cleanJobTitle(jobTitle)
-    const save = () => { playClickSound2(); saveJobTitle(jobTitle); saveSignOff(signOff); onDone() }
+    const save = () => { playClickSound2(); saveJobTitle(jobTitle); saveSignOff(signOff); saveEmailPfp(pfpId); onDone() }
     const enter = (e) => { if (e.key === 'Enter') save() }
     return (
-        <div className="emails-signature" role="form" aria-label="Your signature">
+        <div className="emails-signature" role="form" aria-label="Your email profile">
             <div className="emails-subject-row">
-                <h2 className="emails-subject">Your signature</h2>
+                <h2 className="emails-subject">Your email profile</h2>
             </div>
-            <p className="emails-signature-desc">How your replies end. Changes apply to replies you send from now on.</p>
+            <p className="emails-signature-desc">Your picture and how your replies end. The picture shows on all your replies; the sign-off and job title apply to replies you send from now on.</p>
+            <span className="emails-signature-label">Profile Picture</span>
+            <div className="emails-pfp-picker">
+                <button className={`emails-pfp-option emails-pfp-me${pfpId === '' ? ' emails-pfp-option-on' : ''}`} aria-label="No picture (Me)" aria-pressed={pfpId === ''}
+                    onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setPfpId('') }}>Me</button>
+                {PFP_PRESETS.map(([id, src]) => (
+                    <button key={id} className={`emails-pfp-option${pfpId === id ? ' emails-pfp-option-on' : ''}`} aria-label={`Picture: ${id}`} aria-pressed={pfpId === id}
+                        onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setPfpId(id) }}>
+                        <img src={src} alt="" draggable={false} />
+                    </button>
+                ))}
+            </div>
             <label className="emails-signature-label" htmlFor="emails-sign-off">Sign-Off</label>
             <input id="emails-sign-off" className="emails-signature-input" type="text" value={signOff} maxLength={SIGN_OFF_MAX_LENGTH} placeholder={DEFAULT_SIGN_OFF}
                 onChange={e => setSignOff(e.target.value)} onKeyDown={enter} />
@@ -119,7 +141,10 @@ function SignaturePanel({ onDone }) {
             <span className="emails-signature-hint">An optional line under your name, in italics. Leave empty for none.</span>
             <div className="emails-signature-preview" aria-label="Preview">
                 <span className="emails-signature-label">Preview</span>
+                <div className="emails-signature-preview-row">
+                <MeAvatar pfpId={pfpId} size={36} />
                 <div className="emails-text">…{'\n\n'}{cleanSignOff(signOff) || DEFAULT_SIGN_OFF},{'\n'}{name}{shownTitle && <>{'\n'}<em>{shownTitle}</em></>}</div>
+                </div>
             </div>
             <span className="emails-signature-hint">Your name and how emails address you are in Settings, under Emails.</span>
             <div className="emails-actions">
@@ -196,7 +221,7 @@ export default function EmailsModal({ emails, onRespond, onRead, onClose, cult =
                         onMouseEnter={e => { playHoverSound(); setCogTip(e.currentTarget) }}
                         onMouseLeave={() => setCogTip(null)}
                         onClick={() => { playClickSound2(); setTypingId(null); setSigning(v => !v) }}
-                        aria-label="Your signature"
+                        aria-label="Your email profile"
                         aria-pressed={signing}
                     ><img src={cogIcon} alt="" draggable={false} /></button>
                     {onToggleMute && (
@@ -212,7 +237,7 @@ export default function EmailsModal({ emails, onRespond, onRead, onClose, cult =
                     <button className="emails-close emails-mute emails-mute-on" onClick={() => { playClickSound2(); onClose() }} onMouseEnter={() => playHoverSound()} aria-label="Close"><img src={closeIcon} alt="" draggable={false} /></button>
                     </span>
                 </div>
-                {cogTip && <BoostTooltip anchor={cogTip} lines={['Your signature: the sign-off and job title at the end of your replies.']} text />}
+                {cogTip && <BoostTooltip anchor={cogTip} lines={['Your email profile: your picture, and the sign-off and job title at the end of your replies.']} text />}
                 {muteTip && <BoostTooltip anchor={muteTip} lines={[muted ? 'New emails are muted. Click to turn the sound and bubble back on.' : 'New emails make a sound and show a bubble. Click to mute them.']} text />}
                 <div className="emails-body">
                     <div className="emails-list">
@@ -259,7 +284,7 @@ export default function EmailsModal({ emails, onRespond, onRead, onClose, cult =
                                     {selected.state !== 'new' && requestCard}
                                 </Message>
                                 {selected.reply && (
-                                    <Message reply avatar={<span className="emails-avatar emails-avatar-me">Me</span>} name="Me" to={senderFirst} date={fullTime(replyAt)}>
+                                    <Message reply avatar={<MeAvatar pfpId={getEmailPfpId()} />} name="Me" to={senderFirst} date={fullTime(replyAt)}>
                                         <div className="emails-text"><Typed key={selected.id} text={selected.reply} animate={typingId === selected.id} onDone={() => setTypingId(null)}
                                             italicFrom={selected.replyTitle && selected.reply.endsWith(`\n${selected.replyTitle}`) ? selected.reply.length - selected.replyTitle.length : null} /></div>
                                     </Message>

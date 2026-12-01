@@ -23,7 +23,7 @@ import { AUTO_WORK_SETTING_KEY, autoWorkEnabled } from 'Managers/PrestigeManager
 import { PERK_TOGGLE_KEYS, perkSwitchedOn } from 'Managers/PrestigeManager/perkToggles.js'
 import { AUTO_CLAIM_RANKUPS_KEY, autoClaimRankUpsEnabled } from '../utils/autoClaimRankUps.js'
 import { VIDEO_MESSAGE_POPUPS_KEY, videoMessagePopupsEnabled } from '../utils/videoMessagePopups.js'
-import { PLAYER_TITLE_KEY, PLAYER_TITLES, DEFAULT_SIGN_OFF, SIGN_OFF_MAX_LENGTH, getSignOff, JOB_TITLE_MAX_LENGTH, getJobTitle, saveSignOff, saveJobTitle, EMAIL_SETTINGS_EVENT } from '../utils/emailEngine.js'
+import { PLAYER_TITLE_KEY, PLAYER_TITLES, DEFAULT_SIGN_OFF, SIGN_OFF_MAX_LENGTH, getSignOff, JOB_TITLE_MAX_LENGTH, getJobTitle, saveSignOff, saveJobTitle, EMAIL_SETTINGS_EVENT, getEmailPfpId, saveEmailPfp } from '../utils/emailEngine.js'
 import { getManagerProfile, defaultUsername, defaultHandle, setUsername, setHandle, setPfpPreset, uploadPfp, cleanHandle, PFP_PRESETS, USERNAME_MAX_LENGTH, HANDLE_MAX_LENGTH, HL_USERNAME_KEY, HL_HANDLE_KEY, HL_PROFILE_EVENT } from '../utils/hyperLinkProfile.js'
 import phoneIcon from '../assets/misc/phone.png'
 import emailIcon from '../assets/misc/email.png'
@@ -136,6 +136,9 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
         setSignOffSaved(true)
         setTimeout(() => setSignOffSaved(false), 2000)
     }
+    // The picture beside the player's replies (one of the Hyper-Link collection; '' is the plain "Me" circle). Used at once.
+    const [emailPfpId, setEmailPfpId] = useState(() => getEmailPfpId())
+    const handleEmailPfp = (id) => setEmailPfpId(saveEmailPfp(id))
     // A line under the player's name in their replies (empty: none)
     const [jobTitleInput, setJobTitleInput] = useState(() => getJobTitle())
     const [jobTitleSaved, setJobTitleSaved] = useState(false)
@@ -158,7 +161,7 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
     const handleHlHandleSave = () => { setHandle(hlHandleInput); setHlHandleInput(localStorage.getItem(HL_HANDLE_KEY) || ''); refreshHl(); flashHlSaved('handle') }
     // The same settings can be changed from the cogs in Mail and Hyper-Link, which can be opened over this page: follow them
     useEffect(() => {
-        const onEmail = () => { setSignOffInput(getSignOff()); setJobTitleInput(getJobTitle()) }
+        const onEmail = () => { setSignOffInput(getSignOff()); setJobTitleInput(getJobTitle()); setEmailPfpId(getEmailPfpId()) }
         const onHl = () => {
             setHlProfile(getManagerProfile(terminalName))
             try { setHlUsernameInput(localStorage.getItem(HL_USERNAME_KEY) || ''); setHlHandleInput(localStorage.getItem(HL_HANDLE_KEY) || '') } catch { /* blocked */ }
@@ -540,6 +543,22 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                     <div className="settings-options">
                         <OptionBtn active={playerTitle === ''} onClick={() => handlePlayerTitle('')}>None</OptionBtn>
                         {PLAYER_TITLES.map(t => <OptionBtn key={t} active={playerTitle === t} onClick={() => handlePlayerTitle(t)}>{t}</OptionBtn>)}
+                    </div>
+                </div>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
+                        <span className="settings-label-title">Profile Picture</span>
+                        <span className="settings-label-desc">The picture beside your replies in Mail, from the same collection as Hyper-Link, or the plain "Me" circle. It shows on all your replies, old and new. You can also change it from the cog in Mail.</span>
+                    </div>
+                    <div className="settings-pfp-picker">
+                        <button className={`settings-pfp-option settings-pfp-me${emailPfpId === '' ? ' settings-pfp-option-active' : ''}`} aria-label="No picture (Me)" aria-pressed={emailPfpId === ''}
+                            onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); handleEmailPfp('') }}>Me</button>
+                        {PFP_PRESETS.map(([id, src]) => (
+                            <button key={id} className={`settings-pfp-option${emailPfpId === id ? ' settings-pfp-option-active' : ''}`} aria-label={`Email picture: ${id}`} aria-pressed={emailPfpId === id}
+                                onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); handleEmailPfp(id) }}>
+                                <img src={src} alt="" draggable={false} />
+                            </button>
+                        ))}
                     </div>
                 </div>
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>

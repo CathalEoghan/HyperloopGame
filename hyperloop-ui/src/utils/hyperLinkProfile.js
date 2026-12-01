@@ -28,6 +28,8 @@ const PFP_NAMES = ['fields', 'flowers', 'puppies', 'kitten', 'tree', 'galaxy', '
     'monkeys', 'castle', 'tulips', 'beach', 'swirl', 'forest', 'penguins', 'dolphins', 'desert', 'rainbow']
 export const PFP_PRESETS = PFP_NAMES.map((id, i) => [id, customPfp(String(i + 1).padStart(3, '0'))]).filter(([, src]) => src)
 const PRESET_BY_ID = Object.fromEntries(PFP_PRESETS)
+// One of the pictures by its id (null for anything else). Mail uses the same collection for the player's own replies.
+export const presetSrc = (id) => (typeof id === 'string' && Object.hasOwn(PRESET_BY_ID, id) ? PRESET_BY_ID[id] : null)
 export const DEFAULT_PFP_ID = 'earth'
 
 const read = (key) => { try { return localStorage.getItem(key) } catch { return null } }

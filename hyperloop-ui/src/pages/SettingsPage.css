@@ -454,3 +454,6 @@
 .settings-pfp-option-active { border-color: var(--ui-accent, #f5a623); box-shadow: 0 0 0 2px var(--ui-accent, #f5a623); }
 .settings-pfp-upload span { font-family: 'Inter', sans-serif; font-size: 0.62rem; font-weight: 700; color: #555; }
 .settings-handle-at { font-family: 'Inter', sans-serif; font-weight: 700; color: #888; margin-right: -2px; }
+
+/* Settings > Emails: the plain "Me" circle as a picture choice */
+.settings-pfp-option.settings-pfp-me { background: var(--ui-accent, #f5a623); color: var(--ui-accent-contrast, #1a1a1a); font-family: 'Inter', sans-serif; font-size: 0.72rem; font-weight: 800; }

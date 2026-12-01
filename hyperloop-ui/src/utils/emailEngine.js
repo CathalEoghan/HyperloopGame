@@ -8,6 +8,7 @@ import { DEVELOPMENT_MILESTONES } from '../data/developmentMilestones.js'
 import { EMAILS, ONLY_WRITTEN } from '../data/emailText.js'
 import { FIRST_NAMES_MALE, FIRST_NAMES_FEMALE, SURNAMES } from '../data/hyperLinkData.js'
 import { BIG_NUMBER_TIERS, scaleToTier } from './bigNumbers.js'
+import { presetSrc } from './hyperLinkProfile.js'
 
 export const EMAILS_KEY = 'hyperloop_emails'
 export const EMAIL_META_KEY = 'hyperloop_email_meta'
@@ -47,6 +48,18 @@ export function saveJobTitle(raw) {
     try { if (clean) localStorage.setItem(JOB_TITLE_KEY, clean); else localStorage.removeItem(JOB_TITLE_KEY) } catch { /* storage full */ }
     announce()
     return clean
+}
+// The picture beside the player's replies: one of the Hyper-Link collection (Settings > Emails, or the cog in Mail). None
+// (the default) is the orange "Me" circle.
+export const EMAIL_PFP_KEY = 'hyperloop_email_pfp'
+export function getEmailPfpId() {
+    try { const id = localStorage.getItem(EMAIL_PFP_KEY); return presetSrc(id) ? id : '' } catch { return '' }
+}
+export function saveEmailPfp(id) {
+    const keep = presetSrc(id) ? id : ''
+    try { if (keep) localStorage.setItem(EMAIL_PFP_KEY, keep); else localStorage.removeItem(EMAIL_PFP_KEY) } catch { /* storage full */ }
+    announce()
+    return keep
 }
 export function getPlayerName() {
     try { return String(localStorage.getItem(PLAYER_NAME_KEY) || '').trim() } catch { return '' }

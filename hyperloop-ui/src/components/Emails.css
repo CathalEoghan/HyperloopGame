@@ -137,3 +137,21 @@
 .emails-signature .emails-actions { margin-top: 12px; }
 .emails-btn-cancel { background: #fff; border-color: #dadce0; color: #3c4043; }
 .emails-btn-cancel:hover { background: #f1f3f4; }
+
+/* Your email profile: the picture choices (the Hyper-Link collection, plus the plain "Me" circle) and the preview */
+.emails-pfp-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 6px; max-width: 360px; }
+.emails-pfp-option {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 2px solid #dadce0;
+    background: #fff;
+    padding: 0;
+    overflow: hidden;
+    cursor: var(--cursor-pointer, pointer);
+    transition: border-color 0.12s ease, transform 0.12s ease;
+}
+.emails-pfp-option img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+.emails-pfp-option:hover { border-color: var(--ui-accent, #f5a623); transform: scale(1.06); }
+.emails-pfp-option-on { border-color: var(--ui-accent, #f5a623); box-shadow: 0 0 0 2px var(--ui-accent, #f5a623); }
+.emails-pfp-me { background: var(--ui-accent, #f5a623); color: var(--ui-accent-contrast, #1a1a1a); font: inherit; font-size: 0.7rem; font-weight: 800; }
+.emails-signature-preview-row { display: flex; align-items: flex-start; gap: 12px; }
