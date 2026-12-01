@@ -49,7 +49,7 @@ import { CAMEO_PFP_ID } from "./assets/hyperLinkAssets.js"
 import { POSTS } from "./data/hyperLinkData.js"
 import phoneIcon from "./assets/misc/phone.png"
 import { makeManagerPost, isManagerPostId, outcomeOf } from "./utils/hyperLinkProfile.js"
-import { playPhoneNotificationSound, playNewEmailSound, playNotEnoughFundsSound, playRequestDoneSound, playRequestFailedSound } from "./utils/sound.js"
+import { playPhoneNotificationSound, playNewEmailSound, playNotEnoughFundsSound, playRequestDoneSound, playRequestFailedSound, playHyperLinkPostUpdateSound } from "./utils/sound.js"
 import requestFailedIcon from './assets/misc/requestFailed.png'
 import { useAttentionAlerts } from "./utils/attentionAlerts.js"
 import { useEscapeToClose } from "./utils/useEscapeToClose.js"
@@ -3436,7 +3436,7 @@ function App() {
               const rep = post.repChange > 0 ? `+${post.repChange} Reputation${cult ? ' (Cult of Celebrity)' : ''}` : post.repChange < 0 ? `${post.repChange} Reputation` : 'No Reputation';
               setAchievementQueue(prev => [...prev, {
                 key: `post-${post.id}`, label: 'Hyper-Link', icon: phoneIcon,
-                sound: post.repChange < 0 ? playRequestFailedSound : post.repChange > 0 ? playReputationWorkBonusSound : () => {},
+                sound: playHyperLinkPostUpdateSound,
                 title: outcome.title, subtitle: [outcome.subtitle, rep].filter(Boolean).join(' '),
               }]);
             }, 2500);

@@ -21,6 +21,7 @@ import dailyLoginSound from '../assets/sounds/dailyLogin.wav'
 import notEnoughFundsSound from '../assets/sounds/notEnoughFunds.wav'
 import departureBoardSound from '../assets/sounds/departureBoard.mp3'
 import phoneNotificationSound from '../assets/sounds/phoneNotification.mp3'
+import hyperLinkPostUpdateSound from '../assets/sounds/hyperLinkPostUpdate.mp3'
 import newEmailSound from '../assets/sounds/newEmail.mp3'
 import requestDoneSound from '../assets/sounds/requestDone.mp3'
 import requestFailedSound from '../assets/sounds/requestFailed.mp3'
@@ -64,6 +65,7 @@ export const SOUND_CATEGORIES = [
     { key: 'workClicks', label: 'Work Clicks' },
     { key: 'hover', label: 'Hover Sound Effect' },
     { key: 'hyperlink', label: 'Hyper-Link Notification' },
+    { key: 'hyperlinkPost', label: 'Hyper-Link Post Update' },
     { key: 'newEmail', label: 'New Email Notification' },
     { key: 'requestDone', label: 'Request Fulfilled Notification' },
     { key: 'requestFailed', label: 'Request Failed Notification' },
@@ -337,6 +339,8 @@ export function stopSplitFlapShort() {
     shortFlapAudio.currentTime = 0
 }
 export function playPhoneNotificationSound() { play(phoneNotificationSound, 'hyperlink') }
+// The news of how one of the Manager's own posts is landing (whatever the outcome)
+export function playHyperLinkPostUpdateSound() { play(hyperLinkPostUpdateSound, 'hyperlinkPost') }
 export function playNewEmailSound() { play(newEmailSound, 'newEmail') }
 // The "Request fulfilled!" toast (an email request done), in place of the achievement chime
 export function playRequestDoneSound() { play(requestDoneSound, 'requestDone') }
