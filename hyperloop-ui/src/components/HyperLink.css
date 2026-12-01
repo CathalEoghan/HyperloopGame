@@ -265,6 +265,10 @@
     background: rgba(255, 255, 255, 0.55);
     box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9);
 }
+/* The new-post and close buttons wear the same white ring as the bell */
+.hyperlink-header-actions .hyperlink-close:not(.hyperlink-mute) {
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9);
+}
 .hyperlink-mute-off {
     background: rgba(0, 0, 0, 0.25);
 }
@@ -636,3 +640,109 @@
     background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), var(--hl-accent-dark, #e8941a);
     color: #fff;
 }
+
+/* The Manager's own posts: a "+" in the header opens this box above the feed */
+.hyperlink-compose-btn span {
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--hl-accent-text, white);
+    margin-top: -2px;
+}
+.hyperlink-compose {
+    margin: 10px 12px 4px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: white;
+    border: 1.5px solid var(--hl-accent, #f5a623);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.hyperlink-compose-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.hyperlink-compose-head .hyperlink-pfp { width: 34px; height: 34px; flex-shrink: 0; }
+.hyperlink-compose-text {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 72px;
+    resize: none;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    line-height: 1.35;
+    color: #222;
+    background: #fafafa;
+    outline: none;
+}
+.hyperlink-compose-text:focus { border-color: var(--hl-accent, #f5a623); background: white; }
+.hyperlink-compose-foot {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    font-size: 0.72rem;
+    color: #888;
+}
+.hyperlink-compose-count-full { color: #c0392b; font-weight: 700; }
+.hyperlink-compose-wait { color: #c0392b; }
+.hyperlink-compose-actions { margin-left: auto; display: flex; gap: 6px; }
+.hyperlink-compose-cancel,
+.hyperlink-compose-post {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 5px 14px;
+    cursor: var(--cursor-pointer, pointer);
+}
+.hyperlink-compose-cancel { background: white; border: 1px solid #ccc; color: #444; }
+.hyperlink-compose-post { background: var(--hl-accent, #f5a623); border: 1px solid var(--hl-accent-dark, #e8941a); color: var(--hl-accent-text, white); }
+.hyperlink-compose-post:disabled { opacity: 0.45; cursor: var(--cursor-default, default); }
+/* The Manager's picture when it's one of the game's icons (not an uploaded photo): drawn smaller on white, inside the ring */
+.hyperlink-pfp.hyperlink-pfp-icon { object-fit: contain; padding: 7px; box-sizing: border-box; background: white; }
+
+/* The cog: the Manager's profile, edited without leaving Hyper-Link */
+.hyperlink-profile-btn img { width: 17px; height: 17px; border: none; border-radius: 0; }
+.hyperlink-profile { gap: 6px; flex-shrink: 1; min-height: 0; max-height: 75%; overflow-y: auto; }
+.hyperlink-profile-label { font-size: 0.7rem; font-weight: 700; color: #666; text-transform: uppercase; letter-spacing: 0.04em; margin-top: 2px; }
+.hyperlink-profile-pfps { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 6px; }
+.hyperlink-profile-pfp {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 2px solid #e2e2e2;
+    background: white;
+    padding: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    cursor: var(--cursor-pointer, pointer);
+    transition: border-color 0.12s ease, transform 0.12s ease;
+}
+.hyperlink-profile-pfp:hover { border-color: var(--hl-accent, #f5a623); transform: scale(1.06); }
+.hyperlink-profile-pfp img { width: 100%; height: 100%; object-fit: contain; border: none; border-radius: 0; }
+.hyperlink-profile-pfp-on { border-color: var(--hl-accent, #f5a623); box-shadow: 0 0 0 2px var(--hl-accent, #f5a623); }
+.hyperlink-profile-upload { padding: 0; font-size: 0.55rem; font-weight: 700; color: #666; }
+.hyperlink-profile-upload img.hyperlink-profile-photo { object-fit: cover; border-radius: 50%; }
+.hyperlink-profile-input {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    color: #222;
+    background: #fafafa;
+    outline: none;
+}
+.hyperlink-profile-input:focus { border-color: var(--hl-accent, #f5a623); background: white; }
+.hyperlink-profile-handle { display: flex; align-items: center; gap: 4px; }
+.hyperlink-profile-handle span { font-weight: 700; color: #666; }

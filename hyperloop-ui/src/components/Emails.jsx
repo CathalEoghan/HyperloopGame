@@ -6,10 +6,12 @@ import bellIcon from '../assets/misc/bell.png'
 import reputationIcon from '../assets/misc/reputation.png'
 import clockIcon from '../assets/misc/clock.png'
 import closeIcon from '../assets/misc/close.png'
+import cogIcon from '../assets/misc/cog.png'
 import BoostTooltip from './BoostTooltip.jsx'
 import { playHoverSound, playClickSound2, startTypingSound } from '../utils/sound.js'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
-import { CHARACTERS, isOpen, outcomeShown, progressLabel, timeLeft, formatLeft, readMeta, MAX_PER_DAY } from '../utils/emailEngine.js'
+import { CHARACTERS, isOpen, outcomeShown, progressLabel, timeLeft, formatLeft, readMeta, MAX_PER_DAY,
+    getSignOff, getJobTitle, saveSignOff, saveJobTitle, cleanSignOff, cleanJobTitle, getPlayerName, DEFAULT_SIGN_OFF, SIGN_OFF_MAX_LENGTH, JOB_TITLE_MAX_LENGTH } from '../utils/emailEngine.js'
 
 // Optional pictures: assets/emailPictures/thumbs/<picture name>.(jpg|png|webp), small copies of the full-size ones in
 // assets/emailPictures. A character's picture name is `picture` in CHARACTERS (utils/emailEngine.js). Without one, a coloured initial.
@@ -55,7 +57,8 @@ const STATE_TEXT = { new: 'Waiting for you', agreed: 'In progress', fulfilled: '
 const sign = (n) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n)}`
 
 // Types a reply out letter by letter the first time it is shown
-function Typed({ text, animate, onDone }) {
+// `italicFrom`: where the job title under the player's name starts (Settings > Emails), shown in italics so it stands out
+function Typed({ text, animate, onDone, italicFrom = null }) {
     const [n, setN] = useState(animate ? 0 : text.length)
     const doneRef = useRef(onDone)
     useEffect(() => { doneRef.current = onDone }, [onDone])
@@ -70,7 +73,9 @@ function Typed({ text, animate, onDone }) {
         }, 30)
         return () => { clearInterval(id); stopSound(true) }
     }, [animate, text])
-    return <>{text.slice(0, n)}{n < text.length && <span className="emails-caret">|</span>}</>
+    const shown = text.slice(0, n)
+    const body = italicFrom !== null && n > italicFrom ? <>{shown.slice(0, italicFrom)}<em>{shown.slice(italicFrom)}</em></> : shown
+    return <>{body}{n < text.length && <span className="emails-caret">|</span>}</>
 }
 
 // One message in a thread, like a mail client: avatar, who it is from and to, when, then the text
@@ -90,8 +95,44 @@ function Message({ avatar, name, role, to, date, children, reply = false }) {
     )
 }
 
+// The cog in the header: how replies are signed (the same settings as Settings > Emails), with a preview of the ending
+function SignaturePanel({ onDone }) {
+    const [jobTitle, setJobTitle] = useState(() => getJobTitle())
+    const [signOff, setSignOff] = useState(() => getSignOff())
+    const name = getPlayerName() || 'Manager'
+    const shownTitle = cleanJobTitle(jobTitle)
+    const save = () => { playClickSound2(); saveJobTitle(jobTitle); saveSignOff(signOff); onDone() }
+    const enter = (e) => { if (e.key === 'Enter') save() }
+    return (
+        <div className="emails-signature" role="form" aria-label="Your signature">
+            <div className="emails-subject-row">
+                <h2 className="emails-subject">Your signature</h2>
+            </div>
+            <p className="emails-signature-desc">How your replies end. Changes apply to replies you send from now on.</p>
+            <label className="emails-signature-label" htmlFor="emails-sign-off">Sign-Off</label>
+            <input id="emails-sign-off" className="emails-signature-input" type="text" value={signOff} maxLength={SIGN_OFF_MAX_LENGTH} placeholder={DEFAULT_SIGN_OFF}
+                onChange={e => setSignOff(e.target.value)} onKeyDown={enter} />
+            <span className="emails-signature-hint">"Best regards", "Thanks" or anything you like. The comma is added for you.</span>
+            <label className="emails-signature-label" htmlFor="emails-job-title">Job Title</label>
+            <input id="emails-job-title" className="emails-signature-input" type="text" value={jobTitle} maxLength={JOB_TITLE_MAX_LENGTH} placeholder="None"
+                onChange={e => setJobTitle(e.target.value)} onKeyDown={enter} />
+            <span className="emails-signature-hint">An optional line under your name, in italics. Leave empty for none.</span>
+            <div className="emails-signature-preview" aria-label="Preview">
+                <span className="emails-signature-label">Preview</span>
+                <div className="emails-text">…{'\n\n'}{cleanSignOff(signOff) || DEFAULT_SIGN_OFF},{'\n'}{name}{shownTitle && <>{'\n'}<em>{shownTitle}</em></>}</div>
+            </div>
+            <span className="emails-signature-hint">Your name and how emails address you are in Settings, under Emails.</span>
+            <div className="emails-actions">
+                <button className="emails-btn-agree" onClick={save} onMouseEnter={() => playHoverSound()}>Save</button>
+                <button className="emails-btn-cancel" onClick={() => { playClickSound2(); onDone() }} onMouseEnter={() => playHoverSound()}>Cancel</button>
+            </div>
+        </div>
+    )
+}
+
 export default function EmailsModal({ emails, onRespond, onRead, onClose, cult = false, muted = false, onToggleMute }) {
-    useEscapeToClose(() => { playClickSound2(); onClose() })
+    const [signing, setSigning] = useState(false)
+    useEscapeToClose(() => { playClickSound2(); if (signing) setSigning(false); else onClose() })
     const sorted = [...emails].sort((a, b) => b.createdAt - a.createdAt)
     // Inbox: anything still open or not yet read. Resolved: the rest, like an archive.
     const inInbox = (e) => isOpen(e) || !e.read
@@ -120,6 +161,7 @@ export default function EmailsModal({ emails, onRespond, onRead, onClose, cult =
         : sorted.filter(e => (tab === 'inbox') === inInboxNow(e) || (e.id === selectedId && !(tab === 'resolved' && isOpen(e))))
     const threadRef = useRef(null)
     const [muteTip, setMuteTip] = useState(null)
+    const [cogTip, setCogTip] = useState(null)
     useEffect(() => { const el = threadRef.current; if (el) el.scrollTop = el.scrollHeight }, [selected?.state, selected?.reply, typingId])
     // Opening an email starts at its top; the thread only drops to the bottom when a reply or result is added to it
     useEffect(() => { const el = threadRef.current; if (el) el.scrollTop = 0 }, [selectedId])
@@ -149,6 +191,14 @@ export default function EmailsModal({ emails, onRespond, onRead, onClose, cult =
                 <div className="emails-head">
                     <span className="emails-title"><MailIcon size={22} /> Mail</span>
                     <span className="emails-head-actions">
+                    <button
+                        className={`emails-close emails-mute emails-mute-on emails-cog${signing ? ' emails-cog-open' : ''}`}
+                        onMouseEnter={e => { playHoverSound(); setCogTip(e.currentTarget) }}
+                        onMouseLeave={() => setCogTip(null)}
+                        onClick={() => { playClickSound2(); setSigning(v => !v) }}
+                        aria-label="Your signature"
+                        aria-pressed={signing}
+                    ><img src={cogIcon} alt="" draggable={false} /></button>
                     {onToggleMute && (
                         <button
                             className={`emails-close emails-mute${muted ? ' emails-mute-off' : ' emails-mute-on'}`}
@@ -162,6 +212,7 @@ export default function EmailsModal({ emails, onRespond, onRead, onClose, cult =
                     <button className="emails-close emails-mute emails-mute-on" onClick={() => { playClickSound2(); onClose() }} onMouseEnter={() => playHoverSound()} aria-label="Close"><img src={closeIcon} alt="" draggable={false} /></button>
                     </span>
                 </div>
+                {cogTip && <BoostTooltip anchor={cogTip} lines={['Your signature: the sign-off and job title at the end of your replies.']} text />}
                 {muteTip && <BoostTooltip anchor={muteTip} lines={[muted ? 'New emails are muted. Click to turn the sound and bubble back on.' : 'New emails make a sound and show a bubble. Click to mute them.']} text />}
                 <div className="emails-body">
                     <div className="emails-list">
@@ -180,7 +231,7 @@ export default function EmailsModal({ emails, onRespond, onRead, onClose, cult =
                         {shown.length === 0 && <div className="emails-empty">{q ? `No emails match “${query.trim()}”.` : sorted.length === 0 ? 'No emails yet. People write when they need something from the Manager.' : tab === 'inbox' ? 'You are all caught up.' : 'Nothing resolved yet.'}</div>}
                         {shown.map(e => (
                             <button key={e.id} className={`emails-row${e.id === selectedId ? ' emails-row-active' : ''}${!e.read ? ' emails-row-unread' : ''}${tab === 'inbox' && !q && !inInbox(e) ? ' emails-row-done' : ''}`}
-                                onClick={() => { playClickSound2(); setSelectedId(e.id) }} onMouseEnter={() => playHoverSound()}>
+                                onClick={() => { playClickSound2(); setSelectedId(e.id); setSigning(false) }} onMouseEnter={() => playHoverSound()}>
                                 <Avatar email={e} size={36} />
                                 <span className="emails-row-main">
                                     <span className="emails-row-top"><span className="emails-row-from">{e.sender.name}</span><span className="emails-row-time">{shortTime(e.createdAt, now)}</span></span>
@@ -194,8 +245,9 @@ export default function EmailsModal({ emails, onRespond, onRead, onClose, cult =
                       <TodayFooter now={now} />
                     </div>
                     <div className="emails-thread" ref={threadRef}>
-                        {!selected && <div className="emails-empty">Select an email to read it.</div>}
-                        {selected && (
+                        {signing && <SignaturePanel onDone={() => setSigning(false)} />}
+                        {!signing && !selected && <div className="emails-empty">Select an email to read it.</div>}
+                        {!signing && selected && (
                             <>
                                 <div className="emails-subject-row">
                                     <h2 className="emails-subject">{selected.subject}</h2>
@@ -208,7 +260,8 @@ export default function EmailsModal({ emails, onRespond, onRead, onClose, cult =
                                 </Message>
                                 {selected.reply && (
                                     <Message reply avatar={<span className="emails-avatar emails-avatar-me">Me</span>} name="Me" to={senderFirst} date={fullTime(replyAt)}>
-                                        <div className="emails-text"><Typed key={selected.id} text={selected.reply} animate={typingId === selected.id} onDone={() => setTypingId(null)} /></div>
+                                        <div className="emails-text"><Typed key={selected.id} text={selected.reply} animate={typingId === selected.id} onDone={() => setTypingId(null)}
+                                            italicFrom={selected.replyTitle && selected.reply.endsWith(`\n${selected.replyTitle}`) ? selected.reply.length - selected.replyTitle.length : null} /></div>
                                     </Message>
                                 )}
                                 {selected.state === 'agreed' && (

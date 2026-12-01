@@ -549,6 +549,8 @@ export function tallyLoops(purchasedCities, nowMs = Date.now()) {
     const result = { departure: 0, arrival: 0, passengers: 0, miles: 0 }
     let state = {}
     try { state = JSON.parse(localStorage.getItem(COUNTED_KEY) || '{}') || {} } catch { state = {} }
+    // Anything but an object (a number, text, a list) would throw when today's totals are written into it below
+    if (typeof state !== 'object' || Array.isArray(state)) state = {}
     const hasLoops = !!purchasedCities && purchasedCities.length > 1
     const today = dayKey(nowMs)
     const perDay = hasLoops ? purchasedCities.length - 1 : 0

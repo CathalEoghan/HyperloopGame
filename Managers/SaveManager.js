@@ -198,6 +198,15 @@ const SETTINGS_KEYS = [
     'hyperloop_player_name',
     // The title (Mr., Dr., ...) emails put before the player's last name
     'hyperloop_player_title',
+    // How the player's email replies are signed off ("Best regards", or their own words), and the line under their name
+    'hyperloop_email_sign_off',
+    'hyperloop_email_job_title',
+    // The Manager's Hyper-Link account: name, @handle, picture (one of the game's or their own upload) and when they last posted
+    'hyperloop_hl_username',
+    'hyperloop_hl_handle',
+    'hyperloop_hl_pfp',
+    'hyperloop_hl_pfp_upload',
+    'hyperloop_hl_last_post',
 ]
 
 export function clearSettings() {
@@ -220,6 +229,18 @@ const EXPORTED_SETTING_KEYS = [
 const PLAYER_NAME_KEY = 'hyperloop_player_name'
 const PLAYER_TITLE_KEY = 'hyperloop_player_title'
 const PLAYER_TITLES = ['Mr.', 'Mrs.', 'Miss', 'Master', 'Mx.', 'Dr.']
+const SIGN_OFF_KEY = 'hyperloop_email_sign_off'
+// The player's own words that travel with an exported save, each with the tidying the game applies when it is typed in
+const cleanLine = (raw, max) => (typeof raw === 'string' ? raw.replace(/\p{Cc}/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, max).trim() : '')
+const EXPORTED_TEXT_SETTINGS = {
+    hyperloop_email_job_title: (v) => cleanLine(v, 40),
+    hyperloop_hl_username: (v) => cleanLine(v, 24),
+    hyperloop_hl_handle: (v) => (typeof v === 'string' ? v.replace(/^@+/, '').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 20) : ''),
+    hyperloop_hl_pfp: (v) => (typeof v === 'string' && /^[a-z]{2,20}$/.test(v) ? v : ''),
+    // An uploaded picture: only a small image written as data (never an address to fetch from)
+    hyperloop_hl_pfp_upload: (v) => (typeof v === 'string' && v.length <= 120000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v) ? v : ''),
+}
+const cleanSignOff = (raw) => (typeof raw === 'string' ? raw.replace(/\p{Cc}/gu, ' ').replace(/\s+/g, ' ').trim().replace(/[\s,.;:]+$/, '').slice(0, 30).trim() : '')
 
 function bundleSettings() {
     const state = {}
@@ -231,6 +252,12 @@ function bundleSettings() {
     if (name && name.trim()) state[PLAYER_NAME_KEY] = name.trim().slice(0, 32)
     const title = localStorage.getItem(PLAYER_TITLE_KEY)
     if (PLAYER_TITLES.includes(title)) state[PLAYER_TITLE_KEY] = title
+    const signOff = cleanSignOff(localStorage.getItem(SIGN_OFF_KEY))
+    if (signOff) state[SIGN_OFF_KEY] = signOff
+    Object.entries(EXPORTED_TEXT_SETTINGS).forEach(([key, clean]) => {
+        const value = clean(localStorage.getItem(key))
+        if (value) state[key] = value
+    })
     return state
 }
 
@@ -243,6 +270,13 @@ function restoreSettings(state) {
     })
     // The name and title come as a pair: a file with a name sets both (no title in it means none), so the title of
     // whoever played here before isn't left in front of the imported name. A file without a name leaves both alone.
+    // The sign-off travels on its own: a save may have one without a name
+    const signOff = cleanSignOff(state[SIGN_OFF_KEY])
+    try { if (signOff) localStorage.setItem(SIGN_OFF_KEY, signOff); else localStorage.removeItem(SIGN_OFF_KEY) } catch { /* storage full */ }
+    Object.entries(EXPORTED_TEXT_SETTINGS).forEach(([key, clean]) => {
+        const value = clean(state[key])
+        try { if (value) localStorage.setItem(key, value); else localStorage.removeItem(key) } catch { /* storage full */ }
+    })
     const name = typeof state[PLAYER_NAME_KEY] === 'string' ? state[PLAYER_NAME_KEY].trim().replace(/\s+/g, ' ').slice(0, 32) : ''
     if (!name) return
     try {

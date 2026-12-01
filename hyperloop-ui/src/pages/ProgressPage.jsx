@@ -372,7 +372,7 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
     const highestRank = Math.max(economyManager.progressionManager.rankManager?.rank || 1, achievementManager?.counter('highestRank') ?? 0)
 
     const likedCount = (() => {
-        try { return (JSON.parse(localStorage.getItem('hyperloop_hyperlink_liked')) || []).length } catch { return 0 }
+        try { return (JSON.parse(localStorage.getItem('hyperloop_hyperlink_liked')) || []).filter(id => !String(id).startsWith('mgr_')).length } catch { return 0 }
     })()
 
     // The city with the highest count in a claim/skip map ({ cityName: count }) - see recordCityClaim/

@@ -426,3 +426,32 @@
     font-size: 0.85rem;
     color: #888;
 }
+
+/* Settings > Hyper-Link: the Manager's profile picture choices */
+.settings-pfp-picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: flex-end;
+    max-width: 430px;
+}
+.settings-pfp-option {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 2px solid #e8d8c8;
+    background: white;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    cursor: var(--cursor-pointer, pointer);
+    transition: border-color 0.15s, transform 0.12s;
+}
+.settings-pfp-option img { width: 26px; height: 26px; border: none; border-radius: 0; }
+.settings-pfp-option img.settings-pfp-photo { width: 100%; height: 100%; object-fit: cover; }
+.settings-pfp-option:hover { transform: scale(1.06); border-color: var(--ui-accent, #f5a623); }
+.settings-pfp-option-active { border-color: var(--ui-accent, #f5a623); box-shadow: 0 0 0 2px var(--ui-accent, #f5a623); }
+.settings-pfp-upload span { font-family: 'Inter', sans-serif; font-size: 0.62rem; font-weight: 700; color: #555; }
+.settings-handle-at { font-family: 'Inter', sans-serif; font-weight: 700; color: #888; margin-right: -2px; }

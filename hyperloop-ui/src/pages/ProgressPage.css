@@ -467,10 +467,29 @@
     background: rgba(255, 215, 0, 0.2) !important;
     /* The border stays 1px like every other card, so a glowing card is exactly the same size and nothing shifts when it is
        claimed. The second pixel of gold is a ring in the shadow, which takes up no room. */
-    box-shadow: 0 0 0 1px #FFD700, 0 0 10px 3px rgba(255, 215, 0, 0.7) !important;
+    box-shadow: 0 0 0 1px #FFD700, 0 0 8px 2px rgba(255, 215, 0, 0.5) !important;
     border: 1px solid #FFD700 !important;
     cursor: var(--cursor-pointer, pointer) !important;
-    animation: gold-pulse 2s ease-in-out infinite;
+    position: relative;
+}
+
+/* The pulse is a brighter glow on a layer of its own that fades in and out, rather than the card's own shadow changing size:
+   an animated shadow is repainted on every frame, and a long backlog of unclaimed cards (hundreds, late in a run) kept the
+   browser busy redrawing them all the time. Fading a layer costs next to nothing, however many cards are glowing. */
+.progress-card-unclaimed::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    box-shadow: 0 0 16px 6px rgba(255, 215, 0, 0.85);
+    opacity: 0;
+    pointer-events: none;
+    animation: gold-glow 2s ease-in-out infinite;
+}
+
+@keyframes gold-glow {
+    0%, 100% { opacity: 0; }
+    50% { opacity: 1; }
 }
 
 .progress-card-fading {

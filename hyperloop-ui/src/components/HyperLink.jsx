@@ -8,16 +8,20 @@ import batteryIcon from '../assets/misc/battery.png'
 import signalIcon from '../assets/misc/signal.png'
 import bellIcon from '../assets/misc/bell.png'
 import closeIcon from '../assets/misc/close.png'
+import cogIcon from '../assets/misc/cog.png'
 import heartIcon from '../assets/misc/heart.png'
 import commentIcon from '../assets/misc/comment.png'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 import { defaultPfp, MALE_PFPS, FEMALE_PFPS, officialPfp } from '../assets/hyperLinkAssets.js'
 import { useHoverTip } from '../components/useHoverTip.jsx'
+import { getManagerProfile, HL_PROFILE_EVENT, POST_MAX_LENGTH, postCooldownLeft, cleanPostText, PFP_PRESETS, USERNAME_MAX_LENGTH, HANDLE_MAX_LENGTH,
+    HL_USERNAME_KEY, HL_HANDLE_KEY, cleanUsername, cleanHandle, defaultUsername, defaultHandle, setUsername, setHandle, setPfpPreset, uploadPfp } from '../utils/hyperLinkProfile.js'
 export { MALE_PFPS, FEMALE_PFPS, defaultPfp, officialPfp } from '../assets/hyperLinkAssets.js'
 
 // A post stores only its picture's id ("male_12", "official", "default"); the image comes from the
 // bundled pools when it is drawn, so an imported save can never point at an outside address.
-function pfpFor(post) {
+function pfpFor(post, manager) {
+    if (post.isManager) return manager.pfp
     if (post.isOfficial) return officialPfp
     const match = /^(male|female)_(\d+)$/.exec(post.usedPfpId || '')
     if (!match) return null
@@ -55,9 +59,97 @@ function formatPostText(text) {
     )
 }
 
-function HyperLinkModal({ feed, onClose, terminalName, onLikeReward, muted = false, onToggleMute, initialUnread = 0, repPerLike = 0, needsLoop = false }) {
+// The Manager's profile, edited from the cog in the header (the same settings as Settings > Hyper-Link). A picture is
+// used as soon as it is picked; the name and handle are kept when Done is pressed, and the card at the top previews them.
+function ProfilePanel({ manager, terminalName, onDone }) {
+    const stored = (key) => { try { return localStorage.getItem(key) || '' } catch { return '' } }
+    const [nameInput, setNameInput] = useState(() => stored(HL_USERNAME_KEY))
+    const [handleInput, setHandleInput] = useState(() => stored(HL_HANDLE_KEY))
+    const [uploadError, setUploadError] = useState(false)
+    const fileRef = useRef(null)
+    const save = () => { playClickSound2(); setUsername(nameInput); setHandle(handleInput); onDone() }
+    const onFile = async (e) => {
+        const file = e.target.files?.[0]
+        e.target.value = ''
+        if (file) setUploadError(!(await uploadPfp(file)))
+    }
+    const enter = (e) => { if (e.key === 'Enter') save() }
+    return (
+        <div className="hyperlink-compose hyperlink-profile" role="dialog" aria-label="Your profile">
+            <div className="hyperlink-compose-head">
+                <img src={manager.pfp} alt="" className={`hyperlink-pfp hyperlink-pfp-official${manager.pfpId !== 'upload' ? ' hyperlink-pfp-icon' : ''}`} />
+                <div>
+                    <div className="hyperlink-display-name">{cleanUsername(nameInput) || defaultUsername()} <span className="hyperlink-official-badge">OFFICIAL</span></div>
+                    <div className="hyperlink-handle">@{cleanHandle(handleInput) || defaultHandle(terminalName)}</div>
+                </div>
+            </div>
+            <div className="hyperlink-profile-label">Profile picture</div>
+            <div className="hyperlink-profile-pfps">
+                {PFP_PRESETS.map(([id, src]) => (
+                    <button key={id} className={`hyperlink-profile-pfp${manager.pfpId === id ? ' hyperlink-profile-pfp-on' : ''}`} aria-label={`Picture: ${id}`} aria-pressed={manager.pfpId === id}
+                        onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setUploadError(false); setPfpPreset(id) }}>
+                        <img src={src} alt="" draggable={false} />
+                    </button>
+                ))}
+                <button className={`hyperlink-profile-pfp hyperlink-profile-upload${manager.pfpId === 'upload' ? ' hyperlink-profile-pfp-on' : ''}`} aria-label="Upload your own picture"
+                    onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); fileRef.current?.click() }}>
+                    {manager.pfpId === 'upload' ? <img src={manager.pfp} alt="" draggable={false} className="hyperlink-profile-photo" /> : <span>Upload</span>}
+                </button>
+                <input type="file" accept="image/*" ref={fileRef} style={{ display: 'none' }} onChange={onFile} />
+            </div>
+            {uploadError && <div className="hyperlink-compose-wait">That picture couldn't be used. Try a JPG or PNG image.</div>}
+            <label className="hyperlink-profile-label" htmlFor="hl-profile-name">Username</label>
+            <input id="hl-profile-name" className="hyperlink-profile-input" type="text" value={nameInput} maxLength={USERNAME_MAX_LENGTH}
+                placeholder={defaultUsername()} onChange={e => setNameInput(e.target.value)} onKeyDown={enter} />
+            <label className="hyperlink-profile-label" htmlFor="hl-profile-handle">User handle</label>
+            <div className="hyperlink-profile-handle">
+                <span>@</span>
+                <input id="hl-profile-handle" className="hyperlink-profile-input" type="text" value={handleInput} maxLength={HANDLE_MAX_LENGTH}
+                    placeholder={defaultHandle(terminalName)} onChange={e => setHandleInput(cleanHandle(e.target.value))} onKeyDown={enter} />
+            </div>
+            <div className="hyperlink-compose-foot">
+                <span>Leave a box empty to use the default. Also in Settings.</span>
+                <div className="hyperlink-compose-actions">
+                    <button className="hyperlink-compose-post" onMouseEnter={() => playHoverSound()} onClick={save}>Done</button>
+                </div>
+            </div>
+        </div>
+    )
+}
+
+// "4m 12s" until the Manager can post again
+const formatWait = (ms) => { const s = Math.ceil(ms / 1000); return s >= 60 ? `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s` : `${s}s` }
+
+function HyperLinkModal({ feed, onClose, terminalName, onLikeReward, muted = false, onToggleMute, initialUnread = 0, repPerLike = 0, needsLoop = false, onPost }) {
     const tip = useHoverTip()   // the game's own tooltips, in place of the browser's plain ones
-    useEscapeToClose(() => { playClickSound2(); onClose() })
+    // The player's own account (Settings > Hyper-Link), read live so a change there shows on every one of its posts
+    const [manager, setManager] = useState(() => getManagerProfile(terminalName))
+    useEffect(() => {
+        const update = () => setManager(getManagerProfile(terminalName))
+        window.addEventListener(HL_PROFILE_EVENT, update)
+        return () => window.removeEventListener(HL_PROFILE_EVENT, update)
+    }, [terminalName])
+    // Writing a post: the box is open, what's typed, and how long until another post is allowed (ticks while open)
+    const [composing, setComposing] = useState(false)
+    const [editingProfile, setEditingProfile] = useState(false)
+    const [draft, setDraft] = useState('')
+    const [waitMs, setWaitMs] = useState(() => postCooldownLeft())
+    useEffect(() => {
+        if (!composing) return
+        const id = setInterval(() => setWaitMs(postCooldownLeft()), 1000)
+        return () => clearInterval(id)
+    }, [composing])
+    const cleanDraft = cleanPostText(draft)
+    const canPost = !!onPost && cleanDraft.length > 0 && waitMs === 0
+    const submitPost = () => {
+        if (!canPost) return
+        playClickSound2()
+        onPost(cleanDraft)
+        setDraft('')
+        setComposing(false)
+        feedRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+    useEscapeToClose(() => { playClickSound2(); if (composing) setComposing(false); else if (editingProfile) setEditingProfile(false); else onClose() })
     const now = new Date()
     const timeStr = formatClock(now)
     const [likedPosts, setLikedPosts] = useState(() => {
@@ -145,6 +237,25 @@ function HyperLinkModal({ feed, onClose, terminalName, onLikeReward, muted = fal
                             </div>
                         </div>
                         <div className="hyperlink-header-actions">
+                            {onPost && (
+                                <button
+                                    className="hyperlink-close hyperlink-profile-btn"
+                                    onMouseEnter={e => { playHoverSound(); tip.enter(e, 'profile') }}
+                                    onMouseLeave={tip.leave}
+                                    onClick={() => { playClickSound2(); setComposing(false); setEditingProfile(v => !v) }}
+                                    aria-label="Your profile"
+                                    aria-pressed={editingProfile}
+                                ><img src={cogIcon} alt="" draggable={false} />{tip.show('profile', 'Your profile')}</button>
+                            )}
+                            {onPost && (
+                                <button
+                                    className="hyperlink-close hyperlink-compose-btn"
+                                    onMouseEnter={e => { playHoverSound(); tip.enter(e, 'compose') }}
+                                    onMouseLeave={tip.leave}
+                                    onClick={() => { playClickSound2(); setWaitMs(postCooldownLeft()); setEditingProfile(false); setComposing(true) }}
+                                    aria-label="New post"
+                                ><span aria-hidden="true">+</span>{tip.show('compose', 'New post')}</button>
+                            )}
                             {onToggleMute && (
                                 <button
                                     className={`hyperlink-close hyperlink-mute${muted ? ' hyperlink-mute-off' : ' hyperlink-mute-on'}`}
@@ -159,6 +270,35 @@ function HyperLinkModal({ feed, onClose, terminalName, onLikeReward, muted = fal
                         </div>
                     </div>
                     <div className="hyperlink-disclaimer">All scenarios and characters are completely fictional</div>
+                    {editingProfile && <ProfilePanel manager={manager} terminalName={terminalName} onDone={() => setEditingProfile(false)} />}
+                    {composing && (
+                        <div className="hyperlink-compose" role="dialog" aria-label="New post">
+                            <div className="hyperlink-compose-head">
+                                <img src={manager.pfp} alt="" className={`hyperlink-pfp hyperlink-pfp-official${manager.pfpId !== 'upload' ? ' hyperlink-pfp-icon' : ''}`} />
+                                <div>
+                                    <div className="hyperlink-display-name">{manager.username} <span className="hyperlink-official-badge">OFFICIAL</span></div>
+                                    <div className="hyperlink-handle">@{manager.handle}</div>
+                                </div>
+                            </div>
+                            <textarea
+                                className="hyperlink-compose-text"
+                                value={draft}
+                                maxLength={POST_MAX_LENGTH}
+                                placeholder="What's happening at the terminal?"
+                                autoFocus
+                                onChange={e => setDraft(e.target.value)}
+                                onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) submitPost() }}
+                            />
+                            <div className="hyperlink-compose-foot">
+                                <span className={`hyperlink-compose-count${draft.length >= POST_MAX_LENGTH ? ' hyperlink-compose-count-full' : ''}`}>{draft.length}/{POST_MAX_LENGTH}</span>
+                                {waitMs > 0 && <span className="hyperlink-compose-wait">You can post again in {formatWait(waitMs)}</span>}
+                                <div className="hyperlink-compose-actions">
+                                    <button className="hyperlink-compose-cancel" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setComposing(false) }}>Cancel</button>
+                                    <button className="hyperlink-compose-post" disabled={!canPost} aria-disabled={!canPost} onMouseEnter={() => { if (canPost) playHoverSound() }} onClick={submitPost}>Post</button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
                     <div className="hyperlink-feed-wrap">
                     {!atTop && newCount > 0 && (
                         <button className="hyperlink-new-pill" onClick={showNewPosts} onMouseEnter={() => playHoverSound()}>
@@ -175,16 +315,17 @@ function HyperLinkModal({ feed, onClose, terminalName, onLikeReward, muted = fal
                             [...feed].reverse().map(post => {
                                 const ageMs = Date.now() - post.timestamp
                                 const growth = getGrowthFactor(ageMs)
-                                const maxLikes = hashNum(post.id, 847, 3)
-                                const maxReplies = hashNum(post.id + 'r', 47)
+                                // The Manager's own posts end up with the likes their outcome gave them (see makeManagerPost)
+                                const maxLikes = post.isManager && Number.isFinite(post.targetLikes) ? post.targetLikes : hashNum(post.id, 847, 3)
+                                const maxReplies = post.isManager && Number.isFinite(post.targetReplies) ? post.targetReplies : hashNum(post.id + 'r', 47)
                                 const isLiked = likedPosts.has(post.id)
-                                const pfp = pfpFor(post)
+                                const pfp = pfpFor(post, manager)
                                 const displayLikes = Math.floor(maxLikes * growth) + (isLiked ? 1 : 0)
                                 const displayReplies = Math.floor(maxReplies * growth)
                                 return (
                                     <div
                                         key={post.id}
-                                        className={`hyperlink-post${post.isOfficial ? ' hyperlink-post-official' : ''}${seenIds.has(post.id) ? '' : ' hyperlink-post-new'}`}
+                                        className={`hyperlink-post${post.isOfficial || post.isManager ? ' hyperlink-post-official' : ''}${seenIds.has(post.id) ? '' : ' hyperlink-post-new'}`}
                                         onClick={() => handlePostTap(post.id)}
                                         style={{ position: 'relative', cursor: 'var(--cursor-pointer, pointer)' }}
                                     >
@@ -199,20 +340,22 @@ function HyperLinkModal({ feed, onClose, terminalName, onLikeReward, muted = fal
                                         <img
                                             src={pfp || defaultPfp}
                                             alt="pfp"
-                                            className={`${pfp ? 'hyperlink-pfp' : 'hyperlink-pfp-default'}${post.isOfficial ? ' hyperlink-pfp-official' : ''}`}
+                                            className={`${pfp ? 'hyperlink-pfp' : 'hyperlink-pfp-default'}${post.isOfficial || post.isManager ? ' hyperlink-pfp-official' : ''}${post.isManager && manager.pfpId !== 'upload' ? ' hyperlink-pfp-icon' : ''}`}
                                             onError={e => { e.target.src = defaultPfp }}
                                         />
                                         <div className="hyperlink-post-body">
                                             <div className="hyperlink-post-header">
                                                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                                                     <span className="hyperlink-display-name">
-                                                        {post.isOfficial && terminalName ? terminalName : post.displayName}
+                                                        {post.isManager ? manager.username : post.isOfficial && terminalName ? terminalName : post.displayName}
                                                     </span>
-                                                    {post.isOfficial && <span className="hyperlink-official-badge">OFFICIAL</span>}
+                                                    {(post.isOfficial || post.isManager) && <span className="hyperlink-official-badge">OFFICIAL</span>}
                                                 </div>
                                                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                                                     <span className="hyperlink-handle">
-                                                        {post.isOfficial && terminalName
+                                                        {post.isManager
+                                                            ? `@${manager.handle}`
+                                                            : post.isOfficial && terminalName
                                                             ? `@${terminalName.toLowerCase().replace(/[^a-z0-9]/g, '')}official`
                                                             : post.handle}
                                                     </span>

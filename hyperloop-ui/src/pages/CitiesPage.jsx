@@ -318,7 +318,7 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                     {showFlag && tip.show(`flag-${city.name}`, city.country)}
                     {city.name}
                 </div>
-                <div className="tierAndPopulation">Tier {city.tier} | {city.population.toLocaleString('en-GB', { maximumFractionDigits: 0 })}</div>
+                <div className="tierAndPopulation">{city.tier === 0 ? 'Secret city' : `Tier ${city.tier} | ${city.population.toLocaleString('en-GB', { maximumFractionDigits: 0 })}`}</div>
             </button>
         )
     }
@@ -469,7 +469,8 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                                     <h3>{selectedCity.name}</h3>
                                     <hr />
                                     <p><strong>Country</strong>: {selectedCity.country}</p>
-                                    <p><strong>Population</strong>: {selectedCity.population.toLocaleString('en-GB', { maximumFractionDigits: 0 })}</p>
+                                    {/* The secret Antarctic city has no permanent population, so there's no figure to show */}
+                                    {selectedCity.population > 0 && <p><strong>Population</strong>: {selectedCity.population.toLocaleString('en-GB', { maximumFractionDigits: 0 })}</p>}
                                     {(() => {
                                         const date = formatDate(constructionManager.progressionManager.cityConnectedDates[selectedCity.name])
                                         return date ? <p><strong>Connected</strong>: {date}</p> : null

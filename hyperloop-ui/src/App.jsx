@@ -47,6 +47,8 @@ import { pickDelayReason } from "./data/delayReasons.js"
 import { generateHyperLinkPost, generateOfficialEventPost, UPGRADE_KEY_MAP } from "./utils/hyperLinkEngine.js"
 import { CAMEO_PFP_ID } from "./assets/hyperLinkAssets.js"
 import { POSTS } from "./data/hyperLinkData.js"
+import phoneIcon from "./assets/misc/phone.png"
+import { makeManagerPost, isManagerPostId, outcomeOf } from "./utils/hyperLinkProfile.js"
 import { playPhoneNotificationSound, playNewEmailSound, playNotEnoughFundsSound, playRequestDoneSound, playRequestFailedSound } from "./utils/sound.js"
 import requestFailedIcon from './assets/misc/requestFailed.png'
 import { useAttentionAlerts } from "./utils/attentionAlerts.js"
@@ -845,7 +847,7 @@ function App() {
       devLevels: devLevelsByCategory(pm),
       rank: rankManager.rank, devUpgrades: sum(pm.developmentUpgradeLevels), cityUpgrades: sum(pm.cityLineLevels),
       shopOwned: readCosmetics().owned.length, work: achievements.counter('work'),
-      likes: readStoredList('hyperloop_hyperlink_liked').length, renames: Object.keys(pm.developmentNames || {}).length, renamesDone: achievements.counter('devRenames'),
+      likes: readStoredList('hyperloop_hyperlink_liked').filter(id => !isManagerPostId(id)).length, renames: Object.keys(pm.developmentNames || {}).length, renamesDone: achievements.counter('devRenames'),
       // The level a new development or city line opens at (Colour Theory hands over Level 1 for free), so building or
       // connecting something new isn't counted as upgrading it
       devStartLevel: PrestigeManager.owns('colourTheory') ? 1 : 0, cityStartLevel: PrestigeManager.owns('colourTheory') ? 1 : 0,
@@ -895,7 +897,7 @@ function App() {
       available: { categories: [...cats], continents, citiesTotal: pm.unlockedCities.length, countries: pm.unlockedCities.reduce((o, c) => (c.country ? { ...o, [c.country]: (o[c.country] || 0) + 1 } : o), {}) },
       // Hyper-Link only posts while a loop is scheduled; without one, the unliked posts already in the feed are all there is to like
       postsComing: hasScheduledLoop(),
-      unlikedPosts: (() => { const liked = new Set(readStoredList('hyperloop_hyperlink_liked')); return readStoredList('hyperloop_hyperlink_feed').filter(p => p && !liked.has(p.id)).length })(),
+      unlikedPosts: (() => { const liked = new Set(readStoredList('hyperloop_hyperlink_liked')); return readStoredList('hyperloop_hyperlink_feed').filter(p => p && !p.isManager && !liked.has(p.id)).length })(),
       // A development or city milestone is within reach, and how many Progress rewards are waiting to be claimed
       milestoneNear: milestoneState(pm).near,
       rewardsWaiting: (() => {
@@ -1190,7 +1192,7 @@ function App() {
     queuedRevealNames.current = new Set(devRevealQueue.map(d => d.name));
   }
   const triggeredDepartures = useRef(new Set(
-    readStoredList('hyperloop_triggered_departures')
+    readStoredList('hyperloop_triggered_departures').filter(key => typeof key === 'string')
   ));
   const triggeredDelays = useRef(new Set());
   const tickCount = useRef(0);
@@ -3413,7 +3415,35 @@ function App() {
           // with the gain landing silently (see onLikeReward below).
           repPerLike={PrestigeManager.owns('cultOfCelebrity') ? 1 : 0}
           // Cult of Celebrity: liking a post gives 1 Reputation (likes are permanent, so it can't be farmed)
+          // The Manager's own post (Settings > Hyper-Link): it goes straight into the feed, with no notification, since the
+          // player has the phone open and just wrote it
+          onPost={(text) => {
+            const post = makeManagerPost(text);
+            if (!post.text) return;
+            const newFeed = [...readStoredList('hyperloop_hyperlink_feed'), post];
+            try { localStorage.setItem('hyperloop_hyperlink_feed', JSON.stringify(newFeed)); } catch { /* storage full: it still shows */ }
+            setHyperLinkFeed(newFeed);
+            // How it landed: its Reputation, and the announcement at the top of the screen a moment later (after the post
+            // has had a little time "out there")
+            const outcome = outcomeOf(post.outcome);
+            if (!outcome) return;
+            // Cult of Celebrity doubles what a post that lands well wins; a flop still costs the same
+            const cult = post.repChange > 0 && PrestigeManager.owns('cultOfCelebrity');
+            if (cult) post.repChange *= PRESTIGE_VALUES.cultPostFactor;
+            setTimeout(() => {
+              // The announcement brings the sound, so the Reputation goes in quietly
+              if (post.repChange) { progressionManager.addReputation(post.repChange); setReputation(shownReputation()); triggerSave(); }
+              const rep = post.repChange > 0 ? `+${post.repChange} Reputation${cult ? ' (Cult of Celebrity)' : ''}` : post.repChange < 0 ? `${post.repChange} Reputation` : 'No Reputation';
+              setAchievementQueue(prev => [...prev, {
+                key: `post-${post.id}`, label: 'Hyper-Link', icon: phoneIcon,
+                sound: post.repChange < 0 ? playRequestFailedSound : post.repChange > 0 ? playReputationWorkBonusSound : () => {},
+                title: outcome.title, subtitle: [outcome.subtitle, rep].filter(Boolean).join(' '),
+              }]);
+            }, 2500);
+          }}
           onLikeReward={(postId) => {
+            // Liking your own post is allowed, but pays nothing and counts for nothing (it would be free Reputation)
+            if (isManagerPostId(postId)) return;
             // A post from the account with the developer's photo: liking it is the Cameo achievement.
             // Orange is the New Jack: the poster's displayName is a random "<first name> <surname>" (see
             // hyperLinkEngine.js) - only the first name counts, so "Jackson"/"Jackie" don't also qualify.

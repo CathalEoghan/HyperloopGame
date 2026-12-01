@@ -22,3 +22,35 @@ try {
         }
     }
 } catch { /* no Storage at all: nothing to guard */ }
+
+// With site data blocked altogether (cookies and site data switched off for the site), just reading window.localStorage
+// throws, so the game crashed to its error screen before the terminal even opened. It runs from memory instead: nothing
+// survives a reload, and the save itself still refuses (as above), so the game says its progress isn't being saved.
+function memoryStorage() {
+    const data = new Map()
+    const api = {
+        get length() { return data.size },
+        key: (i) => [...data.keys()][i] ?? null,
+        getItem: (key) => (data.has(String(key)) ? data.get(String(key)) : null),
+        setItem(key, value) {
+            if (String(key) === SAVE_KEY) throw new DOMException('Site data is blocked', 'SecurityError')
+            data.set(String(key), String(value))
+        },
+        removeItem: (key) => { data.delete(String(key)) },
+        clear: () => data.clear(),
+    }
+    // Like the real thing, the stored keys are its own properties, so Object.keys(localStorage) lists them
+    return new Proxy(api, {
+        get: (target, prop) => (prop in target ? target[prop] : data.get(prop)),
+        ownKeys: () => [...data.keys()],
+        getOwnPropertyDescriptor: (target, prop) => (data.has(prop) ? { value: data.get(prop), enumerable: true, configurable: true } : undefined),
+        has: (target, prop) => prop in target || data.has(prop),
+    })
+}
+for (const name of ['localStorage', 'sessionStorage']) {
+    try {
+        void window[name]
+    } catch {
+        try { Object.defineProperty(window, name, { configurable: true, enumerable: true, value: memoryStorage() }) } catch { /* can't be replaced */ }
+    }
+}

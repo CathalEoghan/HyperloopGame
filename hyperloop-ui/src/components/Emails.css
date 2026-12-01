@@ -121,3 +121,17 @@
 .emails-close.emails-mute { transition: background 0.12s ease, box-shadow 0.12s ease; }
 .emails-close.emails-mute:hover, .emails-close.emails-mute:focus-visible { background: var(--ui-accent, #f5a623); box-shadow: 0 0 0 2px #fff; outline: none; }
 .emails-close.emails-mute-off:hover img, .emails-close.emails-mute-off:focus-visible img { opacity: 1; }
+
+/* The cog: your signature, edited in the reading pane */
+.emails-cog-open { background: var(--ui-accent, #f5a623); }
+.emails-signature { display: flex; flex-direction: column; gap: 6px; max-width: 460px; }
+.emails-signature-desc { margin: 0 0 8px; font-size: 0.85rem; color: #5f6368; }
+.emails-signature-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #5f6368; margin-top: 8px; }
+.emails-signature-input { font: inherit; font-size: 0.95rem; padding: 9px 12px; border: 1px solid #dadce0; border-radius: 8px; outline: none; color: #202124; }
+.emails-signature-input:focus { border-color: var(--ui-accent, #f5a623); box-shadow: 0 0 0 2px rgba(245, 166, 35, 0.25); }
+.emails-signature-hint { font-size: 0.76rem; color: #80868b; }
+.emails-signature-preview { margin: 10px 0 4px; padding: 10px 14px 12px; border: 1px solid #e8eaed; border-radius: 10px; background: #f8f9fa; display: flex; flex-direction: column; gap: 6px; }
+.emails-signature-preview .emails-signature-label { margin-top: 0; }
+.emails-signature .emails-actions { margin-top: 12px; }
+.emails-btn-cancel { background: #fff; border-color: #dadce0; color: #3c4043; }
+.emails-btn-cancel:hover { background: #f1f3f4; }

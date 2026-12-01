@@ -14,6 +14,50 @@ export const EMAIL_META_KEY = 'hyperloop_email_meta'
 export const PLAYER_NAME_KEY = 'hyperloop_player_name'
 export const PLAYER_TITLE_KEY = 'hyperloop_player_title'
 export const PLAYER_TITLES = ['Mr.', 'Mrs.', 'Miss', 'Master', 'Mx.', 'Dr.']
+// How the player signs off their replies ("Best regards," above their name), set in Settings > Emails. The comma is added here,
+// so what's stored is just the words.
+export const SIGN_OFF_KEY = 'hyperloop_email_sign_off'
+export const DEFAULT_SIGN_OFF = 'Best regards'
+export const SIGN_OFF_MAX_LENGTH = 30
+// Spaces tidied, any comma or full stop typed at the end dropped (one is added), cut to the limit; '' if nothing is left
+export function cleanSignOff(raw) {
+    return String(raw ?? '').replace(/\p{Cc}/gu, ' ').replace(/\s+/g, ' ').trim().replace(/[\s,.;:]+$/, '').slice(0, SIGN_OFF_MAX_LENGTH).trim()
+}
+export function getSignOff() {
+    try { return cleanSignOff(localStorage.getItem(SIGN_OFF_KEY)) || DEFAULT_SIGN_OFF } catch { return DEFAULT_SIGN_OFF }
+}
+// An optional line under the player's name in their replies ("Terminal Manager, Grand Central"), set in Settings > Emails
+export const JOB_TITLE_KEY = 'hyperloop_email_job_title'
+export const JOB_TITLE_MAX_LENGTH = 40
+export const cleanJobTitle = (raw) => String(raw ?? '').replace(/\p{Cc}/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, JOB_TITLE_MAX_LENGTH).trim()
+export function getJobTitle() {
+    try { return cleanJobTitle(localStorage.getItem(JOB_TITLE_KEY)) } catch { return '' }
+}
+// Saving them, from Settings > Emails or the cog in Mail: each returns what was kept, and tells the other one to catch up
+export const EMAIL_SETTINGS_EVENT = 'hyperloop-email-settings-changed'
+const announce = () => { try { window.dispatchEvent(new Event(EMAIL_SETTINGS_EVENT)) } catch { /* no window */ } }
+export function saveSignOff(raw) {
+    const clean = cleanSignOff(raw)
+    try { if (clean && clean !== DEFAULT_SIGN_OFF) localStorage.setItem(SIGN_OFF_KEY, clean); else localStorage.removeItem(SIGN_OFF_KEY) } catch { /* storage full */ }
+    announce()
+    return clean || DEFAULT_SIGN_OFF
+}
+export function saveJobTitle(raw) {
+    const clean = cleanJobTitle(raw)
+    try { if (clean) localStorage.setItem(JOB_TITLE_KEY, clean); else localStorage.removeItem(JOB_TITLE_KEY) } catch { /* storage full */ }
+    announce()
+    return clean
+}
+export function getPlayerName() {
+    try { return String(localStorage.getItem(PLAYER_NAME_KEY) || '').trim() } catch { return '' }
+}
+// A reply ends "<sign-off>,\n<name>": the player's own sign-off goes in its place, and their job title (if any) under the
+// name. A few written replies end with just the name, and get the sign-off put above it.
+export function withSignOff(reply, signOff = getSignOff(), jobTitle = getJobTitle()) {
+    const close = (name) => `\n\n${signOff},\n${name}${jobTitle ? `\n${jobTitle}` : ''}`
+    if (/\n\n[^\n]*,\n[^\n]*$/.test(reply)) return reply.replace(/\n\n[^\n]*,\n([^\n]*)$/, (_, name) => close(name))
+    return reply.replace(/\n\n([^\n]{1,40})$/, (_, name) => close(name))
+}
 // The recurring senders: their names (chosen once, kept for good) and how the player last answered each
 export const CAST_KEY = 'hyperloop_email_cast'
 
@@ -862,9 +906,9 @@ const REFUSE_REPLIES = [
 
 export function replyFor(email, agree, playerName, rnd = Math.random) {
     const written = email.texts?.[agree ? 'agree' : 'refuse']
-    if (written) return written
+    if (written) return withSignOff(written)
     const n = addressee(playerName)
-    return pick(agree ? AGREE_REPLIES : REFUSE_REPLIES, rnd)(n, email.sender)
+    return withSignOff(pick(agree ? AGREE_REPLIES : REFUSE_REPLIES, rnd)(n, email.sender))
 }
 
 // What the sender writes back when the deadline is met or missed (shown under the thread)
@@ -926,7 +970,7 @@ export function agree(email, snap, playerName, now = Date.now()) {
     return {
         ...started, state: 'agreed', agreedAt: now, deadline: now + email.hours * HOUR,
         // (the Reputation for agreeing is paid just after this, and isn't part of an "earn N Reputation" request)
-        baseline: email.type === 'clearInbox' && !email.extra?.countsAnswers && Array.isArray(email.extra?.waitingIds) ? 0 : metricOf(started, snap) + (email.type === 'rep' ? (Number(email.agreeBonus) || 0) : 0), progress: (inbox && waiting === 0) || email.type === 'payUpfront' ? started.target : 0, reply: replyFor(email, true, playerName), read: true,
+        baseline: email.type === 'clearInbox' && !email.extra?.countsAnswers && Array.isArray(email.extra?.waitingIds) ? 0 : metricOf(started, snap) + (email.type === 'rep' ? (Number(email.agreeBonus) || 0) : 0), progress: (inbox && waiting === 0) || email.type === 'payUpfront' ? started.target : 0, reply: replyFor(email, true, playerName), replyTitle: getJobTitle() || null, read: true,
         repChange: email.agreeBonus,
     }
 }
@@ -935,7 +979,7 @@ export function refuse(email, playerName, cult, now = Date.now(), ignored = fals
     const change = cult ? 0 : -email.refusePenalty
     return {
         ...email, state: ignored ? 'ignored' : 'refused', resolvedAt: now,
-        reply: ignored ? null : replyFor(email, false, playerName), read: true, ...replyDelay(now), repPending: change !== 0,
+        reply: ignored ? null : replyFor(email, false, playerName), replyTitle: ignored ? null : (getJobTitle() || null), read: true, ...replyDelay(now), repPending: change !== 0,
         outcome: OUTCOME_TEXT[ignored ? 'ignored' : 'refused'](email), repChange: change,
     }
 }

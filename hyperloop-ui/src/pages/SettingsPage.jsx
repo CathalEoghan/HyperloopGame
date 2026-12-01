@@ -23,7 +23,10 @@ import { AUTO_WORK_SETTING_KEY, autoWorkEnabled } from 'Managers/PrestigeManager
 import { PERK_TOGGLE_KEYS, perkSwitchedOn } from 'Managers/PrestigeManager/perkToggles.js'
 import { AUTO_CLAIM_RANKUPS_KEY, autoClaimRankUpsEnabled } from '../utils/autoClaimRankUps.js'
 import { VIDEO_MESSAGE_POPUPS_KEY, videoMessagePopupsEnabled } from '../utils/videoMessagePopups.js'
-import { PLAYER_TITLE_KEY, PLAYER_TITLES } from '../utils/emailEngine.js'
+import { PLAYER_TITLE_KEY, PLAYER_TITLES, DEFAULT_SIGN_OFF, SIGN_OFF_MAX_LENGTH, getSignOff, JOB_TITLE_MAX_LENGTH, getJobTitle, saveSignOff, saveJobTitle, EMAIL_SETTINGS_EVENT } from '../utils/emailEngine.js'
+import { getManagerProfile, defaultUsername, defaultHandle, setUsername, setHandle, setPfpPreset, uploadPfp, cleanHandle, PFP_PRESETS, USERNAME_MAX_LENGTH, HANDLE_MAX_LENGTH, HL_USERNAME_KEY, HL_HANDLE_KEY, HL_PROFILE_EVENT } from '../utils/hyperLinkProfile.js'
+import phoneIcon from '../assets/misc/phone.png'
+import emailIcon from '../assets/misc/email.png'
 import './SettingsPage.css'
 
 // Shown next to "Saved" wherever a Settings save button flips to its confirmed state, in place of a plain tick
@@ -124,6 +127,54 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
     const handlePlayerTitle = (title) => {
         setPlayerTitle(title)
         try { if (title) localStorage.setItem(PLAYER_TITLE_KEY, title); else localStorage.removeItem(PLAYER_TITLE_KEY) } catch { /* storage full */ }
+    }
+    // How the player's replies are signed off. The box shows the words only: the comma after them is added for you.
+    const [signOffInput, setSignOffInput] = useState(() => getSignOff())
+    const [signOffSaved, setSignOffSaved] = useState(false)
+    const handleSignOffSave = () => {
+        setSignOffInput(saveSignOff(signOffInput))
+        setSignOffSaved(true)
+        setTimeout(() => setSignOffSaved(false), 2000)
+    }
+    // A line under the player's name in their replies (empty: none)
+    const [jobTitleInput, setJobTitleInput] = useState(() => getJobTitle())
+    const [jobTitleSaved, setJobTitleSaved] = useState(false)
+    const handleJobTitleSave = () => {
+        setJobTitleInput(saveJobTitle(jobTitleInput))
+        setJobTitleSaved(true)
+        setTimeout(() => setJobTitleSaved(false), 2000)
+    }
+    // The Manager's Hyper-Link account. The boxes show only what the player typed; empty means the default (shown as the
+    // placeholder), so it keeps following the Manager Name until they choose their own.
+    const [hlProfile, setHlProfile] = useState(() => getManagerProfile(terminalName))
+    const [hlUsernameInput, setHlUsernameInput] = useState(() => { try { return localStorage.getItem(HL_USERNAME_KEY) || '' } catch { return '' } })
+    const [hlHandleInput, setHlHandleInput] = useState(() => { try { return localStorage.getItem(HL_HANDLE_KEY) || '' } catch { return '' } })
+    const [hlSaved, setHlSaved] = useState('')
+    const [hlUploadError, setHlUploadError] = useState(false)
+    const hlFileRef = useRef(null)
+    const refreshHl = () => setHlProfile(getManagerProfile(terminalName))
+    const flashHlSaved = (which) => { setHlSaved(which); setTimeout(() => setHlSaved(s => (s === which ? '' : s)), 2000) }
+    const handleHlUsernameSave = () => { setUsername(hlUsernameInput); setHlUsernameInput(localStorage.getItem(HL_USERNAME_KEY) || ''); refreshHl(); flashHlSaved('username') }
+    const handleHlHandleSave = () => { setHandle(hlHandleInput); setHlHandleInput(localStorage.getItem(HL_HANDLE_KEY) || ''); refreshHl(); flashHlSaved('handle') }
+    // The same settings can be changed from the cogs in Mail and Hyper-Link, which can be opened over this page: follow them
+    useEffect(() => {
+        const onEmail = () => { setSignOffInput(getSignOff()); setJobTitleInput(getJobTitle()) }
+        const onHl = () => {
+            setHlProfile(getManagerProfile(terminalName))
+            try { setHlUsernameInput(localStorage.getItem(HL_USERNAME_KEY) || ''); setHlHandleInput(localStorage.getItem(HL_HANDLE_KEY) || '') } catch { /* blocked */ }
+        }
+        window.addEventListener(EMAIL_SETTINGS_EVENT, onEmail)
+        window.addEventListener(HL_PROFILE_EVENT, onHl)
+        return () => { window.removeEventListener(EMAIL_SETTINGS_EVENT, onEmail); window.removeEventListener(HL_PROFILE_EVENT, onHl) }
+    }, [terminalName])
+    const handleHlPreset = (id) => { setPfpPreset(id); setHlUploadError(false); refreshHl() }
+    const handleHlUpload = async (e) => {
+        const file = e.target.files?.[0]
+        e.target.value = ''
+        if (!file) return
+        const ok = await uploadPfp(file)
+        setHlUploadError(!ok)
+        refreshHl()
     }
     const [confirmDelete, setConfirmDelete] = useState(false)
     const [importError, setImportError] = useState(null)
@@ -439,6 +490,82 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
             )}
 
             <div className="settings-section">
+                <h2 className="settings-section-title"><SectionIcon src={emailIcon} />Emails</h2>
+                <div className="settings-row">
+                    <div className="settings-label">
+                        <span className="settings-label-title">Job Title</span>
+                        <span className="settings-label-desc">An optional line under your name when you sign a reply, such as "Terminal Manager" or "Head of Vibes". Leave empty for none. It applies to replies you send from now on. You can also change it from the cog in Mail.</span>
+                    </div>
+                    <div className="settings-name-input-row">
+                        <input
+                            className="settings-name-input"
+                            type="text"
+                            value={jobTitleInput}
+                            maxLength={JOB_TITLE_MAX_LENGTH}
+                            placeholder="None"
+                            aria-label="Job title"
+                            onChange={e => { setJobTitleInput(e.target.value); setJobTitleSaved(false) }}
+                            onKeyDown={e => e.key === 'Enter' && handleJobTitleSave()}
+                        />
+                        <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); handleJobTitleSave(); }}>
+                            {jobTitleSaved ? <>{savedCheckEl}Saved</> : 'Save'}
+                        </button>
+                    </div>
+                </div>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
+                        <span className="settings-label-title">Manager Name</span>
+                        <span className="settings-label-desc">What emails call you, and how your replies are signed. Leave empty to be addressed as Manager.</span>
+                    </div>
+                    <div className="settings-name-input-row">
+                        <input
+                            className="settings-name-input"
+                            type="text"
+                            value={playerNameInput}
+                            maxLength={32}
+                            placeholder="Manager"
+                            onChange={e => { setPlayerNameInput(e.target.value); setPlayerNameSaved(false) }}
+                            onKeyDown={e => e.key === 'Enter' && handlePlayerNameSave()}
+                        />
+                        <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); handlePlayerNameSave(); }}>
+                            {playerNameSaved ? <>{savedCheckEl}Saved</> : 'Save'}
+                        </button>
+                    </div>
+                </div>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
+                        <span className="settings-label-title">Manager Title</span>
+                        <span className="settings-label-desc">How emails address you: with a title they write "Dear Dr. Smith", using the last word of your name (a one-word name is used on its own). With none they use your first name. It applies to emails that arrive from now on.</span>
+                    </div>
+                    <div className="settings-options">
+                        <OptionBtn active={playerTitle === ''} onClick={() => handlePlayerTitle('')}>None</OptionBtn>
+                        {PLAYER_TITLES.map(t => <OptionBtn key={t} active={playerTitle === t} onClick={() => handlePlayerTitle(t)}>{t}</OptionBtn>)}
+                    </div>
+                </div>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
+                        <span className="settings-label-title">Sign-Off</span>
+                        <span className="settings-label-desc">How your replies end, above your name: "Best regards", "Best wishes", "Thanks" or anything you like. The comma after it is added for you. It applies to replies you send from now on. You can also change it from the cog in Mail.</span>
+                    </div>
+                    <div className="settings-name-input-row">
+                        <input
+                            className="settings-name-input"
+                            type="text"
+                            value={signOffInput}
+                            maxLength={SIGN_OFF_MAX_LENGTH}
+                            placeholder={DEFAULT_SIGN_OFF}
+                            aria-label="Sign-off"
+                            onChange={e => { setSignOffInput(e.target.value); setSignOffSaved(false) }}
+                            onKeyDown={e => e.key === 'Enter' && handleSignOffSave()}
+                        />
+                        <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); handleSignOffSave(); }}>
+                            {signOffSaved ? <>{savedCheckEl}Saved</> : 'Save'}
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div className="settings-section">
                 <h2 className="settings-section-title"><SectionIcon src={imageIcon} />Graphics</h2>
                 <div className="settings-row">
                     <div className="settings-label">
@@ -500,6 +627,73 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                     <div className="settings-options">
                         <OptionBtn active={splitFlap} onClick={() => handleSplitFlapToggle(true)}>On</OptionBtn>
                         <OptionBtn active={!splitFlap} onClick={() => handleSplitFlapToggle(false)}>Off</OptionBtn>
+                    </div>
+                </div>
+            </div>
+
+            <div className="settings-section">
+                <h2 className="settings-section-title"><SectionIcon src={phoneIcon} />Hyper-Link</h2>
+                <div className="settings-row">
+                    <div className="settings-label">
+                        <span className="settings-label-title">Profile Picture</span>
+                        <span className="settings-label-desc">The picture on your Manager account's posts. Pick one, or upload your own: it is shrunk to a small square and kept on this device only.</span>
+                        {hlUploadError && <span className="settings-label-desc" style={{ color: '#c0392b' }}>That picture couldn't be used. Try a JPG or PNG image.</span>}
+                    </div>
+                    <div className="settings-pfp-picker">
+                        {PFP_PRESETS.map(([id, src]) => (
+                            <button key={id} className={`settings-pfp-option${hlProfile.pfpId === id ? ' settings-pfp-option-active' : ''}`} aria-label={`Picture: ${id}`} aria-pressed={hlProfile.pfpId === id}
+                                onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); handleHlPreset(id) }}>
+                                <img src={src} alt="" draggable={false} />
+                            </button>
+                        ))}
+                        <button className={`settings-pfp-option settings-pfp-upload${hlProfile.pfpId === 'upload' ? ' settings-pfp-option-active' : ''}`} aria-label="Upload your own picture"
+                            onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); hlFileRef.current?.click() }}>
+                            {hlProfile.pfpId === 'upload' ? <img src={hlProfile.pfp} alt="" draggable={false} className="settings-pfp-photo" /> : <span>Upload</span>}
+                        </button>
+                        <input type="file" accept="image/*" ref={hlFileRef} style={{ display: 'none' }} onChange={handleHlUpload} />
+                    </div>
+                </div>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
+                        <span className="settings-label-title">User Handle</span>
+                        <span className="settings-label-desc">Your @handle on Hyper-Link: letters, numbers and underscores. Leave empty to use @{defaultHandle(terminalName)}.</span>
+                    </div>
+                    <div className="settings-name-input-row">
+                        <span className="settings-handle-at">@</span>
+                        <input
+                            className="settings-name-input"
+                            type="text"
+                            value={hlHandleInput}
+                            maxLength={HANDLE_MAX_LENGTH}
+                            placeholder={defaultHandle(terminalName)}
+                            aria-label="User handle"
+                            onChange={e => { setHlHandleInput(cleanHandle(e.target.value)); setHlSaved('') }}
+                            onKeyDown={e => e.key === 'Enter' && handleHlHandleSave()}
+                        />
+                        <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); handleHlHandleSave(); }}>
+                            {hlSaved === 'handle' ? <>{savedCheckEl}Saved</> : 'Save'}
+                        </button>
+                    </div>
+                </div>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
+                        <span className="settings-label-title">Username</span>
+                        <span className="settings-label-desc">The name on your Manager account. It's official too, alongside the terminal's own account. Post from the + in Hyper-Link, once every 10 minutes: how each post lands can win or lose you Reputation. Leave empty to use {defaultUsername()}. Your profile can also be changed from the cog in Hyper-Link.</span>
+                    </div>
+                    <div className="settings-name-input-row">
+                        <input
+                            className="settings-name-input"
+                            type="text"
+                            value={hlUsernameInput}
+                            maxLength={USERNAME_MAX_LENGTH}
+                            placeholder={defaultUsername()}
+                            aria-label="Username"
+                            onChange={e => { setHlUsernameInput(e.target.value); setHlSaved('') }}
+                            onKeyDown={e => e.key === 'Enter' && handleHlUsernameSave()}
+                        />
+                        <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); handleHlUsernameSave(); }}>
+                            {hlSaved === 'username' ? <>{savedCheckEl}Saved</> : 'Save'}
+                        </button>
                     </div>
                 </div>
             </div>
@@ -653,16 +847,6 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                 )}
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
-                        <span className="settings-label-title">Preferred Title</span>
-                        <span className="settings-label-desc">How emails address you: with a title they write "Dear Dr. Smith", using the last word of your name (a one-word name is used on its own). With none they use your first name. It applies to emails that arrive from now on.</span>
-                    </div>
-                    <div className="settings-options">
-                        <OptionBtn active={playerTitle === ''} onClick={() => handlePlayerTitle('')}>None</OptionBtn>
-                        {PLAYER_TITLES.map(t => <OptionBtn key={t} active={playerTitle === t} onClick={() => handlePlayerTitle(t)}>{t}</OptionBtn>)}
-                    </div>
-                </div>
-                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
-                    <div className="settings-label">
                         <span className="settings-label-title">Terminal Name</span>
                         <span className="settings-label-desc">The name displayed in the top banner.</span>
                     </div>
@@ -692,26 +876,6 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                         </div>
                     </div>
                 )}
-                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
-                    <div className="settings-label">
-                        <span className="settings-label-title">Your Name</span>
-                        <span className="settings-label-desc">What emails call you, and how your replies are signed. Leave empty to be addressed as Manager.</span>
-                    </div>
-                    <div className="settings-name-input-row">
-                        <input
-                            className="settings-name-input"
-                            type="text"
-                            value={playerNameInput}
-                            maxLength={32}
-                            placeholder="Manager"
-                            onChange={e => { setPlayerNameInput(e.target.value); setPlayerNameSaved(false) }}
-                            onKeyDown={e => e.key === 'Enter' && handlePlayerNameSave()}
-                        />
-                        <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); handlePlayerNameSave(); }}>
-                            {playerNameSaved ? <>{savedCheckEl}Saved</> : 'Save'}
-                        </button>
-                    </div>
-                </div>
             </div>
 
             <div className="settings-section">

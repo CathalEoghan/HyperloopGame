@@ -113,7 +113,8 @@ export class AchievementManager {
         progressionManager.purchasedDevelopments.forEach(count)
         progressionManager.purchasedUpgrades.forEach(u => { if (!NOT_BUILT.has(u.effectType)) count(u) })
         let likes = 0
-        try { likes = (JSON.parse(localStorage.getItem('hyperloop_hyperlink_liked')) || []).length } catch { likes = 0 }
+        // The Manager's own posts (ids starting mgr_) don't count: liking yourself earns nothing
+        try { likes = (JSON.parse(localStorage.getItem('hyperloop_hyperlink_liked')) || []).filter(id => !String(id).startsWith('mgr_')).length } catch { likes = 0 }
         // Every general theme id the player owns from the Shop (bought individually or as part of a bundle -
         // either way it ends up in this same 'generalTheme:<id>' list, see utils/cosmetics.js), for achievements
         // like I Wanna Be a Rockstar that want a theme purchased rather than currently equipped.
