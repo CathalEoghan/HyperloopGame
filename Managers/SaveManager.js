@@ -389,6 +389,10 @@ const AUX_SHAPES = {
     // { cityName: number, ... } each - ProgressionManager's LIFETIME_CITY_CLAIMS_KEY/LIFETIME_CITY_SKIPS_KEY
     hyperloop_lifetime_city_claims: v => isObj(v) && Object.values(v).every(Number.isFinite),
     hyperloop_lifetime_city_skips: v => isObj(v) && Object.values(v).every(Number.isFinite),
+    // { Food: 5, Cities: 15, 'continent:Oceania': 1, ... }: the highest development, city and continent milestone already
+    // paid this run (App.jsx checkDevelopmentMilestones). Without this line it fell through to the list-of-names check,
+    // failed it and was dropped, so an import paid every milestone the save had reached a second time.
+    hyperloop_dev_milestones: v => isObj(v) && Object.values(v).every(n => Number.isFinite(n) && n >= 0),
 }
 const listOfStrings = listOf(x => typeof x === 'string')
 // These two hold a plain date string ("Tue Sep 29 2026"), not JSON.
@@ -481,8 +485,12 @@ function validateSave(save) {
     // Every game starts with STARTING_BALANCE and £0 earned, and a Sign-On Bonus adds its amount on top of that
     // straight into the balance (not as earned cash), so the balance can be up to that much above the total earned
     // (bug #56). The bonus is allowed for everyone: a save doesn't say whether the player owns it.
+    // The lump sums handed over (the daily bonus, Progress rewards, cash events: bonusCashEarned) also go straight into the
+    // balance without counting as earned, so they are allowed for too: a save that had collected more of them than it had
+    // spent was refused. (Refunds can't push it over: each gives back part of something already paid for.)
     // The two totals round differently, so allow a pound of slack
-    if (save.balance > save.totalCashEarned + STARTING_BALANCE + PRESTIGE_VALUES.signOnBonus + 1) return false
+    const bonusCash = Number.isFinite(save.bonusCashEarned) && save.bonusCashEarned > 0 ? save.bonusCashEarned : 0
+    if (save.balance > save.totalCashEarned + bonusCash + STARTING_BALANCE + PRESTIGE_VALUES.signOnBonus + 1) return false
     if (save.purchasedCities.length > allCities.length) return false
     if (save.purchasedDevelopments.length > allDevelopments.length) return false
     if (save.purchasedUpgrades.length > allUpgrades.length) return false
@@ -553,6 +561,8 @@ export function buildSave(progressionManager, rankManager, terminalName, farewel
         totalCashEarned: progressionManager.totalCashEarned,
         // Lump sums handed over this run (Progress rewards, cash events, the daily bonus): not XP, but they count for emails
         bonusCashEarned: progressionManager.bonusCashEarned ?? 0,
+        // The Progress page's "Reputation earned" for this run (the lifetime total has its own key)
+        reputationEarnedThisRun: progressionManager.reputationEarnedThisRun ?? 0,
         // Government Grants' XP head start, kept apart from the cash earned (see RankManager.bonusXp)
         bonusXp: rankManager.bonusXp,
         rank: rankManager.rank,
@@ -632,6 +642,8 @@ export function loadGame(progressionManager, rankManager) {
         }
         progressionManager.totalCashEarned = totalCashEarned
         progressionManager.bonusCashEarned = Number.isFinite(save.bonusCashEarned) && save.bonusCashEarned > 0 ? save.bonusCashEarned : 0
+        // A save from before this was kept starts counting from now
+        progressionManager.reputationEarnedThisRun = Number.isFinite(save.reputationEarnedThisRun) && save.reputationEarnedThisRun > 0 ? save.reputationEarnedThisRun : 0
         // Kept to the game's own range: a rank of 0 or above the top rank (only possible in an edited save) is put back
         // inside it, so the XP bar and rank checks have a real rank to work from
         rankManager.rank = Math.min(MAX_RANK, Math.max(1, Math.floor(save.rank ?? 1)))
