@@ -63,6 +63,11 @@
     color: var(--ui-accent-fill-text, #fff);
     border-color: var(--ui-accent, #f5a623);
 }
+/* Already filled with the accent, so the usual hover colour wouldn't show: it darkens and grows a little instead */
+.modal .rankup-auto-btn { transition: transform 0.12s ease, filter 0.12s ease; }
+.modal .rankup-auto-btn:hover { transform: scale(1.04); }
+.modal .rankup-auto-btn-confirm:hover { filter: brightness(0.9); }
+.modal .rankup-auto-btn:active { transform: scale(0.97); }
 
 .rankup-auto-note {
     margin: 6px 0 0;

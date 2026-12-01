@@ -737,3 +737,11 @@
 .hyperlink-profile-input:focus { border-color: var(--hl-accent, #f5a623); background: white; }
 .hyperlink-profile-handle { display: flex; align-items: center; gap: 4px; }
 .hyperlink-profile-handle span { font-weight: 700; color: #666; }
+
+/* Post, Cancel and Done react to the cursor: a little lift and a darker shade on hover, a press when clicked */
+.hyperlink-compose-cancel,
+.hyperlink-compose-post { transition: transform 0.12s ease, filter 0.12s ease, background 0.12s ease, border-color 0.12s ease; }
+.hyperlink-compose-post:hover:not(:disabled) { filter: brightness(0.92); transform: translateY(-1px); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15); }
+.hyperlink-compose-cancel:hover { background: #f2f2f2; border-color: #999; transform: translateY(-1px); }
+.hyperlink-compose-post:active:not(:disabled),
+.hyperlink-compose-cancel:active { transform: translateY(0) scale(0.96); box-shadow: none; }
