@@ -3430,9 +3430,12 @@ function App() {
             // Cult of Celebrity doubles what a post that lands well wins; a flop still costs the same
             const cult = post.repChange > 0 && PrestigeManager.owns('cultOfCelebrity');
             if (cult) post.repChange *= PRESTIGE_VALUES.cultPostFactor;
+            // The Reputation is settled and saved now, with the post: only the announcement waits. (Waiting with it too meant a
+            // reload in those 2.5 seconds dropped it, so a flop - plain to see from its like count staying at 0 - could be dodged.)
+            if (post.repChange) { progressionManager.addReputation(post.repChange); triggerSave(); }
             setTimeout(() => {
-              // The announcement brings the sound, so the Reputation goes in quietly
-              if (post.repChange) { progressionManager.addReputation(post.repChange); setReputation(shownReputation()); triggerSave(); }
+              // The counter catches up as the announcement (and its sound) arrives
+              if (post.repChange) setReputation(shownReputation());
               const rep = post.repChange > 0 ? `+${post.repChange} Reputation${cult ? ' (Cult of Celebrity)' : ''}` : post.repChange < 0 ? `${post.repChange} Reputation` : 'No Reputation';
               setAchievementQueue(prev => [...prev, {
                 key: `post-${post.id}`, label: 'Hyper-Link', icon: phoneIcon,

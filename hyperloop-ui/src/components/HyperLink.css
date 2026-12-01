@@ -745,3 +745,6 @@
 .hyperlink-compose-cancel:hover { background: #f2f2f2; border-color: #999; transform: translateY(-1px); }
 .hyperlink-compose-post:active:not(:disabled),
 .hyperlink-compose-cancel:active { transform: translateY(0) scale(0.96); box-shadow: none; }
+
+/* The Manager's own posts keep the line breaks typed into them */
+.hyperlink-post-text-lines { white-space: pre-line; }

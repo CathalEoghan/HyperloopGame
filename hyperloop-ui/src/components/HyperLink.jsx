@@ -348,7 +348,7 @@ function HyperLinkModal({ feed, onClose, terminalName, onLikeReward, muted = fal
                                         )}
                                         {/* Cult of Celebrity pays Reputation for every like, paid silently in App.jsx's onLikeReward -
                                             shown here, next to the same heart animation, so it isn't the only like reward with no feedback at all. */}
-                                        {likeAnimating === post.id && repPerLike > 0 && (
+                                        {likeAnimating === post.id && repPerLike > 0 && !post.isManager && (
                                             <div className="hyperlink-like-rep-animation">+{repPerLike} Reputation</div>
                                         )}
                                         <img
@@ -376,7 +376,7 @@ function HyperLinkModal({ feed, onClose, terminalName, onLikeReward, muted = fal
                                                     <span className="hyperlink-timestamp">{formatTimestamp(post.timestamp)}</span>
                                                 </div>
                                             </div>
-                                            <div className="hyperlink-post-text">{post.isItalic ? <em>{formatPostText(post.text)}</em> : formatPostText(post.text)}</div>
+                                            <div className={`hyperlink-post-text${post.isManager ? ' hyperlink-post-text-lines' : ''}`}>{post.isItalic ? <em>{formatPostText(post.text)}</em> : formatPostText(post.text)}</div>
                                             <div className="hyperlink-engagement">
                                                 <span
                                                     className={`hyperlink-likes${isLiked ? ' hyperlink-likes-active' : ''}`}

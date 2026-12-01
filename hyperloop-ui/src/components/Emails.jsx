@@ -187,7 +187,7 @@ export default function EmailsModal({ emails, onRespond, onRead, onClose, cult =
 
     return (
         <div className="hyperlink-overlay emails-overlay" onClick={() => { playClickSound2(); onClose() }}>
-            <div className="emails-window" onClick={ev => ev.stopPropagation()} role="dialog" aria-label="Emails">
+            <div className={`emails-window${signing ? ' emails-window-signing' : ''}`} onClick={ev => ev.stopPropagation()} role="dialog" aria-label="Emails">
                 <div className="emails-head">
                     <span className="emails-title"><MailIcon size={22} /> Mail</span>
                     <span className="emails-head-actions">
@@ -195,7 +195,7 @@ export default function EmailsModal({ emails, onRespond, onRead, onClose, cult =
                         className={`emails-close emails-mute emails-mute-on emails-cog${signing ? ' emails-cog-open' : ''}`}
                         onMouseEnter={e => { playHoverSound(); setCogTip(e.currentTarget) }}
                         onMouseLeave={() => setCogTip(null)}
-                        onClick={() => { playClickSound2(); setSigning(v => !v) }}
+                        onClick={() => { playClickSound2(); setTypingId(null); setSigning(v => !v) }}
                         aria-label="Your signature"
                         aria-pressed={signing}
                     ><img src={cogIcon} alt="" draggable={false} /></button>
