@@ -533,9 +533,18 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
             { label: 'Event Duration Extension', value: sum('bonusDurationExtension') > 0 ? `+${Math.round(sum('bonusDurationExtension') * 100)}% longer` : '—' },
             { label: 'Extra City Choices on Rank Up', value: sum('skilledNegotiationTeams') > 0 ? `+${sum('skilledNegotiationTeams')} choices` : '—' },
             { label: 'Farewell Cash Bonus', value: has('personalImageBranding') ? "10% of the city's daily income" : '—' },
-            { label: 'Farewell Rep Bonus', value: (has('farewellRepDoubled') || PrestigeManager.owns('oralHygiene')) ? `×${economyManager.getFarewellRepGain(1)} per farewell` : '—' },
+            // The standing multiplier: getFarewellRepGain also counts Personal Styling Retinue's bonus until the day's first
+            // greet or farewell, which made this read ×6 every morning. That once-a-day bonus is named separately.
+            {
+                label: 'Farewell Rep Bonus', value: (() => {
+                    const each = economyManager.getFarewellRepGain(1) / (economyManager.getFirstLoopBonus() || 1)
+                    const firstOfDay = sum('firstLoopTripleRep')
+                    if (each <= 1 && firstOfDay <= 0) return '—'
+                    return `×${each} per farewell${firstOfDay > 0 ? ` (×${each * firstOfDay} for the first of the day)` : ''}`
+                })()
+            },
             { label: 'Farewell Window', value: count('farewellWindowExtension') > 0 ? `${5 + count('farewellWindowExtension') * 5} minutes` : '—' },
-            { label: 'Food Category Bonus', value: sum('foodIncome') > 0 ? `+${Math.round(sum('foodIncome') * 100)}%` : '—' },
+            { label: 'Food Category Bonus', value: economyManager.getCategoryBoost('Food') > 0 ? `+${Math.round(economyManager.getCategoryBoost('Food') * 100)}%` : '—' },
             { label: 'Free Rep on Rank Up', value: sum('freeRepOnRankUp') > 0 ? `+${sum('freeRepOnRankUp')} rep` : '—' },
             { label: 'Free Reroll on Rank Up', value: has('freeRerollOnRankUp') ? 'Active' : '—' },
             { label: 'Infrastructure Count Boost', value: sum('infrastructureDevBoost') > 0 ? `+${Math.round(sum('infrastructureDevBoost') * infraCount * 100)}% (${infraCount} items)` : '—' },
@@ -551,10 +560,12 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
                 })()
             },
             { label: 'Positive Event Preference', value: has('positiveEventBoost') ? 'Active' : '—' },
-            { label: 'Recreation Category Bonus', value: sum('recreationIncome') > 0 ? `+${Math.round(sum('recreationIncome') * 100)}%` : '—' },
-            { label: 'Service Category Bonus', value: sum('serviceIncome') > 0 ? `+${Math.round(sum('serviceIncome') * 100)}%` : '—' },
+            // The category rows read the same figure the income uses (getCategoryBoost), which adds Lost & Found Office's
+            // bonus to Shopping and Recreation
+            { label: 'Recreation Category Bonus', value: economyManager.getCategoryBoost('Recreation') > 0 ? `+${Math.round(economyManager.getCategoryBoost('Recreation') * 100)}%` : '—' },
+            { label: 'Service Category Bonus', value: economyManager.getCategoryBoost('Service') > 0 ? `+${Math.round(economyManager.getCategoryBoost('Service') * 100)}%` : '—' },
             { label: 'Service Count Boost', value: sum('serviceDevBoost') > 0 ? `+${Math.round(sum('serviceDevBoost') * serviceCount * 100)}% (${serviceCount} items)` : '—' },
-            { label: 'Shopping Category Bonus', value: sum('shoppingIncome') > 0 ? `+${Math.round(sum('shoppingIncome') * 100)}%` : '—' },
+            { label: 'Shopping Category Bonus', value: economyManager.getCategoryBoost('Shopping') > 0 ? `+${Math.round(economyManager.getCategoryBoost('Shopping') * 100)}%` : '—' },
             { label: 'Small City Bonus', value: sum('smallCityBoost') > 0 ? `+${Math.round(sum('smallCityBoost') * 100)}%` : '—' },
             { label: 'Southern Hemisphere Bonus', value: sum('southernHemisphereBoost') > 0 ? `+${Math.round(sum('southernHemisphereBoost') * 100)}%` : '—' },
             {
