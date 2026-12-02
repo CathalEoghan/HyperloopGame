@@ -10,9 +10,9 @@ import cogIcon from '../assets/misc/cog.png'
 import BoostTooltip from './BoostTooltip.jsx'
 import { playHoverSound, playClickSound2, startTypingSound } from '../utils/sound.js'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
-import { PFP_PRESETS, presetSrc } from '../utils/hyperLinkProfile.js'
+import { PFP_PRESETS, shrinkPicture } from '../utils/hyperLinkProfile.js'
 import { CHARACTERS, isOpen, outcomeShown, progressLabel, timeLeft, formatLeft, readMeta, MAX_PER_DAY,
-    getSignOff, getJobTitle, saveSignOff, saveJobTitle, getEmailPfpId, saveEmailPfp, cleanSignOff, cleanJobTitle, getPlayerName, DEFAULT_SIGN_OFF, SIGN_OFF_MAX_LENGTH, JOB_TITLE_MAX_LENGTH } from '../utils/emailEngine.js'
+    getSignOff, getJobTitle, saveSignOff, saveJobTitle, getEmailPfpId, saveEmailPfp, emailPfpSrc, getEmailUpload, cleanSignOff, cleanJobTitle, getPlayerName, DEFAULT_SIGN_OFF, SIGN_OFF_MAX_LENGTH, JOB_TITLE_MAX_LENGTH } from '../utils/emailEngine.js'
 
 // Optional pictures: assets/emailPictures/thumbs/<picture name>.(jpg|png|webp), small copies of the full-size ones in
 // assets/emailPictures. A character's picture name is `picture` in CHARACTERS (utils/emailEngine.js). Without one, a coloured initial.
@@ -27,12 +27,9 @@ function Avatar({ email, size = 34 }) {
         : <span className="emails-avatar emails-avatar-initial" style={{ width: size, height: size, background: color, fontSize: size * 0.45 }}>{email.sender.name.charAt(0)}</span>
 }
 
-// The player's own avatar on their replies: their chosen picture, or the orange "Me" circle
-function MeAvatar({ pfpId, size = 40 }) {
-    const src = presetSrc(pfpId)
-    return src
-        ? <img src={src} alt="" className="emails-avatar" style={{ width: size, height: size }} />
-        : <span className="emails-avatar emails-avatar-me" style={{ width: size, height: size }}>Me</span>
+// The player's own avatar on their replies: their chosen picture (one of the collection, or their own)
+function MeAvatar({ src, size = 40 }) {
+    return <img src={src} alt="" className="emails-avatar" style={{ width: size, height: size }} />
 }
 
 const MailIcon = ({ size = 34 }) => <img src={emailIcon} alt="" width={size} height={size} style={{ display: 'block', border: 'none', borderRadius: 0 }} />
@@ -110,9 +107,21 @@ function SignaturePanel({ onDone }) {
     const [jobTitle, setJobTitle] = useState(() => getJobTitle())
     const [signOff, setSignOff] = useState(() => getSignOff())
     const [pfpId, setPfpId] = useState(() => getEmailPfpId())
+    // A picture uploaded here is only kept when Save is pressed, like everything else in the panel
+    const [upload, setUpload] = useState(() => getEmailUpload())
+    const [uploadError, setUploadError] = useState(false)
+    const fileRef = useRef(null)
+    const onFile = async (e) => {
+        const file = e.target.files?.[0]
+        e.target.value = ''
+        if (!file) return
+        const data = await shrinkPicture(file)
+        setUploadError(!data)
+        if (data) { setUpload(data); setPfpId('upload') }
+    }
     const name = getPlayerName() || 'Manager'
     const shownTitle = cleanJobTitle(jobTitle)
-    const save = () => { playClickSound2(); saveJobTitle(jobTitle); saveSignOff(signOff); saveEmailPfp(pfpId); onDone() }
+    const save = () => { playClickSound2(); saveJobTitle(jobTitle); saveSignOff(signOff); saveEmailPfp(pfpId, pfpId === 'upload' ? upload : undefined); onDone() }
     const enter = (e) => { if (e.key === 'Enter') save() }
     return (
         <div className="emails-signature" role="form" aria-label="Your email profile">
@@ -122,15 +131,19 @@ function SignaturePanel({ onDone }) {
             <p className="emails-signature-desc">Your picture and how your replies end. The picture shows on all your replies; the sign-off and job title apply to replies you send from now on.</p>
             <span className="emails-signature-label">Profile Picture</span>
             <div className="emails-pfp-picker">
-                <button className={`emails-pfp-option emails-pfp-me${pfpId === '' ? ' emails-pfp-option-on' : ''}`} aria-label="No picture (Me)" aria-pressed={pfpId === ''}
-                    onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setPfpId('') }}>Me</button>
                 {PFP_PRESETS.map(([id, src]) => (
                     <button key={id} className={`emails-pfp-option${pfpId === id ? ' emails-pfp-option-on' : ''}`} aria-label={`Picture: ${id}`} aria-pressed={pfpId === id}
                         onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setPfpId(id) }}>
                         <img src={src} alt="" draggable={false} />
                     </button>
                 ))}
+                <button className={`emails-pfp-option emails-pfp-upload${pfpId === 'upload' ? ' emails-pfp-option-on' : ''}`} aria-label="Upload your own picture"
+                    aria-pressed={pfpId === 'upload'} onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); fileRef.current?.click() }}>
+                    {pfpId === 'upload' && upload ? <img src={upload} alt="" draggable={false} /> : <span>Upload</span>}
+                </button>
+                <input type="file" accept="image/*" ref={fileRef} style={{ display: 'none' }} onChange={onFile} />
             </div>
+            {uploadError && <span className="emails-signature-hint emails-signature-error">That picture couldn't be used. Try a JPG or PNG image.</span>}
             <label className="emails-signature-label" htmlFor="emails-sign-off">Sign-Off</label>
             <input id="emails-sign-off" className="emails-signature-input" type="text" value={signOff} maxLength={SIGN_OFF_MAX_LENGTH} placeholder={DEFAULT_SIGN_OFF}
                 onChange={e => setSignOff(e.target.value)} onKeyDown={enter} />
@@ -142,7 +155,7 @@ function SignaturePanel({ onDone }) {
             <div className="emails-signature-preview" aria-label="Preview">
                 <span className="emails-signature-label">Preview</span>
                 <div className="emails-signature-preview-row">
-                <MeAvatar pfpId={pfpId} size={36} />
+                <MeAvatar src={emailPfpSrc(pfpId, upload)} size={36} />
                 <div className="emails-text">…{'\n\n'}{cleanSignOff(signOff) || DEFAULT_SIGN_OFF},{'\n'}{name}{shownTitle && <>{'\n'}<em>{shownTitle}</em></>}</div>
                 </div>
             </div>
@@ -284,7 +297,7 @@ export default function EmailsModal({ emails, onRespond, onRead, onClose, cult =
                                     {selected.state !== 'new' && requestCard}
                                 </Message>
                                 {selected.reply && (
-                                    <Message reply avatar={<MeAvatar pfpId={getEmailPfpId()} />} name="Me" to={senderFirst} date={fullTime(replyAt)}>
+                                    <Message reply avatar={<MeAvatar src={emailPfpSrc()} />} name="Me" to={senderFirst} date={fullTime(replyAt)}>
                                         <div className="emails-text"><Typed key={selected.id} text={selected.reply} animate={typingId === selected.id} onDone={() => setTypingId(null)}
                                             italicFrom={selected.replyTitle && selected.reply.endsWith(`\n${selected.replyTitle}`) ? selected.reply.length - selected.replyTitle.length : null} /></div>
                                     </Message>

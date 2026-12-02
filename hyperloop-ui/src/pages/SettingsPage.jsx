@@ -23,8 +23,8 @@ import { AUTO_WORK_SETTING_KEY, autoWorkEnabled } from 'Managers/PrestigeManager
 import { PERK_TOGGLE_KEYS, perkSwitchedOn } from 'Managers/PrestigeManager/perkToggles.js'
 import { AUTO_CLAIM_RANKUPS_KEY, autoClaimRankUpsEnabled } from '../utils/autoClaimRankUps.js'
 import { VIDEO_MESSAGE_POPUPS_KEY, videoMessagePopupsEnabled } from '../utils/videoMessagePopups.js'
-import { PLAYER_TITLE_KEY, PLAYER_TITLES, DEFAULT_SIGN_OFF, SIGN_OFF_MAX_LENGTH, getSignOff, JOB_TITLE_MAX_LENGTH, getJobTitle, saveSignOff, saveJobTitle, EMAIL_SETTINGS_EVENT, getEmailPfpId, saveEmailPfp } from '../utils/emailEngine.js'
-import { getManagerProfile, defaultUsername, defaultHandle, setUsername, setHandle, setPfpPreset, uploadPfp, cleanHandle, PFP_PRESETS, USERNAME_MAX_LENGTH, HANDLE_MAX_LENGTH, HL_USERNAME_KEY, HL_HANDLE_KEY, HL_PROFILE_EVENT } from '../utils/hyperLinkProfile.js'
+import { PLAYER_TITLE_KEY, PLAYER_TITLES, DEFAULT_SIGN_OFF, SIGN_OFF_MAX_LENGTH, getSignOff, JOB_TITLE_MAX_LENGTH, getJobTitle, saveSignOff, saveJobTitle, EMAIL_SETTINGS_EVENT, getEmailPfpId, saveEmailPfp, getEmailUpload } from '../utils/emailEngine.js'
+import { getManagerProfile, defaultUsername, defaultHandle, setUsername, setHandle, setPfpPreset, uploadPfp, shrinkPicture, cleanHandle, PFP_PRESETS, USERNAME_MAX_LENGTH, HANDLE_MAX_LENGTH, HL_USERNAME_KEY, HL_HANDLE_KEY, HL_PROFILE_EVENT } from '../utils/hyperLinkProfile.js'
 import phoneIcon from '../assets/misc/phone.png'
 import emailIcon from '../assets/misc/email.png'
 import './SettingsPage.css'
@@ -138,7 +138,20 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
     }
     // The picture beside the player's replies (one of the Hyper-Link collection; '' is the plain "Me" circle). Used at once.
     const [emailPfpId, setEmailPfpId] = useState(() => getEmailPfpId())
-    const handleEmailPfp = (id) => setEmailPfpId(saveEmailPfp(id))
+    const handleEmailPfp = (id) => { setEmailUploadError(false); setEmailPfpId(saveEmailPfp(id)) }
+    // The player's own picture for emails, shrunk to a small square (kept apart from their Hyper-Link one)
+    const [emailUploadError, setEmailUploadError] = useState(false)
+    const emailFileRef = useRef(null)
+    const handleEmailUpload = async (e) => {
+        const file = e.target.files?.[0]
+        e.target.value = ''
+        if (!file) return
+        const data = await shrinkPicture(file)
+        if (!data) { setEmailUploadError(true); return }
+        const kept = saveEmailPfp('upload', data)
+        setEmailUploadError(kept !== 'upload')
+        setEmailPfpId(kept)
+    }
     // A line under the player's name in their replies (empty: none)
     const [jobTitleInput, setJobTitleInput] = useState(() => getJobTitle())
     const [jobTitleSaved, setJobTitleSaved] = useState(false)
@@ -548,17 +561,21 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
                         <span className="settings-label-title">Profile Picture</span>
-                        <span className="settings-label-desc">The picture beside your replies in Mail, from the same collection as Hyper-Link, or the plain "Me" circle. It shows on all your replies, old and new. You can also change it from the cog in Mail.</span>
+                        <span className="settings-label-desc">The picture beside your replies in Mail. Pick one, or upload your own: it is shrunk to a small square and kept on this device only. It shows on all your replies, old and new. You can also change it from the cog in Mail.</span>
+                        {emailUploadError && <span className="settings-label-desc" style={{ color: '#c0392b' }}>That picture couldn't be used. Try a JPG or PNG image.</span>}
                     </div>
                     <div className="settings-pfp-picker">
-                        <button className={`settings-pfp-option settings-pfp-me${emailPfpId === '' ? ' settings-pfp-option-active' : ''}`} aria-label="No picture (Me)" aria-pressed={emailPfpId === ''}
-                            onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); handleEmailPfp('') }}>Me</button>
                         {PFP_PRESETS.map(([id, src]) => (
                             <button key={id} className={`settings-pfp-option${emailPfpId === id ? ' settings-pfp-option-active' : ''}`} aria-label={`Email picture: ${id}`} aria-pressed={emailPfpId === id}
                                 onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); handleEmailPfp(id) }}>
                                 <img src={src} alt="" draggable={false} />
                             </button>
                         ))}
+                        <button className={`settings-pfp-option settings-pfp-upload${emailPfpId === 'upload' ? ' settings-pfp-option-active' : ''}`} aria-label="Upload your own email picture"
+                            onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); emailFileRef.current?.click() }}>
+                            {emailPfpId === 'upload' && getEmailUpload() ? <img src={getEmailUpload()} alt="" draggable={false} className="settings-pfp-photo" /> : <span>Upload</span>}
+                        </button>
+                        <input type="file" accept="image/*" ref={emailFileRef} style={{ display: 'none' }} onChange={handleEmailUpload} />
                     </div>
                 </div>
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>

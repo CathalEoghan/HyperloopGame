@@ -84,9 +84,11 @@ export const setPfpPreset = (id) => write(HL_PFP_KEY, PRESET_BY_ID[id] && id !==
 
 // Shrinks an image file to a small square (cropped from the middle) and stores it as the profile picture. Resolves to
 // true when it worked, false when the file couldn't be read as an image or the browser won't store it.
-export function uploadPfp(file) {
+// Shrinks an image file to a small square (cropped from the middle). Resolves to the picture as data, or null when the file
+// couldn't be read as an image. Used for the Hyper-Link picture here and the email picture (emailEngine.js).
+export function shrinkPicture(file) {
     return new Promise(resolve => {
-        if (!file || !/^image\//.test(file.type)) { resolve(false); return }
+        if (!file || !/^image\//.test(file.type)) { resolve(null); return }
         const url = URL.createObjectURL(file)
         const img = new Image()
         img.onload = () => {
@@ -99,16 +101,25 @@ export function uploadPfp(file) {
                 ctx.fillRect(0, 0, UPLOAD_SIZE, UPLOAD_SIZE)
                 ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, UPLOAD_SIZE, UPLOAD_SIZE)
                 const data = canvas.toDataURL('image/jpeg', 0.85)
-                if (!isValidUpload(data)) { resolve(false); return }
-                localStorage.setItem(HL_PFP_UPLOAD_KEY, data)
-                if (localStorage.getItem(HL_PFP_UPLOAD_KEY) !== data) { resolve(false); return }
-                write(HL_PFP_KEY, 'upload')
-                resolve(true)
-            } catch { resolve(false) } finally { URL.revokeObjectURL(url) }
+                resolve(isValidUpload(data) ? data : null)
+            } catch { resolve(null) } finally { URL.revokeObjectURL(url) }
         }
-        img.onerror = () => { URL.revokeObjectURL(url); resolve(false) }
+        img.onerror = () => { URL.revokeObjectURL(url); resolve(null) }
         img.src = url
     })
+}
+
+// Shrinks an image file and stores it as the Hyper-Link profile picture. Resolves to true when it worked, false when the file
+// couldn't be read as an image or the browser won't store it.
+export async function uploadPfp(file) {
+    const data = await shrinkPicture(file)
+    if (!data) return false
+    try {
+        localStorage.setItem(HL_PFP_UPLOAD_KEY, data)
+        if (localStorage.getItem(HL_PFP_UPLOAD_KEY) !== data) return false
+    } catch { return false }
+    write(HL_PFP_KEY, 'upload')
+    return true
 }
 
 // Posting: how long until the next post is allowed (0 = now)

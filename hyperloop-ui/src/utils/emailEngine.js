@@ -8,7 +8,7 @@ import { DEVELOPMENT_MILESTONES } from '../data/developmentMilestones.js'
 import { EMAILS, ONLY_WRITTEN } from '../data/emailText.js'
 import { FIRST_NAMES_MALE, FIRST_NAMES_FEMALE, SURNAMES } from '../data/hyperLinkData.js'
 import { BIG_NUMBER_TIERS, scaleToTier } from './bigNumbers.js'
-import { presetSrc } from './hyperLinkProfile.js'
+import { presetSrc, isValidUpload, DEFAULT_PFP_ID } from './hyperLinkProfile.js'
 
 export const EMAILS_KEY = 'hyperloop_emails'
 export const EMAIL_META_KEY = 'hyperloop_email_meta'
@@ -49,17 +49,38 @@ export function saveJobTitle(raw) {
     announce()
     return clean
 }
-// The picture beside the player's replies: one of the Hyper-Link collection (Settings > Emails, or the cog in Mail). None
-// (the default) is the orange "Me" circle.
+// The picture beside the player's replies (Settings > Emails, or the cog in Mail): one of the Hyper-Link collection, or the
+// player's own ('upload', kept apart from their Hyper-Link one so the two can differ). Without a choice, the same default
+// picture as Hyper-Link.
 export const EMAIL_PFP_KEY = 'hyperloop_email_pfp'
+export const EMAIL_PFP_UPLOAD_KEY = 'hyperloop_email_pfp_upload'
+const readKey = (key) => { try { return localStorage.getItem(key) } catch { return null } }
+export const getEmailUpload = () => { const data = readKey(EMAIL_PFP_UPLOAD_KEY); return isValidUpload(data) ? data : null }
 export function getEmailPfpId() {
-    try { const id = localStorage.getItem(EMAIL_PFP_KEY); return presetSrc(id) ? id : '' } catch { return '' }
+    const id = readKey(EMAIL_PFP_KEY)
+    if (id === 'upload') return getEmailUpload() ? 'upload' : DEFAULT_PFP_ID
+    return presetSrc(id) ? id : DEFAULT_PFP_ID
 }
-export function saveEmailPfp(id) {
-    const keep = presetSrc(id) ? id : ''
-    try { if (keep) localStorage.setItem(EMAIL_PFP_KEY, keep); else localStorage.removeItem(EMAIL_PFP_KEY) } catch { /* storage full */ }
+// The picture itself for an id: a preset, or the uploaded one for 'upload' (`upload` given in place of the stored one, for a
+// choice not saved yet)
+export function emailPfpSrc(id = getEmailPfpId(), upload = getEmailUpload()) {
+    if (id === 'upload' && isValidUpload(upload)) return upload
+    return presetSrc(id) || presetSrc(DEFAULT_PFP_ID)
+}
+// Keeps a choice: a preset id, or 'upload' with the picture (`upload`, already shrunk; the stored one is kept when not given)
+export function saveEmailPfp(id, upload) {
+    try {
+        if (id === 'upload') {
+            if (isValidUpload(upload)) {
+                localStorage.setItem(EMAIL_PFP_UPLOAD_KEY, upload)
+                if (localStorage.getItem(EMAIL_PFP_UPLOAD_KEY) !== upload) return getEmailPfpId()
+            }
+            if (getEmailUpload()) localStorage.setItem(EMAIL_PFP_KEY, 'upload')
+        } else if (presetSrc(id) && id !== DEFAULT_PFP_ID) localStorage.setItem(EMAIL_PFP_KEY, id)
+        else localStorage.removeItem(EMAIL_PFP_KEY)
+    } catch { /* storage full: the choice before stays */ }
     announce()
-    return keep
+    return getEmailPfpId()
 }
 export function getPlayerName() {
     try { return String(localStorage.getItem(PLAYER_NAME_KEY) || '').trim() } catch { return '' }
