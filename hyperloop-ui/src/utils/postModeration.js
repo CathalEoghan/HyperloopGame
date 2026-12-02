@@ -63,7 +63,9 @@ const SAFE_PHRASES = [/\bkaf+ir limes?\b/g, /\bhonky tonks?\b/g, /\bspick? and s
     /\bwoke (?!(agenda|mob|nonsense|culture|left|lefties|leftists|brigade|crowd|ideology|madness|politics|lot|snowflakes?)\b)(\w+ ){0,2}up\b/g,
     /\bmong kok\b/g, /\bpro choice of\b/g,
     // brands and food
-    /\btory burch\b/g, /\bredskin potato(es)?\b/g, /\bhommos\b/g, /\bdepresso espresso\b/g]
+    /\btory burch\b/g, /\bredskin potato(es)?\b/g, /\bhommos\b/g, /\bdepresso espresso\b/g,
+    // slag as industry: what's left from smelting iron
+    /\b(iron|steel|furnace|coal|copper|blast) slag\b/g, /\bslag (heaps?|blocks?|bricks?|tips?)\b/g]
 
 // Inside any word at all, as part of a compound ("clusterfuck", "sandn-word"): none of these turns up in an innocent word
 // (unlike "cunt", which is inside "Scunthorpe", so that one stays a whole-word match)
@@ -95,33 +97,41 @@ const DIVISIVE = [
 ]
 
 // Characters people put in place of letters
-const LEET = { '0': 'o', '1': 'i', '!': 'i', '|': 'i', '3': 'e', '4': 'a', '@': 'a', '5': 's', '$': 's', '7': 't', '8': 'b', '9': 'g' }
+const LEET = { '0': 'o', '1': 'i', '!': 'i', '|': 'i', '3': 'e', '4': 'a', '@': 'a', '5': 's', '$': 's', '7': 't', '8': 'b', '9': 'g', '(': 'c', '{': 'c' }
+// Stand-ins that are ordinary punctuation too: they only count with a letter on both sides ("n!gga", "fu(k", but "chavs!", "(chav)")
+const BOTH_SIDES = new Set(['!', '|', '(', '{'])
 
 // Letters from other alphabets that look the same as ours (Cyrillic and Greek), as pasted to slip past a filter
 const LOOK_ALIKES = {
     'а': 'a', 'в': 'b', 'е': 'e', 'ё': 'e', 'з': '3', 'і': 'i', 'ї': 'i', 'ј': 'j', 'к': 'k', 'м': 'm', 'н': 'h', 'о': 'o', 'р': 'p',
     'с': 'c', 'т': 't', 'у': 'y', 'х': 'x', 'ѕ': 's', 'ԁ': 'd', 'ɡ': 'g',
     'α': 'a', 'β': 'b', 'ε': 'e', 'η': 'n', 'ι': 'i', 'κ': 'k', 'ν': 'v', 'ο': 'o', 'ρ': 'p', 'τ': 't', 'υ': 'u', 'χ': 'x',
+    // Latin letters with a stroke or hook, which have no plain form to fall back to
+    'ƒ': 'f', 'ł': 'l', 'ı': 'i', 'ø': 'o', 'đ': 'd', 'ħ': 'h', 'ŧ': 't', 'ɨ': 'i', 'ʉ': 'u',
+    // money signs used as letters
+    '€': 'e', '¢': 'c',
 }
 
 // Lower case, accents off, wide and fancy letters back to plain ones, invisible characters out, look-alike characters back
 // to letters; '*' is kept (a hidden letter, as in "f*ck")
 function tidy(text) {
-    const tidied = String(text ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[\u00ad\u200b-\u200f\u2060\ufeff]/g, '')
+    // A hashtag made of joined-up words is read as those words ("#BrexitBetrayal", "#ChavLife")
+    const split = String(text ?? '').replace(/#[\p{L}\p{N}_]+/gu, tag => tag.replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2'))
+    const tidied = split.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[\u00ad\u200b-\u200f\u2060\ufeff]/g, '')
         .toLowerCase().replace(/[\u0080-\uffff]/g, ch => LOOK_ALIKES[ch] || ch)
     return unLeet(tidied)
 }
 
 // Numbers and symbols standing in for letters are only read as letters inside a word ("sh1t", "$lut", "n!gga", "sl00t"). On
 // their own they stay what they are, so a time or a price isn't spelling anything, and an exclamation mark or bar at the end
-// of a word ("chavs!", "Trump!") is punctuation, not an i. Those two need a letter on both sides; the rest on either side.
+// of a word ("chavs!", "Trump!") is punctuation, not an i. Those (see BOTH_SIDES) need a letter on both sides; the rest on either side.
 function unLeet(text) {
     const isLeet = (ch) => ch !== undefined && Object.hasOwn(LEET, ch)
     const isLetter = (ch) => ch !== undefined && /[a-z*]/.test(ch)
     // A letter comes next, perhaps after more stand-ins ("@$$" is "ass", "sl00t" is "sloot"); a run of digits alone is a number
     const letterAhead = (i) => {
         let j = i + 1
-        while (isLeet(text[j]) && text[j] !== '!' && text[j] !== '|') j++
+        while (isLeet(text[j]) && !BOTH_SIDES.has(text[j])) j++
         return isLetter(text[j])
     }
     let out = ''
@@ -129,7 +139,7 @@ function unLeet(text) {
         const ch = text[i]
         if (!isLeet(ch)) { out += ch; continue }
         const before = isLetter(out[out.length - 1]), after = letterAhead(i)
-        const inWord = ch === '!' || ch === '|' ? before && after : before || after
+        const inWord = BOTH_SIDES.has(ch) ? before && after : before || after
         out += inWord ? LEET[ch] : ch
     }
     return out
