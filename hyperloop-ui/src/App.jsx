@@ -48,7 +48,7 @@ import { generateHyperLinkPost, generateOfficialEventPost, UPGRADE_KEY_MAP } fro
 import { CAMEO_PFP_ID } from "./assets/hyperLinkAssets.js"
 import { POSTS } from "./data/hyperLinkData.js"
 import phoneIcon from "./assets/misc/phone.png"
-import { makeManagerPost, isManagerPostId, outcomeOf } from "./utils/hyperLinkProfile.js"
+import { makeManagerPost, isManagerPostId, outcomeOf, outcomeSubtitle } from "./utils/hyperLinkProfile.js"
 import { playPhoneNotificationSound, playNewEmailSound, playNotEnoughFundsSound, playRequestDoneSound, playRequestFailedSound, playHyperLinkPostUpdateSound } from "./utils/sound.js"
 import requestFailedIcon from './assets/misc/requestFailed.png'
 import { useAttentionAlerts } from "./utils/attentionAlerts.js"
@@ -3447,7 +3447,7 @@ function App() {
               setAchievementQueue(prev => [...prev, {
                 key: `post-${post.id}`, label: 'Hyper-Link', icon: phoneIcon,
                 sound: playHyperLinkPostUpdateSound,
-                title: outcome.title, subtitle: [outcome.subtitle, rep].filter(Boolean).join(' '),
+                title: outcome.title, subtitle: [outcomeSubtitle(post, outcome), rep].filter(Boolean).join(' '),
               }]);
               // After the announcement, so the achievement's own toast follows it rather than giving the result away
               if (post.outcome === 'viral') unlockAchievement('fiveMinutesOfFame');
