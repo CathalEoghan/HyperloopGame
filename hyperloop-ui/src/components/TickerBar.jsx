@@ -36,8 +36,6 @@ function TickerBar({ terminalName, purchasedCities }) {
         if (was === null || now === null) return 0
         return (now - was + 1440) % 1440
     }
-    // How far ahead a delay is announced: a busy board shouldn't fill the ticker with the evening's delays
-    const DELAY_NOTICE_MINUTES = 120
     const minutesText = (n) => `${n} ${n === 1 ? 'minute' : 'minutes'}`
 
     function getActiveMessages(schedule, dayMs, nowMs) {
@@ -45,9 +43,11 @@ function TickerBar({ terminalName, purchasedCities }) {
         schedule.forEach(entry => {
             const diff = minutesUntil(entry, dayMs, nowMs)
             const code = loopCode(entry.name, 'departure', purchasedCitiesRef.current, terminalNameRef.current, entry.loopNumber)
-            // A delayed departure is announced until it leaves; the gate and boarding calls below follow at its new time
+            // A delayed departure is announced from the moment the delay hits until it leaves (delays come one at a time and
+            // can push a loop up to 4 hours out, so there's no look-ahead limit); the gate and boarding calls below follow at
+            // its new time
             const late = entry.delayed ? delayMinutes(entry) : 0
-            if (late > 0 && diff > 0 && diff <= DELAY_NOTICE_MINUTES) {
+            if (late > 0 && diff > 0) {
                 msgs.push(`Notice: The ${entry.originalTime} ${code} service to ${entry.name} has been delayed by ${minutesText(late)}. It is now expected to depart at ${entry.time}.`)
             }
             if (diff > 30 && diff <= 45) {
@@ -78,9 +78,9 @@ function TickerBar({ terminalName, purchasedCities }) {
         arrivals.filter(({ entry }) => connectedNames.has(entry.name)).forEach(({ entry, dayMs }) => {
             const diff = minutesUntil(entry, dayMs, nowMs)
             const code = loopCode(entry.name, 'arrival', purchasedCitiesRef.current)
-            // A delayed arrival is announced until it comes in
+            // A delayed arrival is announced from the moment the delay hits until it comes in
             const late = entry.delayed ? delayMinutes(entry) : 0
-            if (late > 0 && diff > 0 && diff <= DELAY_NOTICE_MINUTES) {
+            if (late > 0 && diff > 0) {
                 msgs.push(`Notice: The ${entry.originalTime} ${code} service from ${entry.name} has been delayed by ${minutesText(late)}. It is now expected to arrive at ${entry.time}.`)
             }
             if (diff > 0 && diff <= 10) {
