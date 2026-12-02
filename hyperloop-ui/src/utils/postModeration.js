@@ -159,9 +159,9 @@ function unLeet(text) {
     return out
 }
 
-// The words of the text. Letters spaced out one at a time ("f u c k", "f.u.c.k", "f-u-c-k") are joined back into one word,
-// when there are at least three of them and only spaces, dots, dashes or underscores between them - so a list of single
-// letters ("gates A, B, O") stays a list
+// The words of the text. Letters spaced out one at a time ("f u c k", "f.u.c.k", "f-u-c-k", "f🔥u🔥c🔥k") are joined back into
+// one word, when there are at least three of them and only short runs of symbols between them - so a list of single letters
+// ("gates A, B, O") stays a list
 function wordsOf(text) {
     const parts = tidy(text).match(/[a-z*]+|[^a-z*]+/g) || []
     const words = []
@@ -169,7 +169,8 @@ function wordsOf(text) {
     const flush = () => { if (run.length >= 3) words.push(run.join('')); else words.push(...run); run = [] }
     for (const part of parts) {
         if (!/^[a-z*]/.test(part)) {
-            if (!/^[\s._-]+$/.test(part)) flush()
+            // spaces, dots, dashes, slashes, pluses, emoji... between them all join up; a comma, digit or line break doesn't
+            if (!/^[^\p{L}\p{N},;:\n]{1,4}$/u.test(part)) flush()
             continue
         }
         if (part.length === 1) run.push(part)
@@ -208,11 +209,30 @@ function isRudeWord(word) {
     })
 }
 
+// A word broken in two with a space ("fu ck", "bit ch", "sl ut"): two short neighbours that make a listed word together count.
+// Only short pieces (one of them up to 2 letters, or both up to 3), and never two ordinary words ("go ok" isn't anything)
+const COMMON_SHORT = new Set(('a i an am as at be by do go he if in is it me my no of oh ok on or so to up us we ya yo ' +
+    'the and for are but not you all any can had her was one our out day get has him his how man new now old see two way who ' +
+    'boy did its let put say she too use yes yet got off own why far few big bus car end ten six top try won bit sit lot hot ' +
+    // the ends of shortened words ("it's", "don't", "who're", "we'd") and short names and abbreviations ("in Jun", "Sam")
+    's t d m re ll ve sam bob jun co woo lag ago').split(' '))
+// Joined pieces must make a listed word exactly ("who re" + "d" isn't "whore" + anything)
+const EXACT_MATCHERS = RUDE.map(entry => new RegExp(`^${[...entry.replace(/\*$/, '')].map(ch => `${ch}+`).join('')}$`))
+function splitRude(words) {
+    for (let i = 0; i + 1 < words.length; i++) {
+        const a = words[i], b = words[i + 1]
+        if (COMMON_SHORT.has(a) && COMMON_SHORT.has(b)) continue
+        const short = Math.min(a.length, b.length) <= 2 || Math.max(a.length, b.length) <= 3
+        if (short && a.length + b.length >= 4 && EXACT_MATCHERS.some(re => re.test(a + b)) && !isRudeWord(a) && !isRudeWord(b)) return true
+    }
+    return false
+}
+
 export function classifyPost(text) {
     let joined = ` ${wordsOf(text).join(' ')} `
     SAFE_PHRASES.forEach(re => { joined = joined.replace(re, ' ') })
     const words = joined.trim().split(' ').filter(Boolean)
-    if (words.some(isRudeWord)) return 'rude'
+    if (words.some(isRudeWord) || splitRude(words)) return 'rude'
     const sentence = ` ${words.join(' ').replace(/\*/g, '')} `
     if (RUDE_PHRASES.some(re => re.test(sentence))) return 'rude'
     if (DIVISIVE.some(re => re.test(sentence))) return 'divisive'
