@@ -174,6 +174,7 @@ export function accentOnLight(accent) {
 //   --ui-accent-on-light   the accent as text on a light popup or page (see accentOnLight)
 //   --hl-accent-text       the Hyper-Link phone's header text: near-black, or white on a dark Hyper-Link theme
 //   --hl-icon-filter       turns the header's white icons (signal, wifi, battery, close) near-black to match
+//   --hl-dark-icon-filter  turns the black icons on the theme colour (the profile button, the new-post button) white on a dark theme
 //   --hl-accent-on-light   the Hyper-Link accent as text on the feed's light posts
 export function readableAccentVars(vars = {}) {
     const accent = vars['--ui-accent'] || CLASSIC_ACCENT
@@ -186,6 +187,7 @@ export function readableAccentVars(vars = {}) {
         '--hl-accent-text': hlText,
         // brightness(1) rather than none for the white icons, as the close icon adds its own drop-shadow after it
         '--hl-icon-filter': hlText === '#fff' ? 'brightness(1)' : 'brightness(0.133)',
+        '--hl-dark-icon-filter': hlText === '#fff' ? 'invert(1)' : 'none',
         '--hl-accent-on-light': accentOnLight(hlAccent),
     }
 }

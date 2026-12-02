@@ -795,3 +795,6 @@
     .hyperlink-header-actions { gap: 6px; }
     .hyperlink-header-actions .hyperlink-close { width: 29px; height: 29px; }
 }
+
+/* The black icons drawn on the theme colour turn white on a dark Hyper-Link theme, as the header's text does */
+.hyperlink-profile-btn img, .hyperlink-fab img { filter: var(--hl-dark-icon-filter, none); }
