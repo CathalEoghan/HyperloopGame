@@ -57,12 +57,6 @@
     font-variant-numeric: tabular-nums;
 }
 
-.offline-earnings-note {
-    font-size: 0.72rem;
-    color: #777;
-    font-family: 'Inter', sans-serif;
-}
-
 .offline-earnings-breakdown {
     font-size: 0.78rem;
     color: #555;
@@ -108,62 +102,87 @@
     white-space: nowrap;
 }
 
-/* Collect (filled, primary) over Double (outlined, optional), the same width. Scoped under .modal because other
-   modals' CSS has a global ".modal button" rule that would otherwise win */
-.offline-actions {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-    width: 100%;
-    margin: 14px 0 0;
-}
-.modal .offline-collect-btn {
-    background: white;
-    color: black;
-    border: 2px solid black;
-    border-radius: 10px;
-    padding: 12px 16px;
+.offline-title { overflow-wrap: anywhere; }
+.offline-title-long { font-size: 1.2rem; }
+
+/* Whether collecting ranks you up: offline earnings count towards XP, unlike the daily bonus */
+.offline-rank {
+    margin-top: 6px;
+    font-size: 0.75rem;
+    color: #666;
     font-family: 'Inter', sans-serif;
-    font-weight: bold;
-    font-size: 1rem;
-    letter-spacing: 0.3px;
-    cursor: var(--cursor-pointer, pointer);
-    transition: background 0.15s, color 0.15s;
 }
-.modal .offline-collect-btn:hover {
-    background: var(--ui-accent, #f5a623);
-    color: var(--ui-accent-contrast, #222);
+.offline-rank-up {
+    font-weight: 700;
+    color: var(--ui-accent-on-light, var(--ui-accent, #f5a623));
 }
+
+.offline-inline-icon {
+    width: 14px;
+    height: 14px;
+    border: none !important;
+    border-radius: 0 !important;
+    vertical-align: middle;
+    position: relative;
+    top: -1px;
+    margin: 0 3px;
+}
+
+/* Double it: the lighter, optional choice above Collect (as on the daily bonus). Scoped under .modal because other
+   modals' CSS has a global ".modal button" rule that would otherwise win */
 .modal .offline-double-btn {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: white;
-    color: black;
-    border: 2px solid black;
-    border-radius: 10px;
-    padding: 10px 16px;
+    margin: 14px auto 0;
+    padding: 8px 16px;
+    border: 2px solid var(--ui-accent-on-light, var(--ui-accent, #f5a623));
+    border-radius: 8px;
+    background: #fff;
+    color: #222;
     font-family: 'Inter', sans-serif;
-    font-weight: bold;
-    font-size: 0.9rem;
+    font-size: 0.82rem;
+    font-weight: 700;
     cursor: var(--cursor-pointer, pointer);
-    transition: background 0.15s, color 0.15s;
+    transition: background 0.15s, color 0.15s, transform 0.1s, box-shadow 0.1s;
 }
 .modal .offline-double-btn:hover {
     background: var(--ui-accent, #f5a623);
     color: var(--ui-accent-fill-text, #fff);
+    transform: translateY(-1px);
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18);
 }
-.offline-double-btn .abbrev-number {
-    display: inline-flex;
-}
+.modal .offline-double-btn:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18); }
+.offline-double-btn .abbrev-number { display: inline-flex; }
 .modal .offline-double-btn-locked,
-.modal .offline-double-btn-locked:hover {
-    background: white;
-    color: #aaa;
+.modal .offline-double-btn-locked:hover,
+.modal .offline-double-btn-locked:active {
+    background: #fff;
+    color: #999;
     border-color: #ccc;
-    opacity: 0.6;
+    transform: none;
+    box-shadow: none;
     cursor: var(--cursor-default, default);
 }
+.offline-double-btn-locked .offline-inline-icon { opacity: 0.5; }
 
-
+/* Collect: the main button */
+.modal .offline-collect-btn {
+    display: block;
+    width: 100%;
+    margin: 12px 0 0;
+    padding: 12px 16px;
+    border: 2px solid black;
+    border-radius: 10px;
+    background: var(--ui-accent, #f5a623);
+    color: var(--ui-accent-fill-text, #fff);
+    font-family: 'Inter', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    box-shadow: 0 3px 0 black;
+    cursor: var(--cursor-pointer, pointer);
+    transition: transform 0.1s, box-shadow 0.1s, filter 0.15s;
+}
+.modal .offline-collect-btn:hover { filter: brightness(1.05); transform: translateY(-1px); box-shadow: 0 4px 0 black; }
+.modal .offline-collect-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 black; }

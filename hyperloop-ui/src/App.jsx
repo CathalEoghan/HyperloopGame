@@ -3143,8 +3143,14 @@ function App() {
           arrived={offlineData.arrived}
           departed={offlineData.departed}
           passengers={offlineData.passengers}
-          capHours={Math.round(economyManager.calculateOfflineCap() / 3600)}
           bonusFactor={PrestigeManager.owns('eliteAccountants') ? 3 : 2}
+          ranksFor={(amount) => {
+            // The ranks this much more earned cash would reach (XP is the cash earned, plus any bonus XP)
+            const xp = Math.floor(progressionManager.totalCashEarned + amount) + rankManager.bonusXp;
+            let r = rankManager.rank;
+            while (r < MAX_RANK && xp >= rankManager.getCumulativeXP(r)) r++;
+            return r - rankManager.rank;
+          }}
           reputation={reputation}
           onSpendRep={(amount) => { offlineDoubleRep.current = amount; }}
           onCollect={(finalIncome) => {

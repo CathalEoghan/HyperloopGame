@@ -2,9 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import helloIcon from '../assets/misc/hello.png'
 import cashIcon from '../assets/misc/cash.png'
 import reputationIcon from '../assets/misc/reputation.png'
-import { playClickSound2, playHoverSound, playNotEnoughFundsSound } from '../utils/sound.js'
+import { playClickSound2, playHoverSound, playNotEnoughFundsSound, playWorkClickSound } from '../utils/sound.js'
+import { getPlayerName } from '../utils/emailEngine.js'
 import AbbreviatedNumber from './AbbreviatedNumber.jsx'
 import './OfflineModal.css'
+
+const DOUBLE_COST = 20
 
 function formatDuration(seconds) {
     const d = Math.floor(seconds / 86400)
@@ -16,15 +19,24 @@ function formatDuration(seconds) {
     return 'a moment'
 }
 
-function OfflineModal({ offlineSeconds, awaySeconds, offlineIncome, arrived = 0, departed = 0, passengers = 0, onCollect, reputation, onSpendRep, capHours = 48, bonusFactor = 2 }) {
+// "Welcome back, Cathal": the first word of the Manager Name, as on the daily bonus
+function welcomeTitle() {
+    const name = getPlayerName()
+    return name ? `Welcome back, ${name.split(' ')[0]}` : 'Welcome back!'
+}
+
+// ranksFor(amount): how many ranks collecting that much cash would gain (offline earnings count towards XP)
+function OfflineModal({ offlineSeconds, awaySeconds, offlineIncome, arrived = 0, departed = 0, passengers = 0, onCollect, reputation, onSpendRep, bonusFactor = 2, ranksFor = () => 0 }) {
     const [doubled, setDoubled] = useState(false)
-    const canDouble = reputation >= 20 && !doubled
+    const canDouble = reputation >= DOUBLE_COST && !doubled
     const displayIncome = doubled ? Math.floor(offlineIncome * bonusFactor) : Math.floor(offlineIncome)
     const bonusWord = bonusFactor >= 4 ? 'Quadruple' : bonusFactor >= 3 ? 'Triple' : 'Double'
+    const [title] = useState(welcomeTitle)
 
+    const collect = () => { playClickSound2(); playWorkClickSound(); onCollect(displayIncome) }
     // Enter collects, unless a button has focus (then Enter already does that button's own job)
     const collectRef = useRef(null)
-    useEffect(() => { collectRef.current = () => { playClickSound2(); onCollect(displayIncome) } })
+    useEffect(() => { collectRef.current = collect })
     useEffect(() => {
         const onKey = (e) => { if (e.key === 'Enter' && !(e.target instanceof HTMLElement && e.target.closest('button'))) collectRef.current() }
         window.addEventListener('keydown', onKey)
@@ -34,22 +46,20 @@ function OfflineModal({ offlineSeconds, awaySeconds, offlineIncome, arrived = 0,
     // offlineSeconds is the time that's paid for, which stops at the offline cap; awaySeconds is how long the player
     // was really gone (older saved payouts don't have it, and then the paid-for time is all there is)
     const away = Math.max(awaySeconds || 0, offlineSeconds)
-    // The payout is stepped through the absence hour by hour (it varies with the time of day, the timetable and so
-    // on), so what can honestly be shown is the average it came to over the time that counted
-    const averagePerHour = offlineSeconds > 0 ? offlineIncome / (offlineSeconds / 3600) : 0
 
     // The figure counts up when the modal opens, and again from the old figure when it's doubled
     const shownIncome = useCountUp(displayIncome)
-    // Only mention the cap when it actually cut the payout short (by more than a minute, so rounding never shows it)
-    const wasCapped = away - offlineSeconds >= 60
-    const repIcon = <img src={reputationIcon} alt="Reputation" style={{ width: '14px', height: '14px', border: 'none', borderRadius: 0, verticalAlign: 'middle', position: 'relative', top: '-1px', margin: '0 3px 0 2px' }} />
+    const ranks = ranksFor(displayIncome)
+    // (sized inline: a bare ".modal img" rule on the Cities page outranks a class here)
+    const trophy = <img src={reputationIcon} alt="Reputation" className="offline-inline-icon" style={{ width: '14px', height: '14px', border: 'none', borderRadius: 0, objectFit: 'contain' }} />
 
     return (
         <div className="modal-overlay">
             <div className="modal offline-modal">
                 {/* Sizes are inline: a bare ".modal img" rule on the Cities page outranks a class here */}
-                <img src={helloIcon} alt="hello" className="offline-icon" style={{ width: '64px', height: '64px', objectFit: 'contain', border: 'none', borderRadius: 0 }} />
-                <h2 className="offline-title">Welcome back!</h2>
+                <img src={helloIcon} alt="hello" className="offline-icon" style={{ width: '56px', height: '56px', objectFit: 'contain', border: 'none', borderRadius: 0 }} />
+                {/* A long name gets a smaller heading, and a single very long word may break rather than overflow */}
+                <h2 className={`offline-title${title.length > 28 ? ' offline-title-long' : ''}`}>{title}</h2>
                 <p className="offline-subtitle">
                     You were away for <strong>{formatDuration(away)}</strong>
                 </p>
@@ -66,43 +76,38 @@ function OfflineModal({ offlineSeconds, awaySeconds, offlineIncome, arrived = 0,
                         <AbbreviatedNumber value={shownIncome} icon={cashIcon} iconAlt="£" iconSize={24} iconStyle={{ objectFit: 'contain' }} exact={false} />
                     </span>
                     {/* What the figure is made of, so a multiplier reads as a breakdown rather than as part of the number */}
-                    <span className="offline-earnings-breakdown">
-                        {averagePerHour > 0 && <>Averaging <AbbreviatedNumber value={averagePerHour} suffix="/hr" exact={false} /></>}
-                        {doubled && <> × {bonusFactor}</>}
+                    {doubled && (
+                        <span className="offline-earnings-breakdown">
+                            <AbbreviatedNumber value={Math.floor(offlineIncome)} exact={false} /> × {bonusFactor} {bonusWord} bonus
+                        </span>
+                    )}
+                    {/* Unlike the daily bonus, offline earnings count towards ranking up */}
+                    <span className={`offline-rank${ranks > 0 ? ' offline-rank-up' : ''}`}>
+                        {ranks > 0 ? `Collecting ranks you up ${ranks === 1 ? 'once' : `${ranks} times`}` : 'Counts towards ranking up'}
                     </span>
-                    {wasCapped && (
-                        <span className="offline-earnings-note">Capped at {capHours} hours of your {formatDuration(away)} away</span>
-                    )}
                 </div>
-                <div className="offline-actions">
-                    {/* Collect is the normal way on, so it's the filled button; doubling is the optional extra */}
+                {/* Double it (optional) above Collect (the main button), as on the daily bonus */}
+                {!doubled && (
                     <button
-                        className="offline-collect-btn"
-                        onMouseEnter={() => playHoverSound()}
-                        onClick={() => { playClickSound2(); onCollect(displayIncome) }}
+                        className={`offline-double-btn${canDouble ? '' : ' offline-double-btn-locked'}`}
+                        aria-disabled={!canDouble}
+                        onMouseEnter={() => { if (canDouble) playHoverSound() }}
+                        onClick={() => {
+                            if (!canDouble) { playNotEnoughFundsSound(); return }
+                            playClickSound2()
+                            onSpendRep(DOUBLE_COST)
+                            setDoubled(true)
+                        }}
                     >
-                        Collect & Continue
+                        {/* The reward first, then what it costs, so the figure can't be read as the price */}
+                        {canDouble
+                            ? <span>{bonusWord} to <AbbreviatedNumber value={Math.floor(offlineIncome * bonusFactor)} exact={false} /> for {trophy}{DOUBLE_COST} Reputation</span>
+                            : <span>{bonusWord} to <AbbreviatedNumber value={Math.floor(offlineIncome * bonusFactor)} exact={false} />: needs {trophy}{DOUBLE_COST} (you have {reputation})</span>}
                     </button>
-                    {!doubled && (
-                        <button
-                            className={`offline-double-btn${canDouble ? '' : ' offline-double-btn-locked'}`}
-                            onMouseEnter={() => { if (canDouble) playHoverSound() }}
-                            onClick={() => {
-                                if (!canDouble) { playNotEnoughFundsSound(); return }
-                                playClickSound2()
-                                onSpendRep(20)
-                                setDoubled(true)
-                            }}
-                        >
-                            {/* The reward first, then what it costs, so the figure can't be read as the price */}
-                            {canDouble ? (
-                                <span>{bonusWord} to <AbbreviatedNumber value={Math.floor(offlineIncome * bonusFactor)} exact={false} /> · {repIcon}20</span>
-                            ) : (
-                                <span>{bonusWord} it: needs {repIcon}20 (you have {reputation})</span>
-                            )}
-                        </button>
-                    )}
-                </div>
+                )}
+                <button className="offline-collect-btn" onMouseEnter={() => playHoverSound()} onClick={collect}>
+                    Collect
+                </button>
             </div>
         </div>
     )
