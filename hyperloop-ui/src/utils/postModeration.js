@@ -56,7 +56,11 @@ const RUDE_PHRASES = [/\bporch monkeys?\b/, /\bjungle bunn(y|ies)\b/, /\bslant ?
     /\bwomen belong in the kitchen\b/, /\bmen belong in the kitchen\b/]
 // Innocent phrases that contain a listed word, taken out before anything is checked
 const SAFE_PHRASES = [/\bkaf+ir limes?\b/g, /\bhonky tonks?\b/g, /\bspick? and span\b/g, /\bchinks? (of|in)\b/g, /\bchinking\b/g,
-    /\bfaggots and (peas|mash|gravy|chips|onions)\b/g, /\bkrav maga\b/g, /\btrump cards?\b/g, /\bgrammar nazis?\b/g]
+    /\bfaggots and (peas|mash|gravy|chips|onions)\b/g, /\bkrav maga\b/g, /\btrump cards?\b/g, /\bgrammar nazis?\b/g,
+    // a terminal's own geography: the far right corner, the left wing of the building, waking people up, Hong Kong's Mong Kok
+    /\bfar (right|left) (corner|side|gate|gates|lane|lanes|end|platform|of|hand|edge|door|doors|entrance|exit|wall|seat|seats|aisle|queue|desk|counter|stand)\b/g,
+    /\b(left|right|east|west|north|south) wings? (of|lounge|lounges|gates?|corridor|entrance|terminal|building|concourse|shops?|cafe|toilets|opens?|closed?|reopens?|is (now )?(open|closed|reopening))\b/g,
+    /\bwoke (\w+ ){0,2}up\b/g, /\bmong kok\b/g, /\bpro choice of\b/g]
 
 // Inside any word at all, as part of a compound ("clusterfuck", "sandn-word"): none of these turns up in an innocent word
 // (unlike "cunt", which is inside "Scunthorpe", so that one stays a whole-word match)
@@ -78,7 +82,10 @@ const DIVISIVE = [
     /\bwoke (agenda|mob|nonsense|culture|left|brigade|crowd|ideology|madness|politics|people|lot|snowflakes?)\b/,
     // migration
     /\basylum (seekers?|seeking|claims?|applications?|hotels?|system)\b/,
-    /\b(immigrants?|immigration|migrants?|refugees?|deport(ed|ation|ations|ing|s)?|illegals)\b/,
+    // (plain "immigration" is a desk every terminal has, so only the politics of it counts)
+    /\b(immigrants?|migrants?|refugees?|deport(ed|ation|ations|ing|s)?|illegals)\b/,
+    /\bimmigration (policy|policies|system|debate|crackdown|levels|figures|numbers|reform|laws?|rules|minister|bill|caps?|raids?|crisis)\b/,
+    /\b(mass|illegal|uncontrolled|legal) immigration\b/,
     /\b(open borders|small boats|stop the boats)\b/,
     // other flashpoints
     /\b(abortion|pro life|pro choice|gun control)\b/,
