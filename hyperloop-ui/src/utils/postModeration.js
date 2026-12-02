@@ -97,9 +97,32 @@ const LOOK_ALIKES = {
 // Lower case, accents off, wide and fancy letters back to plain ones, invisible characters out, look-alike characters back
 // to letters; '*' is kept (a hidden letter, as in "f*ck")
 function tidy(text) {
-    return String(text ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[\u00ad\u200b-\u200f\u2060\ufeff]/g, '')
+    const tidied = String(text ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[\u00ad\u200b-\u200f\u2060\ufeff]/g, '')
         .toLowerCase().replace(/[\u0080-\uffff]/g, ch => LOOK_ALIKES[ch] || ch)
-        .replace(/[0-9!|@$]/g, ch => LEET[ch] || ch)
+    return unLeet(tidied)
+}
+
+// Numbers and symbols standing in for letters are only read as letters inside a word ("sh1t", "$lut", "n!gga", "sl00t"). On
+// their own they stay what they are, so a time or a price isn't spelling anything, and an exclamation mark or bar at the end
+// of a word ("chavs!", "Trump!") is punctuation, not an i. Those two need a letter on both sides; the rest on either side.
+function unLeet(text) {
+    const isLeet = (ch) => ch !== undefined && Object.hasOwn(LEET, ch)
+    const isLetter = (ch) => ch !== undefined && /[a-z*]/.test(ch)
+    // A letter comes next, perhaps after more stand-ins ("@$$" is "ass", "sl00t" is "sloot"); a run of digits alone is a number
+    const letterAhead = (i) => {
+        let j = i + 1
+        while (isLeet(text[j]) && text[j] !== '!' && text[j] !== '|') j++
+        return isLetter(text[j])
+    }
+    let out = ''
+    for (let i = 0; i < text.length; i++) {
+        const ch = text[i]
+        if (!isLeet(ch)) { out += ch; continue }
+        const before = isLetter(out[out.length - 1]), after = letterAhead(i)
+        const inWord = ch === '!' || ch === '|' ? before && after : before || after
+        out += inWord ? LEET[ch] : ch
+    }
+    return out
 }
 
 // The words of the text. Letters spaced out one at a time ("f u c k", "f.u.c.k", "f-u-c-k") are joined back into one word,
@@ -138,8 +161,9 @@ const INSIDE_MATCHERS = RUDE_INSIDE.map(word => new RegExp([...word].map(ch => `
 function isRudeWord(word) {
     if (!word.includes('*')) return RUDE_MATCHERS.some(re => re.test(word)) || INSIDE_MATCHERS.some(re => re.test(word))
     // A word with letters hidden by stars ("f*ck", "c**t") counts when it fits a listed word with those letters filled in;
-    // it needs at least two real letters, so a row of stars isn't anything
-    if (word.replace(/\*/g, '').length < 2) return false
+    // it needs two real letters, or a first letter and at least three stars ("f***", "b****"), so a row of stars isn't anything
+    const real = word.replace(/\*/g, '').length
+    if (real < 2 && !(real === 1 && word[0] !== '*' && word.length >= 4)) return false
     const fits = (part, plain) => new RegExp(`^${part.replace(/\*/g, '[a-z]')}$`).test(plain)
     // ...and doesn't just as well hide a mild word ("s**t" is far more likely "shit" than anything worse)
     if (MILD_FOR_STARS.some(mild => fits(word, mild) || (word.length > mild.length && fits(word.slice(0, mild.length), mild)))) return false
