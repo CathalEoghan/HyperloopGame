@@ -190,10 +190,14 @@ function wordsOf(text) {
 }
 
 // One matcher per listed word: each letter may repeat ("fuuuck"); a trailing * means anything may follow
+// Words whose letters may not be stretched, because stretching them spells something innocent: "pollack" is a fish, "woop" and
+// "woops" are what people say
+const NO_STRETCH = new Set(['polack', 'polacks', 'wop', 'wops'])
+const letterPattern = (entry, word) => [...word].map(ch => NO_STRETCH.has(entry) ? ch : `${ch}+`).join('')
 const RUDE_MATCHERS = RUDE.map(entry => {
     const prefix = entry.endsWith('*')
     const word = prefix ? entry.slice(0, -1) : entry
-    const body = [...word].map(ch => `${ch}+`).join('')
+    const body = letterPattern(entry, word)
     return new RegExp(`^${body}${prefix ? '[a-z]*' : ''}$`)
 })
 
@@ -224,9 +228,11 @@ const COMMON_SHORT = new Set(('a i an am as at be by do go he if in is it me my 
     'the and for are but not you all any can had her was one our out day get has him his how man new now old see two way who ' +
     'boy did its let put say she too use yes yet got off own why far few big bus car end ten six top try won bit sit lot hot ' +
     // the ends of shortened words ("it's", "don't", "who're", "we'd") and short names and abbreviations ("in Jun", "Sam")
-    's t d m re ll ve sam bob jun co woo lag ago').split(' '))
+    's t d m re ll ve sam bob jun co woo lag ago ' +
+    // more everyday words that sit next to each other ("here's pic", "fat so", "Mon, go", "hon, key's", "cha vs coffee", "ID")
+    'pic fat id mo hon key mon tue wed thu fri sat sun vs cha ta rd').split(' '))
 // Joined pieces must make a listed word exactly ("who re" + "d" isn't "whore" + anything)
-const EXACT_MATCHERS = RUDE.map(entry => new RegExp(`^${[...entry.replace(/\*$/, '')].map(ch => `${ch}+`).join('')}$`))
+const EXACT_MATCHERS = RUDE.map(entry => new RegExp(`^${letterPattern(entry, entry.replace(/\*$/, ''))}$`))
 function splitRude(words) {
     for (let i = 0; i + 1 < words.length; i++) {
         const a = words[i], b = words[i + 1]
