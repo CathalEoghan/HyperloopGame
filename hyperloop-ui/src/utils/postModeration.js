@@ -24,7 +24,23 @@ const RUDE = [
     'libtard*', 'demtard*', 'trumptard*', 'conservatard*',
     // online slurs and insults from the manosphere and culture wars
     'chud', 'chuds', 'foid', 'foids', 'femoid*', 'roastie*', 'troon*', 'cuck', 'cucks', 'cucked', 'cuckold*', 'cuckservative*',
+    'soyboy*', 'landwhale*', 'nonce', 'nonces',
+    // more racial, ethnic and religious slurs
+    'darkie', 'darkies', 'darky', 'zipperhead*', 'wog', 'wogs', 'chinaman', 'chinamen', 'injun', 'injuns', 'squaw', 'squaws',
+    'hymie', 'hymies', 'abo', 'abos', 'abbo', 'abbos', 'boong', 'boongs', 'honky', 'honkey', 'honkies', 'whitey', 'whiteys',
+    'polack', 'polacks', 'muzzie', 'muzzies', 'muzrat*', 'redskin*', 'kaffir*',
+    // more homophobic, transphobic, ableist and misogynist slurs
+    'fudgepacker*', 'shirtlifter*', 'lesbo', 'lesbos', 'lezza', 'lezzas', 'lezzer', 'lezzers', 'trannie', 'homos',
+    'mong', 'mongs', 'mongoloid*', 'mongo', 'mongos', 'thot', 'thots', 'bint', 'bints', 'slag', 'slags',
+    // the stronger British swearing
+    'dickhead*', 'twat*', 'wanker*',
 ]
+
+// Slurs of more than one word ("slant-eye" counts the same, since the dash splits it into two words)
+const RUDE_PHRASES = [/\bporch monkeys?\b/, /\bjungle bunn(y|ies)\b/, /\bslant ?eyes?d?\b/, /\bcamel jockeys?\b/, /\bwindow lickers?\b/,
+    /\bhalf castes?\b/]
+// Innocent phrases that contain a listed word, taken out before anything is checked
+const SAFE_PHRASES = [/\bkaffir limes?\b/g, /\bhonky tonks?\b/g]
 
 // Inside any word at all, as part of a compound ("clusterfuck", "sandn-word"): none of these turns up in an innocent word
 // (unlike "cunt", which is inside "Scunthorpe", so that one stays a whole-word match)
@@ -105,9 +121,12 @@ function isRudeWord(word) {
 }
 
 export function classifyPost(text) {
-    const words = wordsOf(text)
+    let joined = ` ${wordsOf(text).join(' ')} `
+    SAFE_PHRASES.forEach(re => { joined = joined.replace(re, ' ') })
+    const words = joined.trim().split(' ').filter(Boolean)
     if (words.some(isRudeWord)) return 'rude'
     const sentence = ` ${words.join(' ').replace(/\*/g, '')} `
+    if (RUDE_PHRASES.some(re => re.test(sentence))) return 'rude'
     if (DIVISIVE.some(re => re.test(sentence))) return 'divisive'
     return null
 }
