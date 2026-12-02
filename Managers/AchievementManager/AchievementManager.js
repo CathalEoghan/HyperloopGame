@@ -170,6 +170,8 @@ export class AchievementManager {
             // XP was split out, not that either)
             runCashEarned: progressionManager.totalCashEarned,
             likes,
+            // The Manager's own Hyper-Link posts, ever
+            posts: this.counter('posts'),
             farewells: this.counter('farewells'),
             greetings: this.counter('greetings'),
             farewellsAndGreetings: this.counter('farewells') + this.counter('greetings'),

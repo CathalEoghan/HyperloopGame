@@ -79,6 +79,14 @@ export const ACHIEVEMENTS = [
     // No check: unlocked in App.jsx's onLikeReward on the player's own date, 31 October
     { id: 'tooMuchScreamtime', group: 'Hyper-Link', name: 'Too Much Screamtime', description: 'Like a Hyper-Link post on Halloween (October 31st).' },
     { id: 'shutUp', group: 'Hyper-Link', name: 'Shut Up!', description: 'Mute Hyper-Link.' },
+    // The Manager's own posts (the + in Hyper-Link): every one counts, in any run
+    { id: 'postman', group: 'Hyper-Link', name: 'Postman', description: 'Make a Hyper-Link post.', check: atLeast('posts', 1) },
+    { id: 'welcomeToMyLife', group: 'Hyper-Link', name: 'Welcome to My Life', description: 'Make 5 Hyper-Link posts.', check: atLeast('posts', 5) },
+    { id: 'topInfluencer', group: 'Hyper-Link', name: 'Top Influencer', description: 'Make 15 Hyper-Link posts.', check: atLeast('posts', 15) },
+    { id: 'mostFollowed', group: 'Hyper-Link', name: 'Most Followed', description: 'Make 30 Hyper-Link posts.', check: atLeast('posts', 30) },
+    // No check: unlocked in App.jsx's onPost when the post's outcome is announced (so the achievement doesn't give it away first)
+    { id: 'fiveMinutesOfFame', group: 'Hyper-Link', name: 'Five Minutes of Fame', description: 'Make a Hyper-Link post that goes semi-viral.' },
+    { id: 'bombed', group: 'Hyper-Link', name: 'Bombed', description: 'Make a Hyper-Link post that flops.' },
 
     // Emails
     { id: 'atYourService', group: 'Emails', name: 'At Your Service', description: 'Fulfil an email request.', check: atLeast('emailsFulfilled', 1) },

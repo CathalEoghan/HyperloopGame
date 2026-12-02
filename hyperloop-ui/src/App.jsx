@@ -291,6 +291,12 @@ function App() {
     // Upgrades already made in this run count too (a game from before this achievement)
     am.seedCounter('devUpgrades', Object.values(progressionManager.developmentUpgradeLevels || {}).reduce((sum, n) => sum + (Number(n) || 0), 0));
     am.seedCounter('cityUpgrades', Object.values(progressionManager.cityLineLevels || {}).reduce((sum, n) => sum + (Number(n) || 0), 0));
+    // The Manager's own posts still in the feed count, for a game from before the posting achievements, and one that went
+    // semi-viral or flopped there earns its achievement (also covers a reload before its announcement came)
+    const ownPosts = readStoredList('hyperloop_hyperlink_feed').filter(p => p && p.isManager && isManagerPostId(p.id));
+    am.seedCounter('posts', ownPosts.length);
+    if (ownPosts.some(p => p.outcome === 'viral')) am.unlock('fiveMinutesOfFame');
+    if (ownPosts.some(p => p.outcome === 'flop')) am.unlock('bombed');
     return am;
   });
   const [achievementQueue, setAchievementQueue] = useState([]);
@@ -3433,6 +3439,7 @@ function App() {
             // The Reputation is settled and saved now, with the post: only the announcement waits. (Waiting with it too meant a
             // reload in those 2.5 seconds dropped it, so a flop - plain to see from its like count staying at 0 - could be dodged.)
             if (post.repChange) { progressionManager.addReputation(post.repChange); triggerSave(); }
+            achievements.addCounter('posts');
             setTimeout(() => {
               // The counter catches up as the announcement (and its sound) arrives
               if (post.repChange) setReputation(shownReputation());
@@ -3442,6 +3449,9 @@ function App() {
                 sound: playHyperLinkPostUpdateSound,
                 title: outcome.title, subtitle: [outcome.subtitle, rep].filter(Boolean).join(' '),
               }]);
+              // After the announcement, so the achievement's own toast follows it rather than giving the result away
+              if (post.outcome === 'viral') unlockAchievement('fiveMinutesOfFame');
+              if (post.outcome === 'flop') unlockAchievement('bombed');
             }, 2500);
           }}
           onLikeReward={(postId) => {

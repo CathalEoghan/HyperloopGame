@@ -5,7 +5,8 @@ const byName = {}
 for (const [file, url] of Object.entries(LOGOS)) byName[file.split('/').pop().replace('.webp', '')] = url
 
 // An achievement that was renamed but kept its old id (so it stays unlocked for players who have it) uses the new name's logo
-const LOGO_NAME = { niceManager: 'goodbye' }
+// (and one whose logo file has another name: Welcome to My Life's is dayInTheLife)
+const LOGO_NAME = { niceManager: 'goodbye', welcomeToMyLife: 'dayInTheLife' }
 
 export function achievementLogo(id) {
     return byName[LOGO_NAME[id] || id] || null
