@@ -100,6 +100,8 @@ const DIVISIVE = [
 const LEET = { '0': 'o', '1': 'i', '!': 'i', '|': 'i', '3': 'e', '4': 'a', '@': 'a', '5': 's', '$': 's', '7': 't', '8': 'b', '9': 'g', '(': 'c', '{': 'c' }
 // Stand-ins that are ordinary punctuation too: they only count with a letter on both sides ("n!gga", "fu(k", but "chavs!", "(chav)")
 const BOTH_SIDES = new Set(['!', '|', '(', '{'])
+// An @ starting a word is someone's handle ("@chav"), not an a: it only counts with a letter before it ("n1gg@")
+const AFTER_LETTER = new Set(['@'])
 
 // Letters from other alphabets that look the same as ours (Cyrillic and Greek), as pasted to slip past a filter
 const LOOK_ALIKES = {
@@ -110,15 +112,27 @@ const LOOK_ALIKES = {
     'ƒ': 'f', 'ł': 'l', 'ı': 'i', 'ø': 'o', 'đ': 'd', 'ħ': 'h', 'ŧ': 't', 'ɨ': 'i', 'ʉ': 'u',
     // money signs used as letters
     '€': 'e', '¢': 'c',
+    // small capitals
+    'ᴀ': 'a', 'ʙ': 'b', 'ᴄ': 'c', 'ᴅ': 'd', 'ᴇ': 'e', 'ꜰ': 'f', 'ɢ': 'g', 'ʜ': 'h', 'ɪ': 'i', 'ᴊ': 'j', 'ᴋ': 'k', 'ʟ': 'l', 'ᴍ': 'm',
+    'ɴ': 'n', 'ᴏ': 'o', 'ᴘ': 'p', 'ǫ': 'q', 'ʀ': 'r', 'ꜱ': 's', 'ᴛ': 't', 'ᴜ': 'u', 'ᴠ': 'v', 'ᴡ': 'w', 'ʏ': 'y', 'ᴢ': 'z',
+}
+// Letters drawn as emoji boxes (🅰 to 🆉) and the letters flags are made of (🇦 to 🇿)
+const lookAlike = (ch) => {
+    if (LOOK_ALIKES[ch]) return LOOK_ALIKES[ch]
+    const code = ch.codePointAt(0)
+    if (code >= 0x1f170 && code <= 0x1f189) return String.fromCharCode(97 + code - 0x1f170)
+    if (code >= 0x1f1e6 && code <= 0x1f1ff) return String.fromCharCode(97 + code - 0x1f1e6)
+    return ch
 }
 
 // Lower case, accents off, wide and fancy letters back to plain ones, invisible characters out, look-alike characters back
 // to letters; '*' is kept (a hidden letter, as in "f*ck")
 function tidy(text) {
-    // A hashtag made of joined-up words is read as those words ("#BrexitBetrayal", "#ChavLife")
-    const split = String(text ?? '').replace(/#[\p{L}\p{N}_]+/gu, tag => tag.replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2'))
-    const tidied = split.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[\u00ad\u200b-\u200f\u2060\ufeff]/g, '')
-        .toLowerCase().replace(/[\u0080-\uffff]/g, ch => LOOK_ALIKES[ch] || ch)
+    // A hashtag or handle made of joined-up words is read as those words ("#BrexitBetrayal", "@ChavLife")
+    const split = String(text ?? '').replace(/[#@][\p{L}\p{N}_]+/gu, tag => tag.replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2'))
+    // (every combining mark goes, the zalgo kind too, not just accents)
+    const tidied = split.normalize('NFKD').replace(/\p{M}/gu, '').replace(/[\u00ad\u200b-\u200f\u2060\ufeff]/g, '')
+        .toLowerCase().replace(/[\u{80}-\u{10ffff}]/gu, lookAlike)
     return unLeet(tidied)
 }
 
@@ -139,7 +153,7 @@ function unLeet(text) {
         const ch = text[i]
         if (!isLeet(ch)) { out += ch; continue }
         const before = isLetter(out[out.length - 1]), after = letterAhead(i)
-        const inWord = BOTH_SIDES.has(ch) ? before && after : before || after
+        const inWord = BOTH_SIDES.has(ch) ? before && after : AFTER_LETTER.has(ch) ? before : before || after
         out += inWord ? LEET[ch] : ch
     }
     return out
