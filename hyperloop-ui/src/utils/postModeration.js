@@ -36,8 +36,9 @@ const RUDE = [
     'dickhead*', 'twat*', 'wanker*',
     // aimed at men
     'moid', 'moids', 'scrote', 'scrotes', 'manlet', 'manlets',
-    // spelt the way they sound
-    'biatch*', 'beyotch*', 'phuck*', 'fvck*', 'kunt', 'kunts',
+    // spelt the way they sound, or misspelt
+    'biatch*', 'beyotch*', 'phuck*', 'fvck*', 'kunt', 'kunts', 'niggah', 'niggahs', 'nigguh', 'nigguhs', 'faggit*', 'fagget*',
+    'retarted', 'trannys', 'whities', 'honkeys', 'darkey', 'darkeys',
     // mental health and disability
     'depresso', 'depressos', 'schizo', 'schizos', 'autist', 'autists', 'autismo', 'sperg*', 'downie', 'downies', 'cripples',
     // class and body
@@ -78,7 +79,15 @@ const DIVISIVE = [
     /\b(tory|tories|torys)\b/, /\blabour (party|government|leader|mps?|voters?|supporters?)\b/, /\b(lib ?dems?|liberal democrats?)\b/,
     /\breform uk\b/, /\bconservative (party|government|mps?|voters?)\b/, /\b(conservatives|liberals)\b/,
     /\b(republicans?|democrats?)\b/, /\b(democratic|republican) party\b/, /\bmaga\b/, /\bsnp\b/,
-    /\b(trump|biden|starmer|sunak|farage|corbyn|johnson government|kamala)\b/,
+    /\b(trump|biden|starmer|sunak|farage|corbyn|johnson government|kamala|obama|clinton|badenoch|putin|netanyahu|zelensky)\b/,
+    /\b(boris johnson|theresa may|liz truss|rishi sunak|keir starmer|rachel reeves|nigel farage)\b/,
+    // Ireland and Northern Ireland, and the US parties' short names
+    /\b(sinn fein|fianna fail|fine gael|dup|plaid cymru)\b/,
+    // ("green party hats" for Paddy's Day aren't politics)
+    /\b(green|alliance) party (leader|mps?|tds?|voters?|candidates?|politicians?|members?|manifesto|government|councillors?|conference)\b/, /\b(unionists|loyalists|republicanism|unionism)\b/,
+    /\b(gop|dems)\b/,
+    // the Middle East
+    /\b(hamas|hezbollah|zionists?|zionism|free palestine)\b/,
     /\b(brexit|brexiteers?|brexiters?|remoaners?|remainers?)\b/,
     /\b(leftists?|right wing|left wing|rightwing|leftwing|far right|far left)\b/,
     /\b(communists?|fascists?|nazis?|marxists?|socialists?)\b/, /\bpoliticians?\b/, /\bgeneral elections?\b/, /\belection (day|campaign|campaigns|results?|night|polls?)\b/,
