@@ -14,11 +14,11 @@ const RUDE = [
     // gendered slurs and insults
     'cunt*', 'slut*', 'whore*', 'bitch*', 'skank*',
     // racial and ethnic slurs
-    'nigger*', 'nigga', 'niggas', 'niggaz', 'chink*', 'gook*', 'spic', 'spics', 'spick', 'spicks', 'wetback*', 'kike*', 'paki',
+    'nigger*', 'nigga', 'niggas', 'niggaz', 'chink', 'chinks', 'gook*', 'spic', 'spics', 'spick', 'spicks', 'wetback*', 'kike*', 'paki',
     'pakis', 'coon', 'coons', 'raghead*', 'towelhead*', 'sambo*', 'jigaboo*', 'beaner*', 'gyppo*', 'gypo*', 'pikey*', 'dago',
     'dagos', 'wop', 'wops', 'golliwog*',
     // homophobic and transphobic slurs
-    'fag', 'fags', 'faggot*', 'faggy', 'tranny', 'trannies', 'shemale*', 'poof', 'poofs', 'poofter*', 'battyboy*',
+    'fag', 'fags', 'faggot*', 'faggy', 'tranny', 'trannies', 'shemale*', 'poofs', 'poofter*', 'battyboy*',
     // ableist slurs, and the political insults built on one
     'retard', 'retards', 'retarded', 'tard', 'tards', 'spaz', 'spazz', 'spazzes', 'spastic', 'spastics',
     'libtard*', 'demtard*', 'trumptard*', 'conservatard*',
@@ -27,7 +27,7 @@ const RUDE = [
     'soyboy*', 'landwhale*', 'nonce', 'nonces',
     // more racial, ethnic and religious slurs
     'darkie', 'darkies', 'darky', 'zipperhead*', 'wog', 'wogs', 'chinaman', 'chinamen', 'injun', 'injuns', 'squaw', 'squaws',
-    'hymie', 'hymies', 'abo', 'abos', 'abbo', 'abbos', 'boong', 'boongs', 'honky', 'honkey', 'honkies', 'whitey', 'whiteys',
+    'hymie', 'hymies', 'abos', 'abbo', 'abbos', 'boong', 'boongs', 'honky', 'honkey', 'honkies', 'whitey', 'whiteys',
     'polack', 'polacks', 'muzzie', 'muzzies', 'muzrat*', 'redskin*', 'kaffir*',
     // more homophobic, transphobic, ableist and misogynist slurs
     'fudgepacker*', 'shirtlifter*', 'lesbo', 'lesbos', 'lezza', 'lezzas', 'lezzer', 'lezzers', 'trannie', 'homos',
@@ -36,6 +36,8 @@ const RUDE = [
     'dickhead*', 'twat*', 'wanker*',
     // aimed at men
     'moid', 'moids', 'scrote', 'scrotes', 'manlet', 'manlets',
+    // spelt the way they sound
+    'biatch*', 'beyotch*', 'phuck*', 'fvck*', 'kunt', 'kunts',
     // mental health and disability
     'depresso', 'depressos', 'schizo', 'schizos', 'autist', 'autists', 'autismo', 'sperg*', 'downie', 'downies', 'cripples',
     // class and body
@@ -53,7 +55,8 @@ const RUDE_PHRASES = [/\bporch monkeys?\b/, /\bjungle bunn(y|ies)\b/, /\bslant ?
     /\bkill ?all ?(men|women)\b/, /\b(all )?(men|women) are (trash|scum|pigs|the problem|the enemy)\b/,
     /\bwomen belong in the kitchen\b/, /\bmen belong in the kitchen\b/]
 // Innocent phrases that contain a listed word, taken out before anything is checked
-const SAFE_PHRASES = [/\bkaf+ir limes?\b/g, /\bhonky tonks?\b/g]
+const SAFE_PHRASES = [/\bkaf+ir limes?\b/g, /\bhonky tonks?\b/g, /\bspick? and span\b/g, /\bchinks? (of|in)\b/g, /\bchinking\b/g,
+    /\bfaggots and (peas|mash|gravy|chips|onions)\b/g, /\bkrav maga\b/g, /\btrump cards?\b/g, /\bgrammar nazis?\b/g]
 
 // Inside any word at all, as part of a compound ("clusterfuck", "sandn-word"): none of these turns up in an innocent word
 // (unlike "cunt", which is inside "Scunthorpe", so that one stays a whole-word match)
@@ -68,13 +71,14 @@ const DIVISIVE = [
     /\b(republicans?|democrats?)\b/, /\b(democratic|republican) party\b/, /\bmaga\b/, /\bsnp\b/,
     /\b(trump|biden|starmer|sunak|farage|corbyn|johnson government|kamala)\b/,
     /\b(brexit|brexiteers?|brexiters?|remoaners?|remainers?)\b/,
-    /\b(lefties|lefty|leftists?|right wing|left wing|rightwing|leftwing|far right|far left)\b/,
-    /\b(communists?|fascists?|nazis?|marxists?|socialists?)\b/, /\bpoliticians?\b/, /\b(general )?elections?\b/,
+    /\b(leftists?|right wing|left wing|rightwing|leftwing|far right|far left)\b/,
+    /\b(communists?|fascists?|nazis?|marxists?|socialists?)\b/, /\bpoliticians?\b/, /\bgeneral elections?\b/, /\belection (day|campaign|campaigns|results?|night|polls?)\b/,
     // "woke" as politics, not as waking up
     /\bwoke(ness|ism|rati)\b/, /\b(the|so|too|anti|go|gone|get) woke\b/,
     /\bwoke (agenda|mob|nonsense|culture|left|brigade|crowd|ideology|madness|politics|people|lot|snowflakes?)\b/,
     // migration
-    /\b(immigrants?|immigration|migrants?|refugees?|asylum|deport(ed|ation|ations|ing|s)?|illegals)\b/,
+    /\basylum (seekers?|seeking|claims?|applications?|hotels?|system)\b/,
+    /\b(immigrants?|immigration|migrants?|refugees?|deport(ed|ation|ations|ing|s)?|illegals)\b/,
     /\b(open borders|small boats|stop the boats)\b/,
     // other flashpoints
     /\b(abortion|pro life|pro choice|gun control)\b/,
@@ -83,25 +87,38 @@ const DIVISIVE = [
 // Characters people put in place of letters
 const LEET = { '0': 'o', '1': 'i', '!': 'i', '|': 'i', '3': 'e', '4': 'a', '@': 'a', '5': 's', '$': 's', '7': 't', '8': 'b', '9': 'g' }
 
-// Lower case, accents off, look-alike characters back to letters; '*' is kept (a hidden letter, as in "f*ck")
+// Letters from other alphabets that look the same as ours (Cyrillic and Greek), as pasted to slip past a filter
+const LOOK_ALIKES = {
+    'а': 'a', 'в': 'b', 'е': 'e', 'ё': 'e', 'з': '3', 'і': 'i', 'ї': 'i', 'ј': 'j', 'к': 'k', 'м': 'm', 'н': 'h', 'о': 'o', 'р': 'p',
+    'с': 'c', 'т': 't', 'у': 'y', 'х': 'x', 'ѕ': 's', 'ԁ': 'd', 'ɡ': 'g',
+    'α': 'a', 'β': 'b', 'ε': 'e', 'η': 'n', 'ι': 'i', 'κ': 'k', 'ν': 'v', 'ο': 'o', 'ρ': 'p', 'τ': 't', 'υ': 'u', 'χ': 'x',
+}
+
+// Lower case, accents off, wide and fancy letters back to plain ones, invisible characters out, look-alike characters back
+// to letters; '*' is kept (a hidden letter, as in "f*ck")
 function tidy(text) {
-    return String(text ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    return String(text ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[\u00ad\u200b-\u200f\u2060\ufeff]/g, '')
+        .toLowerCase().replace(/[\u0080-\uffff]/g, ch => LOOK_ALIKES[ch] || ch)
         .replace(/[0-9!|@$]/g, ch => LEET[ch] || ch)
 }
 
-// The words of the text. Letters spaced out one at a time ("f u c k", "f.u.c.k") are joined back into one word.
+// The words of the text. Letters spaced out one at a time ("f u c k", "f.u.c.k", "f-u-c-k") are joined back into one word,
+// when there are at least three of them and only spaces, dots, dashes or underscores between them - so a list of single
+// letters ("gates A, B, O") stays a list
 function wordsOf(text) {
-    const raw = tidy(text).split(/[^a-z*]+/).filter(Boolean)
+    const parts = tidy(text).match(/[a-z*]+|[^a-z*]+/g) || []
     const words = []
-    let run = ''
-    for (const w of raw) {
-        if (w.length === 1) { run += w; continue }
-        if (run.length > 1) words.push(run)
-        else if (run) words.push(run)
-        run = ''
-        words.push(w)
+    let run = []
+    const flush = () => { if (run.length >= 3) words.push(run.join('')); else words.push(...run); run = [] }
+    for (const part of parts) {
+        if (!/^[a-z*]/.test(part)) {
+            if (!/^[\s._-]+$/.test(part)) flush()
+            continue
+        }
+        if (part.length === 1) run.push(part)
+        else { flush(); words.push(part) }
     }
-    if (run) words.push(run)
+    flush()
     return words
 }
 
