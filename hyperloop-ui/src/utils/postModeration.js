@@ -36,16 +36,24 @@ const RUDE = [
     'dickhead*', 'twat*', 'wanker*',
     // aimed at men
     'moid', 'moids', 'scrote', 'scrotes', 'manlet', 'manlets',
+    // mental health and disability
+    'depresso', 'depressos', 'schizo', 'schizos', 'autist', 'autists', 'autismo', 'sperg*', 'downie', 'downies', 'cripples',
+    // class and body
+    'chav', 'chavs', 'chavvy', 'fatso', 'fatsos', 'lardass*', 'lardarse*',
+    // sectarian and religious
+    'taig', 'taigs', 'papist', 'papists', 'kafir*', 'kuffar',
+    // Travellers
+    'knacker', 'knackers',
 ]
 
 // Slurs of more than one word ("slant-eye" counts the same, since the dash splits it into two words)
 const RUDE_PHRASES = [/\bporch monkeys?\b/, /\bjungle bunn(y|ies)\b/, /\bslant ?eyes?d?\b/, /\bcamel jockeys?\b/, /\bwindow lickers?\b/,
-    /\bhalf castes?\b/,
+    /\bhalf castes?\b/, /\b(white|trailer) trash\b/,
     // Sweeping hostility towards men or women, from an official account, lands like a slur. Mirrored both ways.
     /\bkill ?all ?(men|women)\b/, /\b(all )?(men|women) are (trash|scum|pigs|the problem|the enemy)\b/,
     /\bwomen belong in the kitchen\b/, /\bmen belong in the kitchen\b/]
 // Innocent phrases that contain a listed word, taken out before anything is checked
-const SAFE_PHRASES = [/\bkaffir limes?\b/g, /\bhonky tonks?\b/g]
+const SAFE_PHRASES = [/\bkaf+ir limes?\b/g, /\bhonky tonks?\b/g]
 
 // Inside any word at all, as part of a compound ("clusterfuck", "sandn-word"): none of these turns up in an innocent word
 // (unlike "cunt", which is inside "Scunthorpe", so that one stays a whole-word match)
