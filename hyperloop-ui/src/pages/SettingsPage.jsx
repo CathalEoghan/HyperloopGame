@@ -714,7 +714,7 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
                         <span className="settings-label-title">Username</span>
-                        <span className="settings-label-desc">The name on your Manager account. It's official too, alongside the terminal's own account. Post from the + in Hyper-Link, once every 10 minutes: how each post lands can win or lose you Reputation. Leave empty to use {defaultUsername()}. Your profile can also be changed from the cog in Hyper-Link.</span>
+                        <span className="settings-label-desc">The name on your Manager account. It's official too, alongside the terminal's own account. Post from the round + button at the bottom of Hyper-Link, once every 10 minutes: how each post lands can win or lose you Reputation. Leave empty to use {defaultUsername()}. Your profile can also be changed from the profile button at the top of Hyper-Link.</span>
                     </div>
                     <div className="settings-name-input-row">
                         <input

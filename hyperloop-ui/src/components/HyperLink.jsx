@@ -68,7 +68,7 @@ function formatPostText(text) {
     )
 }
 
-// The Manager's profile, edited from the cog in the header (the same settings as Settings > Hyper-Link). A picture is
+// The Manager's profile, edited from the profile button in the header (the same settings as Settings > Hyper-Link). A picture is
 // used as soon as it is picked; the name and handle are kept when Done is pressed, and the card at the top previews them.
 function ProfilePanel({ manager, terminalName, onDone }) {
     const stored = (key) => { try { return localStorage.getItem(key) || '' } catch { return '' } }
