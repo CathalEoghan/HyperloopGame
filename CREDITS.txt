@@ -1028,7 +1028,12 @@ lotusOperandi.png - <a href="https://www.flaticon.com/free-icons/yoga" title="yo
 atYourService.png - <a href="https://www.flaticon.com/free-icons/email" title="email icons">Email icons created by Smashicons - Flaticon</a>
 fiveStars.png - <a href="https://www.flaticon.com/free-icons/message" title="message icons">Message icons created by lapiyee - Flaticon</a>
 stopAsking.png - <a href="https://www.flaticon.com/free-icons/email" title="email icons">Email icons created by Fragneel - Flaticon</a>
-
+postman.png - <a href="https://www.flaticon.com/free-icons/post" title="post icons">Post icons created by Magnific - Flaticon</a>
+dayInTheLife.png - <a href="https://www.flaticon.com/free-icons/post" title="post icons">Post icons created by Magnific - Flaticon</a>
+topInfluencer.png - <a href="https://www.flaticon.com/free-icons/post" title="post icons">Post icons created by Magnific - Flaticon</a>
+mostFollowed.png - <a href="https://www.flaticon.com/free-icons/post" title="post icons">Post icons created by Magnific - Flaticon</a>
+bombed.png - <a href="https://www.flaticon.com/free-icons/bomb" title="bomb icons">Bomb icons created by Magnific - Flaticon</a>
+fiveMinutesOfFame.png - <a href="https://www.flaticon.com/free-icons/viral" title="viral icons">Viral icons created by Magnific - Flaticon</a>
 
 MISC ICONS
 
