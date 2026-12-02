@@ -51,6 +51,12 @@
     cursor: var(--cursor-grabbing, grabbing);
 }
 
+/* Over a flag that opens its city when clicked */
+.globe-container.globe-over-flag,
+.globe-container.globe-over-flag:active {
+    cursor: var(--cursor-pointer, pointer);
+}
+
 /* City hover panel */
 .city-hover-panel {
     position: absolute;

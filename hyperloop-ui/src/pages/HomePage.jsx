@@ -937,7 +937,7 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
             // Hover only means something with a mouse; a finger has no hover. Only over the globe itself: the panels
             // on top of it (the loops list, the view switch) must not light up flags hidden behind them.
             if (e.pointerType === 'mouse' && e.target !== renderer.domElement) {
-                if (prevHoveredCity.current) { prevHoveredCity.current = null; setHoveredCity(null) }
+                if (prevHoveredCity.current) { prevHoveredCity.current = null; setHoveredCity(null); mount.classList.remove('globe-over-flag') }
                 if (hoverSourceRef.current === 'globe' && hoveredLoopsRef.current.size) hoverLoops([], 'globe')
             } else if (e.pointerType === 'mouse') {
                 const rect = mount.getBoundingClientRect()
@@ -950,6 +950,8 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                 if (newHovered !== prevHoveredCity.current) {
                     if (newHovered) playHoverSound()
                     prevHoveredCity.current = newHovered
+                    // A flag that opens something when clicked (a connected or unlocked city) shows the pointer
+                    mount.classList.toggle('globe-over-flag', !!(newHovered && (newHovered.isPurchased || newHovered.isUnlocked)))
                 }
                 setHoveredCity(newHovered)
                 // A flag under the mouse wins; otherwise any routes under it light up (not while dragging the globe)
@@ -1077,7 +1079,12 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                 sprite.visible = facingCamera && shown
                 const glowHex = litCities.get(sprite.userData.city.name)
                 const lit = sprite.visible && glowHex !== undefined
-                sprite.scale.set(lit ? 0.027 : 0.02, lit ? 0.0175 : 0.013, 1)
+                // The flag under the mouse grows a little, easing in and out
+                const hovered = sprite.visible && prevHoveredCity.current === sprite.userData
+                const k = (sprite.userData.hoverK || 0) + ((hovered ? 1 : 0) - (sprite.userData.hoverK || 0)) * 0.25
+                sprite.userData.hoverK = k < 0.001 ? 0 : k
+                const grow = 1 + 0.45 * sprite.userData.hoverK
+                sprite.scale.set((lit ? 0.027 : 0.02) * grow, (lit ? 0.0175 : 0.013) * grow, 1)
                 let glow = flagGlows.get(sprite)
                 if (lit && !glow) {
                     glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture, color: glowHex, transparent: true, depthTest: true, depthWrite: false }))
