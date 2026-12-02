@@ -29,11 +29,27 @@ function TickerBar({ terminalName, purchasedCities }) {
         return departuresForDay(purchasedCitiesRef.current || [], tomorrowMs)
     }
 
+    // A delayed loop keeps the time it was timetabled for (originalTime) beside its new one: how many minutes late it is
+    function delayMinutes(entry) {
+        const toMins = (t) => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? Number(m[1]) * 60 + Number(m[2]) : null }
+        const was = toMins(entry.originalTime), now = toMins(entry.time)
+        if (was === null || now === null) return 0
+        return (now - was + 1440) % 1440
+    }
+    // How far ahead a delay is announced: a busy board shouldn't fill the ticker with the evening's delays
+    const DELAY_NOTICE_MINUTES = 120
+    const minutesText = (n) => `${n} ${n === 1 ? 'minute' : 'minutes'}`
+
     function getActiveMessages(schedule, dayMs, nowMs) {
         const msgs = []
         schedule.forEach(entry => {
             const diff = minutesUntil(entry, dayMs, nowMs)
             const code = loopCode(entry.name, 'departure', purchasedCitiesRef.current, terminalNameRef.current, entry.loopNumber)
+            // A delayed departure is announced until it leaves; the gate and boarding calls below follow at its new time
+            const late = entry.delayed ? delayMinutes(entry) : 0
+            if (late > 0 && diff > 0 && diff <= DELAY_NOTICE_MINUTES) {
+                msgs.push(`Notice: The ${entry.originalTime} ${code} service to ${entry.name} has been delayed by ${minutesText(late)}. It is now expected to depart at ${entry.time}.`)
+            }
             if (diff > 30 && diff <= 45) {
                 msgs.push(`Notice: Gate ${entry.gate} is now open for the ${entry.time} ${code} service to ${entry.name}.`)
             } else if (diff > 10 && diff <= 30) {
@@ -62,6 +78,11 @@ function TickerBar({ terminalName, purchasedCities }) {
         arrivals.filter(({ entry }) => connectedNames.has(entry.name)).forEach(({ entry, dayMs }) => {
             const diff = minutesUntil(entry, dayMs, nowMs)
             const code = loopCode(entry.name, 'arrival', purchasedCitiesRef.current)
+            // A delayed arrival is announced until it comes in
+            const late = entry.delayed ? delayMinutes(entry) : 0
+            if (late > 0 && diff > 0 && diff <= DELAY_NOTICE_MINUTES) {
+                msgs.push(`Notice: The ${entry.originalTime} ${code} service from ${entry.name} has been delayed by ${minutesText(late)}. It is now expected to arrive at ${entry.time}.`)
+            }
             if (diff > 0 && diff <= 10) {
                 msgs.push(`Notice: The ${code} service from ${entry.name} is now approaching Gate ${entry.gate}.`)
             } else if (diff <= 0 && diff > -10) {
