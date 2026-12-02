@@ -295,6 +295,8 @@ function App() {
     // semi-viral or flopped there earns its achievement (also covers a reload before its announcement came)
     const ownPosts = readStoredList('hyperloop_hyperlink_feed').filter(p => p && p.isManager && isManagerPostId(p.id));
     am.seedCounter('posts', ownPosts.length);
+    am.seedCounter('postFlops', ownPosts.filter(p => p.outcome === 'flop').length);
+    am.seedCounter('postVirals', ownPosts.filter(p => p.outcome === 'viral').length);
     if (ownPosts.some(p => p.outcome === 'viral')) am.unlock('fiveMinutesOfFame');
     if (ownPosts.some(p => p.outcome === 'flop')) am.unlock('bombed');
     return am;
@@ -3440,6 +3442,9 @@ function App() {
             // reload in those 2.5 seconds dropped it, so a flop - plain to see from its like count staying at 0 - could be dodged.)
             if (post.repChange) { progressionManager.addReputation(post.repChange); triggerSave(); }
             achievements.addCounter('posts');
+            // For Progress > Lifetime Stats
+            if (post.outcome === 'flop') achievements.addCounter('postFlops');
+            if (post.outcome === 'viral') achievements.addCounter('postVirals');
             setTimeout(() => {
               // The counter catches up as the announcement (and its sound) arrives
               if (post.repChange) setReputation(shownReputation());

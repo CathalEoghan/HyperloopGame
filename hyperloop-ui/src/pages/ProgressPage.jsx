@@ -423,13 +423,18 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
         { label: 'Cities and developments upgraded', value: (achievementManager?.counter('devUpgrades') ?? 0) + (achievementManager?.counter('cityUpgrades') ?? 0) },
         { label: 'Daily bonuses collected', value: achievementManager?.counter('dailyBonus') ?? 0 },
         { label: 'Delays compensated', value: (achievementManager?.counter('delaysCompensated') ?? 0).toLocaleString('en-GB') },
+        { label: 'Email requests fulfilled', value: (achievementManager?.counter('emailsFulfilled') ?? 0).toLocaleString('en-GB') },
         // How many times Experimental Technology has ever been claimed - every claim doubles the Prestige
         // Points/cost it next offers (see ExperimentalTechnology.js), so this is also a readout of its current tier.
         { label: 'Experimental Technology claims', value: (economyManager.progressionManager.lifetimeExperimentalTechClaims ?? 0).toLocaleString('en-GB') },
         { label: 'Farewells given', value: (achievementManager?.counter('farewells') ?? 0).toLocaleString('en-GB') },
         { label: 'Greets given', value: (achievementManager?.counter('greetings') ?? 0).toLocaleString('en-GB') },
         { label: 'Highest rank reached', value: highestRank },
+        // The Manager's own posts (the + in Hyper-Link), and how many of them flopped or went semi-viral
+        { label: 'Hyper-Link post flops', value: (achievementManager?.counter('postFlops') ?? 0).toLocaleString('en-GB') },
+        { label: 'Hyper-Link posts', value: (achievementManager?.counter('posts') ?? 0).toLocaleString('en-GB') },
         { label: 'Hyper-Link posts liked', value: likedCount },
+        { label: 'Hyper-Link semi-viral moments', value: (achievementManager?.counter('postVirals') ?? 0).toLocaleString('en-GB') },
         // Which city gets picked/passed over most - see recordCityClaim/recordCitySkip in ProgressionManager.js.
         // A rank-up's randomized offer of several cities bumps the one picked and skips the rest; Lobbying
         // Suavity's direct search-picker has nothing to skip from, so it only ever bumps a claim. Neither "Claim
