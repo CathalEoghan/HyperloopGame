@@ -136,7 +136,7 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
         setSignOffSaved(true)
         setTimeout(() => setSignOffSaved(false), 2000)
     }
-    // The picture beside the player's replies (one of the Hyper-Link collection; '' is the plain "Me" circle). Used at once.
+    // The picture beside the player's replies (one of the Hyper-Link collection, or 'upload' for their own). Used at once.
     const [emailPfpId, setEmailPfpId] = useState(() => getEmailPfpId())
     const handleEmailPfp = (id) => { setEmailUploadError(false); setEmailPfpId(saveEmailPfp(id)) }
     // The player's own picture for emails, shrunk to a small square (kept apart from their Hyper-Link one)

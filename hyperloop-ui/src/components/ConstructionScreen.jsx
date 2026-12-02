@@ -3,20 +3,10 @@ import cityThumbnails from '../data/cityThumbnails.js'
 import cityImages from '../data/cityImages.js'
 import officialLogo from '../assets/misc/officialLogo.png'
 import './ConstructionScreen.css'
+import { EARLY_TIPS } from '../utils/tips.js'
 
-const TIPS = [
-    "Connect more cities to increase your daily income.",
-    "Rank up to unlock new cities to connect.",
-    "Only passive earnings or income from work clicks count towards ranking up.",
-    "Build developments to boost your revenue beyond city income.",
-    "Re-roll your city choices for 15 reputation if none of them suit you.",
-    "Give personal farewells and greet arrivals at the Terminal Board to earn reputation.",
-    "Upgrade your developments up to 10 times for up to a 450% income boost.",
-    "Disconnecting a city costs half the connection fee and 20 reputation.",
-    "Your terminal keeps earning while you're away.",
-    "Tier 2 and 3 cities earn significantly more than Tier 1 cities.",
-    "Work your terminal manually to earn extra cash.",
-]
+// The beginner tips, from the same list as the tips bar and the loading screen
+const TIPS = EARLY_TIPS
 
 function ConstructionScreen({ city, isComplete, onEnter }) {
     const [tipIndex, setTipIndex] = useState(() => Math.floor(Math.random() * TIPS.length))

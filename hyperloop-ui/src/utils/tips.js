@@ -1,0 +1,47 @@
+// The rotating tips, shared by the tips bar, the loading screen and the construction screen, so all three say the same
+// thing. Keep them in line with the Guide (components/GuideModal.jsx): when a mechanic changes, change both.
+// `early: true` marks the beginner tips the construction screen (a brand-new terminal) rotates through.
+const ALL_TIPS = [
+    { early: true, text: "Connect more cities to increase your daily income." },
+    { early: true, text: "Rank up to unlock new cities to connect." },
+    { early: true, text: "Only passive income and Work earnings count towards ranking up - the daily bonus, Progress rewards and event lump sums go straight to your balance." },
+    { early: true, text: "Build developments to boost your revenue beyond city income." },
+    { early: true, text: "Re-roll your city choices for Reputation if none of them suit you." },
+    { early: true, text: "When a departure or arrival is announced, give a personal farewell or greeting to earn Reputation." },
+    { early: true, text: "Upgrade your developments up to 10 times for up to a 450% income boost." },
+    { early: true, text: "By default, disconnecting a city costs half the connection fee and 20 Reputation." },
+    { early: true, text: "Your terminal earns income while you're away, capped at 48 hours by default - certain upgrades extend that." },
+    { text: "Prestige upgrades are permanent: every one you buy applies to all of your future runs." },
+    { early: true, text: "Tier 2 and 3 cities earn significantly more than Tier 1 cities, but cost more to connect and take longer to build." },
+    { early: true, text: "Work your terminal manually to earn extra cash." },
+    { text: "Compensating passengers after a loop delay costs money but keeps your Reputation intact." },
+    { text: "Developments unlocked by a city stay built even if you disconnect it." },
+    { text: "Export your save in Settings to back up your progress." },
+    { text: "Some developments add flat income, while others are powerful modifiers that boost other parts of your network instead." },
+    { early: true, text: "Make sure to add or automate destinations on the Terminal Board - automating costs Reputation, and scheduling by hand is free." },
+    { text: "Your Reputation or treasury can never go below zero." },
+    { text: "VIP passengers show up occasionally - farewell or greet them for 5x the usual Reputation." },
+    { text: "Reach Rank 50 and buy Early Retirement (50 Reputation) to be able to retire: your run resets, but Prestige Points, upgrades and achievements carry forward." },
+    { text: "Retiring pays 1 Prestige Point for every 50 ranks you reached, plus 1 for every £500M of cash earned that run." },
+    { early: true, text: "With the Personal Favours prestige upgrade, you can use any city in the world as your terminal's home city." },
+    { text: "Farewell windows open 5 minutes before each departure - extend them with upgrades to give yourself more time." },
+    { text: "Check Hyper-Link, the phone icon on the home screen, to see what passengers are saying about your terminal. Passenger posts and random events only start once you have a loop scheduled for departure." },
+    { text: "Post on Hyper-Link from your manager account once every 10 minutes - a post that lands well earns Reputation, but rude posts always flop and political ones are a gamble." },
+    { text: "Check Mail (the envelope at the top) - up to 3 requests arrive a day, and fulfilling one earns Reputation, while missing one costs it." },
+    { text: "Claim your daily bonus each day - spend 20 Reputation to double it." },
+    { text: "Check the Progress page often! Newly connected cities and countries glow gold and reward you with cash or Reputation." },
+    { text: "Check the credits modal in Settings for asset accreditations and a surprise!" },
+    { text: "Check out the shop for cool cosmetics! Choose from a wide selection of themes, cursors, and even custom audio." },
+    { text: "Certain ranks (10, 25, 100, 200) hand you a free milestone upgrade automatically when you reach them." },
+    { text: "A Celebrity Sighting event marks one of your upcoming departures - keep an eye on the Terminal Board!" },
+    { text: "Unlocking achievements can boost your Work earnings and your income, with the right upgrades." },
+    { early: true, text: "Afternoon departures are the most lucrative - late nights and early mornings typically earn less." },
+    { text: "A gate can't be reused for 30 minutes after a loop leaves it - plan your timetable with some spacing." },
+    { text: "Developments earn more income the busier your terminal is - both departures and arrivals contribute to passenger footfall." },
+    { text: "Check the Guide in Settings for a rundown of how everything works - Working, Ranking Up, Reputation, Prestige, and more." },
+    { text: "Turn on Browser Notifications in Settings to get alerted about departures, arrivals, delays, events or rank-ups even when the tab's in the background." },
+    { text: "Hold onto your Reputation when you can - every 2 you're sitting on is worth +1% to city and development income, shown as \"Reputation bonus\" on both pages." },
+]
+
+export const TIPS = ALL_TIPS.map(t => t.text)
+export const EARLY_TIPS = ALL_TIPS.filter(t => t.early).map(t => t.text)

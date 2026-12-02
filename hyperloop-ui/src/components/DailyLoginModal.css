@@ -35,7 +35,7 @@
     font-size: 0.85rem;
     color: #666;
     line-height: 1.5;
-    margin: 0 0 24px;
+    margin: 0 0 20px;
 }
 
 .daily-login-rewards {
@@ -75,13 +75,69 @@
     margin: -6px 0 0;
 }
 
-.daily-login-note {
-    font-family: 'Inter', sans-serif;
-    font-size: 0.75rem;
-    color: #777;
-    margin: 0 0 20px;
-    font-style: italic;
+.daily-login-rep { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid #ececec; }
+.daily-login-rep .daily-login-breakdown { margin: 0; }
+
+.daily-login-inline-icon {
+    width: 14px;
+    height: 14px;
+    border: none;
+    vertical-align: middle;
+    position: relative;
+    top: -1px;
+    margin: 0 3px;
 }
+
+/* Double it: the lighter, optional choice above Collect */
+.daily-login-double {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 14px auto 0;
+    padding: 8px 16px;
+    border: 2px solid var(--ui-accent-on-light, var(--ui-accent, #f5a623));
+    border-radius: 8px;
+    background: #fff;
+    color: #222;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: var(--cursor-pointer, pointer);
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12);
+    transition: background 0.15s, color 0.15s, transform 0.12s, box-shadow 0.12s;
+}
+/* Hover: fills with the accent, like the game's other buttons, and lifts a little */
+.daily-login-double:hover {
+    background: var(--ui-accent, #f5a623);
+    color: var(--ui-accent-fill-text, #fff);
+    transform: translateY(-1px);
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18);
+}
+.daily-login-double:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18); }
+.daily-login-double-off { background: #fff; border-color: #ccc; color: #999; cursor: var(--cursor-default, default); box-shadow: none; }
+.daily-login-double-off:hover, .daily-login-double-off:active { background: #fff; color: #999; transform: none; box-shadow: none; }
+.daily-login-double-off .daily-login-inline-icon { opacity: 0.5; }
+
+/* Collect: the main button */
+.daily-login-collect {
+    display: block;
+    width: 100%;
+    margin: 12px 0 0;
+    padding: 12px 16px;
+    border: 2px solid black;
+    border-radius: 10px;
+    background: var(--ui-accent, #f5a623);
+    color: var(--ui-accent-fill-text, #fff);
+    font-family: 'Inter', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    cursor: var(--cursor-pointer, pointer);
+    box-shadow: 0 3px 0 black;
+    transition: transform 0.1s, box-shadow 0.1s, filter 0.12s;
+}
+.daily-login-collect:hover { filter: brightness(1.05); transform: translateY(-1px); box-shadow: 0 4px 0 black; }
+.daily-login-collect:active { transform: translateY(2px); box-shadow: 0 1px 0 black; }
 
 .daily-login-next {
     font-family: 'Inter', sans-serif;
@@ -90,7 +146,6 @@
     margin: 12px 0 0;
 }
 
-/* Collect sits a clear step below the Double it button above it, not touching it */
-.daily-login-modal .closeButton {
-    margin: 12px auto 0;
-}
+
+.daily-login-title { overflow-wrap: anywhere; }
+.daily-login-title-long { font-size: 1.2rem; }

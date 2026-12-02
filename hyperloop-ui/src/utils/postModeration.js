@@ -23,17 +23,18 @@ const RUDE = [
     'retard', 'retards', 'retarded', 'tard', 'tards', 'spaz', 'spazz', 'spazzes', 'spastic', 'spastics',
     'libtard*', 'demtard*', 'trumptard*', 'conservatard*',
     // online slurs and insults from the manosphere and culture wars
-    'chud', 'chuds', 'foid', 'foids', 'femoid*', 'roastie*', 'troon*', 'cuck', 'cucks', 'cucked', 'cuckold*', 'cuckservative*',
+    'chud', 'chuds', 'foid', 'foids', 'femoid*', 'roastie*', 'troon*', 'cuck', 'cucks', 'cucked', 'cuckservative*',
     'soyboy*', 'landwhale*', 'nonce', 'nonces',
     // more racial, ethnic and religious slurs
     'darkie', 'darkies', 'darky', 'zipperhead*', 'wog', 'wogs', 'chinaman', 'chinamen', 'injun', 'injuns', 'squaw', 'squaws',
     'hymie', 'hymies', 'abos', 'abbo', 'abbos', 'boong', 'boongs', 'honky', 'honkey', 'honkies', 'whitey', 'whiteys',
-    'polack', 'polacks', 'muzzie', 'muzzies', 'muzrat*', 'redskin*', 'kaffir*',
+    'polack', 'polacks', 'muzzie', 'muzzies', 'muzrat*', 'redskin*', 'kaffir*', 'nicca', 'niccas', 'nig', 'nigs', 'negro', 'negroes',
+    'nigglet*', 'honkie', 'peckerwood*', 'teabagger*',
     // more homophobic, transphobic, ableist and misogynist slurs
     'fudgepacker*', 'shirtlifter*', 'lesbo', 'lesbos', 'lezza', 'lezzas', 'lezzer', 'lezzers', 'trannie', 'homos',
-    'mong', 'mongs', 'mongoloid*', 'mongo', 'mongos', 'thot', 'thots', 'bint', 'bints', 'slag', 'slags',
+    'mong', 'mongs', 'mongoloid*', 'mongo', 'mongos', 'thot', 'thots', 'bint', 'bints', 'slag', 'slags', 'hoe', 'hoes', 'dyke', 'dykes',
     // the stronger British swearing
-    'dickhead*', 'twat*', 'wanker*',
+    'dickhead*', 'twat*', 'wanker*', 'asshole*', 'arsehole*', 'pussy', 'pussies', 'stfu', 'gtfo',
     // aimed at men
     'moid', 'moids', 'scrote', 'scrotes', 'manlet', 'manlets',
     // spelt the way they sound, or misspelt
@@ -51,7 +52,8 @@ const RUDE = [
 
 // Slurs of more than one word ("slant-eye" counts the same, since the dash splits it into two words)
 const RUDE_PHRASES = [/\bporch monkeys?\b/, /\bjungle bunn(y|ies)\b/, /\bslant ?eyes?d?\b/, /\bcamel jockeys?\b/, /\bwindow lickers?\b/,
-    /\bhalf castes?\b/, /\b(white|trailer) trash\b/,
+    /\bhalf castes?\b/, /\b(white|trailer) trash\b/, /\bcotton pickers?\b/, /\bching chong\b/, /\bcolou?red (folks?|people)\b(?! movers?)/,
+    /\banchor bab(y|ies)\b/,
     // Sweeping hostility towards men or women, from an official account, lands like a slur. Mirrored both ways.
     /\bkill ?all ?(men|women)\b/, /\b(all )?(men|women) are (trash|scum|pigs|the problem|the enemy)\b/,
     /\bwomen belong in the kitchen\b/, /\bmen belong in the kitchen\b/]
@@ -66,7 +68,14 @@ const SAFE_PHRASES = [/\bkaf+ir limes?\b/g, /\bhonky tonks?\b/g, /\bspick? and s
     // brands and food
     /\btory burch\b/g, /\bredskin potato(es)?\b/g, /\bhommos\b/g, /\bdepresso espresso\b/g,
     // slag as industry: what's left from smelting iron
-    /\b(iron|steel|furnace|coal|copper|blast) slag\b/g, /\bslag (heaps?|blocks?|bricks?|tips?)\b/g]
+    /\b(iron|steel|furnace|coal|copper|blast) slag\b/g, /\bslag (heaps?|blocks?|bricks?|tips?)\b/g,
+    // music, old-fashioned English, underwear, and "thot" as texting for "thought"
+    /\bdoo wops?\b/g, /\bfor the nonce\b/g, /\btighty whit(ey|ie|y)s?\b/g,
+    /\b(i|u|you|we|they|he|she|just|had|never|always|n|and) thot\b/g, /\bthot (it|that|so|about|u|you|i|we|he|she|they|ur|this|there)\b/g,
+    // gardens, sea walls, cats and willows, a river, and "retard" as slowing something down
+    /\b(garden|dutch|draw|rotary|rakes? and|spades? and|with a) hoes?\b/g, /\bhoe ?downs?\b/g, /\bvan dyke\b/g, /\b(sea|flood|river|dutch|offas|earth) dykes?\b/g,
+    /\bpussy ?(cats?|willows?|foot(ing|ed)?)\b/g, /\brio negro\b/g,
+    /\bretard(s|ed|ing)? (the|its|their|growth|progress|development|spoilage|reproduction|ageing|aging)\b/g]
 
 // Inside any word at all, as part of a compound ("clusterfuck", "sandn-word"): none of these turns up in an innocent word
 // (unlike "cunt", which is inside "Scunthorpe", so that one stays a whole-word match)
@@ -85,7 +94,9 @@ const DIVISIVE = [
     /\b(sinn fein|fianna fail|fine gael|dup|plaid cymru)\b/,
     // ("green party hats" for Paddy's Day aren't politics)
     /\b(green|alliance) party (leader|mps?|tds?|voters?|candidates?|politicians?|members?|manifesto|government|councillors?|conference)\b/, /\b(unionists|loyalists|republicanism|unionism)\b/,
-    /\b(gop|dems)\b/,
+    /\b(gop|dems)\b/, /\b(ukip|sdlp|shinners?)\b/, /\b(scottish|welsh|new|vote|voted|voting) labour\b/,
+    /\b(miliband|milliband|clegg|merkel|macron|modi|erdogan|orban|meloni|varadkar|xi jinping|david cameron|nicola sturgeon|jd vance|kim jong un)\b/,
+    /\b(eu|independence|indy) referendum\b/, /\bindyref\w*/,
     // the Middle East
     /\b(hamas|hezbollah|zionists?|zionism|free palestine)\b/,
     /\b(brexit|brexiteers?|brexiters?|remoaners?|remainers?)\b/,
@@ -207,7 +218,8 @@ const MILD_FOR_STARS = ['shit', 'shite', 'shat', 'arse', 'piss', 'crap', 'damn',
 const INSIDE_MATCHERS = RUDE_INSIDE.map(word => new RegExp([...word].map(ch => `${ch}+`).join('')))
 
 function isRudeWord(word) {
-    if (!word.includes('*')) return RUDE_MATCHERS.some(re => re.test(word)) || INSIDE_MATCHERS.some(re => re.test(word))
+    // ("sniggered" starts with the n-word inside it, so that start is taken off before looking inside the word)
+    if (!word.includes('*')) return RUDE_MATCHERS.some(re => re.test(word)) || INSIDE_MATCHERS.some(re => re.test(word.replace(/^s+n+i+g+e+r+/, '')))
     // A word with letters hidden by stars ("f*ck", "c**t") counts when it fits a listed word with those letters filled in;
     // it needs two real letters, or a first letter and at least three stars ("f***", "b****"), so a row of stars isn't anything
     const real = word.replace(/\*/g, '').length

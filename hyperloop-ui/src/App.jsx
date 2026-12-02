@@ -1482,8 +1482,10 @@ function App() {
     const interestBoosted = PrestigeManager.owns('betterInterestRates') && rawCashBonus > MIN_DAILY_BONUS;
     // Passenger Loyalty Scheme (+20) and Personal Styling Retinue (+5) each add their own
     const repBonus = economyManager.getUpgradeSum('dailyLoginRep');
-    localStorage.setItem('hyperloop_pending_daily', JSON.stringify({ cashBonus, repBonus, interestBoosted }));
-    setDailyLoginData({ cashBonus, repBonus, interestBoosted });
+    // What the popup tells the player the cash is: a share of a day's income, or the new-terminal minimum
+    const basis = rawCashBonus > MIN_DAILY_BONUS ? (hasCommemorativeDisplays ? 'half' : 'quarter') : 'minimum';
+    localStorage.setItem('hyperloop_pending_daily', JSON.stringify({ cashBonus, repBonus, interestBoosted, basis }));
+    setDailyLoginData({ cashBonus, repBonus, interestBoosted, basis });
   }
   useEffect(() => { checkDailyLogin(); }, []);
 
@@ -3071,6 +3073,7 @@ function App() {
           // multiplier on this number with nothing explaining it. A bonus saved before the flag existed falls
           // back to whether the upgrade is owned.
           interestBoosted={dailyLoginData.interestBoosted ?? PrestigeManager.owns('betterInterestRates')}
+          basis={dailyLoginData.basis ?? null}
           reputation={reputation}
           onSpendRep={(amount) => { dailyDoubleRep.current = amount; }}
           onCollect={(finalBonus) => {

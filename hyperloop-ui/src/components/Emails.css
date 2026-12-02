@@ -137,7 +137,7 @@
 .emails-btn-cancel { background: #fff; border-color: #dadce0; color: #3c4043; }
 .emails-btn-cancel:hover { background: #f1f3f4; }
 
-/* Your email profile: the picture choices (the Hyper-Link collection, plus the plain "Me" circle) and the preview */
+/* Your email profile: the picture choices (the Hyper-Link collection, plus the player's own upload) and the preview */
 .emails-pfp-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 6px; max-width: 360px; }
 .emails-pfp-option {
     aspect-ratio: 1;

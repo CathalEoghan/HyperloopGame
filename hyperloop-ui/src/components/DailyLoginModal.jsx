@@ -1,24 +1,77 @@
 import { useEffect, useRef, useState } from 'react'
-import { playClickSound2, playHoverSound, playDailyLoginSound, playNotEnoughFundsSound } from '../utils/sound.js'
+import { playClickSound2, playHoverSound, playDailyLoginSound, playNotEnoughFundsSound, playWorkClickSound } from '../utils/sound.js'
+import { getPlayerName } from '../utils/emailEngine.js'
 import reputationIcon from '../assets/misc/reputation.png'
 import cashIcon from '../assets/misc/cash.png'
 import AbbreviatedNumber from './AbbreviatedNumber.jsx'
 import './DailyLoginModal.css'
 
+const DOUBLE_COST = 20
+
+// "Good morning, Cathal": the time of day, and the Manager Name when there is one
+function greeting(now = new Date()) {
+    const h = now.getHours()
+    const part = h < 5 ? 'Good evening' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'
+    const name = getPlayerName()
+    return name ? `${part}, ${name.split(' ')[0]}` : part
+}
+
+// What the cash is (decided when the bonus was rolled, and kept with it): a share of a day's income, or the minimum a new
+// terminal gets while its income is still small. Shown small under the figure.
+const BASIS_LINES = {
+    quarter: "A quarter of a day's income",
+    half: "Half a day's income (Commemorative Displays)",
+    minimum: 'The new-terminal minimum',
+}
+
+// "13h 22m" until midnight, when the next bonus is ready
+function untilMidnight(now = new Date()) {
+    const midnight = new Date(now); midnight.setHours(24, 0, 0, 0)
+    const mins = Math.max(1, Math.ceil((midnight - now) / 60000))
+    const h = Math.floor(mins / 60), m = mins % 60
+    return h > 0 ? `${h}h ${m}m` : `${m}m`
+}
+
+// The cash figure counts up to its value when the popup opens, and again from there when the bonus is doubled
+function useCountUp(target, ms = 700) {
+    const [shown, setShown] = useState(0)
+    const fromRef = useRef(0)
+    useEffect(() => {
+        const from = fromRef.current, start = performance.now()
+        let frame
+        const step = (t) => {
+            const k = Math.min(1, (t - start) / ms)
+            const eased = 1 - Math.pow(1 - k, 3)
+            const v = Math.round(from + (target - from) * eased)
+            setShown(v)
+            fromRef.current = v
+            if (k < 1) frame = requestAnimationFrame(step)
+        }
+        frame = requestAnimationFrame(step)
+        return () => cancelAnimationFrame(frame)
+    }, [target, ms])
+    return shown
+}
+
 // repSources: the names of the owned upgrades that pay the daily Reputation (bug #154)
-function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRep, repSources = [], interestBoosted = false }) {
+function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRep, repSources = [], interestBoosted = false, basis = null }) {
     const [doubled, setDoubled] = useState(false)
-    const [doubleHovered, setDoubleHovered] = useState(false)
-    const canDouble = reputation >= 20 && !doubled
+    const canDouble = reputation >= DOUBLE_COST && !doubled
     const displayBonus = doubled ? cashBonus * 2 : cashBonus
+    const counted = useCountUp(displayBonus)
+    const [title] = useState(() => greeting())
+    const [countdown, setCountdown] = useState(() => untilMidnight())
 
     useEffect(() => {
         playDailyLoginSound()
+        const id = setInterval(() => setCountdown(untilMidnight()), 30000)
+        return () => clearInterval(id)
     }, [])
 
+    const collect = () => { playClickSound2(); playWorkClickSound(); onCollect(displayBonus) }
     // Enter collects, unless a button has focus (then Enter already does that button's own job)
     const collectRef = useRef(null)
-    useEffect(() => { collectRef.current = () => { playClickSound2(); onCollect(displayBonus) } })
+    useEffect(() => { collectRef.current = collect })
     useEffect(() => {
         const onKey = (e) => { if (e.key === 'Enter' && !(e.target instanceof HTMLElement && e.target.closest('button'))) collectRef.current() }
         window.addEventListener('keydown', onKey)
@@ -27,20 +80,24 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
 
     // What the headline figure is made of, so the multipliers read as a breakdown rather than as part of the number
     const multipliers = [interestBoosted && '10 Better Interest Rates', doubled && '2 Double bonus'].filter(Boolean)
+    const trophy = <img src={reputationIcon} alt="Reputation" className="daily-login-inline-icon" />
 
     return (
         <div className="modal-overlay">
             <div className="daily-login-modal">
                 <p className="daily-login-heading">DAILY BONUS</p>
-                <h2 className="daily-login-title">Hello!</h2>
-                <p className="daily-login-subtitle">Your daily reward is ready.</p>
+                {/* A long name gets a smaller heading, and a single very long word may break rather than overflow */}
+                <h2 className={`daily-login-title${title.length > 28 ? ' daily-login-title-long' : ''}`}>{title}</h2>
+                {/* Like other lump sums, the bonus goes straight to the balance (addBonusCash): no XP */}
+                <p className="daily-login-subtitle">Daily bonus cash doesn't count towards ranking up.</p>
                 <div className="daily-login-rewards">
                     <div className="daily-login-reward-row">
                         <img src={cashIcon} alt="cash" className="daily-login-icon" />
                         <span className="daily-login-reward-text">
-                            <AbbreviatedNumber value={displayBonus} exact={false} />
+                            <AbbreviatedNumber value={counted} exact={false} />
                         </span>
                     </div>
+                    {BASIS_LINES[basis] && <p className="daily-login-breakdown">{BASIS_LINES[basis]}</p>}
                     {multipliers.length > 0 && (
                         <p className="daily-login-breakdown">
                             <AbbreviatedNumber value={cashBonus / (interestBoosted ? 10 : 1)} exact={false} />
@@ -48,55 +105,36 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
                         </p>
                     )}
                     {repBonus > 0 && (
-                        <div className="daily-login-reward-row">
-                            <img src={reputationIcon} alt="reputation" className="daily-login-icon" />
-                            <span className="daily-login-reward-text">+{repBonus} Reputation</span>
+                        <div className="daily-login-rep">
+                            <div className="daily-login-reward-row">
+                                <img src={reputationIcon} alt="reputation" className="daily-login-icon" />
+                                <span className="daily-login-reward-text">+{repBonus} Reputation</span>
+                            </div>
+                            <p className="daily-login-breakdown">{repSources.length > 0 ? `from ${repSources.join(' and ')}` : 'Daily Reputation bonus'}</p>
                         </div>
                     )}
                 </div>
-                {repBonus > 0 && (
-                    <p className="daily-login-note">{repSources.length > 0 ? `Reputation bonus from ${repSources.join(' and ')}` : 'Daily Reputation bonus'}</p>
-                )}
                 {!doubled && (
                     <button
-                        style={{
-                            marginTop: '12px',
-                            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px',
-                            background: doubleHovered && canDouble ? 'var(--ui-accent, #f5a623)' : 'white',
-                            color: doubleHovered && canDouble ? 'var(--ui-accent-fill-text, #fff)' : canDouble ? 'black' : '#aaa',
-                            border: `2px solid ${canDouble ? 'black' : '#ccc'}`,
-                            borderRadius: '8px', padding: '8px 16px',
-                            cursor: canDouble ? 'var(--cursor-pointer, pointer)' : 'var(--cursor-default, default)',
-                            fontFamily: 'Inter, sans-serif', fontWeight: 'bold', fontSize: '0.85rem',
-                            opacity: canDouble ? 1 : 0.5,
-                            transition: 'background 0.15s, color 0.15s',
-                            margin: '12px auto 0',
-                        }}
-                        onMouseEnter={() => { setDoubleHovered(true); if (canDouble) playHoverSound() }}
-                        onMouseLeave={() => setDoubleHovered(false)}
+                        className={`daily-login-double${canDouble ? '' : ' daily-login-double-off'}`}
+                        aria-disabled={!canDouble}
+                        onMouseEnter={() => { if (canDouble) playHoverSound() }}
                         onClick={() => {
                             if (!canDouble) { playNotEnoughFundsSound(); return }
                             playClickSound2()
-                            onSpendRep(20)
+                            onSpendRep(DOUBLE_COST)
                             setDoubled(true)
                         }}
                     >
-                        {/* The trophy icon is flush to its own canvas, so it sits a couple of px lower to look level with the text */}
-                        {canDouble ? (
-                            <span>Double it for <img src={reputationIcon} alt="Reputation" style={{ width: '14px', height: '14px', border: 'none', verticalAlign: 'middle', position: 'relative', top: '-1px', margin: '0 3px' }} />20 (<AbbreviatedNumber value={cashBonus * 2} exact={false} />)</span>
-                        ) : (
-                            <span>Double it: needs <img src={reputationIcon} alt="Reputation" style={{ width: '14px', height: '14px', border: 'none', verticalAlign: 'middle', position: 'relative', top: '-1px', margin: '0 3px' }} />20 (you have {reputation})</span>
-                        )}
+                        {canDouble
+                            ? <span>Double to <AbbreviatedNumber value={cashBonus * 2} exact={false} /> for {trophy}{DOUBLE_COST} Reputation</span>
+                            : <span>Double to <AbbreviatedNumber value={cashBonus * 2} exact={false} />: needs {trophy}{DOUBLE_COST} (you have {reputation})</span>}
                     </button>
                 )}
-                <button
-                    className="closeButton"
-                    onMouseEnter={() => playHoverSound()}
-                    onClick={() => { playClickSound2(); onCollect(displayBonus) }}
-                >
+                <button className="daily-login-collect" onMouseEnter={() => playHoverSound()} onClick={collect}>
                     Collect
                 </button>
-                <p className="daily-login-next">Next daily bonus: tomorrow</p>
+                <p className="daily-login-next">Next bonus in {countdown}</p>
             </div>
         </div>
     )
