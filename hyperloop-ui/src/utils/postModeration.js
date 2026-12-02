@@ -60,7 +60,10 @@ const SAFE_PHRASES = [/\bkaf+ir limes?\b/g, /\bhonky tonks?\b/g, /\bspick? and s
     // a terminal's own geography: the far right corner, the left wing of the building, waking people up, Hong Kong's Mong Kok
     /\bfar (right|left) (corner|side|gate|gates|lane|lanes|end|platform|of|hand|edge|door|doors|entrance|exit|wall|seat|seats|aisle|queue|desk|counter|stand)\b/g,
     /\b(left|right|east|west|north|south) wings? (of|lounge|lounges|gates?|corridor|entrance|terminal|building|concourse|shops?|cafe|toilets|opens?|closed?|reopens?|is (now )?(open|closed|reopening))\b/g,
-    /\bwoke (\w+ ){0,2}up\b/g, /\bmong kok\b/g, /\bpro choice of\b/g]
+    /\bwoke (?!(agenda|mob|nonsense|culture|left|lefties|leftists|brigade|crowd|ideology|madness|politics|lot|snowflakes?)\b)(\w+ ){0,2}up\b/g,
+    /\bmong kok\b/g, /\bpro choice of\b/g,
+    // brands and food
+    /\btory burch\b/g, /\bredskin potato(es)?\b/g, /\bhommos\b/g, /\bdepresso espresso\b/g]
 
 // Inside any word at all, as part of a compound ("clusterfuck", "sandn-word"): none of these turns up in an innocent word
 // (unlike "cunt", which is inside "Scunthorpe", so that one stays a whole-word match)
@@ -79,14 +82,14 @@ const DIVISIVE = [
     /\b(communists?|fascists?|nazis?|marxists?|socialists?)\b/, /\bpoliticians?\b/, /\bgeneral elections?\b/, /\belection (day|campaign|campaigns|results?|night|polls?)\b/,
     // "woke" as politics, not as waking up
     /\bwoke(ness|ism|rati)\b/, /\b(the|so|too|anti|go|gone|get) woke\b/,
-    /\bwoke (agenda|mob|nonsense|culture|left|brigade|crowd|ideology|madness|politics|people|lot|snowflakes?)\b/,
+    /\bwoke (agenda|mob|nonsense|culture|left|lefties|leftists|brigade|crowd|ideology|madness|politics|people|lot|snowflakes?)\b/,
     // migration
     /\basylum (seekers?|seeking|claims?|applications?|hotels?|system)\b/,
     // (plain "immigration" is a desk every terminal has, so only the politics of it counts)
     /\b(immigrants?|migrants?|refugees?|deport(ed|ation|ations|ing|s)?|illegals)\b/,
     /\bimmigration (policy|policies|system|debate|crackdown|levels|figures|numbers|reform|laws?|rules|minister|bill|caps?|raids?|crisis)\b/,
     /\b(mass|illegal|uncontrolled|legal) immigration\b/,
-    /\b(open borders|small boats|stop the boats)\b/,
+    /\b(open borders|stop the boats)\b/, /\bsmall boats? (crisis|crossings?|arrivals?|migrants?|people)\b/,
     // other flashpoints
     /\b(abortion|pro life|pro choice|gun control)\b/,
 ]
