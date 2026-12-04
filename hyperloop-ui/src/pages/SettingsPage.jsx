@@ -634,7 +634,7 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                         <OptionBtn active={!globeClouds} onClick={() => handleCloudsChange(false)}>Off</OptionBtn>
                     </div>
                 </div>
-                <div className="settings-row settings-row-sub" style={{ borderTop: '1px solid #e8d8c8' }}>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
                         <span className="settings-label-title">Live Clouds</span>
                         <span className="settings-label-desc">Real cloud cover from a satellite picture updated every three hours. Needs Globe Clouds on and an internet connection.</span>

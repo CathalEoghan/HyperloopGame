@@ -2500,7 +2500,10 @@ function App() {
     // The inbox too: an event fired while it was open ran its course behind it
     || emailsOpen
   // A "You've unlocked ...!" popup waits its turn behind every other popup (and the rank-up's own city choice)
+  // (cityClaimPending covers the moment between picking a city and its "You've unlocked ...!" card: the card follows 300ms
+  // later, and the feature popup used to slip into that gap)
   const showFeatureUnlock = featureUnlockQueue.length > 0 && hasEnteredRef.current && !otherPopupOpenBase && !(showEventModal && !!activeEvent)
+    && !cityClaimPending && !showCityPicker && !(cityChoices && pendingRankUps > 0 && !autoClaimOn)
   const otherPopupOpen = otherPopupOpenBase || showFeatureUnlock
   const popupOpen = otherPopupOpen || (showEventModal && !!activeEvent)
   // Mirrored into a ref so the tick's event-firing checks (a stale closure set up once by startTick, same

@@ -455,8 +455,5 @@
 .settings-pfp-upload span { font-family: 'Inter', sans-serif; font-size: 0.62rem; font-weight: 700; color: #555; }
 .settings-handle-at { font-family: 'Inter', sans-serif; font-weight: 700; color: #888; margin-right: -2px; }
 
-/* A setting that only applies while the one above it is on (Live Clouds under Globe Clouds) */
-.settings-row.settings-row-sub { padding-left: 36px; }
-
 /* The date at the foot of Legal & Privacy */
 .legal-updated { margin-top: 12px; font-size: 0.75rem; opacity: 0.7; }
