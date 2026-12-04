@@ -9,11 +9,10 @@ import { GLOBE_QUALITY_KEY, GLOBE_CLOUDS_KEY, getGlobeClouds, GLOBE_LIVE_CLOUDS_
 import { VERSION_LOG } from '../utils/versionLog.js'
 import { notificationsEnabled, enableNotifications, disableNotifications } from '../utils/attentionAlerts.js'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
-import terminalIcon from '../assets/misc/terminal.png'
+import profileIcon from '../assets/misc/yourProfile.png'
+import rocketIcon from '../assets/misc/rocket.png'
 import soundIcon from '../assets/misc/sound.png'
-import bellIcon from '../assets/misc/bell.png'
 import rulerIcon from '../assets/misc/ruler.png'
-import monitorSectionIcon from '../assets/misc/monitor.png'
 import imageIcon from '../assets/misc/image.png'
 import saveSectionIcon from '../assets/misc/save.png'
 import infoIcon from '../assets/misc/guide.png'
@@ -65,20 +64,22 @@ function LegalModal({ onClose }) {
                     <p className="credits-section">PRIVACY</p>
                     <p className="credits-line">All save data is stored locally on your device using localStorage.</p>
                     <p className="credits-line">There is no account, and your save and game data are never sent to any server.</p>
-                    <p className="credits-line">To keep the game small, city and development photos are loaded from Cloudinary. Like any website, it receives your IP address when it sends an image. Nothing else about you or your game is sent to them.</p>
+                    <p className="credits-line">Pictures you upload for Mail or Hyper-Link are shrunk and kept on your device only.</p>
+                    <p className="credits-line">The game is hosted on Vercel, and city and development photos are loaded from Cloudinary to keep the game small. With Live Clouds on, the cloud map is loaded from Matt Eason's live cloud maps site. Like any website, each of these receives your IP address when it sends a file. Nothing else about you or your game is sent to them.</p>
                     <p className="credits-line">No analytics, tracking or third-party cookies are used.</p>
                     <p className="credits-line">Deleting your save removes all locally stored game data.</p>
                     <p className="credits-section">CONTENT</p>
                     <p className="credits-line">City and development images are sourced from Pexels and Wikimedia Commons under their respective licences.</p>
+                    <p className="credits-line">Profile pictures, Shop theme photos and Prestige artwork are sourced from Pexels and Pixabay.</p>
                     <p className="credits-line">Sound effects are sourced from Freesound and Pixabay under their respective licences.</p>
                     <p className="credits-line">Icons are sourced from Flaticon under their free licence.</p>
-                    <p className="credits-line">Globe textures courtesy of NASA Visible Earth.</p>
+                    <p className="credits-line">Globe textures courtesy of NASA Visible Earth. Live clouds come from Matt Eason's live cloud maps (CC0), which contain modified EUMETSAT data.</p>
                     <p className="credits-line">Country flags come from the flag-icons project (MIT licence).</p>
                     <p className="credits-line">Every work that requires individual attribution (Wikimedia Commons photos, specific Freesound effects, Flaticon icons) is credited by name in Credits, alongside the ones that don't.</p>
-                    <p className="credits-line">The split-flap board sound is currently licensed for noncommercial use only, pending a reply from its author about commercial use - see Credits for details.</p>
                     <p className="credits-section">DISCLAIMER</p>
                     <p className="credits-line">Hyperloop Empire is a fictional idle game provided for entertainment purposes only. All city names, facts and figures are used in a fictional context.</p>
                     <p className="credits-line">The game is provided as-is with no warranties expressed or implied.</p>
+                    <p className="credits-line legal-updated">Last updated December 2026</p>
                 </div>
                 <button
                     className="closeButton"
@@ -421,117 +422,30 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
             </div>
 
             <div className="settings-section">
-                <h2 className="settings-section-title"><SectionIcon src={bellIcon} />Alerts</h2>
+                <h2 className="settings-section-title"><SectionIcon src={profileIcon} />Profile</h2>
                 <div className="settings-row">
                     <div className="settings-label">
-                        <span className="settings-label-title">Browser Notifications</span>
-                        <span className="settings-label-desc">Get a notification when a departure, arrival, delay, event or rank-up needs you while this tab is in the background. They are shown by your browser on this device. Either way, the tab title shows how many things are waiting.</span>
-                        {notifyMessage && <span className="settings-label-desc" style={{ color: '#c0392b' }}>{notifyMessage}</span>}
-                    </div>
-                    <div className="settings-options">
-                        <OptionBtn active={notify} onClick={() => handleNotifyToggle(true)}>On</OptionBtn>
-                        <OptionBtn active={!notify} onClick={() => handleNotifyToggle(false)}>Off</OptionBtn>
-                    </div>
-                </div>
-            </div>
-
-            <div className="settings-section">
-                <h2 className="settings-section-title"><SectionIcon src={soundIcon} />Audio</h2>
-                <div className="settings-row">
-                    <div className="settings-label">
-                        <span className="settings-label-title">Sounds</span>
-                        <span className="settings-label-desc">Enable or disable all in-game sound effects.</span>
-                    </div>
-                    <div className="settings-options">
-                        <OptionBtn active={soundEnabled} onClick={() => handleSoundToggle(true)}>On</OptionBtn>
-                        <OptionBtn active={!soundEnabled} onClick={() => handleSoundToggle(false)}>Off</OptionBtn>
-                    </div>
-                </div>
-
-                <button
-                    className={`version-log-toggle sound-volumes-toggle ${soundVolOpen ? 'version-log-toggle-open sound-volumes-toggle-open' : ''}`}
-                    aria-expanded={soundVolOpen}
-                    onMouseEnter={() => playHoverSound()}
-                    onClick={() => { playClickSound2(); setSoundVolOpen(o => !o) }}
-                >
-                    <span className="version-log-toggle-title">Sound Volumes</span>
-                    <span className="sound-volumes-toggle-badge">
-                        <span className="sound-volumes-toggle-arrow">▾</span>
-                    </span>
-                </button>
-                <div className={`version-log-drop ${soundVolOpen ? 'version-log-drop-open' : ''}`}>
-                <div className="version-log-drop-inner">
-                <div className="sound-volumes-list">
-                    {[...SOUND_CATEGORIES].sort((a, b) => (a.key === 'master' ? -1 : b.key === 'master' ? 1 : a.label.localeCompare(b.label))).map(({ key, label }) => (
-                        <div className="sound-volume-row" key={key}>
-                            <span className="sound-volume-label">{label}</span>
-                            <input
-                                className="sound-volume-slider"
-                                type="range"
-                                min={0}
-                                max={100}
-                                value={Math.round((soundVolumes[key] ?? 1) * 100)}
-                                disabled={soundMutes[key]}
-                                onChange={e => handleCategoryVolume(key, Number(e.target.value) / 100)}
-                            />
-                            <label className="sound-volume-mute">
-                                <input
-                                    type="checkbox"
-                                    checked={!!soundMutes[key]}
-                                    onChange={e => { playClickSound2(); handleCategoryMute(key, e.target.checked) }}
-                                />
-                                Mute
-                            </label>
-                        </div>
-                    ))}
-                </div>
-                </div>
-                </div>
-            </div>
-
-            {fullscreenSupported() && (
-                <div className="settings-section">
-                    <h2 className="settings-section-title"><SectionIcon src={monitorSectionIcon} />Display</h2>
-                    <div className="settings-row">
-                        <div className="settings-label">
-                            <span className="settings-label-title">Fullscreen</span>
-                            <span className="settings-label-desc">Fill the whole screen. Press Esc to leave fullscreen at any time. To make everything bigger or smaller, zoom the page with Ctrl and + or -.</span>
-                        </div>
-                        <div className="settings-options">
-                            <OptionBtn active={fullscreen} onClick={() => setFullscreen(true)}>On</OptionBtn>
-                            <OptionBtn active={!fullscreen} onClick={() => setFullscreen(false)}>Off</OptionBtn>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            <div className="settings-section">
-                <h2 className="settings-section-title"><SectionIcon src={emailIcon} />Emails</h2>
-                <div className="settings-row">
-                    <div className="settings-label">
-                        <span className="settings-label-title">Job Title</span>
-                        <span className="settings-label-desc">An optional line under your name when you sign a reply, such as "Terminal Manager" or "Head of Vibes". Leave empty for none. It applies to replies you send from now on. You can also change it from the cog in Mail.</span>
+                        <span className="settings-label-title">Terminal Name</span>
+                        <span className="settings-label-desc">The name displayed in the top banner.</span>
                     </div>
                     <div className="settings-name-input-row">
                         <input
                             className="settings-name-input"
                             type="text"
-                            value={jobTitleInput}
-                            maxLength={JOB_TITLE_MAX_LENGTH}
-                            placeholder="None"
-                            aria-label="Job title"
-                            onChange={e => { setJobTitleInput(e.target.value); setJobTitleSaved(false) }}
-                            onKeyDown={e => e.key === 'Enter' && handleJobTitleSave()}
+                            value={nameInput}
+                            maxLength={32}
+                            onChange={e => { setNameInput(e.target.value); setNameSaved(false) }}
+                            onKeyDown={e => e.key === 'Enter' && handleNameSave()}
                         />
-                        <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); handleJobTitleSave(); }}>
-                            {jobTitleSaved ? <>{savedCheckEl}Saved</> : 'Save'}
+                        <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); handleNameSave(); }}>
+                            {nameSaved ? <>{savedCheckEl}Saved</> : 'Save'}
                         </button>
                     </div>
                 </div>
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
                         <span className="settings-label-title">Manager Name</span>
-                        <span className="settings-label-desc">What emails call you, and how your replies are signed. Leave empty to be addressed as Manager.</span>
+                        <span className="settings-label-desc">What emails and greetings call you. Left empty, emails call you Manager.</span>
                     </div>
                     <div className="settings-name-input-row">
                         <input
@@ -551,294 +465,21 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
                         <span className="settings-label-title">Manager Title</span>
-                        <span className="settings-label-desc">How emails address you: with a title they write "Dear Dr. Smith", using the last word of your name (a one-word name is used on its own). With none they use your first name. It applies to emails that arrive from now on.</span>
+                        <span className="settings-label-desc">How emails address you: a title uses your surname ("Dear Dr. Smith"), None uses your first name.</span>
                     </div>
                     <div className="settings-options">
                         <OptionBtn active={playerTitle === ''} onClick={() => handlePlayerTitle('')}>None</OptionBtn>
                         {PLAYER_TITLES.map(t => <OptionBtn key={t} active={playerTitle === t} onClick={() => handlePlayerTitle(t)}>{t}</OptionBtn>)}
                     </div>
                 </div>
-                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
-                    <div className="settings-label">
-                        <span className="settings-label-title">Profile Picture</span>
-                        <span className="settings-label-desc">The picture beside your replies in Mail. Pick one, or upload your own: it is shrunk to a small square and kept on this device only. It shows on all your replies, old and new. You can also change it from the cog in Mail.</span>
-                        {emailUploadError && <span className="settings-label-desc" style={{ color: '#c0392b' }}>That picture couldn't be used. Try a JPG or PNG image.</span>}
-                    </div>
-                    <div className="settings-pfp-picker">
-                        {PFP_PRESETS.map(([id, src]) => (
-                            <button key={id} className={`settings-pfp-option${emailPfpId === id ? ' settings-pfp-option-active' : ''}`} aria-label={`Email picture: ${id}`} aria-pressed={emailPfpId === id}
-                                onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); handleEmailPfp(id) }}>
-                                <img src={src} alt="" draggable={false} />
-                            </button>
-                        ))}
-                        <button className={`settings-pfp-option settings-pfp-upload${emailPfpId === 'upload' ? ' settings-pfp-option-active' : ''}`} aria-label="Upload your own email picture"
-                            onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); emailFileRef.current?.click() }}>
-                            {emailPfpId === 'upload' && getEmailUpload() ? <img src={getEmailUpload()} alt="" draggable={false} className="settings-pfp-photo" /> : <span>Upload</span>}
-                        </button>
-                        <input type="file" accept="image/*" ref={emailFileRef} style={{ display: 'none' }} onChange={handleEmailUpload} />
-                    </div>
-                </div>
-                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
-                    <div className="settings-label">
-                        <span className="settings-label-title">Sign-Off</span>
-                        <span className="settings-label-desc">How your replies end, above your name: "Best regards", "Best wishes", "Thanks" or anything you like. The comma after it is added for you. It applies to replies you send from now on. You can also change it from the cog in Mail.</span>
-                    </div>
-                    <div className="settings-name-input-row">
-                        <input
-                            className="settings-name-input"
-                            type="text"
-                            value={signOffInput}
-                            maxLength={SIGN_OFF_MAX_LENGTH}
-                            placeholder={DEFAULT_SIGN_OFF}
-                            aria-label="Sign-off"
-                            onChange={e => { setSignOffInput(e.target.value); setSignOffSaved(false) }}
-                            onKeyDown={e => e.key === 'Enter' && handleSignOffSave()}
-                        />
-                        <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); handleSignOffSave(); }}>
-                            {signOffSaved ? <>{savedCheckEl}Saved</> : 'Save'}
-                        </button>
-                    </div>
-                </div>
             </div>
 
             <div className="settings-section">
-                <h2 className="settings-section-title"><SectionIcon src={imageIcon} />Graphics</h2>
-                <div className="settings-row">
-                    <div className="settings-label">
-                        <span className="settings-label-title">Event Screen Tint</span>
-                        <span className="settings-label-desc">Subtle gold or red tint when a positive or negative event is active.</span>
-                    </div>
-                    <div className="settings-options">
-                        <OptionBtn active={eventTint} onClick={() => handleEventTintToggle(true)}>On</OptionBtn>
-                        <OptionBtn active={!eventTint} onClick={() => handleEventTintToggle(false)}>Off</OptionBtn>
-                    </div>
-                </div>
-                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
-                    <div className="settings-label">
-                        <span className="settings-label-title">Globe Clouds</span>
-                        <span className="settings-label-desc">Show a soft layer of slowly drifting clouds over the globe. They fade out as you zoom in. Off by default on weaker devices.</span>
-                    </div>
-                    <div className="settings-options">
-                        <OptionBtn active={globeClouds} onClick={() => handleCloudsChange(true)}>On</OptionBtn>
-                        <OptionBtn active={!globeClouds} onClick={() => handleCloudsChange(false)}>Off</OptionBtn>
-                    </div>
-                </div>
-                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
-                    <div className="settings-label">
-                        <span className="settings-label-title">Globe Night Mode</span>
-                        <span className="settings-label-desc">Show day/night shading on the globe. Disable for a consistently bright globe.</span>
-                    </div>
-                    <div className="settings-options">
-                        <OptionBtn active={globeNightMode} onClick={() => handleNightModeChange(true)}>On</OptionBtn>
-                        <OptionBtn active={!globeNightMode} onClick={() => handleNightModeChange(false)}>Off</OptionBtn>
-                    </div>
-                </div>
-                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
-                    <div className="settings-label">
-                        <span className="settings-label-title">Globe Texture Quality</span>
-                        <span className="settings-label-desc">Higher quality requires more loading time. Auto picks for your device: Max on the most capable computers, Ultra on other capable ones, Standard on slower ones. Changes take effect on next visit to the home screen.</span>
-                    </div>
-                    <div className="settings-options">
-                        <OptionBtn active={globeQuality === 'auto'} onClick={() => handleQualityChange('auto')}>Auto ({{ '2k': 'Standard', '8k': 'Ultra', '16k': 'Max' }[autoGlobeQuality()]})</OptionBtn>
-                        <OptionBtn active={globeQuality === '2k'} onClick={() => handleQualityChange('2k')}>Standard (2K)</OptionBtn>
-                        <OptionBtn active={globeQuality === '8k'} onClick={() => handleQualityChange('8k')}>Ultra (8K)</OptionBtn>
-                        <OptionBtn active={globeQuality === '16k'} onClick={() => handleQualityChange('16k')}>Max (16K)</OptionBtn>
-                    </div>
-                </div>
-                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
-                    <div className="settings-label">
-                        <span className="settings-label-title">Live Clouds</span>
-                        <span className="settings-label-desc">Show the real cloud cover, from a satellite picture updated every three hours, instead of a generated pattern. Needs an internet connection to the cloud map site; if it can't be reached the generated clouds stay. Only applies while Globe Clouds is On.</span>
-                    </div>
-                    <div className="settings-options">
-                        <OptionBtn active={globeLiveClouds} onClick={() => handleLiveCloudsChange(true)}>On</OptionBtn>
-                        <OptionBtn active={!globeLiveClouds} onClick={() => handleLiveCloudsChange(false)}>Off</OptionBtn>
-                    </div>
-                </div>
-                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
-                    <div className="settings-label">
-                        <span className="settings-label-title">Split-Flap Animation</span>
-                        <span className="settings-label-desc">Animated flip tiles and mechanical sound on the Terminal Board.</span>
-                    </div>
-                    <div className="settings-options">
-                        <OptionBtn active={splitFlap} onClick={() => handleSplitFlapToggle(true)}>On</OptionBtn>
-                        <OptionBtn active={!splitFlap} onClick={() => handleSplitFlapToggle(false)}>Off</OptionBtn>
-                    </div>
-                </div>
-            </div>
-
-            <div className="settings-section">
-                <h2 className="settings-section-title"><SectionIcon src={phoneIcon} />Hyper-Link</h2>
-                <div className="settings-row">
-                    <div className="settings-label">
-                        <span className="settings-label-title">Profile Picture</span>
-                        <span className="settings-label-desc">The picture on your Manager account's posts. Pick one, or upload your own: it is shrunk to a small square and kept on this device only.</span>
-                        {hlUploadError && <span className="settings-label-desc" style={{ color: '#c0392b' }}>That picture couldn't be used. Try a JPG or PNG image.</span>}
-                    </div>
-                    <div className="settings-pfp-picker">
-                        {PFP_PRESETS.map(([id, src]) => (
-                            <button key={id} className={`settings-pfp-option${hlProfile.pfpId === id ? ' settings-pfp-option-active' : ''}`} aria-label={`Picture: ${id}`} aria-pressed={hlProfile.pfpId === id}
-                                onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); handleHlPreset(id) }}>
-                                <img src={src} alt="" draggable={false} />
-                            </button>
-                        ))}
-                        <button className={`settings-pfp-option settings-pfp-upload${hlProfile.pfpId === 'upload' ? ' settings-pfp-option-active' : ''}`} aria-label="Upload your own picture"
-                            onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); hlFileRef.current?.click() }}>
-                            {hlProfile.pfpId === 'upload' ? <img src={hlProfile.pfp} alt="" draggable={false} className="settings-pfp-photo" /> : <span>Upload</span>}
-                        </button>
-                        <input type="file" accept="image/*" ref={hlFileRef} style={{ display: 'none' }} onChange={handleHlUpload} />
-                    </div>
-                </div>
-                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
-                    <div className="settings-label">
-                        <span className="settings-label-title">User Handle</span>
-                        <span className="settings-label-desc">Your @handle on Hyper-Link: letters, numbers and underscores. Leave empty to use @{defaultHandle(terminalName)}.</span>
-                    </div>
-                    <div className="settings-name-input-row">
-                        <span className="settings-handle-at">@</span>
-                        <input
-                            className="settings-name-input"
-                            type="text"
-                            value={hlHandleInput}
-                            maxLength={HANDLE_MAX_LENGTH}
-                            placeholder={defaultHandle(terminalName)}
-                            aria-label="User handle"
-                            onChange={e => { setHlHandleInput(cleanHandle(e.target.value)); setHlSaved('') }}
-                            onKeyDown={e => e.key === 'Enter' && handleHlHandleSave()}
-                        />
-                        <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); handleHlHandleSave(); }}>
-                            {hlSaved === 'handle' ? <>{savedCheckEl}Saved</> : 'Save'}
-                        </button>
-                    </div>
-                </div>
-                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
-                    <div className="settings-label">
-                        <span className="settings-label-title">Username</span>
-                        <span className="settings-label-desc">The name on your Manager account. It's official too, alongside the terminal's own account. Post from the round + button at the bottom of Hyper-Link, once every 10 minutes: how each post lands can win or lose you Reputation. Leave empty to use {defaultUsername()}. Your profile can also be changed from the profile button at the top of Hyper-Link.</span>
-                    </div>
-                    <div className="settings-name-input-row">
-                        <input
-                            className="settings-name-input"
-                            type="text"
-                            value={hlUsernameInput}
-                            maxLength={USERNAME_MAX_LENGTH}
-                            placeholder={defaultUsername()}
-                            aria-label="Username"
-                            onChange={e => { setHlUsernameInput(e.target.value); setHlSaved('') }}
-                            onKeyDown={e => e.key === 'Enter' && handleHlUsernameSave()}
-                        />
-                        <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); handleHlUsernameSave(); }}>
-                            {hlSaved === 'username' ? <>{savedCheckEl}Saved</> : 'Save'}
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <div className="settings-section">
-                <h2 className="settings-section-title"><SectionIcon src={infoIcon} />Info</h2>
-                <div className="settings-row">
-                    <div className="settings-label">
-                        <span className="settings-label-title">Credits</span>
-                        <span className="settings-label-desc">Photo and sound attribution.</span>
-                    </div>
-                    <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setShowCredits(true); }}>Credits</button>
-                </div>
-                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
-                    <div className="settings-label">
-                        <span className="settings-label-title">Game Guide</span>
-                        <span className="settings-label-desc">Learn how to play Hyperloop Empire.</span>
-                    </div>
-                    <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setShowGuide(true); }}>Guide</button>
-                </div>
-                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
-                    <div className="settings-label">
-                        <span className="settings-label-title">Legal & Privacy</span>
-                        <span className="settings-label-desc">Data storage, content licencing and disclaimer.</span>
-                    </div>
-                    <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setShowLegal(true); }}>View</button>
-                </div>
-                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
-                    <div className="settings-label">
-                        <span className="settings-label-title">Report a Bug</span>
-                        <span className="settings-label-desc">Found something broken? Let us know.</span>
-                    </div>
-                    <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); window.open('https://github.com/CathalEoghan/HyperloopGame/issues/new', '_blank', 'noopener,noreferrer'); }}>Report</button>
-                </div>
-            </div>
-
-            <div className="settings-section">
-                <h2 className="settings-section-title"><SectionIcon src={saveSectionIcon} />Save Data</h2>
-                <div className="settings-row">
-                    <div className="settings-label">
-                        <span className="settings-label-title">Delete Save</span>
-                        <span className="settings-label-desc">Permanently delete your save and start a new game. This cannot be undone.</span>
-                    </div>
-                    {confirmDelete ? (
-                        <div style={{ display: 'flex', gap: '8px' }}>
-                            <button
-                                className="settings-save-btn"
-                                onMouseEnter={() => { playHoverSound(); setConfirmDeleteHover(true) }}
-                                onMouseLeave={() => setConfirmDeleteHover(false)}
-                                style={{ background: confirmDeleteHover ? '#a93226' : '#c0392b' }}
-                                onClick={() => { playClickSound2(); onDeleteSave(); }}
-                            >
-                                Confirm Delete
-                            </button>
-                            <button
-                                className="settings-save-btn"
-                                onMouseEnter={() => { playHoverSound(); setCancelHover(true) }}
-                                onMouseLeave={() => setCancelHover(false)}
-                                style={{ background: cancelHover ? '#666' : '#888' }}
-                                onClick={() => { playClickSound2(); setConfirmDelete(false); }}
-                            >
-                                Cancel
-                            </button>
-                        </div>
-                    ) : (
-                        <button
-                            className="settings-save-btn"
-                            onMouseEnter={() => { playHoverSound(); setDeleteHover(true) }}
-                            onMouseLeave={() => setDeleteHover(false)}
-                            style={{ background: deleteHover ? '#a93226' : '#c0392b' }}
-                            onClick={() => { playClickSound2(); setConfirmDelete(true); }}
-                        >
-                            Delete
-                        </button>
-                    )}
-                </div>
-                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
-                    <div className="settings-label">
-                        <span className="settings-label-title">Export Save</span>
-                        <span className="settings-label-desc">Download your save as a JSON file to back it up or move to another device.</span>
-                    </div>
-                    <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onExportSave(); }}>Export</button>
-                </div>
-                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
-                    <div className="settings-label">
-                        <span className="settings-label-title">Import Save</span>
-                        <span className="settings-label-desc">Load a previously exported save file. This will overwrite your current save.</span>
-                        {importError && <span className="settings-label-desc" style={{ color: '#c0392b' }}>{importError}</span>}
-                    </div>
-                    <input type="file" accept=".json" ref={fileInputRef} style={{ display: 'none' }} onChange={handleImport} />
-                    <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); fileInputRef.current.click(); }}>Import</button>
-                </div>
-                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
-                    <div className="settings-label">
-                        <span className="settings-label-title">Last Saved</span>
-                        <span className="settings-label-desc">{formatLastSaved()}</span>
-                    </div>
-                    <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playSaveConfirmSound(); handleManualSave(); }}>
-                        {manualSaved ? <>{savedCheckEl}Saved</> : 'Save now'}
-                    </button>
-                </div>
-            </div>
-
-            <div className="settings-section">
-                <h2 className="settings-section-title"><SectionIcon src={terminalIcon} />Terminal</h2>
+                <h2 className="settings-section-title"><SectionIcon src={rocketIcon} />Gameplay</h2>
                 <div className="settings-row">
                     <div className="settings-label">
                         <span className="settings-label-title">Auto-Claim Rank-Ups</span>
-                        <span className="settings-label-desc">Claims every rank-up for you with a random city, silently in the background with no popups. You give up choosing and re-rolling.</span>
+                        <span className="settings-label-desc">Claims every rank-up for you with a random city, with no popups. You give up choosing and re-rolling.</span>
                     </div>
                     <div className="settings-options">
                         <OptionBtn active={autoClaimRankUps} onClick={() => handleAutoClaimToggle(true)}>On</OptionBtn>
@@ -881,25 +522,6 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                         </div>
                     </div>
                 )}
-                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
-                    <div className="settings-label">
-                        <span className="settings-label-title">Terminal Name</span>
-                        <span className="settings-label-desc">The name displayed in the top banner.</span>
-                    </div>
-                    <div className="settings-name-input-row">
-                        <input
-                            className="settings-name-input"
-                            type="text"
-                            value={nameInput}
-                            maxLength={32}
-                            onChange={e => { setNameInput(e.target.value); setNameSaved(false) }}
-                            onKeyDown={e => e.key === 'Enter' && handleNameSave()}
-                        />
-                        <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); handleNameSave(); }}>
-                            {nameSaved ? <>{savedCheckEl}Saved</> : 'Save'}
-                        </button>
-                    </div>
-                </div>
                 {PrestigeManager.owns('videoMessage') && (
                     <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                         <div className="settings-label">
@@ -915,26 +537,400 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
             </div>
 
             <div className="settings-section">
+                <h2 className="settings-section-title"><SectionIcon src={soundIcon} />Sound & Alerts</h2>
+                <div className="settings-row">
+                    <div className="settings-label">
+                        <span className="settings-label-title">Sounds</span>
+                        <span className="settings-label-desc">Enable or disable all in-game sound effects.</span>
+                    </div>
+                    <div className="settings-options">
+                        <OptionBtn active={soundEnabled} onClick={() => handleSoundToggle(true)}>On</OptionBtn>
+                        <OptionBtn active={!soundEnabled} onClick={() => handleSoundToggle(false)}>Off</OptionBtn>
+                    </div>
+                </div>
+                <button
+                    className={`version-log-toggle sound-volumes-toggle ${soundVolOpen ? 'version-log-toggle-open sound-volumes-toggle-open' : ''}`}
+                    aria-expanded={soundVolOpen}
+                    onMouseEnter={() => playHoverSound()}
+                    onClick={() => { playClickSound2(); setSoundVolOpen(o => !o) }}
+                >
+                    <span className="version-log-toggle-title">Sound Volumes</span>
+                    <span className="sound-volumes-toggle-badge">
+                        <span className="sound-volumes-toggle-arrow">▾</span>
+                    </span>
+                </button>
+                <div className={`version-log-drop ${soundVolOpen ? 'version-log-drop-open' : ''}`}>
+                <div className="version-log-drop-inner">
+                <div className="sound-volumes-list">
+                    {[...SOUND_CATEGORIES].sort((a, b) => (a.key === 'master' ? -1 : b.key === 'master' ? 1 : a.label.localeCompare(b.label))).map(({ key, label }) => (
+                        <div className="sound-volume-row" key={key}>
+                            <span className="sound-volume-label">{label}</span>
+                            <input
+                                className="sound-volume-slider"
+                                type="range"
+                                min={0}
+                                max={100}
+                                value={Math.round((soundVolumes[key] ?? 1) * 100)}
+                                disabled={soundMutes[key]}
+                                onChange={e => handleCategoryVolume(key, Number(e.target.value) / 100)}
+                            />
+                            <label className="sound-volume-mute">
+                                <input
+                                    type="checkbox"
+                                    checked={!!soundMutes[key]}
+                                    onChange={e => { playClickSound2(); handleCategoryMute(key, e.target.checked) }}
+                                />
+                                Mute
+                            </label>
+                        </div>
+                    ))}
+                </div>
+                </div>
+                </div>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
+                        <span className="settings-label-title">Browser Notifications</span>
+                        <span className="settings-label-desc">Get a notification when a departure, arrival, delay, event or rank-up needs you while this tab is in the background.</span>
+                        {notifyMessage && <span className="settings-label-desc" style={{ color: '#c0392b' }}>{notifyMessage}</span>}
+                    </div>
+                    <div className="settings-options">
+                        <OptionBtn active={notify} onClick={() => handleNotifyToggle(true)}>On</OptionBtn>
+                        <OptionBtn active={!notify} onClick={() => handleNotifyToggle(false)}>Off</OptionBtn>
+                    </div>
+                </div>
+            </div>
+
+            <div className="settings-section">
+                <h2 className="settings-section-title"><SectionIcon src={imageIcon} />Graphics</h2>
+                <div className="settings-row">
+                    <div className="settings-label">
+                        <span className="settings-label-title">Globe Texture Quality</span>
+                        <span className="settings-label-desc">Sharper globes take longer to load. Auto picks for your device. Applies next time you open the home screen.</span>
+                    </div>
+                    <div className="settings-options">
+                        <OptionBtn active={globeQuality === 'auto'} onClick={() => handleQualityChange('auto')}>Auto ({{ '2k': 'Standard', '8k': 'Ultra', '16k': 'Max' }[autoGlobeQuality()]})</OptionBtn>
+                        <OptionBtn active={globeQuality === '2k'} onClick={() => handleQualityChange('2k')}>Standard (2K)</OptionBtn>
+                        <OptionBtn active={globeQuality === '8k'} onClick={() => handleQualityChange('8k')}>Ultra (8K)</OptionBtn>
+                        <OptionBtn active={globeQuality === '16k'} onClick={() => handleQualityChange('16k')}>Max (16K)</OptionBtn>
+                    </div>
+                </div>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
+                        <span className="settings-label-title">Globe Night Mode</span>
+                        <span className="settings-label-desc">Day and night shading on the globe.</span>
+                    </div>
+                    <div className="settings-options">
+                        <OptionBtn active={globeNightMode} onClick={() => handleNightModeChange(true)}>On</OptionBtn>
+                        <OptionBtn active={!globeNightMode} onClick={() => handleNightModeChange(false)}>Off</OptionBtn>
+                    </div>
+                </div>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
+                        <span className="settings-label-title">Globe Clouds</span>
+                        <span className="settings-label-desc">Soft, slowly drifting clouds over the globe that fade as you zoom in.</span>
+                    </div>
+                    <div className="settings-options">
+                        <OptionBtn active={globeClouds} onClick={() => handleCloudsChange(true)}>On</OptionBtn>
+                        <OptionBtn active={!globeClouds} onClick={() => handleCloudsChange(false)}>Off</OptionBtn>
+                    </div>
+                </div>
+                <div className="settings-row settings-row-sub" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
+                        <span className="settings-label-title">Live Clouds</span>
+                        <span className="settings-label-desc">Real cloud cover from a satellite picture updated every three hours. Needs Globe Clouds on and an internet connection.</span>
+                    </div>
+                    <div className="settings-options">
+                        <OptionBtn active={globeLiveClouds} onClick={() => handleLiveCloudsChange(true)}>On</OptionBtn>
+                        <OptionBtn active={!globeLiveClouds} onClick={() => handleLiveCloudsChange(false)}>Off</OptionBtn>
+                    </div>
+                </div>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
+                        <span className="settings-label-title">Event Screen Tint</span>
+                        <span className="settings-label-desc">Subtle gold or red tint when a positive or negative event is active.</span>
+                    </div>
+                    <div className="settings-options">
+                        <OptionBtn active={eventTint} onClick={() => handleEventTintToggle(true)}>On</OptionBtn>
+                        <OptionBtn active={!eventTint} onClick={() => handleEventTintToggle(false)}>Off</OptionBtn>
+                    </div>
+                </div>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
+                        <span className="settings-label-title">Split-Flap Animation</span>
+                        <span className="settings-label-desc">Animated flip tiles and mechanical sound on the Terminal Board.</span>
+                    </div>
+                    <div className="settings-options">
+                        <OptionBtn active={splitFlap} onClick={() => handleSplitFlapToggle(true)}>On</OptionBtn>
+                        <OptionBtn active={!splitFlap} onClick={() => handleSplitFlapToggle(false)}>Off</OptionBtn>
+                    </div>
+                </div>
+                {fullscreenSupported() && (
+                    <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                        <div className="settings-label">
+                            <span className="settings-label-title">Fullscreen</span>
+                            <span className="settings-label-desc">Fill the whole screen. Press Esc to leave.</span>
+                        </div>
+                        <div className="settings-options">
+                            <OptionBtn active={fullscreen} onClick={() => setFullscreen(true)}>On</OptionBtn>
+                            <OptionBtn active={!fullscreen} onClick={() => setFullscreen(false)}>Off</OptionBtn>
+                        </div>
+                    </div>
+                )}
+            </div>
+
+            <div className="settings-section">
                 <h2 className="settings-section-title"><SectionIcon src={rulerIcon} />Units</h2>
                 <div className="settings-row">
                     <div className="settings-label">
                         <span className="settings-label-title">Distance</span>
-                        <span className="settings-label-desc">Show distances in miles or kilometres, such as the Longest route and Total distance travelled on the Progress page.</span>
+                        <span className="settings-label-desc">Show distances in miles or kilometres.</span>
                     </div>
                     <div className="settings-options">
                         <OptionBtn active={distanceUnit === 'mi'} onClick={() => handleDistanceUnit('mi')}>Miles</OptionBtn>
                         <OptionBtn active={distanceUnit === 'km'} onClick={() => handleDistanceUnit('km')}>Kilometres</OptionBtn>
                     </div>
                 </div>
-                <div className="settings-row">
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
                         <span className="settings-label-title">Time</span>
-                        <span className="settings-label-desc">Show the clock in the top bar, your emails and Hyper-Link as 12-hour (02:46 pm) or 24-hour (14:46).</span>
+                        <span className="settings-label-desc">Show times as 12-hour (02:46 pm) or 24-hour (14:46).</span>
                     </div>
                     <div className="settings-options">
                         <OptionBtn active={timeFormat === '12h'} onClick={() => handleTimeFormat('12h')}>12-hour</OptionBtn>
                         <OptionBtn active={timeFormat === '24h'} onClick={() => handleTimeFormat('24h')}>24-hour</OptionBtn>
                     </div>
+                </div>
+            </div>
+
+            <div className="settings-section">
+                <h2 className="settings-section-title"><SectionIcon src={emailIcon} />Emails</h2>
+                <div className="settings-row">
+                    <div className="settings-label">
+                        <span className="settings-label-title">Profile Picture</span>
+                        <span className="settings-label-desc">The picture beside your replies in Mail. Uploads are kept on this device only.</span>
+                        {emailUploadError && <span className="settings-label-desc" style={{ color: '#c0392b' }}>That picture couldn't be used. Try a JPG or PNG image.</span>}
+                    </div>
+                    <div className="settings-pfp-picker">
+                        {PFP_PRESETS.map(([id, src]) => (
+                            <button key={id} className={`settings-pfp-option${emailPfpId === id ? ' settings-pfp-option-active' : ''}`} aria-label={`Email picture: ${id}`} aria-pressed={emailPfpId === id}
+                                onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); handleEmailPfp(id) }}>
+                                <img src={src} alt="" draggable={false} />
+                            </button>
+                        ))}
+                        <button className={`settings-pfp-option settings-pfp-upload${emailPfpId === 'upload' ? ' settings-pfp-option-active' : ''}`} aria-label="Upload your own email picture"
+                            onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); emailFileRef.current?.click() }}>
+                            {emailPfpId === 'upload' && getEmailUpload() ? <img src={getEmailUpload()} alt="" draggable={false} className="settings-pfp-photo" /> : <span>Upload</span>}
+                        </button>
+                        <input type="file" accept="image/*" ref={emailFileRef} style={{ display: 'none' }} onChange={handleEmailUpload} />
+                    </div>
+                </div>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
+                        <span className="settings-label-title">Job Title</span>
+                        <span className="settings-label-desc">An optional line under your name when you sign a reply, such as "Head of Vibes".</span>
+                    </div>
+                    <div className="settings-name-input-row">
+                        <input
+                            className="settings-name-input"
+                            type="text"
+                            value={jobTitleInput}
+                            maxLength={JOB_TITLE_MAX_LENGTH}
+                            placeholder="None"
+                            aria-label="Job title"
+                            onChange={e => { setJobTitleInput(e.target.value); setJobTitleSaved(false) }}
+                            onKeyDown={e => e.key === 'Enter' && handleJobTitleSave()}
+                        />
+                        <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); handleJobTitleSave(); }}>
+                            {jobTitleSaved ? <>{savedCheckEl}Saved</> : 'Save'}
+                        </button>
+                    </div>
+                </div>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
+                        <span className="settings-label-title">Sign-Off</span>
+                        <span className="settings-label-desc">How your replies end, above your name, such as "Best regards" or "Thanks".</span>
+                    </div>
+                    <div className="settings-name-input-row">
+                        <input
+                            className="settings-name-input"
+                            type="text"
+                            value={signOffInput}
+                            maxLength={SIGN_OFF_MAX_LENGTH}
+                            placeholder={DEFAULT_SIGN_OFF}
+                            aria-label="Sign-off"
+                            onChange={e => { setSignOffInput(e.target.value); setSignOffSaved(false) }}
+                            onKeyDown={e => e.key === 'Enter' && handleSignOffSave()}
+                        />
+                        <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); handleSignOffSave(); }}>
+                            {signOffSaved ? <>{savedCheckEl}Saved</> : 'Save'}
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div className="settings-section">
+                <h2 className="settings-section-title"><SectionIcon src={phoneIcon} />Hyper-Link</h2>
+                <div className="settings-row">
+                    <div className="settings-label">
+                        <span className="settings-label-title">Username</span>
+                        <span className="settings-label-desc">The name on your Manager account's posts. Leave empty to use {defaultUsername()}.</span>
+                    </div>
+                    <div className="settings-name-input-row">
+                        <input
+                            className="settings-name-input"
+                            type="text"
+                            value={hlUsernameInput}
+                            maxLength={USERNAME_MAX_LENGTH}
+                            placeholder={defaultUsername()}
+                            aria-label="Username"
+                            onChange={e => { setHlUsernameInput(e.target.value); setHlSaved('') }}
+                            onKeyDown={e => e.key === 'Enter' && handleHlUsernameSave()}
+                        />
+                        <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); handleHlUsernameSave(); }}>
+                            {hlSaved === 'username' ? <>{savedCheckEl}Saved</> : 'Save'}
+                        </button>
+                    </div>
+                </div>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
+                        <span className="settings-label-title">User Handle</span>
+                        <span className="settings-label-desc">Letters, numbers and underscores. Leave empty to use @{defaultHandle(terminalName)}.</span>
+                    </div>
+                    <div className="settings-name-input-row">
+                        <span className="settings-handle-at">@</span>
+                        <input
+                            className="settings-name-input"
+                            type="text"
+                            value={hlHandleInput}
+                            maxLength={HANDLE_MAX_LENGTH}
+                            placeholder={defaultHandle(terminalName)}
+                            aria-label="User handle"
+                            onChange={e => { setHlHandleInput(cleanHandle(e.target.value)); setHlSaved('') }}
+                            onKeyDown={e => e.key === 'Enter' && handleHlHandleSave()}
+                        />
+                        <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); handleHlHandleSave(); }}>
+                            {hlSaved === 'handle' ? <>{savedCheckEl}Saved</> : 'Save'}
+                        </button>
+                    </div>
+                </div>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
+                        <span className="settings-label-title">Profile Picture</span>
+                        <span className="settings-label-desc">The picture on your Manager account's posts. Uploads are kept on this device only.</span>
+                        {hlUploadError && <span className="settings-label-desc" style={{ color: '#c0392b' }}>That picture couldn't be used. Try a JPG or PNG image.</span>}
+                    </div>
+                    <div className="settings-pfp-picker">
+                        {PFP_PRESETS.map(([id, src]) => (
+                            <button key={id} className={`settings-pfp-option${hlProfile.pfpId === id ? ' settings-pfp-option-active' : ''}`} aria-label={`Picture: ${id}`} aria-pressed={hlProfile.pfpId === id}
+                                onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); handleHlPreset(id) }}>
+                                <img src={src} alt="" draggable={false} />
+                            </button>
+                        ))}
+                        <button className={`settings-pfp-option settings-pfp-upload${hlProfile.pfpId === 'upload' ? ' settings-pfp-option-active' : ''}`} aria-label="Upload your own picture"
+                            onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); hlFileRef.current?.click() }}>
+                            {hlProfile.pfpId === 'upload' ? <img src={hlProfile.pfp} alt="" draggable={false} className="settings-pfp-photo" /> : <span>Upload</span>}
+                        </button>
+                        <input type="file" accept="image/*" ref={hlFileRef} style={{ display: 'none' }} onChange={handleHlUpload} />
+                    </div>
+                </div>
+            </div>
+
+            <div className="settings-section">
+                <h2 className="settings-section-title"><SectionIcon src={saveSectionIcon} />Save Data</h2>
+                <div className="settings-row">
+                    <div className="settings-label">
+                        <span className="settings-label-title">Last Saved</span>
+                        <span className="settings-label-desc">{formatLastSaved()}</span>
+                    </div>
+                    <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playSaveConfirmSound(); handleManualSave(); }}>
+                        {manualSaved ? <>{savedCheckEl}Saved</> : 'Save now'}
+                    </button>
+                </div>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
+                        <span className="settings-label-title">Export Save</span>
+                        <span className="settings-label-desc">Download your save as a JSON file to back it up or move to another device.</span>
+                    </div>
+                    <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onExportSave(); }}>Export</button>
+                </div>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
+                        <span className="settings-label-title">Import Save</span>
+                        <span className="settings-label-desc">Load a previously exported save file. This will overwrite your current save.</span>
+                        {importError && <span className="settings-label-desc" style={{ color: '#c0392b' }}>{importError}</span>}
+                    </div>
+                    <input type="file" accept=".json" ref={fileInputRef} style={{ display: 'none' }} onChange={handleImport} />
+                    <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); fileInputRef.current.click(); }}>Import</button>
+                </div>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
+                        <span className="settings-label-title">Delete Save</span>
+                        <span className="settings-label-desc">Permanently delete your save and start a new game. This cannot be undone.</span>
+                    </div>
+                    {confirmDelete ? (
+                        <div style={{ display: 'flex', gap: '8px' }}>
+                            <button
+                                className="settings-save-btn"
+                                onMouseEnter={() => { playHoverSound(); setConfirmDeleteHover(true) }}
+                                onMouseLeave={() => setConfirmDeleteHover(false)}
+                                style={{ background: confirmDeleteHover ? '#a93226' : '#c0392b' }}
+                                onClick={() => { playClickSound2(); onDeleteSave(); }}
+                            >
+                                Confirm Delete
+                            </button>
+                            <button
+                                className="settings-save-btn"
+                                onMouseEnter={() => { playHoverSound(); setCancelHover(true) }}
+                                onMouseLeave={() => setCancelHover(false)}
+                                style={{ background: cancelHover ? '#666' : '#888' }}
+                                onClick={() => { playClickSound2(); setConfirmDelete(false); }}
+                            >
+                                Cancel
+                            </button>
+                        </div>
+                    ) : (
+                        <button
+                            className="settings-save-btn"
+                            onMouseEnter={() => { playHoverSound(); setDeleteHover(true) }}
+                            onMouseLeave={() => setDeleteHover(false)}
+                            style={{ background: deleteHover ? '#a93226' : '#c0392b' }}
+                            onClick={() => { playClickSound2(); setConfirmDelete(true); }}
+                        >
+                            Delete
+                        </button>
+                    )}
+                </div>
+            </div>
+
+            <div className="settings-section">
+                <h2 className="settings-section-title"><SectionIcon src={infoIcon} />Info</h2>
+                <div className="settings-row">
+                    <div className="settings-label">
+                        <span className="settings-label-title">Game Guide</span>
+                        <span className="settings-label-desc">Learn how to play Hyperloop Empire.</span>
+                    </div>
+                    <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setShowGuide(true); }}>Guide</button>
+                </div>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
+                        <span className="settings-label-title">Report a Bug</span>
+                        <span className="settings-label-desc">Found something broken? Let us know.</span>
+                    </div>
+                    <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); window.open('https://github.com/CathalEoghan/HyperloopGame/issues/new', '_blank', 'noopener,noreferrer'); }}>Report</button>
+                </div>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
+                        <span className="settings-label-title">Credits</span>
+                        <span className="settings-label-desc">Photo and sound attribution.</span>
+                    </div>
+                    <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setShowCredits(true); }}>Credits</button>
+                </div>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
+                        <span className="settings-label-title">Legal & Privacy</span>
+                        <span className="settings-label-desc">Data storage, content licencing and disclaimer.</span>
+                    </div>
+                    <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setShowLegal(true); }}>View</button>
                 </div>
             </div>
 

@@ -175,6 +175,8 @@ const SETTINGS_KEYS = [
     'hyperloop_perk_government_grants',
     // Auto-claim rank-ups: kept across a retire like the other settings
     'hyperloop_auto_claim_rankups',
+    // Which "You've unlocked ...!" popups have been shown (utils/featureUnlocks.js): a retire keeps it, Delete Save clears it
+    'hyperloop_features_announced',
     'hyperloop_video_message_popups',
     'globeNightMode',
     'globeClouds',

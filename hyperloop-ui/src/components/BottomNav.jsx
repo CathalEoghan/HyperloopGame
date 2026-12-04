@@ -7,7 +7,7 @@ import {
 
 import './BottomNav.css'
 
-function BottomNav({ activeTab, onSelect }) {
+function BottomNav({ activeTab, onSelect, showPrestige = true }) {
     const targetCities = activeTab === "Cities" ? "Home" : "Cities"
     const targetDevelopment = activeTab === "Development" ? "Home" : "Development"
     const targetProgress = activeTab === "Progress" ? "Home" : "Progress"
@@ -53,6 +53,8 @@ function BottomNav({ activeTab, onSelect }) {
                 Progress
             </button>
 
+            {/* Hidden until it opens up with rank (utils/featureUnlocks.js) */}
+            {showPrestige && (
             <button
                 className={`Prestige ${activeTab === "Prestige" ? "active" : ""}`}
                 aria-current={activeTab === "Prestige" ? "page" : undefined}
@@ -61,6 +63,7 @@ function BottomNav({ activeTab, onSelect }) {
             >
                 Prestige
             </button>
+            )}
 
             <button
                 className={`Settings ${activeTab === "Settings" ? "active" : ""}`}

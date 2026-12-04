@@ -1,7 +1,6 @@
 // The player's own Hyper-Link account: the Manager. It sits beside the terminal's official account (run by the terminal's
 // staff, unchanged) and is official too. Its name, handle and picture are set in Settings > Hyper-Link, and it can post from
 // the Hyper-Link phone every few minutes. Everything here is stored in this browser only (Settings keys, see SaveManager).
-import { classifyPost } from './postModeration.js'
 
 // The pictures to choose from: photos in assets/custom-profile-pics (credited in CREDITS.txt), shrunk to 160px squares
 const customPfpModules = import.meta.glob('../assets/custom-profile-pics/*.jpg', { eager: true })
@@ -133,34 +132,24 @@ export const cleanPostText = (raw) => String(raw ?? '').replace(/\r/g, '').repla
 // that over the next hour, like every post's does). Posting is allowed every 10 minutes, so this rewards the player for
 // being around without being a free Reputation tap.
 export const POST_OUTCOMES = [
-    { tier: 'flop', rep: -5, likes: [0, 10], title: 'Your post is flopping', subtitle: 'Some people are even disliking it.' },
-    { tier: 'quiet', rep: 0, likes: [0, 25], title: 'Your post is getting swallowed up in the feed', subtitle: "It's barely leaving an impression." },
-    { tier: 'good', rep: 5, likes: [30, 70], title: 'Your post is leaving a good impression!', subtitle: null },
-    { tier: 'great', rep: 10, likes: [100, 300], title: 'People are really liking your post!', subtitle: null },
-    { tier: 'viral', rep: 15, likes: [1000, 2500], title: 'Your post is going semi-viral! Awesome!', subtitle: null },
+    // How much attention it gets, from none to a lot (the tier ids stay as they were: saves and achievements use them)
+    { tier: 'flop', rep: -5, likes: [0, 10], title: 'Bombed', subtitle: 'Your post is getting virtually no attention… how embarrassing!' },
+    { tier: 'quiet', rep: 0, likes: [0, 25], title: 'Meh', subtitle: 'Your post is getting some attention but not enough to have an effect' },
+    { tier: 'good', rep: 5, likes: [30, 70], title: 'Solid', subtitle: 'Your post is getting a solid amount of attention' },
+    { tier: 'great', rep: 10, likes: [100, 300], title: 'Good', subtitle: 'Your post is getting a good amount of attention!' },
+    { tier: 'viral', rep: 15, likes: [1000, 2500], title: 'Semi-Viral', subtitle: 'Your post is getting a lot of attention! Awesome!' },
 ]
 const between = (lo, hi, rnd) => lo + Math.floor(rnd() * (hi - lo + 1))
 // A new post from the Manager, with how it landed. The name, handle and picture are read live from the profile when it is
 // drawn, so changing them later updates the Manager's earlier posts too (as on a real social network).
-// What people make of it decides some posts before the roll (see postModeration.js): slurs and strong profanity always
-// flop, and politics or migration is a gamble that either flops or goes semi-viral. `reason` says which, for the announcement.
+// How it lands is pure luck: what the post says doesn't change the roll.
 export function makeManagerPost(text, now = Date.now(), rnd = Math.random) {
     try { localStorage.setItem(HL_LAST_POST_KEY, String(now)) } catch { /* storage full */ }
-    const reason = classifyPost(text)
-    const byTier = (tier) => POST_OUTCOMES.find(o => o.tier === tier)
-    const outcome = reason === 'rude' ? byTier('flop')
-        : reason === 'divisive' ? byTier(rnd() < 0.5 ? 'flop' : 'viral')
-        : POST_OUTCOMES[Math.min(POST_OUTCOMES.length - 1, Math.floor(rnd() * POST_OUTCOMES.length))]
+    const outcome = POST_OUTCOMES[Math.min(POST_OUTCOMES.length - 1, Math.floor(rnd() * POST_OUTCOMES.length))]
     const likes = between(outcome.likes[0], outcome.likes[1], rnd)
     // Roughly one reply for every 12 likes, give or take
     const replies = Math.round(likes / 12 * (0.6 + rnd() * 0.8))
-    return { id: `${MANAGER_POST_PREFIX}${now}`, text: cleanPostText(text), timestamp: now, isManager: true, usedPfpId: 'manager', outcome: outcome.tier, targetLikes: likes, targetReplies: replies, repChange: outcome.rep, ...(reason ? { reason } : {}) }
+    return { id: `${MANAGER_POST_PREFIX}${now}`, text: cleanPostText(text), timestamp: now, isManager: true, usedPfpId: 'manager', outcome: outcome.tier, targetLikes: likes, targetReplies: replies, repChange: outcome.rep }
 }
-// The second line of the announcement: why it went that way, when the crowd's reaction decided it
-const REASON_LINES = {
-    rude: { flop: "People weren't impressed by the language." },
-    divisive: { flop: 'People are divided on this one.', viral: "People are divided, but it's getting attention." },
-}
-export const outcomeSubtitle = (post, outcome) => REASON_LINES[post.reason]?.[outcome.tier] ?? outcome.subtitle
 export const outcomeOf = (tier) => POST_OUTCOMES.find(o => o.tier === tier) || null
 export const isManagerPostId = (id) => typeof id === 'string' && id.startsWith(MANAGER_POST_PREFIX)

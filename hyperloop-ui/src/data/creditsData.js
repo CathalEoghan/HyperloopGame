@@ -322,7 +322,7 @@ export const WIKIMEDIA_CREDITS = [
 
 // Sound effects sourced from Freesound. The CC BY ones are cleared for commercial use; the CC BY-NC ones
 // (commercial: false) are the split-flap board sounds, pending a reply from the author about commercial use -
-// see the SETTINGS > Legal & Privacy note. Swap or remove this entry once that's resolved either way.
+// noted under each in Credits. Swap or remove this entry once that's resolved either way.
 export const FREESOUND_CC_CREDITS = [
     {
         name: 'Button Click 02',

@@ -86,7 +86,7 @@ export const ACHIEVEMENTS = [
     { id: 'mostFollowed', group: 'Hyper-Link', name: 'Most Followed', description: 'Make 30 Hyper-Link posts.', check: atLeast('posts', 30) },
     // No check: unlocked in App.jsx's onPost when the post's outcome is announced (so the achievement doesn't give it away first)
     { id: 'fiveMinutesOfFame', group: 'Hyper-Link', name: 'Five Minutes of Fame', description: 'Make a Hyper-Link post that goes semi-viral.' },
-    { id: 'bombed', group: 'Hyper-Link', name: 'Bombed', description: 'Make a Hyper-Link post that flops.' },
+    { id: 'bombed', group: 'Hyper-Link', name: 'Bombed', description: 'Make a Hyper-Link post that bombs.' },
 
     // Emails
     { id: 'atYourService', group: 'Emails', name: 'At Your Service', description: 'Fulfil an email request.', check: atLeast('emailsFulfilled', 1) },

@@ -17,6 +17,8 @@ function MilestoneModal({ milestone, onContinue }) {
     return (
         <div className="modal-overlay">
             <div className="milestone-modal">
+                {/* "NEW MILESTONE" here and "NEW FEATURE" on the feature popups, so the two kinds are told apart at a glance */}
+                <p className="milestone-new-tag">NEW MILESTONE</p>
                 <p className="milestone-rank-label">RANK {milestone.rank}</p>
                 <img src={fireworksIcon} alt="milestone" style={{ width: '56px', height: '56px', border: 'none', borderRadius: '0' }} />
                 <h2 className="milestone-heading">Milestone Reached!</h2>
@@ -31,7 +33,7 @@ function MilestoneModal({ milestone, onContinue }) {
                     <p className="milestone-next">Next milestone at Rank {NEXT_MILESTONE_RANK[milestone.rank]}</p>
                 )}
                 <button
-                    className="closeButton"
+                    className="milestone-claim-btn"
                     onMouseEnter={() => playHoverSound()}
                     onClick={() => { playClickSound2(); onContinue(); }}
                 >

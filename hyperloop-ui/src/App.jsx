@@ -15,6 +15,8 @@ import HomePage from "./pages/HomePage"
 import ProgressPage from './pages/ProgressPage.jsx'
 import DepartureBoard from "./pages/DepartureBoard"
 import FirstLoopModal from './components/FirstLoopModal.jsx'
+import FeatureUnlockModal from './components/FeatureUnlockModal.jsx'
+import { isFeatureUnlocked, takeNewlyUnlocked } from './utils/featureUnlocks.js'
 import { ensureDepartures, departuresForDay, readTimetable, dropCityFromTimetable, autoScheduleExisting, markTimetableAutofilled, GATE_COOLDOWN } from './utils/timetable.js'
 import { loopCode } from './utils/loopCodes.js'
 import DevelopmentPage from "./pages/DevelopmentPage";
@@ -48,7 +50,7 @@ import { generateHyperLinkPost, generateOfficialEventPost, UPGRADE_KEY_MAP } fro
 import { CAMEO_PFP_ID } from "./assets/hyperLinkAssets.js"
 import { POSTS } from "./data/hyperLinkData.js"
 import phoneIcon from "./assets/misc/phone.png"
-import { makeManagerPost, isManagerPostId, outcomeOf, outcomeSubtitle } from "./utils/hyperLinkProfile.js"
+import { makeManagerPost, isManagerPostId, outcomeOf } from "./utils/hyperLinkProfile.js"
 import { playPhoneNotificationSound, playNewEmailSound, playNotEnoughFundsSound, playRequestDoneSound, playRequestFailedSound, playHyperLinkPostUpdateSound } from "./utils/sound.js"
 import requestFailedIcon from './assets/misc/requestFailed.png'
 import { useAttentionAlerts } from "./utils/attentionAlerts.js"
@@ -484,6 +486,11 @@ function App() {
   const [balance, setBalance] = useState(() => progressionManager.balance);
   const [totalCashEarned, setTotalCashEarned] = useState(() => progressionManager.totalCashEarned);
   const [rankSet, setRankSet] = useState(() => rankManager.rank);
+  // Features that open up with rank (utils/featureUnlocks.js): read live, so the tick's closures always see the current rank
+  const featureOn = (id) => isFeatureUnlocked(id, rankManager.rank);
+  // The "You've unlocked ...!" popups waiting to be shown (each entry is the features one rank-up opened). The first read
+  // also marks what this save has already reached as announced, so loading an old save shows nothing (see takeNewlyUnlocked).
+  const [featureUnlockQueue, setFeatureUnlockQueue] = useState(() => { takeNewlyUnlocked(rankManager.rank); return []; });
   const [reputation, setReputation] = useState(() => progressionManager.reputation);
   const [purchasedCitiesCount, setPurchasedCitiesCount] = useState(() => progressionManager.purchasedCities.length);
   const [activeTab, setActiveTab] = useState("Home");
@@ -921,7 +928,8 @@ function App() {
       // How many developments of each category can still be built (they leave these lists once bought)
       // (not counting ones removed earlier this run, which wouldn't be new)
       buildableByCategory: (() => { const removed = new Set(readStoredList('hyperloop_removed_developments')); return [...pm.unlockedDevelopments, ...pm.unlockedUpgrades].reduce((o, d) => (MILESTONE_CATEGORIES.includes(d.category) && !removed.has(d.name) ? { ...o, [d.category]: (o[d.category] || 0) + 1 } : o), {}) })(),
-      shopCheapest: cheapest === Infinity ? 0 : cheapest,
+      // No "buy something from the Shop" request until the Shop has opened up (utils/featureUnlocks.js)
+      shopCheapest: cheapest === Infinity || !featureOn('shop') ? 0 : cheapest,
       // The XP (cash earned) still needed for the next rank; Infinity at the top rank
       rankXpToNext: rankManager.rank >= MAX_RANK ? Infinity : rankManager.getCumulativeXP(rankManager.rank) - rankManager.xp,
       // The XP still needed to go up 1, 2 and 3 ranks (Infinity past the top rank)
@@ -1458,6 +1466,8 @@ function App() {
     let pendingDaily;
     try { pendingDaily = JSON.parse(localStorage.getItem('hyperloop_pending_daily')); } catch { pendingDaily = null; }
     if (pendingDaily) { setDailyLoginData(pendingDaily); return; }
+    // Not until the Daily Bonus has opened up (and the day isn't marked as paid, so the first one comes the moment it does)
+    if (!featureOn('dailyBonus')) return;
     const today = new Date().toDateString();
     const lastLogin = localStorage.getItem('hyperloop_last_login');
     if (lastLogin === today) return;
@@ -1556,7 +1566,7 @@ function App() {
     // No updates at all for the phone until a city is connected, or before the player has actually entered
     // (construction can finish, and purchasedCities go non-empty, while they're still on the "click
     // anywhere to enter" screen).
-    if (progressionManager.purchasedCities.length === 0 || !hasEnteredRef.current || !hasScheduledLoop()) return
+    if (progressionManager.purchasedCities.length === 0 || !hasEnteredRef.current || !hasScheduledLoop() || !featureOn('hyperlink')) return
     const post = generateOfficialEventPost({
       terminalName: terminalNameRef.current,
       homeCity: progressionManager.purchasedCities[0],
@@ -1610,6 +1620,8 @@ function App() {
   });
 
   const fireEvent = (rawEvent) => {
+    // A Celebrity Sighting is a VIP's visit: until VIP passengers have opened up, another positive event takes its place
+    for (let i = 0; i < 10 && rawEvent?.id === 'celebrity_visit' && !featureOn('vip'); i++) rawEvent = getRandomEvent(true);
     // This event's own generation number, so its expiry setTimeout below can tell later whether it is still
     // the current event by the time it fires (Opening Party can replace an event before its timer runs out).
     const myGeneration = ++eventGenerationRef.current;
@@ -2013,12 +2025,12 @@ function App() {
 
       // Emails: new requests, and progress on the ones the player agreed to
       // Every tick (about once a second), so a fulfilled request is announced as soon as it happens
-      if (!blockedRef.current && !onboarding) emailTickRef.current?.();
+      if (!blockedRef.current && !onboarding && featureOn('emails')) emailTickRef.current?.();
 
       // Hyper-Link post generation every 1-3 minutes, from the first connected city on (it used to wait for a second city,
       // which left a one-city network with only the official account's posts)
       const postDue = tickCount.current >= nextPostTick.current || (hyperLinkTriggerRef.hasDue && tickCount.current >= dueRetryTick.current)
-      if (postDue && tickCount.current > 0 && progressionManager.purchasedCities.length > 0 && hasScheduledLoop()) {
+      if (postDue && tickCount.current > 0 && progressionManager.purchasedCities.length > 0 && hasScheduledLoop() && featureOn('hyperlink')) {
         // Clean up posts older than 2 days
         const twoDaysAgo = Date.now() - 172800000
         const storedFeed = readStoredList('hyperloop_hyperlink_feed')
@@ -2168,7 +2180,7 @@ function App() {
           let celebrity = false;
           try { celebrity = JSON.parse(localStorage.getItem(CELEBRITY_DEPARTURE_KEY))?.key === key; } catch { /* unreadable: no celebrity */ }
           if (celebrity) localStorage.removeItem(CELEBRITY_DEPARTURE_KEY);
-          const depEntry = { ...entry, secondsRemaining, expiresAt, vip: celebrity || Math.random() < economyManager.getVipChance(), ...(celebrity ? { celebrity: true } : {}) };
+          const depEntry = { ...entry, secondsRemaining, expiresAt, vip: celebrity || (featureOn('vip') && Math.random() < economyManager.getVipChance()), ...(celebrity ? { celebrity: true } : {}) };
           // Video Message sends the farewell on the spot, whatever popup is open, instead of queueing it behind them -
           // then queues the SAME entry on the purely cosmetic videoMessageFlashQueue, which VideoMessageToast shows
           // once nothing more important is on screen. The credit above can never be missed; the toast can be delayed.
@@ -2223,7 +2235,7 @@ function App() {
           localStorage.setItem('hyperloop_triggered_departures', JSON.stringify([...triggeredDepartures.current]));
           const secondsRemaining = Math.max(30, Math.floor((windowEndTs - now.getTime()) / 1000));
           const expiresAt = Date.now() + secondsRemaining * 1000;
-          const arrEntry = { ...entry, kind: 'arrival', secondsRemaining, expiresAt, vip: Math.random() < economyManager.getVipChance() };
+          const arrEntry = { ...entry, kind: 'arrival', secondsRemaining, expiresAt, vip: featureOn('vip') && Math.random() < economyManager.getVipChance() };
           // Video Message welcomes them on the spot too - same cosmetic-flash pattern as the departure branch above
           if (PrestigeManager.owns('videoMessage')) {
             const repGain = economyManager.getFarewellRepGain(5, !!arrEntry.vip);
@@ -2243,7 +2255,7 @@ function App() {
 
       // A delay popup that hasn't been answered yet blocks the next one, or the new delay would replace it unpaid (bug #158).
       // Departures and arrivals share the one chance, so adding arrivals doesn't make delays more frequent.
-      if (!PrestigeManager.owns('bulletproofPlanning') && !localStorage.getItem('hyperloop_pending_delay') && Math.random() < 0.0002) {
+      if (featureOn('delays') && !PrestigeManager.owns('bulletproofPlanning') && !localStorage.getItem('hyperloop_pending_delay') && Math.random() < 0.0002) {
         // Require at least 10 minutes of headroom before the 23:55 cutoff — the
         // random delay below is always at least 10 minutes, so a loop with
         // less room than that would otherwise get its delay silently capped down
@@ -2358,6 +2370,8 @@ function App() {
       setWorkRange(economyManager.calculateWorkClickRange());
       setBalance(progressionManager.balance);
       setRankSet(rankManager.rank);
+      const freshFeatures = takeNewlyUnlocked(rankManager.rank);
+      if (freshFeatures.length) setFeatureUnlockQueue(q => [...q, freshFeatures]);
       rankSetRef.current = rankManager.rank;
       setTotalCashEarned(progressionManager.totalCashEarned);
       setReputation(shownReputation());
@@ -2476,7 +2490,7 @@ function App() {
   // two simultaneously-mounted overlays wins is arbitrary/inconsistent - it just never renders at all over it, per
   // the render guard below), so the player sees whatever popup they already had open, with no sign an event even
   // started, until it quietly expires unseen (bug report finding #1).
-  const otherPopupOpen = firstLoopVisible || showOnboarding || showDepartureBoard || showMobileWarning || showNotEnoughRep || showShop
+  const otherPopupOpenBase = firstLoopVisible || showOnboarding || showDepartureBoard || showMobileWarning || showNotEnoughRep || showShop
     || !!dailyLoginData || (showOfflineModal && !!offlineData) || !!activeDelay || !!activeDeparture
     || revealedUpgradeQueue.length > 0 || devRevealQueue.length > 0 || !!claimedCity || !!claimAllCities || !!claimAllDevs || !!paBonus || (pendingRankUps > 0 && !autoClaimOn)
     || milestoneQueue.length > 0 || devMilestoneQueue.length > 0 || showSecretCityModal
@@ -2485,6 +2499,9 @@ function App() {
     || achievementsOpen || hyperLinkOpen
     // The inbox too: an event fired while it was open ran its course behind it
     || emailsOpen
+  // A "You've unlocked ...!" popup waits its turn behind every other popup (and the rank-up's own city choice)
+  const showFeatureUnlock = featureUnlockQueue.length > 0 && hasEnteredRef.current && !otherPopupOpenBase && !(showEventModal && !!activeEvent)
+  const otherPopupOpen = otherPopupOpenBase || showFeatureUnlock
   const popupOpen = otherPopupOpen || (showEventModal && !!activeEvent)
   // Mirrored into a ref so the tick's event-firing checks (a stale closure set up once by startTick, same
   // reason every other thing it reads is a ref) see this render's up-to-date value instead of whatever
@@ -2673,8 +2690,8 @@ function App() {
     <div className="App">
       <div className="behind-popups" style={BEHIND_POPUPS_STYLE} inert={popupCoversApp}>
       <TopBanner
-        onOpenShop={() => setShowShop(true)}
-        onOpenEmails={() => setEmailsOpen(true)}
+        onOpenShop={featureOn('shop') ? () => setShowShop(true) : undefined}
+        onOpenEmails={featureOn('emails') ? () => setEmailsOpen(true) : undefined}
         unreadEmails={unreadEmails}
         emailBubble={emailBubble}
         terminalName={terminalName}
@@ -3027,7 +3044,7 @@ function App() {
       <AchievementToast queue={achievementQueue} onShift={() => setAchievementQueue(q => q.slice(1))} />
       <div className="behind-popups" style={BEHIND_POPUPS_STYLE} inert={popupCoversApp}>
       <TickerBar terminalName={terminalName} purchasedCities={progressionManager.purchasedCities} />
-      <BottomNav activeTab={activeTab} onSelect={(tab) => {
+      <BottomNav activeTab={activeTab} showPrestige={featureOn('prestige')} onSelect={(tab) => {
         if (departureBoardAudioRef.current) {
           departureBoardAudioRef.current.pause();
           departureBoardAudioRef.current.currentTime = 0;
@@ -3061,6 +3078,23 @@ function App() {
           <img src={savedIcon} alt="" style={{ width: '13px', height: '13px', border: 'none' }} />
           Saved
         </div>
+      )}
+
+      {showFeatureUnlock && (
+        <FeatureUnlockModal
+          key={featureUnlockQueue[0].map(f => f.id).join()}
+          features={featureUnlockQueue[0]}
+          onClose={() => {
+            const shown = featureUnlockQueue[0];
+            setFeatureUnlockQueue(q => q.slice(1));
+            // The first Daily Bonus comes straight away, rather than waiting for tomorrow (a new game marks its first day
+            // as welcomed, see the onboarding's onDismiss, which would otherwise hold it back until midnight)
+            if (shown.some(f => f.id === 'dailyBonus')) {
+              if (localStorage.getItem('hyperloop_last_login') === new Date().toDateString()) localStorage.removeItem('hyperloop_last_login');
+              setTimeout(() => checkDailyLogin(), 0);
+            }
+          }}
+        />
       )}
 
       {dailyLoginData && (
@@ -3376,7 +3410,7 @@ function App() {
         }} />
       )}
 
-      {activeTab === "Home" && !popupOpen && (
+      {activeTab === "Home" && !popupOpen && featureOn('hyperlink') && (
         <HyperLinkButton
           unread={hyperLinkUnread}
           showBubble={hyperLinkBubble}
@@ -3434,7 +3468,7 @@ function App() {
           // Cult of Celebrity: liking a post gives 1 Reputation (likes are permanent, so it can't be farmed)
           // The Manager's own post (Settings > Hyper-Link): it goes straight into the feed, with no notification, since the
           // player has the phone open and just wrote it
-          onPost={(text) => {
+          onPost={!featureOn('hyperlinkPosting') ? undefined : (text) => {
             const post = makeManagerPost(text);
             if (!post.text) return;
             const newFeed = [...readStoredList('hyperloop_hyperlink_feed'), post];
@@ -3457,11 +3491,12 @@ function App() {
             setTimeout(() => {
               // The counter catches up as the announcement (and its sound) arrives
               if (post.repChange) setReputation(shownReputation());
-              const rep = post.repChange > 0 ? `+${post.repChange} Reputation${cult ? ' (Cult of Celebrity)' : ''}` : post.repChange < 0 ? `${post.repChange} Reputation` : 'No Reputation';
+              // "Bombed" / "Your post is getting virtually no attention… how embarrassing! (-5 Reputation)"
+              const rep = `(${post.repChange >= 0 ? '+' : ''}${post.repChange} Reputation${cult ? ', Cult of Celebrity' : ''})`;
               setAchievementQueue(prev => [...prev, {
                 key: `post-${post.id}`, label: 'Hyper-Link', icon: phoneIcon,
                 sound: playHyperLinkPostUpdateSound,
-                title: outcome.title, subtitle: [outcomeSubtitle(post, outcome), rep].filter(Boolean).join(' '),
+                title: outcome.title, subtitle: `${outcome.subtitle} ${rep}`,
               }]);
               // After the announcement, so the achievement's own toast follows it rather than giving the result away
               if (post.outcome === 'viral') unlockAchievement('fiveMinutesOfFame');

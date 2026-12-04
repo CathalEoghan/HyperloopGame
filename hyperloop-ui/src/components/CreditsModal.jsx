@@ -68,7 +68,7 @@ function CreditsModal({ onClose, onReputationBonus, onSurprise }) {
                     {FREESOUND_CC_CREDITS.map((c, i) => (
                         <div key={i}>
                             <CreditLine {...c} />
-                            {!c.commercial && <p className="credits-note">Pending permission for commercial use - see Settings &gt; Legal &amp; Privacy.</p>}
+                            {!c.commercial && <p className="credits-note">Licensed for noncommercial use only, pending the author's permission for commercial use.</p>}
                         </div>
                     ))}
 

@@ -37,7 +37,7 @@ function DevelopmentMilestoneModal({ milestone, onContinue }) {
             : count === 1
                 ? `${opener} your first ${category} development!`
                 : `${opener} ${count} ${category} developments!`
-    const label = isCities ? 'CITY MILESTONE' : isContinent ? 'CONTINENT COMPLETE' : `${category.toUpperCase()} MILESTONE`
+    const label = isCities ? 'CITIES' : isContinent ? 'CONTINENT COMPLETE' : category.toUpperCase()
     const text = isCities ? CITY_MILESTONES.find(t => t.count === count)?.text
         : isContinent ? CONTINENT_MILESTONES[category]?.text
         : milestoneTier(category, count)?.text
@@ -45,6 +45,7 @@ function DevelopmentMilestoneModal({ milestone, onContinue }) {
     return (
         <div className="modal-overlay">
             <div className="milestone-modal" role="dialog" aria-label={heading}>
+                <p className="milestone-new-tag">NEW MILESTONE</p>
                 <p className="milestone-rank-label">{label}</p>
                 <img src={isCities ? cityIcon : isContinent ? globeIcon : CATEGORY_ICONS[category]} alt="" style={{ width: '72px', height: '72px', objectFit: 'contain', border: 'none', borderRadius: '0' }} />
                 <h2 className="milestone-heading">{heading}</h2>
@@ -65,7 +66,7 @@ function DevelopmentMilestoneModal({ milestone, onContinue }) {
                             ? <p className="milestone-next">Next {category} milestone at {next} {category} developments built</p>
                             : <p className="milestone-next">That was the last {category} milestone. Well done!</p>}
                 <button
-                    className="closeButton"
+                    className="milestone-claim-btn"
                     autoFocus
                     onMouseEnter={() => playHoverSound()}
                     onClick={() => { playClickSound2(); onContinue() }}
