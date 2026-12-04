@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from "react"
+import { refuseForReputation } from '../utils/notEnoughRep.js'
 import { createPortal } from 'react-dom'
 import BoostTooltip from '../components/BoostTooltip.jsx'
 import './DepartureBoard.css'
@@ -246,7 +247,7 @@ function DepartureBoard({ purchasedCities, homeCity, terminalName, purchasedUpgr
     const automate = () => {
         // Nothing to automate: the button is greyed out, and says so with the "not enough" sound
         if (purchasedCities.length > 1 && scheduledCount >= purchasedCities.length - 1) { playNotEnoughFundsSound(); return }
-        if (!canAffordAutomate()) { playNotEnoughFundsSound(); return }
+        if (!canAffordAutomate()) { refuseForReputation(); return }
         playAutomatedScheduleSound()
         const waiting = unscheduledCities(purchasedCities).length
         const { added, skipped } = automateTimetable(purchasedCities)

@@ -253,6 +253,13 @@ export class EconomyManager {
         return this.progressionManager.reputation / 200
     }
 
+    // The Reputation bonus as it's written in every income tooltip: "+197.5%", "+1,250%". Every 2 Reputation is +1%,
+    // so an odd balance is worth a half - shown as it is, rather than rounded up (1 Reputation used to read "+1%",
+    // the same as 2), and with thousands separators to match the "(+1,308%)" total it adds up to.
+    formatReputationIncomeBonus() {
+        return `+${(this.getReputationIncomeBonus() * 100).toLocaleString('en-GB', { maximumFractionDigits: 1 })}%`
+    }
+
     hasUpgradeByName(name) {
         return this.progressionManager.purchasedUpgrades.some(u => u.name === name);
     }
@@ -610,7 +617,7 @@ export class EconomyManager {
         if (timeBonus > 0) { lines.push(`${timePeriod} boost: +${Math.round(timeBonus * 100)}%`); totalBoost += timeBonus; }
 
         const repBoost = this.getReputationIncomeBonus();
-        if (repBoost > 0) { lines.push(`Reputation bonus: +${Math.round(repBoost * 100)}%`); totalBoost += repBoost; }
+        if (repBoost > 0) { lines.push(`Reputation bonus: ${this.formatReputationIncomeBonus()}`); totalBoost += repBoost; }
 
         // Terminal footfall is shown separately (the coloured Busy/Not busy status, at the top of the Development
         // page and in this development's own tooltip - see getDevelopmentBusyStatus) rather than folded in here:
@@ -728,7 +735,7 @@ export class EconomyManager {
         if (timeBonus > 0) { lines.push(`${timePeriod} boost: +${Math.round(timeBonus * 100)}%`); totalBoost += timeBonus; }
 
         const repBoost = this.getReputationIncomeBonus();
-        if (repBoost > 0) { lines.push(`Reputation bonus: +${Math.round(repBoost * 100)}%`); totalBoost += repBoost; }
+        if (repBoost > 0) { lines.push(`Reputation bonus: ${this.formatReputationIncomeBonus()}`); totalBoost += repBoost; }
 
         // Line upgrade: a straight ×multiplier (not an additive % like the lines above), shown as its own
         // "Modifiers:" line the same way a Prestige city perk would be.

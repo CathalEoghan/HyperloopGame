@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { refuseForReputation } from '../utils/notEnoughRep.js'
 import { createPortal } from 'react-dom'
 import * as THREE from 'three'
 import { getGlobeQuality, getGlobeClouds, getGlobeLiveClouds } from '../utils/globeQuality.js'
@@ -1512,7 +1513,7 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                             {!canAfford && <p style={{ color: '#c0392b', fontSize: '0.8rem' }}>Not enough funds or reputation.</p>}
                             <div style={{ display: 'flex', gap: '8px', justifyContent: 'center', marginTop: '12px' }}>
                                 <button className="closeButton" style={{ opacity: canAfford ? 1 : 0.5 }} aria-disabled={!canAfford} onMouseEnter={() => { if (canAfford) playHoverSound() }} onClick={() => {
-                                    if (!canAfford || !onUpgradeCityLine?.(selectedGlobeCity)) { playNotEnoughFundsSound(); return }
+                                    if (!canAfford || !onUpgradeCityLine?.(selectedGlobeCity)) { refuseForReputation(pm.reputation < info.repCost); return }
                                     info.nextLevel === 10 ? playBigMomentSound() : playFarewellAcceptSound()
                                     setShowLineUpgradeModal(false)
                                 }}>
@@ -1560,7 +1561,7 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                                     const canSkip = constructionManager.progressionManager.reputation >= skipCost
                                     return (
                                         <button className="constructionButton" onMouseEnter={() => { if (canSkip) playHoverSound() }} style={{ opacity: canSkip ? 1 : 0.5 }} aria-disabled={!canSkip} onClick={() => {
-                                            if (!constructionManager.skipConstruction(uc)) { playNotEnoughFundsSound(); return }
+                                            if (!constructionManager.skipConstruction(uc)) { refuseForReputation(constructionManager.progressionManager.reputation < constructionManager.calculateSkipCost(uc)); return }
                                             playClickSound2(); playFarewellAcceptSound(); onConnectCity?.(); setSelectedUnlockedCity(null)
                                         }}>
                                             <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '2px' }}>

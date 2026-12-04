@@ -4,6 +4,7 @@ import cityImages from '../data/cityImages.js'
 import officialLogo from '../assets/misc/officialLogo.png'
 import './ConstructionScreen.css'
 import { EARLY_TIPS } from '../utils/tips.js'
+import { withCashIcon } from '../utils/cashText.js'
 
 // The beginner tips, from the same list as the tips bar and the loading screen
 const TIPS = EARLY_TIPS
@@ -81,7 +82,7 @@ function ConstructionScreen({ city, isComplete, onEnter }) {
                 extra "Click anywhere to enter" line can never land underneath it (bug #185). */}
             <div className={`construction-tip ${tipVisible ? 'tip-visible' : 'tip-hidden'}`}>
                 <span className="construction-tip-label">TIP</span>
-                <span className="construction-tip-text">{TIPS[tipIndex]}</span>
+                <span className="construction-tip-text">{withCashIcon(TIPS[tipIndex])}</span>
             </div>
         </div>
     )

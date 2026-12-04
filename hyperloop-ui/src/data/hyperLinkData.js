@@ -2400,7 +2400,7 @@ export const POSTS = {
         'Passengers affected by the delay to {loopCode} ({delayedCity}) have been compensated. We are sorry for the inconvenience 💛',
         'Compensation has been issued for the delay to {loopCode} ({delayedCity}). Thank you for your understanding 🙏',
         'Update: automated compensation has been processed for all passengers impacted by the {loopCode} delay to {delayedCity} 💳',
-        'We apologize for today\'s disruption to {loopCode} ({delayedCity}). Fare adjustments/compensation have now been issued to affected travelers ✨',
+        'We apologise for today\'s disruption to {loopCode} ({delayedCity}). Fare adjustments/compensation have now been issued to affected travellers ✨',
         'Compensation notice: accounts for passengers on the delayed {loopCode} service to {delayedCity} have been credited. Thank you for your patience 🤝',
         'We deeply value your time. Compensation for the {loopCode} delay to {delayedCity} has been granted to all affected passengers 💵',
         'In light of the delay on the {loopCode} route to {delayedCity}, compensation has been distributed. Thank you for bearing with us 🛡️',
@@ -2411,7 +2411,7 @@ export const POSTS = {
         award_won: [
             '🏆 We are honoured to announce that {terminalName} has been named Terminal of the Year by the Global Transit Authority!',
             'Incredible news — {terminalName} has won a Prestigious Award from the Global Transit Authority. Thank you to our passengers and team 🏆',
-            'We did it! 🎉 {terminalName} has officially been recognized with a top industry award. Thank you for travelling with us!',
+            'We did it! 🎉 {terminalName} has officially been recognised with a top industry award. Thank you for travelling with us!',
             'Proud moment for all of us at {terminalName}! We’re taking home gold in this year\'s Global Transit Excellence Awards 🥇',
             'Honoured to receive this award for passenger service at {terminalName}. A huge thank you to our hardworking crew and wonderful passengers ⭐',
             'Award alert! 🏆 {terminalName} was named Best Regional Transport Hub! We couldn\'t have done it without your ongoing support.',
@@ -2451,7 +2451,7 @@ export const POSTS = {
             'Huge numbers travelling through {terminalName} today — welcome to everyone in town for the {occasion}! 🚄',
             'The energy at {terminalName} is electric today! Sending a warm welcome to everyone here for the {occasion} 🎉',
             'So many new faces at {terminalName}! If you\'re arriving for the {occasion}, we hope you have an unforgettable time 🥳',
-            '{terminalName} is buzzing! It\'s amazing to see so many travelers coming together for the {occasion} 🗺️',
+            '{terminalName} is buzzing! It\'s amazing to see so many travellers coming together for the {occasion} 🗺️',
             'Welcome to the city! Starting your trip at {terminalName} for the {occasion}? Ask our team if you need directions! 🧭',
             'Packed concourses and bright smiles — welcome to everyone attending the {occasion} and passing through {terminalName}! ✨',
         ],
@@ -2480,7 +2480,7 @@ export const POSTS = {
             'Faster, smarter, smoother. Our latest operational refresh at {terminalName} is paying off! 🚀',
             'We\'re cutting down wait times and speeding up service across {terminalName} today. Enjoy the breeze! 💨',
             'Notice how quickly things are moving at {terminalName}? Our efficiency drive is in full swing! 📈',
-            'Optimizing every step of your journey — {terminalName} is operating at peak performance today ✨',
+            'Optimising every step of your journey — {terminalName} is operating at peak performance today ✨',
         ],
 
         // Negative - passive penalty
@@ -2490,7 +2490,7 @@ export const POSTS = {
             'A seasonal illness is currently affecting a number of our team members at {terminalName}. Expect minor delays as we adjust staff 🩺',
             'Due to an unexpected surge in staff illness, some desks and facilities at {terminalName} may be temporarily unstaffed. Thank you for your patience 🙏',
             'We are operating with reduced frontline crew today due to widespread illness. We appreciate your kindness toward working staff 💛',
-            'Health & safety notice: extra sanitization measures are underway at {terminalName} following a local bug outbreak 🧼',
+            'Health & safety notice: extra sanitisation measures are underway at {terminalName} following a local bug outbreak 🧼',
             'Staffing levels are lower than usual at {terminalName} today due to sudden sickness. We are working hard to cover shifts where possible ⏳',
         ],
         bad_press: [
@@ -2523,11 +2523,11 @@ export const POSTS = {
         staff_walkout: [
             'Service notice: some operations at {terminalName} are running at reduced capacity today. We apologise for any disruption 🙏',
             'We are aware of industrial action affecting {terminalName} and are doing our best to minimise disruption to passengers ⚠️',
-            'Due to organized walkouts, several services at {terminalName} may be delayed or cancelled today. Please plan ahead 📅',
-            'Unscheduled labor action is impacting staffing levels across {terminalName}. Expect longer wait times at check-in and boarding ⌛',
+            'Due to organised walkouts, several services at {terminalName} may be delayed or cancelled today. Please plan ahead 📅',
+            'Unscheduled industrial action is impacting staffing levels across {terminalName}. Expect longer wait times at check-in and boarding ⌛',
             'Industrial action is currently affecting operations at {terminalName}. Contingency teams are deployed to assist where possible 🛠️',
             'We regret to inform passengers that walkouts are causing widespread service changes at {terminalName} today. Check status before travelling 🔍',
-            'Passenger advisory: reduced staffing at {terminalName} today due to strike action. We sincerely apologize for the inconvenience caused 🙇',
+            'Passenger advisory: reduced staffing at {terminalName} today due to strike action. We sincerely apologise for the inconvenience caused 🙇',
         ],
 
         // Negative - equipment/systems

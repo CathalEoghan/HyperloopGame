@@ -132,9 +132,10 @@ export const cleanPostText = (raw) => String(raw ?? '').replace(/\r/g, '').repla
 // that over the next hour, like every post's does). Posting is allowed every 10 minutes, so this rewards the player for
 // being around without being a free Reputation tap.
 export const POST_OUTCOMES = [
-    // How much attention it gets, from none to a lot (the tier ids stay as they were: saves and achievements use them)
+    // How much attention it gets, from none to a lot (the tier ids stay as they were: saves and achievements use them). The like
+    // ranges don't overlap, so a post that bombed never ends up with more likes than one that did better
     { tier: 'flop', rep: -5, likes: [0, 10], title: 'Bombed', subtitle: 'Your post is getting virtually no attention… how embarrassing!' },
-    { tier: 'quiet', rep: 0, likes: [0, 25], title: 'Meh', subtitle: 'Your post is getting some attention but not enough to have an effect' },
+    { tier: 'quiet', rep: 0, likes: [11, 25], title: 'Meh', subtitle: 'Your post is getting some attention but not enough to have an effect' },
     { tier: 'good', rep: 5, likes: [30, 70], title: 'Solid', subtitle: 'Your post is getting a solid amount of attention' },
     { tier: 'great', rep: 10, likes: [100, 300], title: 'Good', subtitle: 'Your post is getting a good amount of attention!' },
     { tier: 'viral', rep: 15, likes: [1000, 2500], title: 'Semi-Viral', subtitle: 'Your post is getting a lot of attention! Awesome!' },

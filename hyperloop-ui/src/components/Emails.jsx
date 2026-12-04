@@ -10,6 +10,7 @@ import cogIcon from '../assets/misc/cog.png'
 import BoostTooltip from './BoostTooltip.jsx'
 import { playHoverSound, playClickSound2, startTypingSound } from '../utils/sound.js'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
+import { withCashIcon } from '../utils/cashText.js'
 import { PFP_PRESETS, shrinkPicture } from '../utils/hyperLinkProfile.js'
 import { CHARACTERS, isOpen, outcomeShown, progressLabel, timeLeft, formatLeft, readMeta, MAX_PER_DAY,
     getSignOff, getJobTitle, saveSignOff, saveJobTitle, getEmailPfpId, saveEmailPfp, emailPfpSrc, getEmailUpload, cleanSignOff, cleanJobTitle, getPlayerName, DEFAULT_SIGN_OFF, SIGN_OFF_MAX_LENGTH, JOB_TITLE_MAX_LENGTH } from '../utils/emailEngine.js'
@@ -80,7 +81,8 @@ function Typed({ text, animate, onDone, italicFrom = null }) {
         return () => { clearInterval(id); stopSound(true) }
     }, [animate, text])
     const shown = text.slice(0, n)
-    const body = italicFrom !== null && n > italicFrom ? <>{shown.slice(0, italicFrom)}<em>{shown.slice(italicFrom)}</em></> : shown
+    // Amounts are written with £ (formatCash) and drawn with the cash icon, as everywhere else (bug #211)
+    const body = italicFrom !== null && n > italicFrom ? <>{withCashIcon(shown.slice(0, italicFrom))}<em>{withCashIcon(shown.slice(italicFrom))}</em></> : withCashIcon(shown)
     return <>{body}{n < text.length && <span className="emails-caret">|</span>}</>
 }
 
@@ -210,7 +212,7 @@ export default function EmailsModal({ emails, onRespond, onRead, onClose, cult =
     const requestCard = selected?.ask ? (
         <div className="emails-request">
             <span className="emails-request-label">The request</span>
-            <span className="emails-request-text">{selected.ask.charAt(0).toUpperCase() + selected.ask.slice(1)}</span>
+            <span className="emails-request-text">{withCashIcon(selected.ask.charAt(0).toUpperCase() + selected.ask.slice(1))}</span>
             {selected.state === 'new'
                 ? <span className="emails-request-time"><img src={clockIcon} alt="" />Answer within <b>{formatLeft(timeLeft(selected, now))}</b> · then <b>{selected.hours} hours</b> to do it</span>
                 : selected.deadline ? <span className="emails-request-time"><img src={clockIcon} alt="" />Done by {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(selected.deadline).getDay()]} {formatClock(new Date(selected.deadline))}</span> : null}
@@ -274,7 +276,7 @@ export default function EmailsModal({ emails, onRespond, onRead, onClose, cult =
                                 <span className="emails-row-main">
                                     <span className="emails-row-top"><span className="emails-row-from">{e.sender.name}</span><span className="emails-row-time">{shortTime(e.createdAt, now)}</span></span>
                                     <span className="emails-row-subject">{e.subject}</span>
-                                    <span className="emails-row-preview"><span className={`emails-tag emails-tag-${e.state}${e.state === 'agreed' && timeLeft(e, now) < 3600000 ? ' emails-tag-urgent' : ''}`}>{e.state === 'agreed' ? `${formatLeft(timeLeft(e, now))} left` : STATE_TEXT[e.state]}</span>{snippet(e.body)}</span>
+                                    <span className="emails-row-preview"><span className={`emails-tag emails-tag-${e.state}${e.state === 'agreed' && timeLeft(e, now) < 3600000 ? ' emails-tag-urgent' : ''}`}>{e.state === 'agreed' ? `${formatLeft(timeLeft(e, now))} left` : STATE_TEXT[e.state]}</span>{withCashIcon(snippet(e.body))}</span>
                                 </span>
                                 {!e.read && <i className="emails-dot" />}
                             </button>
@@ -293,7 +295,7 @@ export default function EmailsModal({ emails, onRespond, onRead, onClose, cult =
                                     <span className={`emails-label emails-label-${selected.state}`}>{STATE_TEXT[selected.state]}</span>
                                 </div>
                                 <Message avatar={<Avatar email={selected} size={40} />} name={selected.sender.name} role={selected.sender.role} to="me" date={fullTime(selected.createdAt)}>
-                                    <div className="emails-text">{selected.body}</div>
+                                    <div className="emails-text">{withCashIcon(selected.body)}</div>
                                     {selected.state !== 'new' && requestCard}
                                 </Message>
                                 {selected.reply && (
@@ -304,7 +306,7 @@ export default function EmailsModal({ emails, onRespond, onRead, onClose, cult =
                                 )}
                                 {selected.state === 'agreed' && (
                                     <div className="emails-progress">
-                                        <div className="emails-progress-row"><span>{progressLabel(selected)}</span><span>{formatLeft(timeLeft(selected, now))} left</span></div>
+                                        <div className="emails-progress-row"><span>{withCashIcon(progressLabel(selected))}</span><span>{formatLeft(timeLeft(selected, now))} left</span></div>
                                         <div className="emails-bar"><div style={{ width: `${Math.min(100, ((selected.progress || 0) / selected.target) * 100)}%` }} /></div>
                                         <div className="emails-note">Done in time: +{selected.reward} Reputation. Missed: −{selected.penalty}.</div>
                                     </div>

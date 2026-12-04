@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { playClickSound2, playHoverSound, playDailyLoginSound, playNotEnoughFundsSound, playWorkClickSound } from '../utils/sound.js'
+import { refuseForReputation } from '../utils/notEnoughRep.js'
+import { playClickSound2, playHoverSound, playDailyLoginSound, playWorkClickSound } from '../utils/sound.js'
 import { getPlayerName } from '../utils/emailEngine.js'
 import reputationIcon from '../assets/misc/reputation.png'
 import cashIcon from '../assets/misc/cash.png'
@@ -79,7 +80,7 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
     }, [])
 
     // What the headline figure is made of, so the multipliers read as a breakdown rather than as part of the number
-    const multipliers = [interestBoosted && '10 Better Interest Rates', doubled && '2 Double bonus'].filter(Boolean)
+    const multipliers = [interestBoosted && '10 (Better Interest Rates)', doubled && '2 (Double bonus)'].filter(Boolean)
     const trophy = <img src={reputationIcon} alt="Reputation" className="daily-login-inline-icon" />
 
     return (
@@ -120,7 +121,7 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
                         aria-disabled={!canDouble}
                         onMouseEnter={() => { if (canDouble) playHoverSound() }}
                         onClick={() => {
-                            if (!canDouble) { playNotEnoughFundsSound(); return }
+                            if (!canDouble) { refuseForReputation(true); return }
                             playClickSound2()
                             onSpendRep(DOUBLE_COST)
                             setDoubled(true)

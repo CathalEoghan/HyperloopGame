@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
+import { refuseForReputation } from '../utils/notEnoughRep.js'
 import './FirstLoopModal.css'
-import { playClickSound2, playHoverSound, playNotEnoughFundsSound } from '../utils/sound.js'
+import { playClickSound2, playHoverSound } from '../utils/sound.js'
 import { timeString } from '../utils/loops.js'
 import { automateTimetable } from '../utils/timetable.js'
 import { AUTOMATE_SCHEDULE_REP_COST } from 'Managers/ProgressionManager/ProgressionManager.js'
@@ -24,7 +25,7 @@ export default function FirstLoopModal({ purchasedCities, reputation = 0, progre
     const canAffordAutomate = () => !progressionManager || progressionManager.reputation >= AUTOMATE_SCHEDULE_REP_COST
 
     const automate = () => {
-        if (!canAffordAutomate()) { playNotEnoughFundsSound(); return }
+        if (!canAffordAutomate()) { refuseForReputation(); return }
         playClickSound2()
         const outcome = automateTimetable(purchasedCities)
         if (outcome.added.length > 0) {
@@ -79,7 +80,7 @@ export default function FirstLoopModal({ purchasedCities, reputation = 0, progre
                 ) : (
                     <>
                         <p className="firstloop-text">
-                            It earns nothing until a loop departs for it. <strong>Schedule one</strong> to get passengers moving!
+                            It earns nothing until a loop is scheduled for it. <strong>Schedule one</strong> to get passengers moving!
                         </p>
                         <div className="firstloop-actions">
                             <div className="firstloop-choice">
@@ -102,12 +103,12 @@ export default function FirstLoopModal({ purchasedCities, reputation = 0, progre
                                     </span>
                                     {tooPoor && tip.show('automate', `Needs ${AUTOMATE_SCHEDULE_REP_COST} Reputation (you have ${reputation})`)}
                                 </button>
-                                <span className="firstloop-caption">{AUTOMATE_SCHEDULE_REP_COST} Reputation: the game keeps it scheduled for you</span>
+                                <span className="firstloop-caption">{AUTOMATE_SCHEDULE_REP_COST} Reputation: the game picks the time and gate</span>
                             </div>
                         </div>
                         <p className="firstloop-tip">
-                            When a loop is about to leave or has just arrived, give a <strong>farewell</strong> or <strong>greeting</strong> on
-                            the Terminal Board to earn Reputation.
+                            When a loop is about to leave or has just arrived, a popup lets you give a <strong>farewell</strong> or
+                            <strong> greeting</strong> to earn Reputation.
                         </p>
                         <button className="firstloop-later" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onClose() }}>Later</button>
                         <p className="firstloop-later-note">You can schedule loops any time from the Terminal Board (top right).</p>

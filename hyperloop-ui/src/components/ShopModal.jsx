@@ -3,7 +3,8 @@ import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 import { createPortal } from 'react-dom'
 import { SHOP_CATEGORIES, SHOP_ITEMS, SHOP_BUNDLES, TIERS, fullVarsFor, THEME_PICS, FEATURED_THEME_ID, FEATURED_TAGLINE } from '../data/shopCatalog.js'
 import { isOwned, isBundleOwned, isBundleEquipped, bundlePieces, bundlePrice, bundleOriginalPrice, getEquippedItem, readableAccentVars } from '../utils/cosmetics.js'
-import { playClickSound2, playHoverSound, playNotEnoughFundsSound, playPreviewSound, playWorkPreviewSound, stopPreviewSound } from '../utils/sound.js'
+import { playClickSound2, playHoverSound, playPreviewSound, playWorkPreviewSound, stopPreviewSound } from '../utils/sound.js'
+import { refuseForReputation } from '../utils/notEnoughRep.js'
 import reputationIcon from '../assets/misc/reputation.png'
 import paletteIcon from '../assets/misc/palette.png'
 import boardIcon from '../assets/misc/board.png'
@@ -192,13 +193,13 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
 
     const handleBuy = (item, shakeKey = item.id) => {
         if (onBuy(categoryId, item)) { playClickSound2(); return }
-        playNotEnoughFundsSound()
+        refuseForReputation(item.tier !== 'supporter' && reputation < (item.cost || 0))
         setShaking(shakeKey)
         setTimeout(() => setShaking(null), 400)
     }
     const handleBundleBuy = (bundle) => {
         if (onBuyBundle(bundle)) { playClickSound2(); return }
-        playNotEnoughFundsSound()
+        refuseForReputation(bundle.tier !== 'premium' && reputation < bundlePrice(cosmetics, bundle))
         setShaking(bundle.id)
         setTimeout(() => setShaking(null), 400)
     }

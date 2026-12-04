@@ -100,7 +100,7 @@ export const ACHIEVEMENTS = [
     { id: 'welcome', group: 'Farewells', name: 'Welcome!', description: 'Greet the passengers of an arriving loop.', check: atLeast('greetings', 1) },
     // The bigger totals count farewells and greetings together
     { id: 'greatManager', group: 'Farewells', name: 'Great Manager', description: 'Give a total of 10 farewells and greetings.', check: atLeast('farewellsAndGreetings', 10) },
-    { id: 'amazingManager', group: 'Farewells', name: 'Amazing Manager', description: 'Give a total of 50 farewells/greetings.', check: atLeast('farewellsAndGreetings', 50) },
+    { id: 'amazingManager', group: 'Farewells', name: 'Amazing Manager', description: 'Give a total of 50 farewells and greetings.', check: atLeast('farewellsAndGreetings', 50) },
     { id: 'bestManagerEver', group: 'Farewells', name: 'Best Manager Ever', description: 'Give a total of 100 farewells and greetings.', check: atLeast('farewellsAndGreetings', 100) },
 
     // Reputation
@@ -197,7 +197,7 @@ export const ACHIEVEMENTS = [
     { id: 'coolForCuts', group: 'Combinations', name: 'Cool for Cuts', description: 'Have Barber Shop or Hair Salon developed and the Kitty general theme purchased at any one time.', check: ctx => ctx.ownedThemes.includes('kitty') && (ctx.builtNames.includes('Barber Shop') || ctx.builtNames.includes('Hair Salon')) },
     { id: '343GuiltyBark', group: 'Combinations', name: '343 Guilty Bark', description: 'Have Gaming Arcade developed and the Woof general theme purchased at any one time.', check: developedWithTheme('Gaming Arcade', 'woof') },
     // No check: event achievements, unlocked in App.jsx the moment a build starts (see startedBuildAchievements below)
-    { id: 'priorities', group: 'Combinations', name: 'Priorities', description: 'Build a Dance Studio while a Security Incident is active.' },
+    { id: 'priorities', group: 'Combinations', name: 'Priorities', description: 'Build a Dance Studio while a Security Incident event is active.' },
     { id: 'makesSense', group: 'Combinations', name: 'Makes Sense', description: 'Build a Health Clinic while a Sickness Outbreak event is active.' },
     { id: 'biggerBoat', group: 'Combinations', name: 'Gonna Need a Bigger Boat', description: 'Develop Water Taxi Transfers or Ferry Terminal while a Record Passenger Day event is active.' },
     { id: 'poolsClosed', group: 'Combinations', name: 'Pool\'s Closed', description: 'Develop Swimming Pool while a Severe Weather event is active.' },
@@ -211,7 +211,7 @@ export const ACHIEVEMENTS = [
     { id: 'iWannaBeARockstar', group: 'Combinations', name: 'I Wanna Be a Rockstar', description: 'Have Rock Bar developed and the Rockstar general theme purchased at any one time.', check: developedWithTheme('Rock Bar', 'rockstar') },
     { id: 'costumeParty', group: 'Combinations', name: 'Costume Party', description: 'Have both Costume Store and Halloween Fair developed at any one time.', check: developed('Costume Store', 'Halloween Fair') },
     { id: 'familyGuy', group: 'Combinations', name: 'Family Guy', description: 'Have both Expanded Family Rooms developed and the Playroom general theme purchased at any one time.', check: developedWithTheme('Expanded Family Rooms', 'playroom') },
-    { id: 'vanityFare', group: 'Combinations', name: 'Vanity Fare', description: 'Have both Personal Styling Retinue launched and the Global Ticket Cuts prestige upgrade unlocked at any one time.', check: developedWithPrestige('Personal Styling Retinue', 'globalTicketCuts') },
+    { id: 'vanityFare', group: 'Combinations', name: 'Vanity Fare', description: 'Have both Personal Styling Retinue launched and the Global Ticket Cuts Prestige upgrade unlocked at any one time.', check: developedWithPrestige('Personal Styling Retinue', 'globalTicketCuts') },
     { id: 'newHeights', group: 'Combinations', name: 'New Heights', description: 'Have both Observation Deck developed and Kathmandu connected at any one time.', check: developedAndConnected('Observation Deck', 'Kathmandu') },
     { id: 'moreThanACeiling', group: 'Combinations', name: 'More Than a Ceiling', description: 'Have both Palatial Interior Renovations developed and Boston connected at any one time.', check: developedAndConnected('Palatial Interior Renovations', 'Boston') },
     { id: 'betterCallFall', group: 'Combinations', name: 'Better Call Fall!', description: 'Have both Autumn Getaway Packages launched and the Legal Loopholes Prestige upgrade unlocked at any one time.', check: developedWithPrestige('Autumn Getaway Packages', 'legalLoopholes') },
@@ -223,7 +223,7 @@ export const ACHIEVEMENTS = [
     { id: 'groundhogDay', group: 'Prestige', name: 'Groundhog Day', description: 'Retire 5 times.', check: atLeast('retirements', 5) },
 
     // Secrets
-    { id: 'surprise', group: 'Secrets', name: 'Surprise!', description: 'Claim the surprise in the credits section.' },
+    { id: 'surprise', group: 'Secrets', name: 'Surprise!', description: 'Claim the surprise in Credits, in Settings.' },
 ]
 
 export const ACHIEVEMENT_IDS = new Set(ACHIEVEMENTS.map(a => a.id))

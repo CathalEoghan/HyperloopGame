@@ -8,7 +8,7 @@ export const VERSION_LOG = [
         date: 'November 2026',
         notes: [
             'Emails: a new inbox, next to the Shop, with over 100 written emails from a recurring cast of staff and the public. Three arrive a day, you can Agree or Refuse, and requests have deadlines and pay Reputation when you deliver',
-            'Emails now address you by name, with a Preferred Title setting, and replying plays a keyboard typing sound with its own volume',
+            'Emails now address you by name, with a Manager Title setting, and replying plays a keyboard typing sound with its own volume',
             '25 new cities, each with a new development, including Mykonos, Leipzig, Lijiang, Edmonton, Newcastle, Odesa, Kazan, Incheon, Rennes, Lviv, Pune, Sendai, Daejeon, Phuket and Santorini',
             '33 new achievements, and Reputation milestones for the first, 5th, 10th... development of each category, and for cities and continents',
             'Three new themes in the Shop, Wartime, Gingerbread and Dystopia, each with its own cursor, Work click sound, opening audio and Terminal Board, and a Classic bundle that is always yours',
@@ -19,6 +19,8 @@ export const VERSION_LOG = [
             'A redesigned Welcome back screen, Daily Bonus and rank-up moment, with a wider gap above Collect',
             'Settings: a search bar, alphabetical sections, a 12 or 24-hour clock, and a Delete Save that also puts every setting back to its default',
             'Reputation passive income, Experimental Technology doubling tiers, a Founders\' Hall lifetime clock, and VIP Pods now unlock at Rank 200',
+            'Features now unlock as you rank up, each with its own welcome popup: Hyper-Link at Rank 3, the Daily Bonus at 5, Delays at 8, Hyper-Link posting at 10, VIP passengers at 12, Emails at 15, the Shop at 20 and Prestige at 40',
+            'Redesigned popups for rank-ups, city choices, events, first loops, reveals and rewards, and tidier Cities and Development pages with one toolbar of totals and Ready to connect/build at the top',
             'Country advertising campaigns now give +100% instead of +25%, and Arctic Tourism +500% income from cities north of 60°',
             'Prestige Points now include 1 for every 500 million earned in a run, and the Prestige page, Guide and tips say so',
             'Offline earnings are worked out step by step across your absence at each moment\'s own footfall and boosts',

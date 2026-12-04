@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { refuseForReputation } from '../utils/notEnoughRep.js'
 import cityThumbnails from '../data/cityThumbnails.js'
 import countryFlags from '../data/countryFlags.js'
 import reputationIcon from '../assets/misc/reputation.png'
@@ -6,7 +7,7 @@ import checkIcon from '../assets/misc/check.png'
 import { flagSrc } from '../utils/flagSrc.js'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 import { CLAIM_ALL_FROM } from './RankUpModal.jsx'
-import { playClickSound2, playHoverSound, playDiceRollSound, playNotEnoughFundsSound, playTier3CitySound } from '../utils/sound.js'
+import { playClickSound2, playHoverSound, playDiceRollSound, playTier3CitySound } from '../utils/sound.js'
 import './CityChoiceModal.css'
 
 // A rank-up offers a few random cities to choose from (3, or more with Skilled Negotiation Teams; fewer when
@@ -35,7 +36,7 @@ function CityChoiceModal({ hidden = false, cities, waiting = 0, reputation, rero
                 <p className="citychoice-tag">NEW CITY</p>
                 <h2 className="citychoice-title">Choose a city to unlock</h2>
                 <p className="citychoice-sub">
-                    {cities.length === 1 ? 'Only one city is left to unlock.' : `Pick one of ${cities.length} cities to connect.`}
+                    {cities.length === 1 ? 'Only one city is left to unlock.' : `Pick one of ${cities.length} cities to unlock.`}
                 </p>
                 <div className="citychoice-cards">
                     {cities.map(city => (
@@ -64,7 +65,7 @@ function CityChoiceModal({ hidden = false, cities, waiting = 0, reputation, rero
                         onMouseEnter={() => { if (canReroll) playHoverSound() }}
                         onClick={() => {
                             if (canReroll) { playClickSound2(); playDiceRollSound(); onReroll() }
-                            else playNotEnoughFundsSound()
+                            else refuseForReputation()
                         }}
                         style={{ opacity: canReroll ? 1 : 0.5 }}
                     >

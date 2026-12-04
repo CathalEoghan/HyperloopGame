@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
+import { refuseForReputation } from '../utils/notEnoughRep.js'
 import helloIcon from '../assets/misc/hello.png'
 import cashIcon from '../assets/misc/cash.png'
 import reputationIcon from '../assets/misc/reputation.png'
-import { playClickSound2, playHoverSound, playNotEnoughFundsSound, playWorkClickSound } from '../utils/sound.js'
+import { playClickSound2, playHoverSound, playWorkClickSound } from '../utils/sound.js'
 import { getPlayerName } from '../utils/emailEngine.js'
 import AbbreviatedNumber from './AbbreviatedNumber.jsx'
 import './OfflineModal.css'
@@ -78,12 +79,12 @@ function OfflineModal({ offlineSeconds, awaySeconds, offlineIncome, arrived = 0,
                     {/* What the figure is made of, so a multiplier reads as a breakdown rather than as part of the number */}
                     {doubled && (
                         <span className="offline-earnings-breakdown">
-                            <AbbreviatedNumber value={Math.floor(offlineIncome)} exact={false} /> × {bonusFactor} {bonusWord} bonus
+                            <AbbreviatedNumber value={Math.floor(offlineIncome)} exact={false} /> × {bonusFactor} ({bonusWord} bonus)
                         </span>
                     )}
                     {/* Unlike the daily bonus, offline earnings count towards ranking up */}
                     <span className={`offline-rank${ranks > 0 ? ' offline-rank-up' : ''}`}>
-                        {ranks > 0 ? `Collecting ranks you up ${ranks === 1 ? 'once' : `${ranks} times`}` : 'Counts towards ranking up'}
+                        {ranks > 0 ? `Collecting ranks you up ${ranks === 1 ? 'once' : ranks === 2 ? 'twice' : `${ranks} times`}` : 'Counts towards ranking up'}
                     </span>
                 </div>
                 {/* Double it (optional) above Collect (the main button), as on the daily bonus */}
@@ -93,7 +94,7 @@ function OfflineModal({ offlineSeconds, awaySeconds, offlineIncome, arrived = 0,
                         aria-disabled={!canDouble}
                         onMouseEnter={() => { if (canDouble) playHoverSound() }}
                         onClick={() => {
-                            if (!canDouble) { playNotEnoughFundsSound(); return }
+                            if (!canDouble) { refuseForReputation(reputation < DOUBLE_COST); return }
                             playClickSound2()
                             onSpendRep(DOUBLE_COST)
                             setDoubled(true)

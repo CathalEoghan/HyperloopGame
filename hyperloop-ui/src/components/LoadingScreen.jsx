@@ -32,6 +32,7 @@ import { VERSION_LOG } from '../utils/versionLog.js'
 import { THEME_PICS, THEME_PICS_BOARD } from '../data/shopCatalog.js'
 import './LoadingScreen.css'
 import { TIPS } from '../utils/tips.js'
+import { withCashIcon } from '../utils/cashText.js'
 
 // Below, "Ready" means every one of those images has actually finished loading (or failed - a
 // broken image shouldn't be able to hang the whole screen), not just that a fixed clock ran out.
@@ -220,7 +221,7 @@ function LoadingScreen({ onComplete, globeReady = true }) {
             </div>
             <div className={`loading-tip ${tipVisible ? 'tip-visible' : 'tip-hidden'}`}>
                 <span className="loading-tip-label">TIP</span>
-                <span className="loading-tip-text">{TIPS[tipIndex]}</span>
+                <span className="loading-tip-text">{withCashIcon(TIPS[tipIndex])}</span>
             </div>
             {/* Pulled from the same VERSION_LOG Settings' Update History reads, so this can't fall out of
                 sync with it. Absolutely positioned (not a flow sibling) so it can't add to the content

@@ -1,7 +1,8 @@
 import cityThumbnails from '../data/cityThumbnails.js'
+import { refuseForReputation } from '../utils/notEnoughRep.js'
 import countryFlags from '../data/countryFlags.js'
 import reputationIcon from '../assets/misc/reputation.png'
-import { playClickSound2, playHoverSound, playDiceRollSound, playNotEnoughFundsSound } from '../utils/sound.js'
+import { playClickSound2, playHoverSound, playDiceRollSound } from '../utils/sound.js'
 import './CityRevealModal.css'
 import './PopupKit.css'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
@@ -36,7 +37,7 @@ function CityRevealModal({ city, onClose, onReroll, reputation, rerollCost = 15 
                             onMouseEnter={() => { if (canReroll) playHoverSound() }}
                             onClick={() => {
                                 if (canReroll) { playClickSound2(); playDiceRollSound(); onReroll() }
-                                else playNotEnoughFundsSound()
+                                else refuseForReputation()
                             }}
                         >
                             {rerollCost === 0

@@ -1,4 +1,5 @@
 import { formatCompact } from '../utils/formatCompact.js'
+import { refuseForReputation } from '../utils/notEnoughRep.js'
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom'
 import BoostTooltip from '../components/BoostTooltip.jsx'
@@ -115,6 +116,7 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
     // Same grouping the continent filter pills use, reused for the "connected / total" progress badge so a
     // continent's number always means the same thing there as it does in the filter itself.
     const cityInContinent = (city, cont) => cont === 'All' ? true : city.continent === cont
+    // Counts the Antarctic Peninsula from the start, as the Progress page's "Cities collected" total does (380, see there)
     const continentCityTotal = (cont) => allCities.filter(c => cityInContinent(c, cont)).length
     const continentCityConnected = (cont) => purchased.filter(c => cityInContinent(c, cont)).length
     // What the milestone behind a filter button says: the next city tier on All, the continent's bonus on a continent. Worked
@@ -316,7 +318,7 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
         <div className="background" style={{ height: `calc(100vh - ${topOffset + 122}px)` }}>
             {showIntro && (
                 <PageIntroModal title="Cities" onClose={closeIntro} points={[
-                    { icon: boardIcon, text: <>Connect cities, then schedule a loop for each one. <strong>A city only earns once a loop departs for it.</strong></> },
+                    { icon: boardIcon, text: <>Connect cities, then schedule a loop for each one. <strong>A city only earns once it has a loop scheduled.</strong></> },
                     { icon: clockIcon, text: <><strong>Afternoon departures earn the most.</strong></> },
                     { icon: growthIcon, text: <>Upgrade a city's line to <strong>boost its ticket revenue</strong>.</> },
                 ]} />
@@ -359,7 +361,7 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                         <AbbreviatedNumber value={perHour(totalIncome)} icon={cashIcon} iconAlt="£" iconSize={14} suffix="/hr" />
                         <BoostTooltip anchor={showIncomeTip} text lines={[
                             `Population served: ${formatPopulation(totalPopulation)}`,
-                            `Reputation bonus: +${Math.round(economyManager.getReputationIncomeBonus() * 100)}% (every 2 Reputation you hold is +1% to city and development income)`,
+                            `Reputation bonus: ${economyManager.formatReputationIncomeBonus()} (every 2 Reputation you hold is +1% to city and development income)`,
                             ...(PrestigeManager.owns('generationalWisdom') ? [`Generational Wisdom bonus: +${formatCompact(Math.round((economyManager.getGenerationalWisdomMultiplier() - 1) * 100), 1e9)}% (every unspent Prestige Point is +5%, on top of every other boost)`] : []),
                             ...(economyManager.hasUpgradeByName("Founders' Hall") ? [`Founders' Hall bonus: +${+((economyManager.getFoundersHallMultiplier() - 1) * 100).toFixed(1)}% (+${PrestigeManager.owns('foundersHallExpansion') ? 10 : 5}% for every day your terminal has existed)`] : []),
                         ]} />
@@ -402,7 +404,7 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                                         return (
                                             <button className="constructionButton" onMouseEnter={() => { if (canSkip) playHoverSound() }} style={{ opacity: canSkip ? 1 : 0.5 }} aria-disabled={!canSkip} onClick={() => {
                                                 // The real Reputation, not the figure on screen, which can be a second old (bug #170)
-                                                if (!constructionManager.skipConstruction(selectedCity)) { playNotEnoughFundsSound(); return }
+                                                if (!constructionManager.skipConstruction(selectedCity)) { refuseForReputation(constructionManager.progressionManager.reputation < constructionManager.calculateSkipCost(selectedCity)); return }
                                                 playClickSound2(); playFarewellAcceptSound(); onSave(); closeModal()
                                             }}>
                                                 <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '2px' }}>
@@ -572,7 +574,7 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                                                     onClick={() => {
                                                         // Checked again against the real balance and Reputation: the figures on screen can be a second old (bug #170)
                                                         const pm = constructionManager.progressionManager
-                                                        if (!canAfford || (!amicable && (pm.balance < disconnectCost || pm.reputation < 20))) { playNotEnoughFundsSound(); return; }
+                                                        if (!canAfford || (!amicable && (pm.balance < disconnectCost || pm.reputation < 20))) { refuseForReputation(!amicable && pm.reputation < 20); return; }
                                                         playClickSound2();
                                                         onDisconnect(selectedCity);
                                                         closeModal();
@@ -638,7 +640,7 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                                 {!canAfford && <p style={{ color: '#c0392b', fontSize: '0.8rem' }}>Not enough funds or reputation.</p>}
                                 <div style={{ display: 'flex', gap: '8px', justifyContent: 'center', marginTop: '12px' }}>
                                     <button className="closeButton" style={{ opacity: canAfford ? 1 : 0.5 }} aria-disabled={!canAfford} onMouseEnter={() => { if (canAfford) playHoverSound() }} onClick={() => {
-                                        if (!canAfford || !onUpgradeCityLine(selectedCity)) { playNotEnoughFundsSound(); return; }
+                                        if (!canAfford || !onUpgradeCityLine(selectedCity)) { refuseForReputation(constructionManager.progressionManager.reputation < info.repCost); return; }
                                         info.nextLevel === 10 ? playBigMomentSound() : playFarewellAcceptSound();
                                         setShowLineUpgradeModal(false);
                                     }}>

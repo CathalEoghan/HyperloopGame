@@ -105,6 +105,21 @@
     padding: 3px 10px;
     white-space: nowrap;
 }
+/* The arrow in "6× → 11× (Pizza Parties)": rightArrow.png as a mask, so it takes the tag's text colour */
+.event-tag-arrow {
+    display: inline-block;
+    width: 0.85em;
+    height: 0.85em;
+    margin: 0 4px;
+    vertical-align: -0.1em;
+    background-color: currentColor;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+}
 
 .event-positive-text { color: #27ae60; }
 .event-negative-text { color: #c0392b; }

@@ -12,7 +12,15 @@
     flex-direction: column;
     align-items: center;
     gap: 12px;
+    /* The same pop-in as the "You've unlocked ...!" popups (FeatureUnlockModal.css): both are rank-up rewards and can
+       show back to back, so they arrive the same way. Overrides the plain fade every other popup gets (App.css). */
+    animation: milestone-pop-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.3);
 }
+@keyframes milestone-pop-in {
+    from { transform: scale(0.85); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .milestone-modal { animation: none; } }
 
 .milestone-new-tag {
     font-family: 'Inter', sans-serif;
@@ -79,10 +87,6 @@
     color: #777;
 }
 
-@keyframes milestone-fadein {
-    from { opacity: 0; transform: translateY(20px); }
-    to   { opacity: 1; transform: translateY(0); }
-}
 /* Claim Reward: the same filled button as the "You've unlocked ...!" popups (FeatureUnlockModal.css) */
 .milestone-modal .milestone-claim-btn {
     margin-top: 8px;

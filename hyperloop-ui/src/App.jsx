@@ -31,6 +31,7 @@ import DevelopmentRevealModal from "./components/DevelopmentRevealModal"
 import FarewellModal from "./components/FarewellModal"
 import VideoMessageToast from "./components/VideoMessageToast"
 import NotEnoughRepModal from "./components/NotEnoughRepModal"
+import { NOT_ENOUGH_REP_EVENT } from './utils/notEnoughRep.js'
 import ShopModal from "./components/ShopModal"
 import { readCosmetics, writeCosmetics, applyCosmetics, isOwned, withPurchase, withEquipped, bundlePieces, isBundleOwned, bundlePrice } from "./utils/cosmetics.js"
 import UpgradeRevealModal from "./components/UpgradeRevealModal"
@@ -652,6 +653,12 @@ function App() {
     localStorage.getItem('hyperloop_onboarding_pending') === '1' && progressionManager.purchasedCities.length > 0);
   const [hasFreeReroll, setHasFreeReroll] = useState(() => readSavedCityOffer(progressionManager, pendingRankUps)?.freeReroll ?? false);
   const [showNotEnoughRep, setShowNotEnoughRep] = useState(false);
+  // Opened by refuseForReputation (utils/notEnoughRep.js) the first time something priced in Reputation is refused
+  useEffect(() => {
+    const open = () => setShowNotEnoughRep(true);
+    window.addEventListener(NOT_ENOUGH_REP_EVENT, open);
+    return () => window.removeEventListener(NOT_ENOUGH_REP_EVENT, open);
+  }, []);
   // The Shop (opened from the top bar) and what the player owns and has equipped from it
   const [showShop, setShowShop] = useState(false);
   const [cosmetics, setCosmetics] = useState(() => readCosmetics());
@@ -3075,7 +3082,9 @@ function App() {
           background: '#222', color: 'var(--ui-accent-on-dark, var(--ui-accent, #f5a623))',
           fontFamily: "'Inter', sans-serif", fontSize: '0.75rem',
           padding: '4px 12px', borderRadius: '6px',
-          zIndex: 200, pointerEvents: 'none',
+          // Under every popup, the lowest being the Retire dialog at 90: above them it sat on the Guide's and other popups'
+          // Close buttons
+          zIndex: 85, pointerEvents: 'none',
           display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px',
         }}>
           <img src={savedIcon} alt="" style={{ width: '13px', height: '13px', border: 'none' }} />
@@ -3157,7 +3166,7 @@ function App() {
           onBuyBundle={handleBundleBuy} onEquipBundle={handleBundleEquip} onClose={() => setShowShop(false)} />
       )}
       {showNotEnoughRep && (
-        <NotEnoughRepModal onClose={() => setShowNotEnoughRep(false)} />
+        <NotEnoughRepModal emails={featureOn('emails')} posting={featureOn('hyperlinkPosting')} onClose={() => setShowNotEnoughRep(false)} />
       )}
 
       {showOnboarding && (

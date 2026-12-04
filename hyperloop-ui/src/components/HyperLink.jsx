@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, Fragment } from 'react'
 import { formatClock } from '../utils/units.js'
 import './HyperLink.css'
 import phoneIcon from '../assets/misc/phone.png'
@@ -13,6 +13,7 @@ import plusIcon from '../assets/misc/plus.png'
 import heartIcon from '../assets/misc/heart.png'
 import commentIcon from '../assets/misc/comment.png'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
+import { withCashIcon } from '../utils/cashText.js'
 import { defaultPfp, MALE_PFPS, FEMALE_PFPS, officialPfp } from '../assets/hyperLinkAssets.js'
 import { useHoverTip } from '../components/useHoverTip.jsx'
 import { makeHandle, seededRandom } from '../utils/hyperLinkHandles.js'
@@ -64,7 +65,8 @@ function formatPostText(text) {
     return text.split(/(#\S+)/g).map((part, i) =>
         part.startsWith('#')
             ? <span key={i} style={{ color: 'var(--hl-accent, #f5a623)', fontWeight: 600 }}>{part}</span>
-            : part
+            // A passenger writing "£20" gets the cash icon, like every other amount in the game (bug #211)
+            : <Fragment key={i}>{withCashIcon(part)}</Fragment>
     )
 }
 

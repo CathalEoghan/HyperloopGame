@@ -4,9 +4,11 @@ import cashIcon from '../assets/misc/cash.png'
 import reputationIcon from '../assets/misc/reputation.png'
 import increaseIcon from '../assets/misc/increase.png'
 import decreaseIcon from '../assets/misc/decrease.png'
+import rightArrow from '../assets/misc/rightArrow.png'
 import AbbreviatedNumber from './AbbreviatedNumber.jsx'
 import './EventModal.css'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
+import { PRESTIGE_VALUES } from 'Managers/PrestigeManager/prestigeUpgrades.js'
 
 function EventModal({ event, onContinue, terminalName }) {
     // Escape = Continue: an event popup is only a notice, the event carries on either way
@@ -36,16 +38,22 @@ function EventModal({ event, onContinue, terminalName }) {
     const durationTag = event.durationModifier
         ? `${event.durationModifier.direction === 'longer' ? '+' : ''}${event.durationModifier.percent}% ${event.durationModifier.direction}`
         : null
-    const pizzaTag = event.pizzaBoosted ? '×2 (Pizza Parties)' : null
-    const modifierTags = [durationTag, pizzaTag].filter(Boolean)
+    // Pizza Parties doubles a boost's extra, not the whole multiple (6× becomes 11×, see fireEvent), so a multiple shows
+    // what it was before; a lump sum is doubled outright
+    const times = (m) => `${Math.round(m * 10) / 10}×`
+    const boosted = event.effect?.multiplier
+    // The arrow is rightArrow.png used as a mask over the tag's text colour (as on the opening screen's Back button)
+    const pizzaTag = !event.pizzaBoosted ? null
+        : Number.isFinite(boosted) && (event.effectType === 'passiveBoost' || event.effectType === 'workBoost')
+            ? <>{times(1 + (boosted - 1) / PRESTIGE_VALUES.pizzaParties)}<span className="event-tag-arrow" style={{ WebkitMaskImage: `url(${rightArrow})`, maskImage: `url(${rightArrow})` }} role="img" aria-label="to" />{times(boosted)} (Pizza Parties)</>
+            : '×2 (Pizza Parties)'
+    const modifierTags = [['duration', durationTag], ['pizza', pizzaTag]].filter(([, tag]) => tag)
 
     // Home cities don't all use £, so the amount is shown next to the generic cash icon rather than a £ sign (bug #211)
     const cashIconEl = <img src={cashIcon} alt="cash" className="cash-icon" style={{ width: '14px', height: '14px', verticalAlign: 'middle' }} />
 
     // In place of the plain green ▲ / red ▼ triangle, used both in the small type label and the effect box below it
     const trendIconEl = <img src={isPositive ? increaseIcon : decreaseIcon} alt="" className="event-trend-icon" />
-
-    const times = (m) => `${Math.round(m * 10) / 10}×`
 
     const getEffectText = () => {
         if (event.effectType === 'instantCash') return <>{cashIconEl}{Number.isFinite(event.instantCashAmount) && <AbbreviatedNumber value={event.instantCashAmount} />} has been added to your balance</>
@@ -70,7 +78,7 @@ function EventModal({ event, onContinue, terminalName }) {
                 <p className="event-type-label">{trendIconEl} {isPositive ? 'POSITIVE EVENT' : 'NEGATIVE EVENT'}</p>
                 <h2 className="event-title">{event.title}</h2>
                 <p className="event-description">{description}</p>
-                {event.celebrityHint && <p className="event-hint">Keep an eye on the departure board...</p>}
+                {event.celebrityHint && <p className="event-hint">Keep an eye on the Terminal Board…</p>}
                 {/* The effects as matching rows - the event's own, then any Reputation it brings or takes (a positive event's
                     bonus from Improved Accessibility Services / News Column; a negative passive event's loss, which Legal
                     Loopholes stops) - so the Reputation isn't only a sound. */}
@@ -84,7 +92,7 @@ function EventModal({ event, onContinue, terminalName }) {
                         </div>
                         {modifierTags.length > 0 && (
                             <div className="event-modifier-tags">
-                                {modifierTags.map(tag => <span key={tag} className="event-modifier-tag">{tag}</span>)}
+                                {modifierTags.map(([key, tag]) => <span key={key} className="event-modifier-tag">{tag}</span>)}
                             </div>
                         )}
                     </div>

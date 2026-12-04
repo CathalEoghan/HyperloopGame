@@ -146,7 +146,7 @@ function PrestigePage({ rank = 1, hasEarlyRetirement = false, runStats = null, o
                 <PageIntroModal title="Prestige" onClose={closeIntro} points={[
                     { icon: starIcon, text: <>Unlock <strong>Early Retirement</strong> at Rank 50 to trade your run for <strong>Prestige Points</strong>.</> },
                     { icon: padlockIcon, text: <>Spend them on <strong>permanent upgrades</strong>, one layer at a time.</> },
-                    { icon: trophyIcon, text: <>Points and upgrades <strong>stay forever</strong>; everything else starts over.</> },
+                    { icon: trophyIcon, text: <>Points, upgrades, achievements and Shop items <strong>stay forever</strong>; your run starts over.</> },
                 ]} />
             )}
             {showPAInfo && (

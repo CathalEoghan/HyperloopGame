@@ -1,4 +1,5 @@
-import { useState, useMemo, useEffect, useRef, Fragment } from 'react'
+import { useState, useEffect, useRef, Fragment } from 'react'
+import { refuseForReputation } from '../utils/notEnoughRep.js'
 import BoostTooltip from '../components/BoostTooltip.jsx'
 import IncomeRow from '../components/IncomeRow.jsx'
 import PageIntroModal from '../components/PageIntroModal.jsx'
@@ -214,10 +215,12 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
         if (boughtAny) { playClickSound2(); playConstructionSound(); onSave() } else playNotEnoughFundsSound()
     }
 
-    const totalRevenue = useMemo(() =>
-        economyManager.withFoundersHall(purchased.filter(d => d.revenue).reduce((sum, d) => sum + economyManager.getEffectiveDevIncomeWithBoosts(d), 0)),
-        [purchased]
-    )
+    // What the developments shown add up to (the category and search filter them, as the cards are), like the Cities page's
+    // total: it sits beside the category's "built" count, so it was read as that category's income. Ones still being built
+    // aren't earning yet, so they don't count.
+    const totalRevenue = economyManager.withFoundersHall(sortedPurchased
+        .filter(d => d.revenue && purchased.includes(d))
+        .reduce((sum, d) => sum + economyManager.getEffectiveDevIncomeWithBoosts(d), 0))
 
     const getUpgradeInfo = (dev) => progressionManager.getDevelopmentUpgradeCostInfo(dev, 1.0 - economyManager.getUpgradeSum('developmentUpgradeDiscount'))
     const getLevel = (dev) => progressionManager.getDevelopmentUpgradeLevel(dev)
@@ -347,7 +350,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                             <span className="cg-summary-income" onMouseEnter={e => setShowIncomeTip(e.currentTarget)} onMouseLeave={() => setShowIncomeTip(null)}>
                                 <AbbreviatedNumber value={perHour(totalRevenue)} icon={cashIcon} iconAlt="£" iconSize={14} suffix="/hr" />
                                 <BoostTooltip anchor={showIncomeTip} text lines={[
-                                    `Reputation bonus: +${Math.round(economyManager.getReputationIncomeBonus() * 100)}% (every 2 Reputation you hold is +1% to development and city income)`,
+                                    `Reputation bonus: ${economyManager.formatReputationIncomeBonus()} (every 2 Reputation you hold is +1% to development and city income)`,
                                     ...(PrestigeManager.owns('generationalWisdom') ? [`Generational Wisdom bonus: +${formatCompact(Math.round((economyManager.getGenerationalWisdomMultiplier() - 1) * 100), 1e9)}% (every unspent Prestige Point is +5%, on top of every other boost)`] : []),
                                     ...(economyManager.hasUpgradeByName("Founders' Hall") ? [`Founders' Hall bonus: +${+((economyManager.getFoundersHallMultiplier() - 1) * 100).toFixed(1)}% (+${PrestigeManager.owns('foundersHallExpansion') ? 10 : 5}% for every day your terminal has existed)`] : []),
                                 ]} />
@@ -398,7 +401,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                                 {!canAfford && <p style={{ color: '#c0392b', fontSize: '0.8rem' }}>Not enough funds or reputation.</p>}
                                 <div style={{ display: 'flex', gap: '8px', justifyContent: 'center', marginTop: '12px' }}>
                                     <button className="closeButton" style={{ opacity: canAfford ? 1 : 0.5 }} aria-disabled={!canAfford} onMouseEnter={() => { if (canAfford) playHoverSound() }} onClick={() => {
-                                        if (!canAfford || !onUpgrade(selectedDevelopment, 1.0 - economyManager.getUpgradeSum('developmentUpgradeDiscount'))) { playNotEnoughFundsSound(); return; }
+                                        if (!canAfford || !onUpgrade(selectedDevelopment, 1.0 - economyManager.getUpgradeSum('developmentUpgradeDiscount'))) { refuseForReputation(progressionManager.reputation < info.repCost); return; }
                                         info.nextLevel === 10 ? playBigMomentSound() : playFarewellAcceptSound();
                                         setShowUpgradeModal(false);
                                     }}>
@@ -424,7 +427,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                         // Nothing to confirm (an empty box, or the name it already has): no sound at all, like Reset with
                         // nothing to reset. The cannot-afford sound is kept for not having the Reputation.
                         if (clean === '' || unchanged) return
-                        if (!canConfirm || !progressionManager.renameDevelopment(dev, clean)) { playNotEnoughFundsSound(); return }
+                        if (!canConfirm || !progressionManager.renameDevelopment(dev, clean)) { refuseForReputation(tooPoor); return }
                         playFarewellAcceptSound()
                         onSave()
                         onRename?.(dev)
@@ -488,7 +491,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                                         return (
                                             <button className="constructionButton" onMouseEnter={() => { if (canSkip) playHoverSound() }} style={{ opacity: canSkip ? 1 : 0.5 }} aria-disabled={!canSkip} onClick={() => {
                                                 // The real Reputation, not the figure on screen, which can be a second old (bug #170)
-                                                if (!constructionManager.skipConstruction(selectedDevelopment)) { playNotEnoughFundsSound(); return }
+                                                if (!constructionManager.skipConstruction(selectedDevelopment)) { refuseForReputation(progressionManager.reputation < constructionManager.calculateSkipCost(selectedDevelopment)); return }
                                                 playClickSound2(); playFarewellAcceptSound(); onSave(); closeModal()
                                             }}>
                                                 <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '2px' }}>
@@ -523,7 +526,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                                     {selectedDevelopment.effectType === 'earlyRetirement' ? (
                                         // Bought with Reputation, not cash, and not built: it is owned straight away
                                         <button className="constructionButton" onMouseEnter={() => { if (reputation >= selectedDevelopment.effectValue) playHoverSound() }} style={{ opacity: reputation >= selectedDevelopment.effectValue ? 1 : 0.5 }} aria-disabled={reputation < selectedDevelopment.effectValue} onClick={() => {
-                                            if (!progressionManager.buyEarlyRetirement(selectedDevelopment)) { playNotEnoughFundsSound(); return }
+                                            if (!progressionManager.buyEarlyRetirement(selectedDevelopment)) { refuseForReputation(progressionManager.reputation < selectedDevelopment.effectValue); return }
                                             playClickSound2(); playFarewellAcceptSound();
                                             onSave();
                                             closeModal();
@@ -689,7 +692,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                                                         onClick={() => {
                                                             // Worked out again from the real Reputation: the figure on screen can be a second old (bug #170)
                                                             const now = economyManager.getDevelopmentRemoval(selectedDevelopment)
-                                                            if (!progressionManager.removeDevelopment(selectedDevelopment, now.repCost, now.refund)) { playNotEnoughFundsSound(); return }
+                                                            if (!progressionManager.removeDevelopment(selectedDevelopment, now.repCost, now.refund)) { refuseForReputation(!now.amicable && progressionManager.reputation < now.repCost); return }
                                                             playClickSound2()
                                                             onSave()
                                                             onRemove?.(selectedDevelopment)
