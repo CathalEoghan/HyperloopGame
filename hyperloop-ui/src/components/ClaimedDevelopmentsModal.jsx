@@ -1,7 +1,7 @@
 import developmentThumbnails from '../data/developmentThumbnails.js'
 import { playClickSound2, playHoverSound } from '../utils/sound.js'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
-import './RankUpModal.css'
+import './PopupKit.css'
 import './ClaimedCitiesModal.css'
 
 // Shown after "Claim all developments": everything that was unlocked, in one list instead of a reveal for each.
@@ -10,8 +10,9 @@ function ClaimedDevelopmentsModal({ developments, onClose }) {
     useEscapeToClose(() => { playClickSound2(); onClose() })
     return (
         <div className="modal-overlay">
-            <div className="modal claimed-modal" role="dialog" aria-label="Developments unlocked">
-                <h2 className="reveal-heading"><strong>You've unlocked the following developments:</strong></h2>
+            <div className="pk-panel claimed-panel" role="dialog" aria-label="Developments unlocked">
+                <p className="pk-tag">NEW DEVELOPMENTS</p>
+                <h2 className="pk-title">You've unlocked {developments.length} {developments.length === 1 ? 'development' : 'developments'}!</h2>
                 <div className="claimed-list">
                     {developments.map(dev => (
                         <div className="claimed-box" key={dev.name}>
@@ -23,7 +24,9 @@ function ClaimedDevelopmentsModal({ developments, onClose }) {
                         </div>
                     ))}
                 </div>
-                <button onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onClose() }}>Accept</button>
+                <div className="pk-actions">
+                    <button className="pk-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onClose() }}>Accept</button>
+                </div>
             </div>
         </div>
     )

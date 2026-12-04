@@ -3,6 +3,7 @@ import countryFlags from '../data/countryFlags.js'
 import reputationIcon from '../assets/misc/reputation.png'
 import { playClickSound2, playHoverSound, playDiceRollSound, playNotEnoughFundsSound } from '../utils/sound.js'
 import './CityRevealModal.css'
+import './PopupKit.css'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 import { flagSrc } from '../utils/flagSrc.js'
 
@@ -16,42 +17,36 @@ function CityRevealModal({ city, onClose, onReroll, reputation, rerollCost = 15 
 
     return (
         <div className="modal-overlay">
-            <div className="modal">
-                <img src={flagSrc(countryFlags[city.country])} />
-                <h2 className="reveal-heading">You've unlocked <strong>{city.name}</strong>!</h2>
-                <img className="modal-city-image" src={cityThumbnails[city.name]} alt={city.name} />
-                <p style={{ fontSize: '0.8rem', color: '#888', margin: '4px 0 12px' }}>
-                    {city.country} · Tier {city.tier}
-                </p>
-                {onReroll && !isSecret && (
-                    <button
-                        className="rerollButton"
-                        onMouseEnter={() => playHoverSound()}
-                        onClick={() => {
-                            if (canReroll) {
-                                playClickSound2()
-                                playDiceRollSound()
-                                onReroll()
-                            } else {
-                                playNotEnoughFundsSound()
-                            }
-                        }}
-                        style={{ opacity: canReroll ? 1 : 0.5, cursor: canReroll ? 'var(--cursor-pointer, pointer)' : 'var(--cursor-default, default)' }}
-                    >
-                                                {rerollCost === 0
-                            ? <span>Free re-roll</span>
-                            : canReroll
-                            ? <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0' }}>Re-roll (<img src={reputationIcon} alt="rep" style={{ width: '14px', height: '14px', verticalAlign: 'middle', border: 'none', margin: '0 3px 1px 0' }} />{rerollCost})</span>
-                            : <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0' }}>Need <img src={reputationIcon} alt="rep" style={{ width: '14px', height: '14px', verticalAlign: 'middle', border: 'none', margin: '0 3px 1px 0' }} />{rerollCost} to re-roll (you have {reputation})</span>
-                        }
+            <div className="pk-panel cityreveal-panel" role="dialog" aria-label={`You've unlocked ${city.name}`}>
+                <p className="pk-tag">NEW CITY</p>
+                <h2 className="pk-title">You've unlocked {city.name}!</h2>
+                <div className="cityreveal-photo">
+                    <img className="cityreveal-image" src={cityThumbnails[city.name]} alt={city.name} />
+                    {countryFlags[city.country] && <img className="cityreveal-flag" src={flagSrc(countryFlags[city.country])} alt="" />}
+                </div>
+                <p className="cityreveal-meta">{city.country} · Tier {city.tier}</p>
+                <div className="pk-actions">
+                    <button className="pk-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onClose(); }}>
+                        Accept
                     </button>
-                )}
-                <button
-                    onMouseEnter={() => playHoverSound()}
-                    onClick={() => { playClickSound2(); onClose(); }}
-                >
-                    Accept
-                </button>
+                    {onReroll && !isSecret && (
+                        <button
+                            className="pk-btn-secondary cityreveal-reroll"
+                            aria-disabled={!canReroll}
+                            onMouseEnter={() => { if (canReroll) playHoverSound() }}
+                            onClick={() => {
+                                if (canReroll) { playClickSound2(); playDiceRollSound(); onReroll() }
+                                else playNotEnoughFundsSound()
+                            }}
+                        >
+                            {rerollCost === 0
+                                ? 'Free re-roll'
+                                : canReroll
+                                ? <>Re-roll (<img src={reputationIcon} alt="rep" />{rerollCost})</>
+                                : <>Need <img src={reputationIcon} alt="rep" />{rerollCost} to re-roll (you have {reputation})</>}
+                        </button>
+                    )}
+                </div>
             </div>
         </div>
     )

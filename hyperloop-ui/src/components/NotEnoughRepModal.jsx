@@ -1,10 +1,10 @@
-import { playClickSound2 } from '../utils/sound.js'
+import { playClickSound2, playHoverSound } from '../utils/sound.js'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 import reputationIcon from '../assets/misc/reputation.png'
 import welcomeIcon from '../assets/misc/welcome.png'
 import portfolioIcon from '../assets/misc/portfolio.png'
-
-const rowIconStyle = { width: '13px', height: '13px', verticalAlign: 'middle', marginRight: '4px', border: 'none' }
+import giftIcon from '../assets/misc/gift.png'
+import './PopupKit.css'
 
 function NotEnoughRepModal({ onClose }) {
     useEscapeToClose(() => { playClickSound2(); onClose() })
@@ -13,20 +13,18 @@ function NotEnoughRepModal({ onClose }) {
     // looked like it did nothing instead of explaining why it was refused.
     return (
             <div className="modal-overlay" style={{ zIndex: 310 }} onClick={onClose}>
-            <div className="modal" onClick={e => e.stopPropagation()} style={{ textAlign: 'center' }}>
-                <img src={reputationIcon} alt="reputation" style={{ width: '48px', height: '48px', margin: '0 auto 12px', display: 'block' }} />
-                <h3 style={{ margin: '0 0 12px', fontFamily: 'Inter, sans-serif' }}>Not enough Reputation!</h3>
-                <p style={{ fontSize: '0.88rem', color: '#555', lineHeight: 1.6, margin: '0 0 16px' }}>
-                    You need more Reputation to do this. Here's how to earn it:
-                </p>
-                <div style={{ textAlign: 'left', background: '#f8f8f8', borderRadius: '10px', padding: '12px 14px', marginBottom: '16px' }}>
-                    <p style={{ margin: '0 0 8px', fontSize: '0.85rem', fontWeight: 'bold', color: '#111' }}><img src={welcomeIcon} alt="" style={rowIconStyle} />Give farewells and greetings</p>
-                    <p style={{ margin: '0 0 12px', fontSize: '0.82rem', color: '#555' }}>When a departure is approaching, a farewell window opens on your screen. Give a personal farewell, or greet an arriving loop, to earn +5 Reputation.</p>
-                    <p style={{ margin: '0 0 8px', fontSize: '0.85rem', fontWeight: 'bold', color: '#111' }}><img src={portfolioIcon} alt="" style={rowIconStyle} />Work your terminal</p>
-                    <p style={{ margin: '0', fontSize: '0.82rem', color: '#555' }}>There is a small chance of earning +5 Reputation each time you tap the Work button. Certain upgrades increase this chance.</p>
-                    <p style={{ margin: '12px 0 0', fontSize: '0.82rem', color: '#555' }}>Progress page rewards, email requests and Hyper-Link posts earn Reputation too - see the Guide in Settings.</p>
+            <div className="pk-panel" onClick={e => e.stopPropagation()} role="dialog" aria-label="Not enough Reputation">
+                <img src={reputationIcon} alt="" className="notenoughrep-icon" />
+                <h2 className="pk-title">Not enough Reputation!</h2>
+                <p className="pk-sub">Here's how to earn more:</p>
+                <div className="pk-points">
+                    <div className="pk-point"><img src={welcomeIcon} alt="" /><p>Give <strong>farewells and greetings</strong> as loops leave and arrive.</p></div>
+                    <div className="pk-point"><img src={portfolioIcon} alt="" /><p>Keep pressing <strong>Work</strong>: now and then it earns Reputation too.</p></div>
+                    <div className="pk-point"><img src={giftIcon} alt="" /><p><strong>Progress rewards</strong>, <strong>emails</strong> and <strong>Hyper‑Link posts</strong> earn it as well.</p></div>
                 </div>
-                <button className="closeButton" onClick={() => { playClickSound2(); onClose() }}>Got it</button>
+                <div className="pk-actions">
+                    <button className="pk-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onClose() }}>Got it</button>
+                </div>
             </div>
         </div>
     )

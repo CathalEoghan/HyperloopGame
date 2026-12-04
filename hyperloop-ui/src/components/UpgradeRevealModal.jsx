@@ -6,7 +6,9 @@ import developmentRevealThumbnails from '../data/developmentRevealThumbnails.js'
 import { cloudinaryResize, fallbackTo } from '../utils/cloudinaryImage.js'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 import { playClickSound2, playDevelopmentUnlockedSound, playHoverSound } from '../utils/sound.js'
+import './DevelopmentRevealModal.css'
 import './UpgradeRevealModal.css'
+import './PopupKit.css'
 
 // waiting: how many upgrade reveals are queued (this one included). From CONTINUE_ALL_UPGRADES_FROM up, "Continue all"
 // dismisses the rest of the queue - the upgrades are already owned by the time this popup shows, so it only skips the
@@ -30,35 +32,27 @@ function UpgradeRevealModal({ upgrade, onContinue, waiting = 0, onContinueAll, o
 
     return (
         <div className="modal-overlay">
-            <div className="upgrade-reveal-modal">
-                <p className="upgrade-reveal-heading">{isRetirement ? 'Early Retirement purchased!' : "You've unlocked a bonus!"}</p>
+            <div className="pk-panel reveal-panel" role="dialog" aria-label={`${isRetirement ? 'Purchased' : 'New bonus'}: ${upgrade.name}`}>
+                <p className="pk-tag">{isRetirement ? 'PURCHASED' : 'NEW BONUS'}</p>
+                <h2 className="pk-title">{upgrade.name}</h2>
+                <p className="reveal-category">{upgrade.category}</p>
                 <img
-                    className="upgrade-reveal-image"
+                    className="reveal-image"
                     src={developmentRevealThumbnails[upgrade.name] || cloudinaryResize(developmentImages[upgrade.name], 600) || developmentThumbnails[upgrade.name]}
                     onError={fallbackTo(developmentThumbnails[upgrade.name])}
                     alt={upgrade.name}
                 />
-                <p className="upgrade-reveal-category">{upgrade.category}</p>
-                <h3 className="upgrade-reveal-name">{upgrade.name}</h3>
-                <div className="upgrade-reveal-effect">
-                    <span className="upgrade-reveal-effect-text">✦ {effectDesc}</span>
-                </div>
-                <button
-                    className="closeButton"
-                    onMouseEnter={() => playHoverSound()}
-                    onClick={() => { playClickSound2(); onContinue() }}
-                >
-                    Continue
-                </button>
-                {waiting >= CONTINUE_ALL_UPGRADES_FROM && onContinueAll && (
-                    <button
-                        className="closeButton upgrade-reveal-continueall"
-                        onMouseEnter={() => playHoverSound()}
-                        onClick={() => { playClickSound2(); onContinueAll() }}
-                    >
-                        Continue all ({waiting})
+                <p className="upgrade-reveal-effect">{effectDesc}</p>
+                <div className="pk-actions">
+                    <button className="pk-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onContinue() }}>
+                        Continue
                     </button>
-                )}
+                    {waiting >= CONTINUE_ALL_UPGRADES_FROM && onContinueAll && (
+                        <button className="pk-btn-secondary" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onContinueAll() }}>
+                            Continue all ({waiting})
+                        </button>
+                    )}
+                </div>
             </div>
         </div>
     )

@@ -5,6 +5,7 @@ import developmentThumbnails from '../data/developmentThumbnails.js'
 import developmentRevealThumbnails from '../data/developmentRevealThumbnails.js'
 import { cloudinaryResize, fallbackTo } from '../utils/cloudinaryImage.js'
 import './DevelopmentRevealModal.css'
+import './PopupKit.css'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 
 // waiting: how many reveals are queued (this one included). From CLAIM_ALL_FROM up, "Claim all" skips the rest of the queue.
@@ -19,32 +20,26 @@ function DevelopmentRevealModal({ development, onContinue, waiting = 0, onClaimA
 
     return (
         <div className="modal-overlay">
-            <div className="dev-reveal-modal">
-                <p className="dev-reveal-heading">New development unlocked!</p>
+            <div className="pk-panel reveal-panel" role="dialog" aria-label={`New development: ${development.name}`}>
+                <p className="pk-tag">NEW DEVELOPMENT</p>
+                <h2 className="pk-title">{development.name}</h2>
+                <p className="reveal-category">{development.category}</p>
                 <img
-                    className="dev-reveal-image"
+                    className="reveal-image"
                     src={developmentRevealThumbnails[development.name] || cloudinaryResize(developmentImages[development.name], 600) || developmentThumbnails[development.name]}
                     onError={fallbackTo(developmentThumbnails[development.name])}
                     alt={development.name}
                 />
-                <p className="dev-reveal-category">{development.category}</p>
-                <h3 className="dev-reveal-name">{development.name}</h3>
-                <button
-                    className="closeButton"
-                    onMouseEnter={() => playHoverSound()}
-                    onClick={() => { playClickSound2(); onContinue() }}
-                >
-                    Continue
-                </button>
-                {waiting >= CLAIM_ALL_DEVS_FROM && onClaimAll && (
-                    <button
-                        className="closeButton dev-reveal-claimall"
-                        onMouseEnter={() => playHoverSound()}
-                        onClick={() => { playClickSound2(); onClaimAll() }}
-                    >
-                        Claim all developments ({waiting})
+                <div className="pk-actions">
+                    <button className="pk-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onContinue() }}>
+                        Continue
                     </button>
-                )}
+                    {waiting >= CLAIM_ALL_DEVS_FROM && onClaimAll && (
+                        <button className="pk-btn-secondary" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onClaimAll() }}>
+                            Claim all {waiting} developments
+                        </button>
+                    )}
+                </div>
             </div>
         </div>
     )

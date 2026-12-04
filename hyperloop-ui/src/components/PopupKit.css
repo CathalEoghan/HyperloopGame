@@ -1,0 +1,104 @@
+/* The shared look of the game's reward / notice popups (NEW RANK, NEW FEATURE, the event popup...): a cream card, a small
+   accent tag above a bold title, and a filled main button with a hard black shadow. Popups built on it use their own
+   panel class rather than the old shared ".modal", so the page stylesheets' ".modal img" / ".modal button" /
+   ".closeButton" rules (some with !important) never reach in and fight it. */
+.pk-panel {
+    background-color: rgb(255, 239, 224);
+    border: 2px solid black;
+    border-radius: 14px;
+    padding: 24px 28px 22px;
+    width: 420px;
+    max-width: calc(100vw - 32px);
+    max-height: 88vh;
+    overflow-y: auto;
+    box-sizing: border-box;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+    font-family: 'Inter', sans-serif;
+}
+.pk-panel::-webkit-scrollbar { display: none; }
+@supports not selector(::-webkit-scrollbar) { .pk-panel { scrollbar-width: none; } }
+
+.pk-tag {
+    margin: 0;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--ui-accent-on-light, var(--ui-accent, #f5a623));
+}
+.pk-tag + .pk-title { margin-top: -4px; }
+.pk-title { margin: 0; font-size: 1.45rem; font-weight: 800; line-height: 1.2; color: #222; }
+.pk-sub { margin: 0; font-size: 0.9rem; line-height: 1.45; color: #555; }
+
+/* A row of buttons under the content: the main one filled, anything else white beside or below it */
+.pk-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+    width: 100%;
+}
+
+.pk-btn,
+.pk-btn-secondary {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 800;
+    min-width: 170px;
+    padding: 10px 28px;
+    border: 2px solid black;
+    border-radius: 10px;
+    box-shadow: 0 3px 0 black;
+    cursor: var(--cursor-pointer, pointer);
+    transition: transform 0.1s, box-shadow 0.1s, filter 0.15s, background-color 0.15s;
+}
+.pk-btn { background: var(--ui-accent, #f5a623); color: var(--ui-accent-fill-text, #fff); }
+.pk-btn-secondary { background: #fff; color: #222; font-size: 0.88rem; padding: 8px 20px; }
+.pk-btn:hover:where(:not([aria-disabled="true"])) { filter: brightness(1.05); transform: translateY(-1px); box-shadow: 0 4px 0 black; }
+.pk-btn-secondary:hover:where(:not([aria-disabled="true"])) { background: var(--ui-accent, #f5a623); color: var(--ui-accent-contrast, #222222); transform: translateY(-1px); box-shadow: 0 4px 0 black; }
+.pk-btn:active:where(:not([aria-disabled="true"])),
+.pk-btn-secondary:active:where(:not([aria-disabled="true"])) { transform: translateY(2px); box-shadow: 0 1px 0 black; }
+.pk-btn:focus-visible,
+.pk-btn-secondary:focus-visible { outline: 2px solid #111; outline-offset: 3px; }
+/* Can't be afforded / used yet: faded, with no lift on hover */
+.pk-btn-secondary[aria-disabled="true"] { opacity: 0.5; cursor: var(--cursor-default, default); }
+
+/* White pill rows with an icon on the left (the event popup's effects): amounts, rewards */
+.pk-pills { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pk-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+    border: 1.5px solid rgba(0, 0, 0, 0.15);
+    border-radius: 999px;
+    padding: 7px 18px;
+    font-size: 1rem;
+    font-weight: 800;
+    color: #222;
+}
+.pk-pill img { width: 20px; height: 20px; object-fit: contain; border: none; border-radius: 0; margin: 0; }
+
+/* White point rows with an icon (the welcome popups): short explanations */
+.pk-points { display: flex; flex-direction: column; gap: 8px; width: 100%; text-align: left; }
+.pk-point {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #fff;
+    border: 1.5px solid rgba(0, 0, 0, 0.12);
+    border-radius: 12px;
+    padding: 11px 14px;
+}
+.pk-point img { width: 30px; height: 30px; flex-shrink: 0; object-fit: contain; border: none; border-radius: 0; margin: 0; }
+.pk-point p { margin: 0; font-size: 0.92rem; line-height: 1.4; color: #333; }
+.pk-point strong { font-weight: 800; color: #222; }
+
+/* Not enough Reputation: the trophy above the title */
+.notenoughrep-icon { width: 48px; height: 48px; object-fit: contain; border: none; margin: 0 0 2px; }
