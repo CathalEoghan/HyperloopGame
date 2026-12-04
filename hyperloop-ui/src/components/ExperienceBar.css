@@ -22,6 +22,8 @@
     font-family: 'Inter', sans-serif;
     font-size: 12px;
     font-weight: bold;
+    /* All caps, as a label: also catches the number's "million" / "billion" and the reached messages */
+    text-transform: uppercase;
     pointer-events: none;
 }
 
