@@ -61,7 +61,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
         setUpgradeTip(describe ? { anchor: e.currentTarget, text: describe(development.effectValue, development, progressionManager.purchasedUpgrades.includes(development)) } : null)
     }
     const [showIncomeTip, setShowIncomeTip] = useState(null) // the toolbar's income total, while hovered (what's boosting it)
-    // Ready to build shows two rows until "Show all", as on Cities: the width decides how many cards that is
+    // Ready to develop shows two rows until "Show all", as on Cities: the width decides how many cards that is
     const [showAllReady, setShowAllReady] = useState(false)
     const [gridColumns, setGridColumns] = useState(8)
     const contentRef = useRef(null)
@@ -251,6 +251,8 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
         // A gold frame marks a development fully upgraded (level 10, the cap - see MAX_DEV_LEVEL in ProgressionManager.js)
         const isMaxed = !isUnderConstruction && level === 10
         const isRetirement = development.effectType === 'earlyRetirement'
+        // Build or Launch, as on the development's own popup (an upgrade like Anniversary Sales is launched, not built)
+        const launches = developmentVerb(development.name) === 'Launch'
         const cost = isAvailable && !isRetirement ? economyManager.calculateBuildCost(development) : 0
         const canAfford = isRetirement ? reputation >= development.effectValue : progressionManager.balance >= cost
         return (
@@ -267,7 +269,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                     )}
                     {isUnderConstruction && (
                         <div className="cg-building">
-                            <b>BUILDING</b>
+                            <b>{launches ? 'LAUNCHING' : 'BUILDING'}</b>
                             <span>{formatTime(constructionManager.timeManager.getTimeRemaining(development.finishTime))}</span>
                         </div>
                     )}
@@ -284,11 +286,11 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                                 : <span className={`cg-cash${canAfford ? '' : ' cg-cash-short'}`}><img src={cashIcon} alt="£" />{fmtCash(cost)}</span>}
                             {/* Mouse shortcut to the popup's Build (Early Retirement, bought with Reputation, opens its popup instead) */}
                             <span className="cg-connect" aria-hidden="true" onClick={e => { e.stopPropagation(); if (isRetirement) { playClickSound2(); setUpgradeTip(null); setSelectedDevelopment(development) } else buildNow(development) }}>
-                                {isRetirement ? 'Buy' : 'Build'}
+                                {isRetirement ? 'Buy' : developmentVerb(development.name)}
                             </span>
                         </div>
                     ) : isUnderConstruction ? (
-                        <div className="cg-line cg-muted">Opening soon</div>
+                        <div className="cg-line cg-muted">{launches ? 'Launching soon' : 'Opening soon'}</div>
                     ) : isUpgrade ? (
                         <div className="cg-line cg-upgrade-hint">Hover to view upgrade</div>
                     ) : (
@@ -306,7 +308,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
         <div className="background" style={{ height: `calc(100vh - ${topOffset + 122}px)` }}>
             {showIntro && (
                 <PageIntroModal title="Developments" onClose={closeIntro} points={[
-                    { icon: constructionIcon, text: <>Build developments for <strong>extra income</strong> or <strong>handy boosts</strong>.</> },
+                    { icon: constructionIcon, text: <>Develop your terminal for <strong>extra income</strong> or <strong>handy boosts</strong>.</> },
                     { icon: crowdIcon, text: <>They earn more <strong>when the terminal is busy</strong>, around departures and arrivals.</> },
                     { icon: growthIcon, text: <>Upgrade income developments to <strong>earn even more</strong>.</> },
                 ]} />
@@ -336,7 +338,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                             <option value="upgrades-first">Upgrades first</option>
                         </select>
                         <div className="cg-summary">
-                            <span><b>{categoryCompleted(activeCategory)}</b> / {categoryTotal(activeCategory)} built</span>
+                            <span><b>{categoryCompleted(activeCategory)}</b> / {categoryTotal(activeCategory)} developed</span>
                             {purchased.length > 0 && (
                                 <span className="cg-summary-help"
                                     onMouseEnter={(e) => setShowBusyTooltip({ anchor: e.currentTarget, text: `How busy the terminal is right now: every development's income scales with this. ${busy.explanation}` })}
@@ -748,11 +750,11 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                     </div>
                 )}
 
-                {/* Developments waiting to be built come first - they're what there is to do next */}
+                {/* Developments waiting to be developed come first - they're what there is to do next */}
                 {sortedAvailable.length > 0 && (
                     <section className="cg-ready">
                         <div className="cg-sechead">
-                            <h2>Ready to build <span className="cg-count">{sortedAvailable.length}</span></h2>
+                            <h2>Ready to develop <span className="cg-count">{sortedAvailable.length}</span></h2>
                             <button className="cg-bulk" aria-disabled={developAllPlan.toBuy.length === 0}
                                 onMouseEnter={(e) => { if (developAllPlan.toBuy.length !== 0) playHoverSound(); setShowDevelopAllTip(e.currentTarget) }}
                                 onMouseLeave={() => setShowDevelopAllTip(null)}
@@ -790,7 +792,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                 {sortedPurchased.length > 0 && (
                     <section>
                         <div className="cg-sechead">
-                            <h2>Built <span className="cg-count">{sortedPurchased.filter(d => !underConstruction.includes(d)).length}</span></h2>
+                            <h2>Developed <span className="cg-count">{sortedPurchased.filter(d => !underConstruction.includes(d)).length}</span></h2>
                         </div>
                         <div className="cg-grid">{sortedPurchased.map(d => renderDevCard(d))}</div>
                     </section>
