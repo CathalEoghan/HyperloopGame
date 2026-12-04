@@ -1,3 +1,5 @@
+import MaskIcon from '../components/MaskIcon.jsx'
+import caretIcon from '../assets/misc/caret.png'
 import { useState, useRef, useEffect } from 'react'
 import { getDistanceUnit, setDistanceUnit, getTimeFormat, setTimeFormat } from '../utils/units.js'
 import { fullscreenSupported, isFullscreen, setFullscreen, onFullscreenChange } from '../utils/display.js'
@@ -556,7 +558,7 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                 >
                     <span className="version-log-toggle-title">Sound Volumes</span>
                     <span className="sound-volumes-toggle-badge">
-                        <span className="sound-volumes-toggle-arrow">▾</span>
+                        <span className="sound-volumes-toggle-arrow"><MaskIcon src={caretIcon} size="0.95em" style={{ verticalAlign: "-0.15em" }} /></span>
                     </span>
                 </button>
                 <div className={`version-log-drop ${soundVolOpen ? 'version-log-drop-open' : ''}`}>
@@ -943,7 +945,7 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                 >
                     <span className="version-log-toggle-title">Update History</span>
                     <span className="version-log-toggle-current">{VERSION_LOG[0].version}</span>
-                    <span className="version-log-toggle-arrow">▾</span>
+                    <span className="version-log-toggle-arrow"><MaskIcon src={caretIcon} size="1em" style={{ verticalAlign: "-0.15em" }} /></span>
                 </button>
                 <div className={`version-log-drop ${logOpen ? 'version-log-drop-open' : ''}`}>
                 <div className="version-log-drop-inner">

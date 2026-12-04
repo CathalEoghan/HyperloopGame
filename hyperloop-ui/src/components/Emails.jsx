@@ -258,7 +258,7 @@ export default function EmailsModal({ emails, onRespond, onRead, onClose, cult =
                         <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" strokeWidth="2" /><line x1="12.7" y1="12.7" x2="17.5" y2="17.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
                         <input type="text" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search by subject or sender" aria-label="Search emails" spellCheck={false}
                             onKeyDown={e => { if (e.key === 'Escape' && query) { e.preventDefault(); e.stopPropagation(); setQuery('') } }} />
-                        {query && <button className="emails-search-clear" onClick={() => { playClickSound2(); setQuery('') }} aria-label="Clear search">✕</button>}
+                        {query && <button className="emails-search-clear" onClick={() => { playClickSound2(); setQuery('') }} aria-label="Clear search"><span className="emails-search-clear-x" style={{ WebkitMaskImage: `url(${closeIcon})`, maskImage: `url(${closeIcon})` }} /></button>}
                       </div>
                       <div className="emails-tabs" role="tablist">
                         <button role="tab" aria-selected={tab === 'inbox'} className={`emails-tab${tab === 'inbox' ? ' emails-tab-on' : ''}`} onClick={() => pickTab('inbox')} onMouseEnter={() => playHoverSound()}>Inbox{unreadCount > 0 && <span className="emails-tab-count">{unreadCount}</span>}</button>

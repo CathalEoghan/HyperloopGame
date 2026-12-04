@@ -1,3 +1,5 @@
+import MaskIcon from './MaskIcon.jsx'
+import caretIcon from '../assets/misc/caret.png'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import './ScheduleModal.css'
@@ -72,7 +74,7 @@ function ScrollSelect({ value, options, onChange, open, onToggle, ariaLabel, dis
                 aria-label={ariaLabel}
             >
                 <span className="sched-select-value">{current ? current.label : ''}</span>
-                <span className="sched-select-caret" aria-hidden="true">▾</span>
+                <MaskIcon src={caretIcon} size="0.7rem" className="sched-select-caret" />
             </button>
             {open && createPortal(
                 <ul

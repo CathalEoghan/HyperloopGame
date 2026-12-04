@@ -1,3 +1,5 @@
+import MaskIcon from '../components/MaskIcon.jsx'
+import caretIcon from '../assets/misc/caret.png'
 import ArrowIcon from '../components/ArrowIcon.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -1317,7 +1319,7 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                                     <span className="loops-panel-next">Next in: {loops[0].kind === 'arrival' ? loops[0].from : loops[0].to}, {formatClock(loops[0].endTs)}</span>
                                 )}
                             </span>
-                            <span className="loops-panel-caret">{panelOpen ? '▾' : '▸'}</span>
+                            <MaskIcon src={caretIcon} size="0.75em" turn={panelOpen ? 0 : -90} className="loops-panel-caret" />
                         </button>
                         {panelOpen && (
                             loops.length === 0 ? (

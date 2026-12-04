@@ -115,7 +115,10 @@
 .emails-search:focus-within { background: #fff; border-color: var(--ui-accent, #f5a623); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15); }
 .emails-search input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font: inherit; font-size: 0.84rem; color: #202124; }
 .emails-search input::placeholder { color: #80868b; }
-.emails-search-clear { background: none; border: none; color: #5f6368; font-size: 0.8rem; padding: 2px 4px; cursor: var(--cursor-pointer, pointer); }
+.emails-search-clear { background: none; border: none; color: #5f6368; font-size: 0.8rem; padding: 2px 4px; display: inline-flex; align-items: center; cursor: var(--cursor-pointer, pointer); }
+/* close.png (white) drawn as a mask in the button's grey */
+.emails-search-clear-x { width: 10px; height: 10px; background-color: currentColor; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; }
+.emails-search-clear:hover { color: #202124; }
 .emails-results { padding: 8px 16px 4px; font-size: 0.72rem; font-weight: 600; color: #5f6368; text-transform: uppercase; letter-spacing: 0.05em; }
 .emails-close.emails-mute img { width: 16px; height: 16px; }
 /* The bell and the close button fill with the accent colour under the pointer, so it is obvious which one will be clicked */
