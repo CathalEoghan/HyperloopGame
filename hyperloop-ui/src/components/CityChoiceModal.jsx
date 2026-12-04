@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import cityThumbnails from '../data/cityThumbnails.js'
 import countryFlags from '../data/countryFlags.js'
 import reputationIcon from '../assets/misc/reputation.png'
+import checkIcon from '../assets/misc/check.png'
 import { flagSrc } from '../utils/flagSrc.js'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 import { CLAIM_ALL_FROM } from './RankUpModal.jsx'
@@ -31,9 +32,10 @@ function CityChoiceModal({ hidden = false, cities, waiting = 0, reputation, rero
     return (
         <div className="citychoice-overlay" style={hidden ? { display: 'none' } : undefined}>
             <div className="citychoice-panel" role="dialog" aria-label="Choose a city">
+                <p className="citychoice-tag">NEW CITY</p>
                 <h2 className="citychoice-title">Choose a city to unlock</h2>
                 <p className="citychoice-sub">
-                    {cities.length === 1 ? 'Only one city is left to unlock.' : `Pick one of ${cities.length} cities. Your choice is final.`}
+                    {cities.length === 1 ? 'Only one city is left to unlock.' : `Pick one of ${cities.length} cities to connect.`}
                 </p>
                 <div className="citychoice-cards">
                     {cities.map(city => (
@@ -42,7 +44,9 @@ function CityChoiceModal({ hidden = false, cities, waiting = 0, reputation, rero
                             className={`citychoice-card${city.tier === 3 ? ' citychoice-card-tier3' : ''}${chosen === city ? ' citychoice-card-on' : ''}`}
                             onMouseEnter={() => playHoverSound()}
                             onClick={() => { playClickSound2(); setSelected(city) }}
+                            aria-pressed={chosen === city}
                         >
+                            {chosen === city && <img src={checkIcon} alt="" className="citychoice-check" />}
                             <img className="citychoice-image" src={cityThumbnails[city.name]} alt={city.name} />
                             <span className="citychoice-name">{city.name}</span>
                             <span className="citychoice-meta">
@@ -78,7 +82,7 @@ function CityChoiceModal({ hidden = false, cities, waiting = 0, reputation, rero
                 <div className="citychoice-actions">
                     {waiting >= CLAIM_ALL_FROM && onClaimAll && (
                         <button className="citychoice-back" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onClaimAll() }}>
-                            Claim all, randomised ({waiting} waiting)
+                            Claim all {waiting} at random
                         </button>
                     )}
                     <button
@@ -87,7 +91,7 @@ function CityChoiceModal({ hidden = false, cities, waiting = 0, reputation, rero
                         onMouseEnter={() => playHoverSound()}
                         onClick={() => { if (chosen) { playClickSound2(); onPick(chosen) } }}
                     >
-                        {chosen ? `Unlock ${chosen.name}` : 'Select a city'}
+                        {chosen ? `Unlock ${chosen.name}` : 'Pick a city'}
                     </button>
                 </div>
             </div>
