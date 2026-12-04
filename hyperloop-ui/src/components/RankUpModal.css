@@ -51,31 +51,6 @@
     font-weight: normal;
 }
 
-.modal .rankup-auto-btn {
-    display: block;
-    margin: 14px auto 0;
-    font-size: 0.8rem;
-    padding: 6px 12px;
-}
-
-.modal .rankup-auto-btn-confirm {
-    background: var(--ui-accent, #f5a623);
-    color: var(--ui-accent-fill-text, #fff);
-    border-color: var(--ui-accent, #f5a623);
-}
-/* Already filled with the accent, so the usual hover colour wouldn't show: it darkens and grows a little instead */
-.modal .rankup-auto-btn { transition: transform 0.12s ease, filter 0.12s ease; }
-.modal .rankup-auto-btn:hover { transform: scale(1.04); }
-.modal .rankup-auto-btn-confirm:hover { filter: brightness(0.9); }
-.modal .rankup-auto-btn:active { transform: scale(0.97); }
-
-.rankup-auto-note {
-    margin: 6px 0 0;
-    font-size: 0.7rem;
-    color: #888;
-    text-align: center;
-}
-
 .rankup-actions {
     display: flex;
     flex-direction: column;
@@ -110,3 +85,75 @@
     line-height: 1;
     color: var(--ui-accent-on-light, var(--ui-accent, #f5a623));
 }
+
+/* The rank-up card: tagged like NEW FEATURE / NEW MILESTONE, one filled main button, auto-pick as a quiet option below */
+.modal.rankup-modal {
+    width: 400px;
+    max-width: calc(100vw - 32px);
+    box-sizing: border-box;
+    padding: 22px 28px 20px;
+    text-align: center;
+    border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+.rankup-new-tag {
+    margin: 0;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--ui-accent-on-light, var(--ui-accent, #f5a623));
+}
+.modal h2.rankup-heading { margin: 4px 0 0; }
+.rankup-stage { margin: 10px 0 0; }
+
+/* The number pops in when the card opens (the card remounts for every rank) */
+.rankup-number { display: inline-block; animation: rankup-pop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.4) 0.1s both; }
+@keyframes rankup-pop {
+    0% { transform: scale(0.4); opacity: 0; }
+    60% { transform: scale(1.15); opacity: 1; }
+    100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) { .rankup-number { animation: none; } }
+
+.rankup-more { margin: 4px 0 0; font-size: 0.82rem; font-weight: 700; color: #666; }
+
+.modal .rankup-main-btn {
+    margin-top: 16px;
+    font-size: 1rem;
+    font-weight: 800;
+    padding: 11px 34px;
+    background: var(--ui-accent, #f5a623);
+    color: var(--ui-accent-fill-text, #fff);
+    border-radius: 10px;
+    box-shadow: 0 3px 0 black;
+    transition: transform 0.1s, box-shadow 0.1s, filter 0.15s;
+}
+.modal .rankup-main-btn:hover { background: var(--ui-accent, #f5a623); color: var(--ui-accent-fill-text, #fff); filter: brightness(1.05); transform: translateY(-1px); box-shadow: 0 4px 0 black; }
+.modal .rankup-main-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 black; }
+.modal .rankup-all-btn { margin-top: 10px; font-size: 0.85rem; padding: 8px 14px; }
+
+/* Auto-pick: a text link until clicked, then a small filled "Confirm auto-pick?" */
+.rankup-auto { margin-top: 14px; }
+.modal .rankup-auto-btn {
+    margin: 0;
+    background: none;
+    border: 2px solid transparent;
+    padding: 4px 10px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #555;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: color 0.12s, transform 0.12s ease, filter 0.12s ease;
+}
+.modal .rankup-auto-btn:hover { background: none; color: #222; }
+.modal .rankup-auto-btn:focus-visible { outline: 2px solid var(--ui-accent, #f5a623); outline-offset: 2px; }
+.modal .rankup-auto-btn-confirm,
+.modal .rankup-auto-btn-confirm:hover {
+    text-decoration: none;
+    background: var(--ui-accent, #f5a623);
+    color: var(--ui-accent-fill-text, #fff);
+    border-color: black;
+}
+.modal .rankup-auto-btn-confirm:hover { filter: brightness(0.92); transform: scale(1.03); }
+.rankup-auto-note { margin: 4px 0 0; font-size: 0.72rem; color: #666; text-align: center; }

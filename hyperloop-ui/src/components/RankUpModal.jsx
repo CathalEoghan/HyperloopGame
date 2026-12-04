@@ -19,9 +19,11 @@ function RankUpModal({ rank = 0, onClaim, choose = false, waiting = 0, onClaimAl
   const [confirmingAuto, setConfirmingAuto] = useState(false)
   // A quick double-click is one action, not a confirmation: a second click within CONFIRM_DELAY_MS of the first is ignored
   const askedAt = useRef(0)
+  const more = waiting - 1
   return (
     <div className="modal-overlay">
-      <div className="modal">
+      <div className="modal rankup-modal">
+        <p className="rankup-new-tag">NEW RANK</p>
         <h2 className="reveal-heading rankup-heading">You've ranked up!</h2>
         {rank > 0 && (
           <div className="rankup-stage" role="img" aria-label={`Rank ${rank}`}>
@@ -29,8 +31,10 @@ function RankUpModal({ rank = 0, onClaim, choose = false, waiting = 0, onClaimAl
             <span className="rankup-number">{rank}</span>
           </div>
         )}
+        {more > 0 && <p className="rankup-more">+{more} more to claim</p>}
         <div className="rankup-actions">
           <button
+            className="rankup-main-btn"
             onMouseEnter={() => playHoverSound()}
             onClick={() => { playClickSound2(); onClaim(); }}
           >
@@ -38,17 +42,18 @@ function RankUpModal({ rank = 0, onClaim, choose = false, waiting = 0, onClaimAl
           </button>
           {waiting >= CLAIM_ALL_FROM && onClaimAll && (
             <button
+              className="rankup-all-btn"
               onMouseEnter={() => playHoverSound()}
               onClick={() => { playClickSound2(); onClaimAll(); }}
             >
-              Claim all cities, randomised ({waiting} waiting)
+              Claim all {waiting} at random
             </button>
           )}
         </div>
         {/* The way out for a player ranking up faster than they can click through: turns the Settings option on and
             claims everything waiting now. Never what Escape does. */}
         {onEnableAuto && (
-          <>
+          <div className="rankup-auto">
             <button
               className={`rankup-auto-btn${confirmingAuto ? ' rankup-auto-btn-confirm' : ''}`}
               onMouseEnter={() => playHoverSound()}
@@ -61,10 +66,10 @@ function RankUpModal({ rank = 0, onClaim, choose = false, waiting = 0, onClaimAl
                 onEnableAuto()
               }}
             >
-              {confirmingAuto ? 'Confirm Auto-Claim?' : 'Enable automatic random selection'}
+              {confirmingAuto ? 'Confirm auto-pick?' : 'Auto-pick my cities'}
             </button>
-            <p className="rankup-auto-note">Claims every rank-up with a random city. Turn it off any time in Settings.</p>
-          </>
+            <p className="rankup-auto-note">Picks a random city each rank-up. Change it in Settings.</p>
+          </div>
         )}
       </div>
     </div>
