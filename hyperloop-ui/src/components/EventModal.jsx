@@ -36,7 +36,7 @@ function EventModal({ event, onContinue, terminalName }) {
     const durationTag = event.durationModifier
         ? `${event.durationModifier.direction === 'longer' ? '+' : ''}${event.durationModifier.percent}% ${event.durationModifier.direction}`
         : null
-    const pizzaTag = event.pizzaBoosted ? '×2 - Pizza Parties' : null
+    const pizzaTag = event.pizzaBoosted ? '×2 (Pizza Parties)' : null
     const modifierTags = [durationTag, pizzaTag].filter(Boolean)
 
     // Home cities don't all use £, so the amount is shown next to the generic cash icon rather than a £ sign (bug #211)
@@ -45,14 +45,17 @@ function EventModal({ event, onContinue, terminalName }) {
     // In place of the plain green ▲ / red ▼ triangle, used both in the small type label and the effect box below it
     const trendIconEl = <img src={isPositive ? increaseIcon : decreaseIcon} alt="" className="event-trend-icon" />
 
+    const times = (m) => `${Math.round(m * 10) / 10}×`
+
     const getEffectText = () => {
         if (event.effectType === 'instantCash') return <>{cashIconEl}{Number.isFinite(event.instantCashAmount) && <AbbreviatedNumber value={event.instantCashAmount} />} has been added to your balance</>
         // The loss is capped at the balance, so with an empty treasury there is nothing to take
         if (event.effectType === 'instantCashLoss' && event.instantCashAmount === 0) return <>Nothing has been deducted, as your treasury is already at {cashIconEl}<AbbreviatedNumber value={0} /></>
         if (event.effectType === 'instantCashLoss') return <>{cashIconEl}{Number.isFinite(event.instantCashAmount) && <AbbreviatedNumber value={Math.abs(event.instantCashAmount)} />} has been deducted from your balance</>
-        if (event.effectType === 'passiveBoost') return `+${Math.round((event.effect.multiplier - 1) * 100)}% passive income for ${secondsLeft}s`
+        // A boost reads as a plain multiple (6× is quicker to take in than +500%); a cut stays a percentage (-50%)
+        if (event.effectType === 'passiveBoost') return `${times(event.effect.multiplier)} passive income for ${secondsLeft}s`
         if (event.effectType === 'passivePenalty') return `-${Math.round((1 - event.effect.multiplier) * 100)}% passive income for ${secondsLeft}s`
-        if (event.effectType === 'workBoost') return `+${Math.round((event.effect.multiplier - 1) * 100)}% work earnings for ${secondsLeft}s`
+        if (event.effectType === 'workBoost') return `${times(event.effect.multiplier)} work earnings for ${secondsLeft}s`
         if (event.effectType === 'workPenalty') return `-${Math.round((1 - event.effect.multiplier) * 100)}% work earnings for ${secondsLeft}s`
         return ''
     }
@@ -68,37 +71,38 @@ function EventModal({ event, onContinue, terminalName }) {
                 <h2 className="event-title">{event.title}</h2>
                 <p className="event-description">{description}</p>
                 {event.celebrityHint && <p className="event-hint">Keep an eye on the departure board...</p>}
-                <div className="event-effect-box">
-                    <div className="event-effect-main">
-                        <span className={`event-effect-indicator ${isPositive ? 'event-positive-text' : 'event-negative-text'}`}>
+                {/* The effects as matching rows - the event's own, then any Reputation it brings or takes (a positive event's
+                    bonus from Improved Accessibility Services / News Column; a negative passive event's loss, which Legal
+                    Loopholes stops) - so the Reputation isn't only a sound. */}
+                <div className="event-effects">
+                    {/* The event's own effect with its modifier tags kept together, a little apart from the Reputation below -
+                        so "×2 (Pizza Parties)" reads as belonging to the effect, not to the Reputation */}
+                    <div className="event-effect-group">
+                        <div className="event-effect-row">
                             {trendIconEl}
-                        </span>
-                        <span className="event-effect-text">{getEffectText()}</span>
+                            <span className="event-effect-text">{getEffectText()}</span>
+                        </div>
+                        {modifierTags.length > 0 && (
+                            <div className="event-modifier-tags">
+                                {modifierTags.map(tag => <span key={tag} className="event-modifier-tag">{tag}</span>)}
+                            </div>
+                        )}
                     </div>
-                    {modifierTags.length > 0 && (
-                        <div className="event-modifier-tags">
-                            {modifierTags.map(tag => <span key={tag} className="event-modifier-tag">{tag}</span>)}
+                    {event.eventRepBonus > 0 && (
+                        <div className="event-effect-row">
+                            <img src={reputationIcon} alt="" className="event-rep-icon" />
+                            <span className="event-effect-text">+{event.eventRepBonus} Reputation</span>
+                        </div>
+                    )}
+                    {event.eventRepLoss > 0 && (
+                        <div className="event-effect-row">
+                            <img src={reputationIcon} alt="" className="event-rep-icon" />
+                            <span className="event-effect-text event-negative-text">-{event.eventRepLoss} Reputation</span>
                         </div>
                     )}
                 </div>
-                {/* A positive event's Reputation (its own passive boost, Improved Accessibility Services, doubled by News Column) on every positive
-                    event, on top of whatever the event itself does - shown here so it isn't only a sound (bug: it used
-                    to be paid in total silence). */}
-                {event.eventRepBonus > 0 && (
-                    <div className="event-effect-box event-rep-box">
-                        <img src={reputationIcon} alt="reputation" className="event-rep-icon" />
-                        <span className="event-effect-text">+{event.eventRepBonus} Reputation</span>
-                    </div>
-                )}
-                {/* A negative passive income event takes Reputation too (Legal Loopholes stops it), shown as what was actually taken */}
-                {event.eventRepLoss > 0 && (
-                    <div className="event-effect-box event-rep-box">
-                        <img src={reputationIcon} alt="reputation" className="event-rep-icon" />
-                        <span className="event-effect-text event-negative-text">-{event.eventRepLoss} Reputation</span>
-                    </div>
-                )}
                 <button
-                    className="closeButton"
+                    className="event-continue-btn"
                     onMouseEnter={() => playHoverSound()}
                     onClick={() => { playClickSound2(); onContinue() }}
                 >
