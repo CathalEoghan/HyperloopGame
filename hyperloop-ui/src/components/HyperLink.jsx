@@ -1,3 +1,4 @@
+import ArrowIcon from './ArrowIcon.jsx'
 import { useState, useEffect, useRef } from 'react'
 import { formatClock } from '../utils/units.js'
 import './HyperLink.css'
@@ -334,7 +335,7 @@ function HyperLinkModal({ feed, onClose, terminalName, onLikeReward, muted = fal
                     )}
                     {!atTop && newCount > 0 && (
                         <button className="hyperlink-new-pill" onClick={showNewPosts} onMouseEnter={() => playHoverSound()}>
-                            ↑ {newCount} new {newCount === 1 ? 'post' : 'posts'}
+                            <ArrowIcon dir="up" style={{ marginRight: '4px' }} />{newCount} new {newCount === 1 ? 'post' : 'posts'}
                         </button>
                     )}
                     <div className="hyperlink-feed" ref={feedRef} onScroll={e => { setAtTop(e.currentTarget.scrollTop < 48); showScrollbar(e.currentTarget) }}>

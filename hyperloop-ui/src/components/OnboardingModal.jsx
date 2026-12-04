@@ -1,3 +1,4 @@
+import ArrowIcon from './ArrowIcon.jsx'
 import { playClickSound2, playHoverSound } from '../utils/sound.js'
 import hyperloopLogo from '../assets/misc/hyperloop.png'
 import portfolioIcon from '../assets/misc/portfolio.png'
@@ -28,7 +29,7 @@ function OnboardingModal({ onDismiss }) {
                 </div>
                 <div className="pk-actions">
                     <button className="pk-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onDismiss(); }}>
-                        Let's go →
+                        Let's go <ArrowIcon style={{ marginLeft: '4px' }} />
                     </button>
                 </div>
             </div>

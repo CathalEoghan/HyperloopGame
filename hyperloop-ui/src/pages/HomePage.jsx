@@ -1,3 +1,4 @@
+import ArrowIcon from '../components/ArrowIcon.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import * as THREE from 'three'
@@ -1348,7 +1349,7 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                                                 <div className="loop-route">
                                                     {fromFlag && <img src={flagSrc(fromFlag)} alt="" className="loop-flag" />}
                                                     <span className="loop-city">{loop.from}</span>
-                                                    <span className="loop-arrow">→</span>
+                                                    <ArrowIcon className="loop-arrow" size="0.8em" />
                                                     {toFlag && <img src={flagSrc(toFlag)} alt="" className="loop-flag" />}
                                                     <span className="loop-city">{loop.to}</span>
                                                     <span className="loop-tag" onMouseEnter={e => tip.enter(e, `tag-${loop.id}`)} onMouseLeave={tip.leave}>{code}{tip.show(`tag-${loop.id}`, loop.kind === 'arrival' ? 'Arrival' : 'Departure')}</span>

@@ -1,3 +1,4 @@
+import ArrowIcon from '../components/ArrowIcon.jsx'
 import React, { useState, useEffect, useRef } from 'react'
 import { allCities } from '../../../CityManager/CityRegistry'
 import { allDevelopments } from '../../../DevelopmentManager/DevelopmentRegistry'
@@ -367,7 +368,7 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
     const routes = home ? purchasedCities.slice(1).map(c => ({ city: c, miles: distanceMiles(home.name, c.name) })).filter(r => r.miles !== null) : []
     const longestRoute = routes.length ? routes.reduce((a, b) => b.miles > a.miles ? b : a) : null
     const shortestRoute = routes.length ? routes.reduce((a, b) => b.miles < a.miles ? b : a) : null
-    const routeValue = r => r ? <span><span style={{ display: 'block' }}>{home.name} → {r.city.name}</span>{formatDistance(r.miles)}</span> : '—'
+    const routeValue = r => r ? <span><span style={{ display: 'block' }}>{home.name} <ArrowIcon size="0.8em" style={{ margin: '0 2px' }} /> {r.city.name}</span>{formatDistance(r.miles)}</span> : '—'
     const highestRank = Math.max(economyManager.progressionManager.rankManager?.rank || 1, achievementManager?.counter('highestRank') ?? 0)
 
     const likedCount = (() => {

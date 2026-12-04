@@ -1,3 +1,4 @@
+import ArrowIcon from '../components/ArrowIcon.jsx'
 import { formatCompact } from '../utils/formatCompact.js'
 import { useState, useRef, useLayoutEffect, useEffect } from 'react'
 import { PrestigeManager, PRESTIGE_MIN_RANK, RANKS_PER_PRESTIGE_POINT, CASH_PER_PRESTIGE_POINT } from 'Managers/PrestigeManager/PrestigeManager.js'
@@ -216,7 +217,7 @@ function PrestigePage({ rank = 1, hasEarlyRetirement = false, runStats = null, o
                                         </div>
                                     </div>
                                 </div>
-                                <span className="prestige-reward-balance">Prestige Points: {formatCompact(prestige.points, 1e9)} → <b>{formatCompact(pointsAfter, 1e9)}</b></span>
+                                <span className="prestige-reward-balance">Prestige Points: {formatCompact(prestige.points, 1e9)} <ArrowIcon size="0.8em" style={{ margin: '0 3px' }} /> <b>{formatCompact(pointsAfter, 1e9)}</b></span>
                                 {nextLayer && (affordableInLayer > 0
                                     ? <span className="prestige-reward-buys">Enough for {plural(affordableInLayer, 'Layer ' + nextLayer.layer + ' upgrade')} ({plural(nextLayer.cost, 'point')} each)</span>
                                     : <span className="prestige-reward-buys">A Layer {nextLayer.layer} upgrade costs {plural(nextLayer.cost, 'point')}: you'd need {nextLayer.cost - pointsAfter} more</span>)}
