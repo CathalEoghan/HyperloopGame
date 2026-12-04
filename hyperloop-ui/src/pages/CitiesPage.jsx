@@ -1,5 +1,5 @@
 import { formatCompact } from '../utils/formatCompact.js'
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom'
 import BoostTooltip from '../components/BoostTooltip.jsx'
 import ScheduleModal from '../components/ScheduleModal.jsx'
@@ -8,6 +8,7 @@ import IncomeRow from '../components/IncomeRow.jsx'
 import PageIntroModal from '../components/PageIntroModal.jsx'
 import AbbreviatedNumber from '../components/AbbreviatedNumber.jsx'
 import './CitiesPage.css'
+import './CardGrid.css'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 import { allCities } from '../../../CityManager/CityRegistry'
 import cityImages from '../data/cityImages.js'
@@ -56,8 +57,7 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
     const [showLineUpgradeModal, setShowLineUpgradeModal] = useState(false)
     const [search, setSearch] = useState('')
     const [storedContinent, setActiveContinent] = usePersistedChoice('citiesContinent', ALL_CONTINENTS, 'All')
-    const [sortBy, setSortBy] = usePersistedChoice('citiesSort', ['alphabetical', 'income-high', 'income-low', 'population-high', 'tier'], 'alphabetical')
-    const [collapsedCountries, setCollapsedCountries] = useState(new Set())
+    const [sortBy, setSortBy] = usePersistedChoice('citiesSort', ['alphabetical', 'country', 'income-high', 'income-low', 'population-high', 'tier'], 'alphabetical')
     const [enlargedImage, setEnlargedImage] = useState(null)
     // The city whose departure is being scheduled from its card (the Schedule modal opens straight onto it), if any
     const [scheduleCity, setScheduleCity] = useState(null)
@@ -66,9 +66,20 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
     const [showCityBoostTip, setShowCityBoostTip] = useState(null) // the badge being hovered
     const [showBulkBuyTip, setShowBulkBuyTip] = useState(null) // the Connect all affordable button, while hovered
     const [continentTip, setContinentTip] = useState(null) // the continent filter button being hovered ({ anchor, continent })
-    const [showRepBonusTip, setShowRepBonusTip] = useState(null) // the Reputation bonus stat box, while hovered
-    const [showWisdomBonusTip, setShowWisdomBonusTip] = useState(null) // the Generational Wisdom Bonus stat box, while hovered
-    const [showFoundersTip, setShowFoundersTip] = useState(null) // the Founders' Hall Bonus stat box, while hovered
+    const [showIncomeTip, setShowIncomeTip] = useState(null) // the toolbar's income total, while hovered (what's boosting it)
+    // Ready to connect shows two rows until "Show all": a long list of cities to connect would otherwise push every connected
+    // city off the screen. How many cards make two rows depends on the page's width, so it's measured as the page resizes.
+    const [showAllReady, setShowAllReady] = useState(false)
+    const [gridColumns, setGridColumns] = useState(8)
+    const contentRef = useRef(null)
+    useEffect(() => {
+        const el = contentRef.current
+        if (!el || typeof ResizeObserver === 'undefined') return
+        // 150px cards and 12px gaps (.cg-grid), inside the Ready box's 14px padding and 1.5px border either side
+        const observer = new ResizeObserver(([entry]) => setGridColumns(Math.max(1, Math.floor((entry.contentRect.width - 31 + 12) / 162))))
+        observer.observe(el)
+        return () => observer.disconnect()
+    }, [])
     // Shown once, the first time a player opens this page - skipped entirely once they've retired, since by
     // then they already know how connecting and scheduling works.
     const [showIntro, setShowIntro] = useState(() =>
@@ -177,6 +188,7 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
         // Ties (every Tier 1 city, say) are A–Z rather than in whatever order the city list happens to hold them
         if (sortBy === 'population-high') return result.sort((a, b) => b.population - a.population || a.name.localeCompare(b.name))
         if (sortBy === 'tier') return result.sort((a, b) => b.tier - a.tier || a.name.localeCompare(b.name))
+        if (sortBy === 'country') return result.sort((a, b) => a.country.localeCompare(b.country) || a.name.localeCompare(b.name))
         return result.sort((a, b) => a.name.localeCompare(b.name))
     }
 
@@ -196,21 +208,6 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
     const builtCountryCount = new Set(filteredBuilt.map(c => c.country)).size
     const filteredAvailable = applyFilters(available)
 
-    const groupByCountry = (cities) => cities.reduce((result, city) => {
-        if (!result[city.country]) result[city.country] = []
-        result[city.country].push(city)
-        return result
-    }, {})
-
-    // A–Z groups cities by country. Every other sort shows one flat list, so "Income: High to
-    // Low" really does put the best earner first instead of only sorting within each country (bug #91).
-    const flatList = sortBy !== 'alphabetical'
-
-    const groupedPurchased = groupByCountry(filteredPurchased)
-    const groupedAvailable = groupByCountry(filteredAvailable)
-    const sortedPurchasedCountries = Object.keys(groupedPurchased).sort()
-    const sortedAvailableCountries = Object.keys(groupedAvailable).sort()
-
     const totalPopulation = useMemo(() => filteredBuilt.reduce((sum, c) => sum + c.population, 0), [filteredBuilt])
     const totalIncome = useMemo(() => filteredBuilt.reduce((sum, c) => sum + cityIncome(c), 0), [filteredBuilt])
 
@@ -222,34 +219,6 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
 
     const getDisconnectCost = (city) => Math.floor(constructionManager.calculateTierConnectionCost(city) / 2)
 
-        // Connected/Available are two independent sections, so collapse state is keyed
-    // by "section:country" — otherwise collapsing a country in one section collapses
-    // it in the other too, and each section's own Collapse/Expand all would stomp on
-    // the other section's state instead of only touching its own countries.
-    const toggleCountry = (section, country) => {
-        const key = `${section}:${country}`
-        setCollapsedCountries(prev => {
-            const next = new Set(prev)
-            if (next.has(key)) next.delete(key)
-            else next.add(key)
-            return next
-        })
-    }
-
-    const collapseAll = (section, countries) => {
-        setCollapsedCountries(prev => {
-            const next = new Set(prev)
-            countries.forEach(country => next.add(`${section}:${country}`))
-            return next
-        })
-    }
-    const expandAll = (section, countries) => {
-        setCollapsedCountries(prev => {
-            const next = new Set(prev)
-            countries.forEach(country => next.delete(`${section}:${country}`))
-            return next
-        })
-    }
     const closeModal = () => { setSelectedCity(null); setConfirmDisconnect(false); setShowLineUpgradeModal(false) }
 
     // Escape peels back whatever is open on this page one layer at a time - the full-size picture, then a dialog opened from
@@ -261,9 +230,18 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
     useEscapeToClose(() => { playClickSound2(); setShowNoFunds(false) }, showNoFunds)
     useEscapeToClose(() => { playClickSound2(); setEnlargedImage(null) }, !!enlargedImage)
 
-    // One city card. In the flat list (any sort except A–Z) there's no country heading above
-    // it, so the card shows the country's flag itself.
-    const renderCityCard = (city, isAvailable = false, showFlag = false) => {
+    // Connect straight from a card's Connect button, as the city's own popup does (the real balance, not the one on screen: bug #122)
+    const connectNow = (city) => {
+        const cost = constructionManager.calculateTierConnectionCost(city)
+        if (constructionManager.progressionManager.balance < cost) { setShowNoFunds(true); playNotEnoughFundsSound(); return }
+        playClickSound2()
+        constructionManager.startStationConstruction(city)
+        if (constructionManager.progressionManager.citiesUnderConstruction.includes(city)) { playConstructionSound(); onSave() }
+    }
+
+    // One city card in the grid: the photo (tier and line level on it), then the flag and name, then what it earns - or,
+    // for a city still to connect, its cost and a Connect button.
+    const renderCityCard = (city, isAvailable = false) => {
         const isUnderConstruction = underConstruction.some(c => c.name === city.name)
         const dailyIncome = cityIncome(city)
         const isHome = !isUnderConstruction && !isAvailable && economyManager.isHomeCity(city)
@@ -272,80 +250,70 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
         // A gold frame marks a city's line fully upgraded (level 10, the cap - see MAX_LINE_LEVEL in
         // ProgressionManager.js), matching the same treatment a maxed-out development gets.
         const isMaxed = !isUnderConstruction && !isAvailable && lineLevel === 10
+        const cost = isAvailable ? constructionManager.calculateTierConnectionCost(city) : 0
+        const canAfford = balance >= cost
         return (
             <button
-                className="city"
+                className={`cg-card${isAvailable ? ' cg-card-avail' : ''}${isMaxed ? ' cg-card-maxed' : ''}`}
                 key={city.name}
                 onClick={() => { playClickSound2(); setSelectedCity(city) }}
                 onMouseEnter={() => playHoverSound()}
             >
-                <div className={`city-image-wrapper${isMaxed ? ' city-image-wrapper-maxed' : ''}${offTimetable ? ' city-image-wrapper-off' : ''}`}>
-                    <img
-                        className={isUnderConstruction ? "unavailable" : "city-image"}
-                        src={cityThumbnails[city.name] || cityImages[city.name]}
-                        style={{ width: '100%', height: '100%', display: 'block', objectFit: 'cover', filter: isAvailable ? 'grayscale(100%)' : 'none' }}
-                        loading="lazy"
-                    />
-                    {!isUnderConstruction && !isAvailable && lineLevel > 0 && (
-                        <div className={`dev-level-strip${isMaxed ? ' dev-level-strip-maxed' : ''}`}>LVL {lineLevel}</div>
-                    )}
+                <div className="cg-photo">
+                    <img src={cityThumbnails[city.name] || cityImages[city.name]} alt="" loading="lazy" />
+                    {city.tier > 0 && <span className="cg-tier">T{city.tier}</span>}
+                    {!isUnderConstruction && !isAvailable && lineLevel > 0 && <span className="cg-lvl">LVL {lineLevel}</span>}
                     {isUnderConstruction && (
-                        <div className="construction-overlay">
-                            <p>UNDER CONSTRUCTION</p>
-                            <p>{formatTime(constructionManager.timeManager.getTimeRemaining(city.finishTime))}</p>
-                        </div>
-                    )}
-                    {!isUnderConstruction && isAvailable && (
-                        <div className="city-income-strip" style={{ color: '#aaa' }}>
-                            Cost <img src={cashIcon} alt="£" className="cash-icon" style={{ width: '11px', height: '11px', border: 'none', borderRadius: '0', verticalAlign: 'middle' }} />{constructionManager.calculateTierConnectionCost(city).toLocaleString('en-GB', { maximumFractionDigits: 0 })}
-                        </div>
-                    )}
-                    {!isUnderConstruction && !isAvailable && (
-                        <div className={`city-income-strip${(offTimetable || isHome) ? ' city-income-strip-off' : ''}${offTimetable ? ' city-income-strip-warning' : ''}`}
-                            onMouseEnter={e => { if (isHome || offTimetable) tip.enter(e, `strip-${city.name}`) }} onMouseLeave={tip.leave}>
-                            {tip.show(`strip-${city.name}`, isHome ? 'Your home terminal: it earns no income of its own' : 'Not on the timetable: it earns nothing until it has a scheduled departure')}
-                            {isHome
-                                ? 'HOME TERMINAL'
-                                : <><AbbreviatedNumber value={perHour(dailyIncome)} icon={cashIcon} iconAlt="£" iconSize={11} iconStyle={{ marginBottom: '1px' }} suffix="/hr" />{offTimetable ? ' · off timetable' : ''}</>}
+                        <div className="cg-building">
+                            <b>BUILDING</b>
+                            <span>{formatTime(constructionManager.timeManager.getTimeRemaining(city.finishTime))}</span>
                         </div>
                     )}
                 </div>
-                <div>
-                    {showFlag && (
-                        <img src={flagSrc(countryFlags[city.country])} alt={city.country} onMouseEnter={e => tip.enter(e, `flag-${city.name}`)} onMouseLeave={tip.leave}
-                            style={{ width: '18px', height: 'auto', verticalAlign: 'middle', marginRight: '6px', border: 'none', borderRadius: '2px' }} />
+                <div className="cg-body">
+                    <div className="cg-name">
+                        {countryFlags[city.country] && <img className="cg-flag" src={flagSrc(countryFlags[city.country])} alt="" />}
+                        <span>{city.name}</span>
+                    </div>
+                    {isAvailable ? (
+                        <div className="cg-line">
+                            <span className={`cg-cash${canAfford ? '' : ' cg-cash-short'}`}><img src={cashIcon} alt="£" /><AbbreviatedNumber value={cost} /></span>
+                            {/* Mouse shortcut to the Connect in the city's popup (a click anywhere else on the card opens that popup) */}
+                            <span className="cg-connect" aria-hidden="true" onClick={e => { e.stopPropagation(); connectNow(city) }}>Connect</span>
+                        </div>
+                    ) : isUnderConstruction ? (
+                        <div className="cg-line cg-muted">Connecting...</div>
+                    ) : isHome ? (
+                        <div className="cg-line cg-muted" onMouseEnter={e => tip.enter(e, `home-${city.name}`)} onMouseLeave={tip.leave}>
+                            Home terminal{tip.show(`home-${city.name}`, 'Your home terminal: it earns no income of its own')}
+                        </div>
+                    ) : offTimetable ? (
+                        <div className="cg-line cg-warn" onMouseEnter={e => tip.enter(e, `off-${city.name}`)} onMouseLeave={tip.leave}>
+                            Not scheduled{tip.show(`off-${city.name}`, 'Not on the timetable: it earns nothing until it has a scheduled departure')}
+                        </div>
+                    ) : (
+                        <div className="cg-line">
+                            <span className="cg-cash"><AbbreviatedNumber value={perHour(dailyIncome)} icon={cashIcon} iconAlt="£" iconSize={13} suffix="/hr" /></span>
+                            <span className="cg-pop">{city.tier === 0 ? 'Secret city' : shortPopulation(city.population)}</span>
+                        </div>
                     )}
-                    {showFlag && tip.show(`flag-${city.name}`, city.country)}
-                    {city.name}
                 </div>
-                <div className="tierAndPopulation">{city.tier === 0 ? 'Secret city' : `Tier ${city.tier} | ${city.population.toLocaleString('en-GB', { maximumFractionDigits: 0 })}`}</div>
             </button>
         )
     }
 
-    const renderCountrySection = (country, cities, isAvailable = false) => {
-        const continent = cities[0]?.continent
-        const borderColour = CONTINENT_COLOURS[continent] || '#888'
-        const section = isAvailable ? 'available' : 'purchased'
-        const isCollapsed = collapsedCountries.has(`${section}:${country}`)
-        return (
-            <div key={country}>
-                <h2 className="country" style={{ borderLeftColor: borderColour }} onClick={() => { playClickSound2(); toggleCountry(section, country) }}>
-                    {country}
-                    <img src={flagSrc(countryFlags[country])} width="20" alt={country} />
-                    <span className="country-city-count">{cities.length}</span>
-                </h2>
-                {!isCollapsed && (
-                    <div className="city-row">
-                        {cities.map(city => renderCityCard(city, isAvailable))}
-                    </div>
-                )}
-            </div>
-        )
+    // A card's population, short: 6M, 1.5M, 850k (the full figure is in the city's popup)
+    const shortPopulation = (pop) => {
+        const trim = (n) => (n >= 10 ? Math.round(n) : Math.round(n * 10) / 10).toLocaleString('en-GB')
+        if (pop >= 1e9) return trim(pop / 1e9) + 'B'
+        if (pop >= 1e6) return trim(pop / 1e6) + 'M'
+        if (pop >= 1e3) return trim(pop / 1e3) + 'k'
+        return pop.toLocaleString('en-GB')
     }
 
+    // The page runs right down to the ticker (+122: it used to stop 55px short, leaving a blank band that cut a row off mid-word)
     return (
-        <div className="background" style={{ height: `calc(100vh - ${topOffset + 177}px)` }}>
+        <div className="background" style={{ height: `calc(100vh - ${topOffset + 122}px)` }}>
             {showIntro && (
                 <PageIntroModal title="Cities" onClose={closeIntro} points={[
                     { icon: boardIcon, text: <>Connect cities, then schedule a loop for each one. <strong>A city only earns once a loop departs for it.</strong></> },
@@ -353,43 +321,56 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                     { icon: growthIcon, text: <>Upgrade a city's line to <strong>boost its ticket revenue</strong>.</> },
                 ]} />
             )}
-            <div className="cities-toolbar-strip">
-                <div className="city-toolbar">
-                    <input
-                        className="city-search"
-                        type="text"
-                        placeholder="Search cities or countries..."
-                        value={search}
-                        onChange={e => setSearch(e.target.value)}
-                    />
-                    <select className="city-sort-select" value={sortBy} onChange={e => setSortBy(e.target.value)}>
-                        <option value="alphabetical">A–Z</option>
-                        <option value="income-high">Income: High to Low</option>
-                        <option value="income-low">Income: Low to High</option>
-                        <option value="population-high">Population: High to Low</option>
-                        <option value="tier">Tier</option>
-                    </select>
-                </div>
-                <div className="continent-filter">
+            {/* One toolbar: search, continents, sort - and, on the right, what the shown cities add up to */}
+            <div className="cg-toolbar">
+                <input
+                    className="city-search"
+                    type="text"
+                    placeholder="Search cities or countries..."
+                    value={search}
+                    onChange={e => setSearch(e.target.value)}
+                />
+                <div className="cg-chips">
                     {continentTabs.map(c => (
                         <button
                             key={c}
-                            className={`continent-btn ${activeContinent === c ? 'continent-btn-active' : ''}`}
+                            className={`cg-chip${activeContinent === c ? ' cg-chip-on' : ''}`}
                             style={activeContinent === c ? { background: CONTINENT_COLOURS[c], borderColor: CONTINENT_COLOURS[c] } : {}}
                             onClick={() => { playClickSound2(); setActiveContinent(c) }}
                             onMouseEnter={(e) => { playHoverSound(); setContinentTip({ anchor: e.currentTarget, continent: c }) }}
                             onMouseLeave={() => setContinentTip(null)}
                         >
-                            {c} <span className="category-count">{continentCityConnected(c)} / {continentCityTotal(c)}</span>
+                            {c}
                         </button>
                     ))}
+                </div>
+                <select className="city-sort-select" value={sortBy} onChange={e => setSortBy(e.target.value)}>
+                    <option value="alphabetical">A–Z</option>
+                    <option value="country">Country</option>
+                    <option value="income-high">Highest income</option>
+                    <option value="income-low">Lowest income</option>
+                    <option value="population-high">Population</option>
+                    <option value="tier">Tier</option>
+                </select>
+                <div className="cg-summary">
+                    <span><b>{continentCityConnected(activeContinent)}</b> / {continentCityTotal(activeContinent)} cities</span>
+                    <span><b>{builtCountryCount}</b> {builtCountryCount === 1 ? 'country' : 'countries'}</span>
+                    <span className="cg-summary-income" onMouseEnter={e => setShowIncomeTip(e.currentTarget)} onMouseLeave={() => setShowIncomeTip(null)}>
+                        <AbbreviatedNumber value={perHour(totalIncome)} icon={cashIcon} iconAlt="£" iconSize={14} suffix="/hr" />
+                        <BoostTooltip anchor={showIncomeTip} text lines={[
+                            `Population served: ${formatPopulation(totalPopulation)}`,
+                            `Reputation bonus: +${Math.round(economyManager.getReputationIncomeBonus() * 100)}% (every 2 Reputation you hold is +1% to city and development income)`,
+                            ...(PrestigeManager.owns('generationalWisdom') ? [`Generational Wisdom bonus: +${formatCompact(Math.round((economyManager.getGenerationalWisdomMultiplier() - 1) * 100), 1e9)}% (every unspent Prestige Point is +5%, on top of every other boost)`] : []),
+                            ...(economyManager.hasUpgradeByName("Founders' Hall") ? [`Founders' Hall bonus: +${+((economyManager.getFoundersHallMultiplier() - 1) * 100).toFixed(1)}% (+${PrestigeManager.owns('foundersHallExpansion') ? 10 : 5}% for every day your terminal has existed)`] : []),
+                        ]} />
+                    </span>
                 </div>
                 {continentTip && continentTip.anchor.isConnected && continentMilestoneTip(continentTip.continent) && (
                     <BoostTooltip anchor={continentTip.anchor} lines={[continentMilestoneTip(continentTip.continent)]} text />
                 )}
             </div>
 
-            <div className="cities-content">
+            <div className="cities-content" ref={contentRef}>
                 {scheduleCity && createPortal(
                 <ScheduleModal
                     purchasedCities={purchasedCities}
@@ -670,105 +651,43 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                     )
                 })()}
 
-                {sortedPurchasedCountries.length > 0 && (
-                    <div className="cities-connected-section">
-                        <div className="section-header-row">
-                            <h1 className="purchasedCitiesHeader">
-                                <span className="section-label-pill">Connected {filteredBuilt.length === 1 ? 'city' : 'cities'}</span>
-                                <span className="city-count-badge">{continentCityConnected(activeContinent)} / {continentCityTotal(activeContinent)}</span>
-                                <span className="city-count-badge" style={{ background: '#555' }}>{builtCountryCount} {builtCountryCount === 1 ? 'country' : 'countries'}</span>
-                            </h1>
-                            {!flatList && (
-                                <div className="collapse-controls">
-                                    <button className="collapse-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); collapseAll('purchased', sortedPurchasedCountries) }}>Collapse all</button>
-                                    <button className="collapse-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); expandAll('purchased', sortedPurchasedCountries) }}>Expand all</button>
-                                </div>
-                            )}
+                {/* Cities waiting to be connected come first - they're what there is to do next */}
+                {filteredAvailable.length > 0 && (
+                    <section className="cg-ready">
+                        <div className="cg-sechead">
+                            <h2>Ready to connect <span className="cg-count">{filteredAvailable.length}</span></h2>
+                            <button className="cg-bulk" aria-disabled={connectAllPlan.toBuy.length === 0}
+                                onMouseEnter={(e) => { if (connectAllPlan.toBuy.length !== 0) playHoverSound(); setShowBulkBuyTip(e.currentTarget) }}
+                                onMouseLeave={() => setShowBulkBuyTip(null)}
+                                onClick={connectAllAffordable}>
+                                Connect all affordable
+                                {connectAllPlan.toBuy.length > 0 && <span className="bulk-buy-cost">(<img src={cashIcon} alt="£" /><AbbreviatedNumber value={connectAllPlan.totalCash} />)</span>}
+                                <BoostTooltip anchor={showBulkBuyTip} lines={connectAllLines} />
+                            </button>
                         </div>
-                        <div className="city-stats-row">
-                            <div className="city-stat-box">
-                                <span className="city-stat-label" style={{ color: 'white' }}>Total city income:</span>
-                                <strong><AbbreviatedNumber value={perHour(totalIncome)} icon={cashIcon} iconAlt="£" iconSize={13} iconStyle={{ transform: 'translateY(1.5px)' }} suffix="/hr" /></strong>
-                            </div>
-                            <div className="city-stat-box">
-                                <span className="city-stat-label" style={{ color: 'white' }}>Population served:</span>
-                                <strong>{formatPopulation(totalPopulation)}</strong>
-                            </div>
-                            <div
-                                className="city-stat-box"
-                                style={{ cursor: 'var(--cursor-help, help)' }}
-                                onMouseEnter={(e) => setShowRepBonusTip(e.currentTarget)}
-                                onMouseLeave={() => setShowRepBonusTip(null)}
-                            >
-                                <span className="city-stat-label" style={{ color: 'white' }}>Reputation bonus:</span>
-                                <strong>+{Math.round(economyManager.getReputationIncomeBonus() * 100)}%</strong>
-                                <BoostTooltip anchor={showRepBonusTip} lines={['Every 2 Reputation you currently hold is worth +1% to city and development income.']} text />
-                            </div>
-                            {PrestigeManager.owns('generationalWisdom') && (
-                                <div
-                                    className="city-stat-box"
-                                    style={{ cursor: 'var(--cursor-help, help)' }}
-                                    onMouseEnter={(e) => setShowWisdomBonusTip(e.currentTarget)}
-                                    onMouseLeave={() => setShowWisdomBonusTip(null)}
-                                >
-                                    <span className="city-stat-label" style={{ color: 'white' }}>Generational Wisdom Bonus:</span>
-                                    <strong>+{formatCompact(Math.round((economyManager.getGenerationalWisdomMultiplier() - 1) * 100), 1e9)}%</strong>
-                                    <BoostTooltip anchor={showWisdomBonusTip} lines={['Every unspent Prestige Point you currently hold is worth +5% to city and development income - as its own multiplier on top of every other boost (including Reputation bonus), not added together with them.']} text />
-                                </div>
-                            )}
-                            {economyManager.hasUpgradeByName("Founders' Hall") && (
-                                <div
-                                    className="city-stat-box"
-                                    style={{ cursor: 'var(--cursor-help, help)' }}
-                                    onMouseEnter={(e) => setShowFoundersTip(e.currentTarget)}
-                                    onMouseLeave={() => setShowFoundersTip(null)}
-                                >
-                                    <span className="city-stat-label" style={{ color: 'white' }}>Founders' Hall Bonus:</span>
-                                    <strong>+{+((economyManager.getFoundersHallMultiplier() - 1) * 100).toFixed(1)}%</strong>
-                                    <BoostTooltip anchor={showFoundersTip} lines={[`Founders' Hall adds +${PrestigeManager.owns('foundersHallExpansion') ? 10 : 5}% to all city and development income for every day your terminal has existed - as its own multiplier on top of every other boost.`]} text />
-                                </div>
-                            )}
+                        <div className="cg-grid">{(showAllReady ? filteredAvailable : filteredAvailable.slice(0, gridColumns * 2)).map(city => renderCityCard(city, true))}</div>
+                        {filteredAvailable.length > gridColumns * 2 && (
+                            <button className="cg-more" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setShowAllReady(v => !v) }}>
+                                {showAllReady ? 'Show less' : `Show all ${filteredAvailable.length}`}
+                            </button>
+                        )}
+                    </section>
+                )}
+
+                {filteredPurchased.length > 0 && (
+                    <section>
+                        <div className="cg-sechead">
+                            <h2>Connected <span className="cg-count">{filteredBuilt.length}</span></h2>
                         </div>
-                        {flatList
-                            ? <div className="city-row">{filteredPurchased.map(city => renderCityCard(city, false, true))}</div>
-                            : sortedPurchasedCountries.map(country => renderCountrySection(country, groupedPurchased[country]))}
-                    </div>
+                        <div className="cg-grid">{filteredPurchased.map(city => renderCityCard(city))}</div>
+                    </section>
                 )}
 
                 {/* A search or continent that matches nothing used to leave the page blank under the toolbar */}
-                {sortedPurchasedCountries.length === 0 && sortedAvailableCountries.length === 0 && (
+                {filteredPurchased.length === 0 && filteredAvailable.length === 0 && (
                     <p className="cities-no-results" style={{ textAlign: 'center', color: '#888', margin: '32px 16px' }}>
                         No cities match{search.trim() ? <> "{search.trim()}"</> : null}{activeContinent !== 'All' ? <> in {activeContinent}</> : null}.
                     </p>
-                )}
-
-                {sortedAvailableCountries.length > 0 && (
-                    <div className="cities-available-section">
-                        <div className="section-header-row">
-                            <h1 className="availableCitiesHeader">
-                                <span className="section-label-pill">Cities available to connect</span>
-                                <span className="city-count-badge">{filteredAvailable.length}</span>
-                                <button className="bulk-buy-btn" style={{ opacity: connectAllPlan.toBuy.length > 0 ? 1 : 0.5, position: 'relative' }}
-                                    aria-disabled={connectAllPlan.toBuy.length === 0}
-                                    onMouseEnter={(e) => { if (connectAllPlan.toBuy.length !== 0) playHoverSound(); setShowBulkBuyTip(e.currentTarget) }}
-                                    onMouseLeave={() => setShowBulkBuyTip(null)}
-                                    onClick={connectAllAffordable}>
-                                    Connect all affordable
-                                    {connectAllPlan.toBuy.length > 0 && <span className="bulk-buy-cost">(<img src={cashIcon} alt="£" className="cash-icon" style={{ width: '12px', height: '12px', verticalAlign: 'middle', border: 'none' }} />{connectAllPlan.totalCash.toLocaleString('en-GB', { maximumFractionDigits: 0 })})</span>}
-                                    <BoostTooltip anchor={showBulkBuyTip} lines={connectAllLines} />
-                                </button>
-                            </h1>
-                            {!flatList && (
-                                <div className="collapse-controls">
-                                    <button className="collapse-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); collapseAll('available', sortedAvailableCountries) }}>Collapse all</button>
-                                    <button className="collapse-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); expandAll('available', sortedAvailableCountries) }}>Expand all</button>
-                                </div>
-                            )}
-                        </div>
-                        {flatList
-                            ? <div className="city-row">{filteredAvailable.map(city => renderCityCard(city, true, true))}</div>
-                            : sortedAvailableCountries.map(country => renderCountrySection(country, groupedAvailable[country], true))}
-                    </div>
                 )}
             </div>
         </div>

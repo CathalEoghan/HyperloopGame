@@ -1,4 +1,4 @@
-import { useState, useMemo, Fragment } from 'react'
+import { useState, useMemo, useEffect, useRef, Fragment } from 'react'
 import BoostTooltip from '../components/BoostTooltip.jsx'
 import IncomeRow from '../components/IncomeRow.jsx'
 import PageIntroModal from '../components/PageIntroModal.jsx'
@@ -10,6 +10,7 @@ import { PrestigeManager } from 'Managers/PrestigeManager/PrestigeManager.js'
 import { allDevelopments } from '../../../DevelopmentManager/DevelopmentRegistry.js'
 import { matchesSearch } from '../utils/search.js'
 import './DevelopmentPage.css'
+import './CardGrid.css'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 import developmentImages from '../data/developmentImages.js'
 import developmentThumbnails from '../data/developmentThumbnails.js'
@@ -59,6 +60,18 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
         const describe = !development.revenue && EFFECT_DESCRIPTIONS[development.effectType]
         setUpgradeTip(describe ? { anchor: e.currentTarget, text: describe(development.effectValue, development, progressionManager.purchasedUpgrades.includes(development)) } : null)
     }
+    const [showIncomeTip, setShowIncomeTip] = useState(null) // the toolbar's income total, while hovered (what's boosting it)
+    // Ready to build shows two rows until "Show all", as on Cities: the width decides how many cards that is
+    const [showAllReady, setShowAllReady] = useState(false)
+    const [gridColumns, setGridColumns] = useState(8)
+    const contentRef = useRef(null)
+    useEffect(() => {
+        const el = contentRef.current
+        if (!el || typeof ResizeObserver === 'undefined') return
+        const observer = new ResizeObserver(([entry]) => setGridColumns(Math.max(1, Math.floor((entry.contentRect.width - 31 + 12) / 162))))
+        observer.observe(el)
+        return () => observer.disconnect()
+    }, [])
     const [showRenameModal, setShowRenameModal] = useState(false)
     const [renameText, setRenameText] = useState('')
     const [confirmRemove, setConfirmRemove] = useState(false)
@@ -221,8 +234,76 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
     useEscapeToClose(() => { playClickSound2(); setEnlargedImage(null) }, !!enlargedImage)
     const openRename = (dev) => { setRenameText(nameOf(dev)); setShowRenameModal(true) }
 
+    // Build straight from a card's Build button, as the development's own popup does (the real balance: bug #170)
+    const buildNow = (development) => {
+        const cost = economyManager.calculateBuildCost(development)
+        if (progressionManager.balance >= cost) constructionManager.startDevelopmentConstruction(development, cost)
+        if (!progressionManager.developmentsUnderConstruction.includes(development)) { playNotEnoughFundsSound(); setShowNoFunds(true); return }
+        playClickSound2(); playConstructionSound(); onSave()
+    }
+
+    // One card in the grid, as on Cities: the photo (category or UPGRADE badge, level), the name, then what it earns -
+    // or, for one still to build, its cost and a Build button. Hovering an upgrade shows what it does (upgradeTip).
+    const renderDevCard = (development, isAvailable = false) => {
+        const isUnderConstruction = underConstruction.some(d => d.name === development.name)
+        const isUpgrade = !development.revenue
+        const level = isAvailable || isUpgrade ? 0 : getLevel(development)
+        // A gold frame marks a development fully upgraded (level 10, the cap - see MAX_DEV_LEVEL in ProgressionManager.js)
+        const isMaxed = !isUnderConstruction && level === 10
+        const isRetirement = development.effectType === 'earlyRetirement'
+        const cost = isAvailable && !isRetirement ? economyManager.calculateBuildCost(development) : 0
+        const canAfford = isRetirement ? reputation >= development.effectValue : progressionManager.balance >= cost
+        return (
+            <button className={`cg-card${isAvailable ? ' cg-card-avail' : ''}${isMaxed ? ' cg-card-maxed' : ''}`} key={development.name}
+                onClick={() => { playClickSound2(); setUpgradeTip(null); setSelectedDevelopment(development) }}
+                onMouseEnter={(e) => { playHoverSound(); showUpgradeTip(e, development) }}
+                onMouseLeave={() => setUpgradeTip(null)}>
+                <div className="cg-photo">
+                    <img src={developmentThumbnails[development.name] || developmentImages[development.name]} alt="" loading="lazy" />
+                    <span className={`cg-tier${isUpgrade ? ' cg-tier-upgrade' : ''}`}>{isUpgrade ? 'UPGRADE' : development.category.toUpperCase()}</span>
+                    {level > 0 && !isUnderConstruction && <span className="cg-lvl">LVL {level}</span>}
+                    {isAvailable && !isUpgrade && (
+                        <span className="cg-earns"><AbbreviatedNumber value={perHour(development.revenue)} icon={cashIcon} iconAlt="£" iconSize={11} prefix="+" suffix="/hr" /></span>
+                    )}
+                    {isUnderConstruction && (
+                        <div className="cg-building">
+                            <b>BUILDING</b>
+                            <span>{formatTime(constructionManager.timeManager.getTimeRemaining(development.finishTime))}</span>
+                        </div>
+                    )}
+                </div>
+                <div className="cg-body">
+                    <div className="cg-name" onMouseEnter={e => { if (isRenamed(development)) tip.enter(e, `name-${development.name}`) }} onMouseLeave={tip.leave}>
+                        <span>{nameOf(development)}</span>
+                        {tip.show(`name-${development.name}`, `${nameOf(development)} (${development.name})`)}
+                    </div>
+                    {isAvailable ? (
+                        <div className="cg-line">
+                            {isRetirement
+                                ? <span className={`cg-cash${canAfford ? '' : ' cg-cash-short'}`}><img src={reputationIcon} alt="rep" />{development.effectValue}</span>
+                                : <span className={`cg-cash${canAfford ? '' : ' cg-cash-short'}`}><img src={cashIcon} alt="£" />{fmtCash(cost)}</span>}
+                            {/* Mouse shortcut to the popup's Build (Early Retirement, bought with Reputation, opens its popup instead) */}
+                            <span className="cg-connect" aria-hidden="true" onClick={e => { e.stopPropagation(); if (isRetirement) { playClickSound2(); setUpgradeTip(null); setSelectedDevelopment(development) } else buildNow(development) }}>
+                                {isRetirement ? 'Buy' : 'Build'}
+                            </span>
+                        </div>
+                    ) : isUnderConstruction ? (
+                        <div className="cg-line cg-muted">Opening soon</div>
+                    ) : isUpgrade ? (
+                        <div className="cg-line cg-upgrade-hint">Hover to view upgrade</div>
+                    ) : (
+                        <div className="cg-line">
+                            <span className="cg-cash"><AbbreviatedNumber value={perHour(economyManager.withFoundersHall(economyManager.getEffectiveDevIncomeWithBoosts(development)))} icon={cashIcon} iconAlt="£" iconSize={13} suffix="/hr" /></span>
+                        </div>
+                    )}
+                </div>
+            </button>
+        )
+    }
+
+    // The page runs right down to the ticker (+122: it used to stop 55px short, leaving a blank band that cut a row off mid-word)
     return (
-        <div className="background" style={{ height: `calc(100vh - ${topOffset + 177}px)` }}>
+        <div className="background" style={{ height: `calc(100vh - ${topOffset + 122}px)` }}>
             {showIntro && (
                 <PageIntroModal title="Developments" onClose={closeIntro} points={[
                     { icon: constructionIcon, text: <>Build developments for <strong>extra income</strong> or <strong>handy boosts</strong>.</> },
@@ -230,88 +311,54 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                     { icon: growthIcon, text: <>Upgrade income developments to <strong>earn even more</strong>.</> },
                 ]} />
             )}
-            <div className="dev-toolbar-strip">
-                <div className="dev-toolbar">
-                    <input className="dev-search" type="text" placeholder="Search developments..." value={search} onChange={e => setSearch(e.target.value)} />
-                    <select className="sort-select" value={sortBy} onChange={e => setSortBy(e.target.value)}>
-                        <option value="alphabetical">A–Z</option>
-                        <option value="revenue-high">Revenue: High to Low</option>
-                        <option value="revenue-low">Revenue: Low to High</option>
-                        <option value="category">Category</option>
-                        <option value="upgrades-first">Upgrades First</option>
-                    </select>
-                </div>
-                <div className="category-filter">
-                    {CATEGORIES.map(cat => (
-                        <button key={cat} className={`category-btn ${activeCategory === cat ? 'category-btn-active' : ''}`}
-                            onClick={() => { playClickSound2(); setActiveCategory(cat) }}
-                            onMouseEnter={(e) => { playHoverSound(); setCategoryTip({ anchor: e.currentTarget, cat }) }}
-                            onMouseLeave={() => setCategoryTip(null)}>
-                            {cat} <span className="category-count">{categoryCompleted(cat)} / {categoryTotal(cat)}</span>
-                        </button>
-                    ))}
-                </div>
-                {categoryTip && categoryTip.anchor.isConnected && milestoneHint(categoryTip.cat) && <BoostTooltip anchor={categoryTip.anchor} lines={[milestoneHint(categoryTip.cat)]} text />}
-            </div>
-
-            <div className="dev-content">
-                {purchased.length > 0 && (() => {
-                    const busy = economyManager.getDevelopmentBusyStatus()
-                    const busyPct = economyManager.getDevelopmentBusyPercent()
-                    const repBonusPct = Math.round(economyManager.getReputationIncomeBonus() * 100)
-                    return (
-                        <div className="dev-sticky-header">
-                            <div className="dev-banner-row">
-                                <div className="total-revenue-banner">
-                                    <span>Total development income:</span>
-                                    <strong style={{ display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
-                                        <AbbreviatedNumber value={perHour(totalRevenue)} icon={cashIcon} iconAlt="£" suffix="/hr" />
-                                    </strong>
-                                </div>
-                                <div
-                                    className="total-revenue-banner"
-                                    style={{ cursor: 'var(--cursor-help, help)' }}
-                                    onMouseEnter={(e) => setShowBusyTooltip({ anchor: e.currentTarget, text: `How busy the terminal is right now: every development's income scales with this. ${busy.explanation}` })}
-                                    onMouseLeave={() => setShowBusyTooltip(null)}
-                                >
-                                    <span>Live footfall:</span>
-                                    <strong style={{ color: busy.color }}>{busy.label} ({busyPct}%)</strong>
-                                </div>
-                                <div
-                                    className="total-revenue-banner"
-                                    style={{ cursor: 'var(--cursor-help, help)' }}
-                                    onMouseEnter={(e) => setShowBusyTooltip({ anchor: e.currentTarget, text: `Every 2 Reputation you currently hold is worth +1% to development and city income.` })}
-                                    onMouseLeave={() => setShowBusyTooltip(null)}
-                                >
-                                    <span>Reputation bonus:</span>
-                                    <strong style={{ color: 'var(--ui-accent-readable, var(--ui-accent, #f5a623))' }}>+{repBonusPct}%</strong>
-                                </div>
-                                {PrestigeManager.owns('generationalWisdom') && (
-                                    <div
-                                        className="total-revenue-banner"
-                                        style={{ cursor: 'var(--cursor-help, help)' }}
-                                        onMouseEnter={(e) => setShowBusyTooltip({ anchor: e.currentTarget, text: 'Every unspent Prestige Point you currently hold is worth +5% to development and city income - as its own multiplier on top of every other boost (including Reputation bonus), not added together with them.' })}
-                                        onMouseLeave={() => setShowBusyTooltip(null)}
-                                    >
-                                        <span>Generational Wisdom Bonus:</span>
-                                        <strong style={{ color: 'var(--ui-accent-readable, var(--ui-accent, #f5a623))' }}>+{formatCompact(Math.round((economyManager.getGenerationalWisdomMultiplier() - 1) * 100), 1e9)}%</strong>
-                                    </div>
-                                )}
-                                {economyManager.hasUpgradeByName("Founders' Hall") && (
-                                    <div
-                                        className="total-revenue-banner"
-                                        style={{ cursor: 'var(--cursor-help, help)' }}
-                                        onMouseEnter={(e) => setShowBusyTooltip({ anchor: e.currentTarget, text: `Founders' Hall adds +${PrestigeManager.owns('foundersHallExpansion') ? 10 : 5}% to all city and development income for every day your terminal has existed - as its own multiplier on top of every other boost.` })}
-                                        onMouseLeave={() => setShowBusyTooltip(null)}
-                                    >
-                                        <span>Founders' Hall Bonus:</span>
-                                        <strong style={{ color: 'var(--ui-accent-readable, var(--ui-accent, #f5a623))' }}>+{+((economyManager.getFoundersHallMultiplier() - 1) * 100).toFixed(1)}%</strong>
-                                    </div>
-                                )}
-                            </div>
+            {/* One toolbar, as on Cities: search, categories, sort - and, on the right, the totals and how busy the terminal is */}
+            {(() => {
+                const busy = economyManager.getDevelopmentBusyStatus()
+                const busyPct = economyManager.getDevelopmentBusyPercent()
+                return (
+                    <div className="cg-toolbar">
+                        <input className="dev-search" type="text" placeholder="Search developments..." value={search} onChange={e => setSearch(e.target.value)} />
+                        <div className="cg-chips">
+                            {CATEGORIES.map(cat => (
+                                <button key={cat} className={`cg-chip${activeCategory === cat ? ' cg-chip-on cg-chip-dark' : ''}`}
+                                    onClick={() => { playClickSound2(); setActiveCategory(cat) }}
+                                    onMouseEnter={(e) => { playHoverSound(); setCategoryTip({ anchor: e.currentTarget, cat }) }}
+                                    onMouseLeave={() => setCategoryTip(null)}>
+                                    {cat}
+                                </button>
+                            ))}
                         </div>
-                    )
-                })()}
+                        <select className="sort-select" value={sortBy} onChange={e => setSortBy(e.target.value)}>
+                            <option value="alphabetical">A–Z</option>
+                            <option value="revenue-high">Highest income</option>
+                            <option value="revenue-low">Lowest income</option>
+                            <option value="category">Category</option>
+                            <option value="upgrades-first">Upgrades first</option>
+                        </select>
+                        <div className="cg-summary">
+                            <span><b>{categoryCompleted(activeCategory)}</b> / {categoryTotal(activeCategory)} built</span>
+                            {purchased.length > 0 && (
+                                <span className="cg-summary-help"
+                                    onMouseEnter={(e) => setShowBusyTooltip({ anchor: e.currentTarget, text: `How busy the terminal is right now: every development's income scales with this. ${busy.explanation}` })}
+                                    onMouseLeave={() => setShowBusyTooltip(null)}>
+                                    Footfall: <b style={{ color: busy.color }}>{busy.label} {busyPct}%</b>
+                                </span>
+                            )}
+                            <span className="cg-summary-income" onMouseEnter={e => setShowIncomeTip(e.currentTarget)} onMouseLeave={() => setShowIncomeTip(null)}>
+                                <AbbreviatedNumber value={perHour(totalRevenue)} icon={cashIcon} iconAlt="£" iconSize={14} suffix="/hr" />
+                                <BoostTooltip anchor={showIncomeTip} text lines={[
+                                    `Reputation bonus: +${Math.round(economyManager.getReputationIncomeBonus() * 100)}% (every 2 Reputation you hold is +1% to development and city income)`,
+                                    ...(PrestigeManager.owns('generationalWisdom') ? [`Generational Wisdom bonus: +${formatCompact(Math.round((economyManager.getGenerationalWisdomMultiplier() - 1) * 100), 1e9)}% (every unspent Prestige Point is +5%, on top of every other boost)`] : []),
+                                    ...(economyManager.hasUpgradeByName("Founders' Hall") ? [`Founders' Hall bonus: +${+((economyManager.getFoundersHallMultiplier() - 1) * 100).toFixed(1)}% (+${PrestigeManager.owns('foundersHallExpansion') ? 10 : 5}% for every day your terminal has existed)`] : []),
+                                ]} />
+                            </span>
+                        </div>
+                        {categoryTip && categoryTip.anchor.isConnected && milestoneHint(categoryTip.cat) && <BoostTooltip anchor={categoryTip.anchor} lines={[milestoneHint(categoryTip.cat)]} text />}
+                    </div>
+                )
+            })()}
+
+            <div className="dev-content" ref={contentRef}>
                 {showBusyTooltip && <BoostTooltip anchor={showBusyTooltip.anchor} lines={[showBusyTooltip.text]} text />}
 
                 {enlargedImage && (
@@ -701,136 +748,60 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                     </div>
                 )}
 
-                {sortedPurchased.length > 0 && (
-                    <>
-                        <h2 className="section-header" style={{ top: purchased.length === 0 ? '0' : '44px' }}>
-                            <span className="section-title"><span className="section-label-pill">Completed developments</span> <span className="section-count">{categoryCompleted(activeCategory)} / {categoryTotal(activeCategory)}</span></span>
-                        </h2>
-                        <div className="development-row">
-                            {sortedPurchased.map(development => {
-                                const isUnderConstruction = underConstruction.some(d => d.name === development.name)
-                                const level = getLevel(development)
-                                // A gold frame marks a development fully upgraded (level 10, the cap - see MAX_DEV_LEVEL
-                                // in ProgressionManager.js) so it stands out from the row at a glance.
-                                const isMaxed = !isUnderConstruction && level === 10
-                                return (
-                                    <button className="development" key={development.name}
-                                        onClick={() => { playClickSound2(); setUpgradeTip(null); setSelectedDevelopment(development) }}
-                                        onMouseEnter={(e) => { playHoverSound(); showUpgradeTip(e, development) }}
-                                        onMouseLeave={() => setUpgradeTip(null)}>
-                                        <div className={`city-image-wrapper${isMaxed ? ' dev-card-frame-maxed' : ''}`}>
-                                            <img
-                                                className={isUnderConstruction ? "unavailable" : "development-image"}
-                                                src={developmentThumbnails[development.name] || developmentImages[development.name]}
-                                                style={{ width: '100%', height: '180px' }}
-                                                loading="lazy"
-                                            />
-                                            {!isUnderConstruction && level > 0 && (
-                                                <div className={`dev-level-strip${isMaxed ? ' dev-level-strip-maxed' : ''}`}>LVL {level}</div>
-                                            )}
-                                            {isUnderConstruction && (
-                                                <div className="construction-overlay">
-                                                    <p>UNDER CONSTRUCTION</p>
-                                                    <p>{formatTime(constructionManager.timeManager.getTimeRemaining(development.finishTime))}</p>
-                                                </div>
-                                            )}
-                                            {!isUnderConstruction && (
-                                                <div className="dev-revenue-strip">
-                                                    {development.revenue
-                                                        ? <AbbreviatedNumber value={perHour(economyManager.withFoundersHall(economyManager.getEffectiveDevIncomeWithBoosts(development)))} icon={cashIcon} iconAlt="£" iconSize={11} suffix="/hr" />
-                                                        : 'UPGRADE'}
-                                                </div>
-                                            )}
-                                        </div>
-                                        <div onMouseEnter={e => { if (isRenamed(development)) tip.enter(e, `name-${development.name}`) }} onMouseLeave={tip.leave}>{nameOf(development)}{tip.show(`name-${development.name}`, `${nameOf(development)} (${development.name})`)}</div>
-                                        <div className={`category${isRenamed(development) ? ' category-original' : ''}`}>{isRenamed(development) ? `${development.name} • ${development.category}` : development.category}</div>
-                                    </button>
-                                )
-                            })}
-                        </div>
-                    </>
-                )}
-
-                <h2 className="section-header section-header-available" style={{ marginTop: sortedPurchased.length === 0 ? '8px' : '24px', borderTop: sortedPurchased.length === 0 ? 'none' : '2px solid #ddd', top: sortedPurchased.length === 0 ? '0' : '44px' }}>
-                    <span className="section-title"><span className="section-label-pill">Available to build</span> <span className="section-count">{sortedAvailable.length}</span></span>
-                    {available.length > 0 && (
-                        <span className="bulk-buy-row">
-                            <button className="bulk-buy-btn" style={{ opacity: developAllPlan.toBuy.length > 0 ? 1 : 0.5, position: 'relative' }}
-                                aria-disabled={developAllPlan.toBuy.length === 0}
+                {/* Developments waiting to be built come first - they're what there is to do next */}
+                {sortedAvailable.length > 0 && (
+                    <section className="cg-ready">
+                        <div className="cg-sechead">
+                            <h2>Ready to build <span className="cg-count">{sortedAvailable.length}</span></h2>
+                            <button className="cg-bulk" aria-disabled={developAllPlan.toBuy.length === 0}
                                 onMouseEnter={(e) => { if (developAllPlan.toBuy.length !== 0) playHoverSound(); setShowDevelopAllTip(e.currentTarget) }}
                                 onMouseLeave={() => setShowDevelopAllTip(null)}
                                 onClick={() => developAll(false)}>
                                 Develop all affordable
                                 {developAllPlan.toBuy.length > 0 && (
                                     <span className="bulk-buy-cost">
-                                        (<img src={cashIcon} alt="£" className="cash-icon" style={{ width: '12px', height: '12px', verticalAlign: 'middle', border: 'none' }} />{fmtCash(developAllPlan.totalCash)}
-                                        {developAllPlan.totalRep > 0 && <> + <img src={reputationIcon} alt="rep" className="rep-icon" style={{ width: '12px', height: '12px', verticalAlign: 'middle', border: 'none' }} />{developAllPlan.totalRep.toLocaleString('en-GB', { maximumFractionDigits: 0 })}</>})
-                                        {/* Bank's development build discount - already folded into totalCash above, but flagged
-                                            the same way the single Build button flags it, so the total isn't a mystery number.
-                                            White, not the usual accent orange: this button's own fill IS that accent color
-                                            (see .bulk-buy-btn), so the orange discount text used to disappear into it entirely,
-                                            not just on hover like the single Build button's version of this tag. */}
-                                        {(() => {
-                                            const discount = economyManager.getUpgradeSum('developmentDiscount')
-                                            return discount > 0 ? <span style={{ color: 'white', fontSize: '0.78rem', marginLeft: '2px' }}>(-{Math.round(discount * 100)}%)</span> : null
-                                        })()}
+                                        (<img src={cashIcon} alt="£" />{fmtCash(developAllPlan.totalCash)}
+                                        {developAllPlan.totalRep > 0 && <> + <img src={reputationIcon} alt="rep" />{developAllPlan.totalRep.toLocaleString('en-GB', { maximumFractionDigits: 0 })}</>})
+                                        {economyManager.getUpgradeSum('developmentDiscount') > 0 && <span className="cg-discount">(-{Math.round(economyManager.getUpgradeSum('developmentDiscount') * 100)}%)</span>}
                                     </span>
                                 )}
                                 <BoostTooltip anchor={showDevelopAllTip} lines={developAllLines} />
                             </button>
-                            <button className="bulk-buy-btn" style={{ opacity: developAllExcludingUpgradesPlan.toBuy.length > 0 ? 1 : 0.5, position: 'relative' }}
-                                aria-disabled={developAllExcludingUpgradesPlan.toBuy.length === 0}
+                            <button className="cg-bulk cg-bulk-secondary" aria-disabled={developAllExcludingUpgradesPlan.toBuy.length === 0}
                                 onMouseEnter={(e) => { if (developAllExcludingUpgradesPlan.toBuy.length !== 0) playHoverSound(); setShowDevelopAllExclTip(e.currentTarget) }}
                                 onMouseLeave={() => setShowDevelopAllExclTip(null)}
                                 onClick={() => developAll(true)}>
-                                Develop all affordable, excluding upgrades
+                                Excluding upgrades
                                 {developAllExcludingUpgradesPlan.toBuy.length > 0 && (
-                                    <span className="bulk-buy-cost">
-                                        (<img src={cashIcon} alt="£" className="cash-icon" style={{ width: '12px', height: '12px', verticalAlign: 'middle', border: 'none' }} />{fmtCash(developAllExcludingUpgradesPlan.totalCash)}
-                                        {/* Same white-not-accent fix as "Develop all affordable" above. */}
-                                        {(() => {
-                                            const discount = economyManager.getUpgradeSum('developmentDiscount')
-                                            return discount > 0 ? <span style={{ color: 'white', fontSize: '0.78rem', marginLeft: '2px' }}>(-{Math.round(discount * 100)}%)</span> : null
-                                        })()})
-                                    </span>
+                                    <span className="bulk-buy-cost">(<img src={cashIcon} alt="£" />{fmtCash(developAllExcludingUpgradesPlan.totalCash)})</span>
                                 )}
                                 <BoostTooltip anchor={showDevelopAllExclTip} lines={developAllExcludingUpgradesLines} />
                             </button>
-                        </span>
-                    )}
-                </h2>
+                        </div>
+                        <div className="cg-grid">{(showAllReady ? sortedAvailable : sortedAvailable.slice(0, gridColumns * 2)).map(d => renderDevCard(d, true))}</div>
+                        {sortedAvailable.length > gridColumns * 2 && (
+                            <button className="cg-more" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setShowAllReady(v => !v) }}>
+                                {showAllReady ? 'Show less' : `Show all ${sortedAvailable.length}`}
+                            </button>
+                        )}
+                    </section>
+                )}
+
+                {sortedPurchased.length > 0 && (
+                    <section>
+                        <div className="cg-sechead">
+                            <h2>Built <span className="cg-count">{sortedPurchased.filter(d => !underConstruction.includes(d)).length}</span></h2>
+                        </div>
+                        <div className="cg-grid">{sortedPurchased.map(d => renderDevCard(d))}</div>
+                    </section>
+                )}
+
                 {/* A search or category that matches nothing left only a "0" under the header, with no word of why */}
                 {sortedPurchased.length === 0 && sortedAvailable.length === 0 && (search.trim() || activeCategory !== 'All') && (
                     <p className="dev-no-results" style={{ textAlign: 'center', color: '#888', margin: '32px 16px' }}>
                         No developments match{search.trim() ? <> "{search.trim()}"</> : null}{activeCategory !== 'All' ? <> in {activeCategory}</> : null}.
                     </p>
                 )}
-                <div className="development-row">
-                    {sortedAvailable.map(development => (
-                        <button className="development" key={development.name}
-                            onClick={() => { playClickSound2(); setUpgradeTip(null); setSelectedDevelopment(development) }}
-                            onMouseEnter={(e) => { playHoverSound(); showUpgradeTip(e, development) }}
-                            onMouseLeave={() => setUpgradeTip(null)}>
-                            <div className="city-image-wrapper">
-                                <img className="unavailable"
-                                    src={developmentThumbnails[development.name] || developmentImages[development.name]}
-                                    style={{ width: '100%', height: '180px' }}
-                                    loading="lazy"
-                                />
-                                <div className="dev-revenue-strip" style={{ color: '#aaa' }}>
-                                    {development.revenue ? <AbbreviatedNumber value={perHour(development.revenue)} icon={cashIcon} iconAlt="£" iconSize={11} suffix="/hr" /> : 'UPGRADE'}
-                                    <div className="dev-cost-line">
-                                        Cost {development.effectType === 'earlyRetirement'
-                                            ? <><img src={reputationIcon} alt="rep" className="rep-icon" style={{ width: '11px', height: '11px', border: 'none', borderRadius: '0', verticalAlign: 'middle' }} />{development.effectValue}</>
-                                            : <><img src={cashIcon} alt="£" className="cash-icon" style={{ width: '11px', height: '11px', border: 'none', borderRadius: '0', verticalAlign: 'middle' }} />{fmtCash(economyManager.calculateBuildCost(development))}</>}
-                                    </div>
-                                </div>
-                            </div>
-                            <div>{development.name}</div>
-                            <div className="category">{development.category}</div>
-                        </button>
-                    ))}
-                </div>
                 {upgradeTip && <BoostTooltip anchor={upgradeTip.anchor} lines={[upgradeTip.text]} text liftTo={4} />}
             </div>
         </div>

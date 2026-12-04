@@ -32,8 +32,8 @@ function UpgradeRevealModal({ upgrade, onContinue, waiting = 0, onContinueAll, o
 
     return (
         <div className="modal-overlay">
-            <div className="pk-panel reveal-panel" role="dialog" aria-label={`${isRetirement ? 'Purchased' : 'New bonus'}: ${upgrade.name}`}>
-                <p className="pk-tag">{isRetirement ? 'PURCHASED' : 'NEW BONUS'}</p>
+            <div className="pk-panel reveal-panel" role="dialog" aria-label={`${isRetirement ? 'Purchased' : 'New upgrade'}: ${upgrade.name}`}>
+                <p className="pk-tag">{isRetirement ? 'PURCHASED' : 'NEW UPGRADE'}</p>
                 <h2 className="pk-title">{upgrade.name}</h2>
                 <p className="reveal-category">{upgrade.category}</p>
                 <img
