@@ -1548,7 +1548,7 @@ function App() {
   }, [showEventModal]);
 
   // The flight-number-style code (see loopCodes.js) for a delayed loop, so the official Hyper-Link post about
-  // it can name the service the same way a real departure board would ("Service DUB098 to Munich is delayed"),
+  // it can name the service the same way a real terminal board would ("Service DUB098 to Munich is delayed"),
   // not just the city. A departure's number is whichever one that entry was actually given (delay.loopNumber,
   // carried over from the schedule entry when the delay was created); an arrival's is looked up live by city
   // name, the same as every other arrival code in the game - see loopCodes.js's file header for why.

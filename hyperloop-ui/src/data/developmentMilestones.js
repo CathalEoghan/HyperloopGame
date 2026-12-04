@@ -24,7 +24,7 @@ export const DEVELOPMENT_MILESTONES = {
         { count: 50, reputation: 100, text: 'Fifty shops. The terminal is now globally renowned for its world-class shopping experience.' },
     ],
     Recreation: [
-        { count: 1, reputation: 5, text: 'Your first attraction has opened. Passengers now have something to do besides stare at the departure board.' },
+        { count: 1, reputation: 5, text: 'Your first attraction has opened. Passengers now have something to do besides stare out the window.' },
         { count: 5, reputation: 10, text: 'Five places to unwind, and waiting for a loop is much less boring. Some passengers are even hoping for a delay!' },
         { count: 10, reputation: 20, text: 'Ten attractions! There is always something going on!' },
         { count: 25, reputation: 50, text: 'Twenty-five attractions. There is more to do here than in most cities - the place is buzzing!' },
@@ -45,7 +45,7 @@ export const DEVELOPMENT_MILESTONES = {
     Enterprise: [
         { count: 1, reputation: 5, text: 'You’ve launched your first business venture! Your employees are feeling hopeful for the future.' },
         { count: 5, reputation: 10, text: 'Five ventures in, and partners are returning your calls faster than they used to.' },
-        { count: 10, reputation: 20, text: 'Ten ventures! The terminal has a real business arm now, and the boardroom has the coffee machine to prove it.' },
+        { count: 10, reputation: 20, text: 'Ten ventures! The terminal has a real business arm now, and the boardroom has the new coffee machine to prove it.' },
         { count: 25, reputation: 50, text: 'Twenty-five ventures. Deals, campaigns and partnerships are everywhere, and rival terminals are taking notes.' },
         { count: 50, reputation: 100, text: 'Fifty! Your terminal is less a station than a business empire, and the whole industry knows its name.' },
     ],
