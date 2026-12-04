@@ -27,7 +27,10 @@
     text-align: center;
 }
 
-.firstloop-title { margin: 0; font-size: 1.5rem; font-weight: 800; color: #222; }
+.firstloop-title { margin: 0; font-size: 1.5rem; font-weight: 800; color: #222; overflow-wrap: anywhere; }
+/* A small tag at the top, like NEW FEATURE and NEW MILESTONE on the other popups */
+.firstloop-tag { margin: 0 0 -6px; font-size: 0.72rem; font-weight: 700; letter-spacing: 2px; color: var(--ui-accent-on-light, var(--ui-accent, #f5a623)); }
+.firstloop-flag { margin: 2px 0 -4px; }
 .firstloop-text { margin: 0; font-size: 0.9rem; line-height: 1.5; color: #444; }
 .firstloop-tip {
     margin: 0;
@@ -42,19 +45,56 @@
 
 .firstloop-result { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; color: #222; }
 
-.firstloop-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
+.firstloop-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 4px; width: 100%; }
+/* Each choice: its button, and underneath what it costs and does */
+.firstloop-choice { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1 1 170px; max-width: 200px; }
+.firstloop-caption { font-size: 0.72rem; line-height: 1.35; color: #777; }
+
 .firstloop-btn {
     font-family: inherit;
-    font-size: 0.9rem;
-    font-weight: 700;
-    padding: 9px 18px;
-    background: #fff;
-    color: #222;
-    border: 2px solid black;
+    font-size: 0.92rem;
+    font-weight: 800;
+    padding: 10px 18px;
+    width: 100%;
     border-radius: 10px;
     cursor: var(--cursor-pointer, pointer);
-    transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    transition: background-color 0.15s, color 0.15s, transform 0.1s, box-shadow 0.1s, filter 0.15s;
 }
-/* Not "Automate it" while there isn't enough Reputation for it (aria-disabled): it stays as it is */
-/* White, lighting up in the accent colour, like the buttons on the city and development cards */
-.firstloop-btn:hover:where(:not([aria-disabled="true"])) { background: var(--ui-accent, #f5a623); color: var(--ui-accent-contrast, #222222); }
+/* The main choice: filled, like "Got it" and "Claim Reward" */
+.firstloop-btn-primary {
+    background: var(--ui-accent, #f5a623);
+    color: var(--ui-accent-fill-text, #fff);
+    border: 2px solid black;
+    box-shadow: 0 3px 0 black;
+}
+.firstloop-btn-primary:hover { filter: brightness(1.05); transform: translateY(-1px); box-shadow: 0 4px 0 black; }
+.firstloop-btn-primary:active { transform: translateY(2px); box-shadow: 0 1px 0 black; }
+/* The other: white with an accent border, filling on hover, like the daily bonus's Double */
+.firstloop-btn-secondary {
+    background: #fff;
+    color: #222;
+    border: 2px solid var(--ui-accent-on-light, var(--ui-accent, #f5a623));
+}
+.firstloop-btn-secondary:hover:where(:not([aria-disabled="true"])) {
+    background: var(--ui-accent, #f5a623);
+    color: var(--ui-accent-fill-text, #fff);
+    transform: translateY(-1px);
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18);
+}
+.firstloop-btn-secondary[aria-disabled="true"] { color: #999; border-color: #ccc; cursor: var(--cursor-default, default); }
+
+/* Later / Close: a quiet text link under everything else */
+.firstloop-later {
+    background: none;
+    border: none;
+    padding: 2px 6px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #666;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: var(--cursor-pointer, pointer);
+}
+.firstloop-later:hover { color: #222; }
+.firstloop-later-note { margin: -10px 0 0; font-size: 0.72rem; color: #888; }
