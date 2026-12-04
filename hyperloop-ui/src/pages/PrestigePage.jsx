@@ -143,14 +143,14 @@ function PrestigePage({ rank = 1, hasEarlyRetirement = false, runStats = null, o
     return (
         <div className="prestige-page" ref={pageRef} onClick={() => setSelectedId(null)} style={pageHeight ? { height: pageHeight } : undefined}>
             {showIntro && (
-                <PageIntroModal title="Welcome to Prestige" onClose={closeIntro} points={[
-                    { icon: starIcon, text: <>Once you've unlocked <strong>Early Retirement</strong>, retiring ends this run early in exchange for Prestige Points - earned from both your rank and the cash you've made this run.</> },
-                    { icon: padlockIcon, text: <>Spend Prestige Points on <strong>permanent upgrades</strong> across several layers - each layer unlocks once every upgrade in the one before it is owned.</> },
-                    { icon: trophyIcon, text: <>Prestige Points and upgrades are <strong>kept forever</strong>, even after retiring - only the current run's cash, rank, Reputation, cities, developments and milestones reset.</> },
+                <PageIntroModal title="Prestige" onClose={closeIntro} points={[
+                    { icon: starIcon, text: <>Unlock <strong>Early Retirement</strong> at Rank 50 to trade your run for <strong>Prestige Points</strong>.</> },
+                    { icon: padlockIcon, text: <>Spend them on <strong>permanent upgrades</strong>, one layer at a time.</> },
+                    { icon: trophyIcon, text: <>Points and upgrades <strong>stay forever</strong>; everything else starts over.</> },
                 ]} />
             )}
             {showPAInfo && (
-                <PageIntroModal title="Best P.A. Ever" onClose={() => setShowPAInfo(false)} points={[
+                <PageIntroModal tag="NEW UPGRADE" title="Best P.A. Ever" onClose={() => setShowPAInfo(false)} points={[
                     { icon: starIcon, text: <>Your assistant now <strong>presses Work for you</strong>, all day long, even while you're busy elsewhere.</> },
                     { icon: padlockIcon, text: <>Prefer to press it yourself? You can <strong>switch Best P.A. Ever off</strong> any time in <strong>Settings</strong>, under <strong>Terminal</strong>.</> },
                 ]} />

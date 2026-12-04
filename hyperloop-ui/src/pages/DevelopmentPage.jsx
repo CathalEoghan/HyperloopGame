@@ -224,10 +224,10 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
     return (
         <div className="background" style={{ height: `calc(100vh - ${topOffset + 177}px)` }}>
             {showIntro && (
-                <PageIntroModal title="Welcome to Developments" onClose={closeIntro} points={[
-                    { icon: constructionIcon, text: <>Developments can add <strong>flat income</strong> of their own, or <strong>powerful modifiers</strong> that influence other areas of gameplay instead.</> },
-                    { icon: crowdIcon, text: <>Every development's income scales with how busy the terminal is right now - the busy meter rises as loops near departure or have just arrived, and falls when things are quiet, between a <strong>10% floor and 100%</strong>.</> },
-                    { icon: growthIcon, text: <>Flat-income developments can also be upgraded to <strong>improve their base revenue</strong>.</> },
+                <PageIntroModal title="Developments" onClose={closeIntro} points={[
+                    { icon: constructionIcon, text: <>Build developments for <strong>extra income</strong> or <strong>handy boosts</strong>.</> },
+                    { icon: crowdIcon, text: <>They earn more <strong>when the terminal is busy</strong>, around departures and arrivals.</> },
+                    { icon: growthIcon, text: <>Upgrade income developments to <strong>earn even more</strong>.</> },
                 ]} />
             )}
             <div className="dev-toolbar-strip">

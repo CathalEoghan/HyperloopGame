@@ -17,57 +17,75 @@
     background-color: rgb(255, 239, 224);
     border: 2px solid black;
     border-radius: 14px;
-    padding: 28px 32px;
-    width: 480px;
+    padding: 24px 28px 22px;
+    width: 440px;
     max-width: 100%;
     box-sizing: border-box;
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
     text-align: center;
+    animation: pageintro-in 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+@keyframes pageintro-in { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pageintro-panel { animation: none; } }
+
+/* The small accent label above the title, as on NEW RANK / NEW FEATURE / NEW MILESTONE */
+.pageintro-tag {
+    margin: 0 0 -6px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--ui-accent-on-light, var(--ui-accent, #f5a623));
 }
 
-.pageintro-title { margin: 0; font-size: 1.4rem; font-weight: 800; color: #222; }
+.pageintro-title { margin: 0 0 4px; font-size: 1.5rem; font-weight: 800; color: #222; }
 
 .pageintro-points {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 8px;
     width: 100%;
     text-align: left;
 }
 
 .pageintro-point {
     display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    background: #f8f8f8;
-    border-radius: 10px;
-    padding: 12px 14px;
+    align-items: center;
+    gap: 14px;
+    background: #fff;
+    border: 1.5px solid rgba(0, 0, 0, 0.12);
+    border-radius: 12px;
+    padding: 11px 14px;
 }
 
 .pageintro-point-icon {
     flex-shrink: 0;
-    margin-top: 1px;
 }
 
-.pageintro-point p { margin: 0; font-size: 0.88rem; line-height: 1.4; color: #333; }
+.pageintro-point p { margin: 0; font-size: 0.92rem; line-height: 1.4; color: #333; }
 .pageintro-point p strong { font-weight: 800; color: #222; }
 
 .pageintro-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
 .pageintro-btn {
     font-family: inherit;
-    font-size: 0.9rem;
-    font-weight: 700;
-    padding: 9px 18px;
+    font-size: 0.95rem;
+    font-weight: 800;
+    padding: 10px 32px;
     background: #fff;
     color: #222;
     border: 2px solid black;
     border-radius: 10px;
     cursor: var(--cursor-pointer, pointer);
-    transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    transition: transform 0.1s, box-shadow 0.1s, filter 0.15s, background-color 0.15s;
 }
-/* White, lighting up in the accent colour, like the buttons on the city and development cards */
-.pageintro-btn:hover { background: var(--ui-accent, #f5a623); color: var(--ui-accent-contrast, #222222); }
+/* Got it: filled in the accent, like the other popups' main buttons */
+.pageintro-btn-primary {
+    background: var(--ui-accent, #f5a623);
+    color: var(--ui-accent-fill-text, #fff);
+    box-shadow: 0 3px 0 black;
+}
+.pageintro-btn-primary:hover { filter: brightness(1.05); transform: translateY(-1px); box-shadow: 0 4px 0 black; }
+.pageintro-btn-primary:active { transform: translateY(2px); box-shadow: 0 1px 0 black; }

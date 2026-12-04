@@ -15,7 +15,7 @@ import reputationIcon from '../assets/misc/reputation.png'
 import PageIntroModal from '../components/PageIntroModal.jsx'
 import boardIcon from '../assets/misc/board.png'
 import clockIcon from '../assets/misc/clock.png'
-import warningIcon from '../assets/misc/warning.png'
+import helloIcon from '../assets/misc/hello.png'
 import closeIcon from '../assets/misc/close.png'
 import { useHoverTip } from '../components/useHoverTip.jsx'
 
@@ -418,10 +418,10 @@ function DepartureBoard({ purchasedCities, homeCity, terminalName, purchasedUpgr
     return (
         <div className="departure-board" ref={boardRef}>
             {showIntro && (
-                <PageIntroModal title="Welcome to the Terminal Board" onClose={closeIntro} points={[
-                    { icon: boardIcon, text: <>The <strong>Departures</strong> tab is your schedule - every connected city needs a scheduled departure before it earns anything, so check back here after connecting a new one.</> },
-                    { icon: clockIcon, text: <><strong>Schedule Loop</strong> lets you pick the time and city yourself; <strong>Automate Schedule</strong> fills every unscheduled city in one go for a Reputation cost.</> },
-                    { icon: warningIcon, text: <><strong>Clear Timetable</strong> wipes every scheduled departure at once, with a confirmation step so it's never a misclick - handy for rebuilding a schedule from scratch.</> },
+                <PageIntroModal title="Terminal Board" onClose={closeIntro} points={[
+                    { icon: boardIcon, text: <>Every connected city needs a <strong>scheduled loop</strong> before it earns.</> },
+                    { icon: clockIcon, text: <><strong>Schedule</strong> loops yourself for free, or <strong>Automate</strong> them for Reputation.</> },
+                    { icon: helloIcon, text: <>Give <strong>farewells and greetings</strong> as loops leave and arrive to earn Reputation.</> },
                 ]} />
             )}
             <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '16px', gap: '12px', flexWrap: 'wrap' }}>

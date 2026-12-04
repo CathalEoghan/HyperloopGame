@@ -18,7 +18,6 @@ import PageIntroModal from '../components/PageIntroModal.jsx'
 import ClaimedRewardsModal from '../components/ClaimedRewardsModal.jsx'
 import giftIcon from '../assets/misc/gift.png'
 import growthIcon from '../assets/misc/growth.png'
-import starIcon from '../assets/misc/star.png'
 import checkIcon from '../assets/misc/check.png'
 import './ProgressPage.css'
 
@@ -607,10 +606,9 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
     return (
         <>
             {showIntro && (
-                <PageIntroModal title="Welcome to Progress" onClose={closeIntro} points={[
-                    { icon: giftIcon, text: <>Every city, country and development you've collected has a <strong>one-off reward</strong> waiting - click its card for a small, random payout of cash or Reputation. Cash rewards go straight to your balance and do not count towards ranking up.</> },
-                    { icon: growthIcon, text: <><strong>Lifetime Stats</strong> track your whole career and survive a Prestige retirement, <strong>Current Run Stats</strong> start again with a new run, and <strong>Active Bonuses</strong> lists every passive boost currently stacked on your income.</> },
-                    { icon: starIcon, text: <>Sections can be folded away to save space - a <strong>Claim all</strong> button stays on the header, folded or not, for whatever is still <strong>waiting to be claimed</strong>.</> },
+                <PageIntroModal title="Progress" onClose={closeIntro} points={[
+                    { icon: giftIcon, text: <>Click anything you've collected for a <strong>one‑off reward</strong>.</> },
+                    { icon: growthIcon, text: <>Track your <strong>stats</strong> and every <strong>boost</strong> on your income.</> },
                 ]} />
             )}
             <div className="progress-page" style={{ height: `calc(100vh - ${topOffset + 141}px)` }}>
