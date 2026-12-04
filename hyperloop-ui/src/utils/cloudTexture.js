@@ -65,6 +65,50 @@ export function liveCloudUrl(width = 2048) {
 
 export const LIVE_CLOUD_REFRESH_MS = THREE_HOURS
 
+// Spots a map where the satellites missed a stretch. The live map fills any row with no data by drawing a straight
+// fade from the last good pixel on the left to the first on the right (index.js in the live-cloud-maps project), so a
+// big hole - a whole satellite missing over Asia and the western Pacific, say - comes out as long horizontal streaks
+// that barely change along a row but jump from one row to the next (the rows start and end on different cloud, so each
+// fade is a little different). Real cloud varies in every direction. A hole whose edges happen to be smooth gives soft
+// fades that this lets through, but those are faint; the harsh striped kind is what it's for.
+// The map is cut into blocks and each compares its change across (along the row) with its change down: a block is
+// streaked when it changes down at least six times as much as across. The map is rejected when streaked blocks that sit
+// next to another streaked block in the same row make up more than 2% of the band looked at (about a 20°-wide patch, a
+// little smaller than the one seen over the western Pacific). Needing a neighbour leaves out the narrow fill the map
+// always has at the 180° meridian, and long thin real clouds (a jet-stream band) stay well under the 2%.
+// Only the band between about 60°N and 60°S is looked at: nearer the poles the flat map stretches everything sideways
+// (and the project mirrors in the poles anyway), which would look like streaks without being any.
+// `lum` is one brightness (0-255) per pixel.
+export function looksSmeared(lum, width, height, { block = Math.max(8, Math.round(width / 64)), share = 0.02 } = {}) {
+    const top = Math.floor(height / 6), bottom = Math.ceil(height * 5 / 6)
+    // A smaller map packs the same cloud into fewer pixels, so each pixel-to-pixel change is bigger: the bar scales with it
+    const scale = Math.max(1, 2048 / width)
+    const cols = Math.floor(width / block)
+    let blocks = 0, smeared = 0
+    for (let by = top; by + block <= bottom; by += block) {
+        const row = []
+        for (let c = 0; c < cols; c++) {
+            const bx = c * block
+            let across = 0, down = 0
+            for (let y = by; y < by + block - 1; y++) {
+                const line = y * width
+                for (let x = bx; x < bx + block - 1; x++) {
+                    const v = lum[line + x]
+                    across += Math.abs(lum[line + x + 1] - v)
+                    down += Math.abs(lum[line + width + x] - v)
+                }
+            }
+            const n = (block - 1) * (block - 1)
+            across /= n; down /= n
+            row.push(down > 3 * scale && down > across * 6)
+        }
+        blocks += cols
+        // the map wraps round, so the first and last blocks in a row are neighbours
+        for (let c = 0; c < cols; c++) if (row[c] && (row[(c + cols - 1) % cols] || row[(c + 1) % cols])) smeared++
+    }
+    return blocks > 0 && smeared / blocks > share
+}
+
 export function loadLiveCloudCanvas(width = 2048, timeoutMs = 15000) {
     return new Promise((resolve, reject) => {
         const img = new Image()
@@ -81,16 +125,20 @@ export function loadLiveCloudCanvas(width = 2048, timeoutMs = 15000) {
                 ctx.drawImage(img, 0, 0)
                 const data = ctx.getImageData(0, 0, canvas.width, canvas.height)
                 const px = data.data
+                const lum = new Uint8Array(px.length / 4)
                 let sum = 0
-                for (let i = 0; i < px.length; i += 4) {
-                    const lum = px[i]   // greyscale: red, green and blue are the same
-                    sum += lum
+                for (let i = 0, j = 0; i < px.length; i += 4, j++) {
+                    lum[j] = px[i]   // greyscale: red, green and blue are the same
+                    sum += px[i]
+                    px[i + 3] = px[i]
                     px[i] = px[i + 1] = px[i + 2] = 255
-                    px[i + 3] = lum
                 }
-                const mean = sum / (px.length / 4) / 255
+                const mean = sum / lum.length / 255
                 // Real cloud cover is neither almost nothing nor almost everything
                 if (!(mean > 0.05 && mean < 0.8)) { reject(new Error('unexpected image')); return }
+                // A map with smeared streaks where the satellites missed a stretch: keep what's showing (the last good
+                // live map, or the generated clouds) until the next update, three hours on
+                if (looksSmeared(lum, canvas.width, canvas.height)) { reject(new Error('smeared image')); return }
                 ctx.putImageData(data, 0, 0)
                 resolve(canvas)
             } catch (e) { reject(e) }   // e.g. a canvas the browser refuses to read
