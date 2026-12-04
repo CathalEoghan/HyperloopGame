@@ -167,6 +167,19 @@ export function accentOnLight(accent) {
     return out
 }
 
+// A colour as SMALL text on the cream page (a card's "Hover to view upgrade" line): darkened in its own hue until it
+// reads at 4:1 - stricter than accentOnLight, which is for headings and big amounts.
+export function smallTextOnLight(colour) {
+    const match = /^#([0-9a-f]{6})$/i.exec(colour)
+    if (!match) return colour
+    const [r, g, b] = [0, 2, 4].map(i => parseInt(match[1].slice(i, i + 2), 16))
+    let out = colour
+    for (let pct = 0.02; pct <= 0.9 && contrastRatio(relativeLuminance(out), CREAM) < 4; pct += 0.02) {
+        out = '#' + [r, g, b].map(c => Math.round(c * (1 - pct)).toString(16).padStart(2, '0')).join('')
+    }
+    return out
+}
+
 // The readable colours worked out from a set of theme colours, as CSS variables. applyCosmetics puts them on the page
 // for the equipped themes, and the Shop puts them on each theme's preview, so a preview reads the way the theme will.
 //   --ui-accent-contrast   near-black or white, whichever reads better on an accent fill (buttons that use dark text)
@@ -254,6 +267,12 @@ export function applyCosmetics(state = readCosmetics()) {
     root.style.setProperty('--board-accent-readable', boardTooDark ? '#ffffff' : boardAccent)
     const boardWantsLightText = boardLum !== null && contrastRatio(1, boardLum) > contrastRatio(relativeLuminance(BOARD_DARK_TEXT), boardLum)
     root.style.setProperty('--board-accent-contrast', boardWantsLightText ? '#ffffff' : BOARD_DARK_TEXT)
+    // The arrival colour is also the Cities / Developments pages' UPGRADE badge and its "Hover to view upgrade" line
+    // (CardGrid.css), so it gets the same treatment as the accent: --arc-arrival-text is the label on a badge filled
+    // with it (white on a dark one, like Jazz's deep red), and --arc-arrival-on-light is it as text on the cream page.
+    const arrival = getEquippedItem('generalTheme', state)?.vars?.['--arc-arrival'] || '#4fc3f7'
+    root.style.setProperty('--arc-arrival-text', accentContrastText(arrival))
+    root.style.setProperty('--arc-arrival-on-light', smallTextOnLight(arrival))
 }
 
 // The globe's route colours as numbers for three.js, from the equipped general theme (gold departures, blue arrivals by default)

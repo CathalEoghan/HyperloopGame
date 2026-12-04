@@ -111,7 +111,7 @@
     gap: 2px;
     font-size: 0.78rem;
 }
-.cg-building b { letter-spacing: 2px; font-size: 0.7rem; color: var(--ui-accent, #f5a623); }
+.cg-building b { letter-spacing: 2px; font-size: 0.7rem; color: var(--ui-accent-readable, var(--ui-accent, #f5a623)); }
 
 .cg-body { padding: 7px 9px 8px; display: flex; flex-direction: column; gap: 4px; }
 .cg-name {
@@ -162,8 +162,8 @@
 /* Developments */
 .cg-chip-dark, .cg-chip-dark:hover { background: #222; border-color: #222; }
 /* Upgrades: the arriving-loop blue (follows the equipped theme's arrival colour) */
-.cg-tier-upgrade { background: var(--arc-arrival, #4fc3f7); color: #06283d; }
-.cg-upgrade-hint { color: #1b7fb3; font-style: italic; font-weight: 600; justify-content: flex-start; }
+.cg-tier-upgrade { background: var(--arc-arrival, #4fc3f7); color: var(--arc-arrival-text, #06283d); }
+.cg-upgrade-hint { color: var(--arc-arrival-on-light, #1b7fb3); font-style: italic; font-weight: 600; justify-content: flex-start; }
 /* What a development still to build would earn, on its photo */
 .cg-earns {
     position: absolute;
