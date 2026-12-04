@@ -62,7 +62,8 @@
     position: absolute;
     left: 16px;
     top: calc(var(--globe-bar-h) + 8px);
-    width: 280px;
+    width: 340px;
+    max-width: calc(100% - 32px);
     background-color: linen;
     border: 2px solid black;
     border-radius: 12px;
@@ -70,12 +71,12 @@
     pointer-events: none;
     z-index: 10;
     text-align: center;
-    padding-bottom: 12px;
+    padding-bottom: 14px;
 }
 
 .city-hover-image {
-    width: 256px;
-    height: 180px;
+    width: calc(100% - 24px);
+    height: 210px;
     object-fit: cover;
     display: block;
     border: 2px solid black;
@@ -86,15 +87,15 @@
 .city-hover-name {
     font-family: 'Inter', sans-serif;
     font-weight: bold;
-    font-size: 1.1rem;
+    font-size: 1.3rem;
     color: #111;
-    margin: 8px 0 2px;
+    margin: 10px 0 2px;
     text-align: center;
 }
 
 .city-hover-detail {
     font-family: 'Inter', sans-serif;
-    font-size: 0.8rem;
+    font-size: 0.88rem;
     color: #666;
     margin: 0 0 4px;
     text-align: center;
@@ -126,10 +127,10 @@
 .city-hover-fact {
     color: #333;
     font-family: 'Inter', sans-serif;
-    font-size: 0.78rem;
+    font-size: 0.86rem;
     font-weight: bold;
     line-height: 1.6;
-    padding: 0 14px;
+    padding: 0 18px;
     margin: 0;
 }
 
