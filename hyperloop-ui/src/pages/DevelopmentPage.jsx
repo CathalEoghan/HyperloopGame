@@ -1,4 +1,5 @@
 import NotEnoughFundsModal from '../components/NotEnoughFundsModal.jsx'
+import '../components/PopupKit.css'
 import { useState, useMemo, useEffect, useRef, Fragment } from 'react'
 import BoostTooltip from '../components/BoostTooltip.jsx'
 import IncomeRow from '../components/IncomeRow.jsx'
@@ -475,7 +476,68 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                 })()}
 
                 {/* Main development modal */}
-                {selectedDevelopment && !showUpgradeModal && !showRenameModal && (
+                {/* "Build Luxury Hotel?" / "Launch Anniversary Sales?" - in the shared popup style (PopupKit.css), like the Connect popup */}
+                {selectedDevelopment && !showUpgradeModal && !showRenameModal && available.some(d => d.name === selectedDevelopment.name)
+                    && !underConstruction.some(d => d.name === selectedDevelopment.name) && (() => {
+                    const dev = selectedDevelopment
+                    const isRetirement = dev.effectType === 'earlyRetirement'
+                    const verb = isRetirement ? 'Purchase' : developmentVerb(dev.name)
+                    const cost = isRetirement ? dev.effectValue : economyManager.calculateBuildCost(dev)
+                    const have = isRetirement ? reputation : progressionManager.balance
+                    const canAfford = have >= cost
+                    const short = Math.max(0, Math.ceil(cost - have))
+                    const costIcon = isRetirement ? reputationIcon : cashIcon
+                    const discount = isRetirement || economyManager.isBuildDiscountExempt(dev) ? 0 : economyManager.getUpgradeSum('developmentDiscount')
+                    const sourceCity = purchasedCities.find(city => city.rewards.some(r => r.name === dev.name))
+                    const photo = developmentImages[dev.name] || developmentThumbnails[dev.name]
+                    const build = () => {
+                        if (isRetirement) {
+                            // Bought with Reputation, not cash, and not built: it is owned straight away
+                            if (!progressionManager.buyEarlyRetirement(dev)) { playNotEnoughFundsSound(); return }
+                            playClickSound2(); playFarewellAcceptSound(); onSave(); closeModal(); return
+                        }
+                        const c = economyManager.calculateBuildCost(dev)
+                        // The real balance, and only report a build that really started (bug #170)
+                        if (progressionManager.balance >= c) constructionManager.startDevelopmentConstruction(dev, c)
+                        // Can't afford it: only the cannot-afford sound, not a click as well
+                        if (!progressionManager.developmentsUnderConstruction.includes(dev)) { playNotEnoughFundsSound(); setShowNoFunds({ cost: c, balance: progressionManager.balance }); setSelectedDevelopment(null) }
+                        else { playClickSound2(); playConstructionSound(); onSave(); closeModal() }
+                    }
+                    return (
+                        <div className="modal-overlay" onClick={closeModal}>
+                            <div className="pk-panel devbuild-panel" onClick={e => e.stopPropagation()} role="dialog" aria-label={`${verb} ${dev.name}`}>
+                                <p className="pk-tag">{isRetirement ? 'PURCHASE' : dev.revenue ? `${verb.toUpperCase()} DEVELOPMENT` : `${verb.toUpperCase()} UPGRADE`}</p>
+                                <h2 className="pk-title">{dev.name}</h2>
+                                <p className="pk-sub">{dev.revenue ? dev.category : `${dev.category} upgrade`}{sourceCity ? <> · Unlocked with <strong>{sourceCity.name}</strong></> : null}</p>
+                                <img className="devbuild-image" src={photo} alt={dev.name}
+                                    onError={fallbackTo(developmentThumbnails[dev.name])}
+                                    onClick={(e) => { e.stopPropagation(); setEnlargedImage(photo) }} />
+                                {dev.revenue ? (
+                                    <div className="pk-pills">
+                                        <span className="pk-pill"><img src={cashIcon} alt="£" /><AbbreviatedNumber value={perHour(dev.revenue)} prefix="+" suffix="/hr" /></span>
+                                    </div>
+                                ) : EFFECT_DESCRIPTIONS[dev.effectType] ? (
+                                    <div className="devbuild-effect">
+                                        {EFFECT_DESCRIPTIONS[dev.effectType](dev.effectValue, dev)}
+                                        {stackingNote(dev.effectType) && <span className="devbuild-note">{stackingNote(dev.effectType)}</span>}
+                                    </div>
+                                ) : null}
+                                <div className="pk-actions">
+                                    <button className="pk-btn connectcity-btn" aria-disabled={!canAfford} onMouseEnter={() => { if (canAfford) playHoverSound() }} onClick={build}>
+                                        {verb} (<img src={costIcon} alt={isRetirement ? 'rep' : '£'} />{isRetirement ? cost : fmtCash(cost)}
+                                        {discount > 0 && <span className="devbuild-discount">&nbsp;-{Math.round(discount * 100)}%</span>})
+                                    </button>
+                                    {!canAfford && (
+                                        <p className="connectcity-short">Need <img src={costIcon} alt="" />{isRetirement ? short : fmtCash(short)}<span>&nbsp;more</span></p>
+                                    )}
+                                    <button className="pk-btn-secondary" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); closeModal() }}>Close</button>
+                                </div>
+                            </div>
+                        </div>
+                    )
+                })()}
+                {selectedDevelopment && !showUpgradeModal && !showRenameModal
+                    && !(available.some(d => d.name === selectedDevelopment.name) && !underConstruction.some(d => d.name === selectedDevelopment.name)) && (
                     <div className="modal-overlay" onClick={closeModal}>
                         <div className="modal" onClick={(e) => e.stopPropagation()}>
                             {underConstruction.some(d => d.name === selectedDevelopment.name) ? (
@@ -499,65 +561,6 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                                             </button>
                                         )
                                     })()}
-                                    <button className="closeButton" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); closeModal() }}>Close</button>
-                                </>
-                            ) : available.some(d => d.name === selectedDevelopment.name) ? (
-                                <>
-                                    <h3>{selectedDevelopment.effectType === 'earlyRetirement' ? `Purchase ${selectedDevelopment.name}?` : `${developmentVerb(selectedDevelopment.name)} ${selectedDevelopment.name}?`}</h3>
-                                    {/* Falls back to the (lower-res, but locally bundled) thumbnail for a development that
-                                        hasn't made it to the Cloudinary host yet, instead of a broken image. */}
-                                    <img className="modal-city-image" src={developmentImages[selectedDevelopment.name] || developmentThumbnails[selectedDevelopment.name]} alt={selectedDevelopment.name}
-                                        onError={fallbackTo(developmentThumbnails[selectedDevelopment.name])}
-                                        onClick={(e) => { e.stopPropagation(); setEnlargedImage(developmentImages[selectedDevelopment.name] || developmentThumbnails[selectedDevelopment.name]) }}
-                                        style={{ cursor: 'zoom-in' }} />
-                                    {(() => {
-                                        const sourceCity = purchasedCities.find(city => city.rewards.some(r => r.name === selectedDevelopment.name))
-                                        return sourceCity ? <p><em>Unlocked with: <strong>{sourceCity.name}</strong></em></p> : null
-                                    })()}
-                                                                       {!selectedDevelopment.revenue && EFFECT_DESCRIPTIONS[selectedDevelopment.effectType] && (
-                                        <p style={{ fontSize: '0.88rem', color: '#555', margin: '8px 0' }}>
-                                            <strong>Effect:</strong> {EFFECT_DESCRIPTIONS[selectedDevelopment.effectType](selectedDevelopment.effectValue, selectedDevelopment)}
-                                        </p>
-                                    )}
-                                    {!selectedDevelopment.revenue && stackingNote(selectedDevelopment.effectType) && (
-                                        <p className="effect-stacking-note">{stackingNote(selectedDevelopment.effectType)}</p>
-                                    )}
-                                    {selectedDevelopment.effectType === 'earlyRetirement' ? (
-                                        // Bought with Reputation, not cash, and not built: it is owned straight away
-                                        <button className="constructionButton" onMouseEnter={() => { if (reputation >= selectedDevelopment.effectValue) playHoverSound() }} style={{ opacity: reputation >= selectedDevelopment.effectValue ? 1 : 0.5 }} aria-disabled={reputation < selectedDevelopment.effectValue} onClick={() => {
-                                            if (!progressionManager.buyEarlyRetirement(selectedDevelopment)) { playNotEnoughFundsSound(); return }
-                                            playClickSound2(); playFarewellAcceptSound();
-                                            onSave();
-                                            closeModal();
-                                        }}>
-                                            <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '2px' }}>
-                                                Purchase (<img src={reputationIcon} alt="rep" className="rep-icon" style={{ width: '14px', height: '14px', verticalAlign: 'middle', border: 'none' }} />{selectedDevelopment.effectValue})
-                                            </span>
-                                        </button>
-                                    ) : (
-                                    <button className="constructionButton" onMouseEnter={() => playHoverSound()} onClick={() => {
-                                            const cost = economyManager.calculateBuildCost(selectedDevelopment)
-                                            // The real balance, and only report a build that really started (bug #170)
-                                            if (progressionManager.balance >= cost) constructionManager.startDevelopmentConstruction(selectedDevelopment, cost)
-                                            // Can't afford it: only the cannot-afford sound, not a click as well
-                                            if (!progressionManager.developmentsUnderConstruction.includes(selectedDevelopment)) { playNotEnoughFundsSound(); setShowNoFunds({ cost, balance: progressionManager.balance }); setSelectedDevelopment(null) }
-                                            else {
-                                                playClickSound2();
-                                                playConstructionSound();
-                                                onSave();
-                                                closeModal();
-                                            }
-                                        }}>
-                                            <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '2px' }}>
-                                                {developmentVerb(selectedDevelopment.name)} (<img src={cashIcon} alt="£" style={{ width: '14px', height: '14px', verticalAlign: 'middle', border: 'none', borderRadius: '0', display: 'inline', marginBottom: '0' }} />{fmtCash(economyManager.calculateBuildCost(selectedDevelopment))}
-                                                {(() => {
-                                                    const discount = economyManager.isBuildDiscountExempt(selectedDevelopment) ? 0 : economyManager.getUpgradeSum('developmentDiscount')
-                                                    return discount > 0 ? <span className="rename-discount-tag" style={{ color: 'var(--ui-accent-on-light, var(--ui-accent, #f5a623))', fontSize: '0.78rem', marginLeft: '2px' }}>(-{Math.round(discount * 100)}%)</span> : null
-                                                })()})
-                                            </span>
-                                        </button>
-
-                                    )}
                                     <button className="closeButton" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); closeModal() }}>Close</button>
                                 </>
                             ) : (
