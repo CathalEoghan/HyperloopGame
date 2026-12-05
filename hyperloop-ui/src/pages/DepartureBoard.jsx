@@ -424,7 +424,9 @@ function DepartureBoard({ purchasedCities, homeCity, terminalName, purchasedUpgr
                     { icon: helloIcon, text: <>Give <strong>farewells and greetings</strong> as loops leave and arrive to earn Reputation.</> },
                 ]} />
             )}
-            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '16px', gap: '12px', flexWrap: 'wrap' }}>
+            {/* No wrapping here: on a narrower window the tabs and buttons wrap inside the heading, and CLOSE stays top right
+                rather than dropping onto a line of its own at the left */}
+            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '16px', gap: '12px' }}>
                 <div className="board-heading">
                   <div className="board-tabrow">
                     <div className="board-tabgroup">
@@ -530,7 +532,7 @@ function DepartureBoard({ purchasedCities, homeCity, terminalName, purchasedUpgr
                         background: 'none', border: '1px solid #444', color: '#888',
                         fontFamily: 'Courier New, monospace', fontSize: '0.75rem',
                         padding: '4px 12px', borderRadius: '4px', cursor: 'var(--cursor-pointer, pointer)',
-                        letterSpacing: '1px', transition: 'color 0.2s, border-color 0.2s'
+                        letterSpacing: '1px', transition: 'color 0.2s, border-color 0.2s', flexShrink: 0, whiteSpace: 'nowrap'
                     }}
                     onMouseEnter={e => { playHoverSound(); e.target.style.color = 'var(--board-accent-readable, var(--board-accent, #f5a623))'; e.target.style.borderColor = 'var(--board-accent-readable, var(--board-accent, #f5a623))' }}
                     onMouseLeave={e => { e.target.style.color = '#888'; e.target.style.borderColor = '#444' }}

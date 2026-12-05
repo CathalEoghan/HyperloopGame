@@ -46,17 +46,19 @@ function EventModal({ event, onContinue, terminalName }) {
     const trendIconEl = <img src={isPositive ? increaseIcon : decreaseIcon} alt="" className="event-trend-icon" />
 
     const times = (m) => `${Math.round(m * 10) / 10}×`
+    // "for 2m 17s" rather than "for 137s" once it's over a minute
+    const forTime = (sec) => sec < 60 ? `${sec}s` : `${Math.floor(sec / 60)}m ${String(sec % 60).padStart(2, '0')}s`
 
     const getEffectText = () => {
-        if (event.effectType === 'instantCash') return <>{cashIconEl}{Number.isFinite(event.instantCashAmount) && <AbbreviatedNumber value={event.instantCashAmount} />} has been added to your balance</>
+        if (event.effectType === 'instantCash') return <>{cashIconEl}{Number.isFinite(event.instantCashAmount) && <AbbreviatedNumber value={event.instantCashAmount} />} added to your balance</>
         // The loss is capped at the balance, so with an empty treasury there is nothing to take
-        if (event.effectType === 'instantCashLoss' && event.instantCashAmount === 0) return <>Nothing has been deducted, as your treasury is already at {cashIconEl}<AbbreviatedNumber value={0} /></>
-        if (event.effectType === 'instantCashLoss') return <>{cashIconEl}{Number.isFinite(event.instantCashAmount) && <AbbreviatedNumber value={Math.abs(event.instantCashAmount)} />} has been deducted from your balance</>
+        if (event.effectType === 'instantCashLoss' && event.instantCashAmount === 0) return <>Nothing taken: your balance is already {cashIconEl}<AbbreviatedNumber value={0} /></>
+        if (event.effectType === 'instantCashLoss') return <>{cashIconEl}{Number.isFinite(event.instantCashAmount) && <AbbreviatedNumber value={Math.abs(event.instantCashAmount)} />} taken from your balance</>
         // A boost reads as a plain multiple (6× is quicker to take in than +500%); a cut stays a percentage (-50%)
-        if (event.effectType === 'passiveBoost') return `${times(event.effect.multiplier)} passive income for ${secondsLeft}s`
-        if (event.effectType === 'passivePenalty') return `-${Math.round((1 - event.effect.multiplier) * 100)}% passive income for ${secondsLeft}s`
-        if (event.effectType === 'workBoost') return `${times(event.effect.multiplier)} work earnings for ${secondsLeft}s`
-        if (event.effectType === 'workPenalty') return `-${Math.round((1 - event.effect.multiplier) * 100)}% work earnings for ${secondsLeft}s`
+        if (event.effectType === 'passiveBoost') return `${times(event.effect.multiplier)} passive income for ${forTime(secondsLeft)}`
+        if (event.effectType === 'passivePenalty') return `-${Math.round((1 - event.effect.multiplier) * 100)}% passive income for ${forTime(secondsLeft)}`
+        if (event.effectType === 'workBoost') return `${times(event.effect.multiplier)} work earnings for ${forTime(secondsLeft)}`
+        if (event.effectType === 'workPenalty') return `-${Math.round((1 - event.effect.multiplier) * 100)}% work earnings for ${forTime(secondsLeft)}`
         return ''
     }
 

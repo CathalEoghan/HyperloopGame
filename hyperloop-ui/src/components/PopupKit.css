@@ -219,3 +219,13 @@
 .uc-timer img { width: 22px; height: 22px; border: none; margin: 0; object-fit: contain; }
 .uc-timer-label { font-size: 0.8rem; font-weight: 600; color: #888; }
 .uc-timer strong { font-weight: 800; }
+
+/* Short screens (a 1366 x 768 laptop): the connected-city popup is the tallest, so its photo shrinks and its spacing
+   tightens to keep Close and Disconnect on screen without scrolling */
+@media (max-height: 820px) {
+    .cityinfo-panel.pk-panel { gap: 7px; padding-top: 18px; padding-bottom: 16px; }
+    .cityinfo-panel .connectcity-image.cityreveal-image { height: 110px; }
+    .cityinfo-panel .cityreveal-photo { margin-bottom: 8px; }
+    .cityinfo-panel .level-row { padding: 6px 0; }
+    .cityinfo-panel .pk-actions { margin-top: 2px; gap: 8px; }
+}

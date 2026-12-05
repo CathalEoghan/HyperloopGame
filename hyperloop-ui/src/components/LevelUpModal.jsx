@@ -45,7 +45,7 @@ export default function LevelUpModal({ tag, title, info, cashDiscountPct = 0, re
                         onMouseEnter={() => { if (canAfford) playHoverSound() }}
                         onClick={onUpgrade}
                     >
-                        Upgrade (<img src={cashIcon} alt="£" /><AbbreviatedNumber value={cashCost} />
+                        Upgrade (<img src={cashIcon} alt="£" /><AbbreviatedNumber value={cashCost} exact={false} />
                         {cashDiscountPct > 0 && <span className="devbuild-discount">&nbsp;(-{cashDiscountPct}%)</span>}
                         {repCost > 0 && <>&nbsp;+&nbsp;<img src={reputationIcon} alt="rep" />{repCost}{repDiscount && <span className="devbuild-discount">&nbsp;(-50%)</span>}</>})
                     </button>

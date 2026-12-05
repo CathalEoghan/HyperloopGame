@@ -447,7 +447,7 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                             confirming={confirmDisconnect}
                             onConfirming={setConfirmDisconnect}
                             disconnect={canDisconnect ? {
-                                cost: disconnectCost, refund, amicable, canAfford,
+                                cost: disconnectCost, refund, amicable, canAfford, balance, reputation,
                                 onConfirm: () => {
                                     // Checked again against the real balance and Reputation: the figures on screen can be a second old (bug #170)
                                     const pm = constructionManager.progressionManager
@@ -501,7 +501,7 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                                 onMouseLeave={() => setShowBulkBuyTip(null)}
                                 onClick={connectAllAffordable}>
                                 Connect all affordable
-                                {connectAllPlan.toBuy.length > 0 && <span className="bulk-buy-cost">(<img src={cashIcon} alt="£" /><AbbreviatedNumber value={connectAllPlan.totalCash} />)</span>}
+                                {connectAllPlan.toBuy.length > 0 && <span className="bulk-buy-cost">(<img src={cashIcon} alt="£" /><AbbreviatedNumber value={connectAllPlan.totalCash} exact={false} />)</span>}
                                 <BoostTooltip anchor={showBulkBuyTip} lines={connectAllLines} />
                             </button>
                         </div>

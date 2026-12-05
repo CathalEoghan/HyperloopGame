@@ -13,5 +13,7 @@ export const formatCompact = (value, threshold = 1_000_000) => {
     const { tier, scaled } = scaleToTier(abs, 2)
     const name = BIG_NUMBER_TIERS[tier]?.[0]
     if (!name) return `${sign}${abs.toExponential(2).replace('e+', 'e')}`
-    return `${sign}${scaled.toFixed(2)} ${name}`
+    // Zeros after the point say nothing: "84 million" and "1.5 billion", not "84.00 million" and "1.50 billion"
+    const digits = scaled.toFixed(2).replace(/\.?0+$/, '')
+    return `${sign}${digits} ${name}`
 }

@@ -22,7 +22,7 @@ import reputationIcon from '../assets/misc/reputation.png'
 //   onSchedule(name)  opens the Schedule Departures popup for it (not offered for the home terminal)
 //   onUpgradeLine()   opens the line upgrade popup; leave it out to hide the Upgrade button
 //   onEnlarge(src)    shows the photo full size
-//   disconnect        { cost, refund, amicable, canAfford, onConfirm }, or nothing where it can't be disconnected
+//   disconnect        { cost, refund, amicable, canAfford, balance, reputation, onConfirm }, or nothing where it can't be disconnected
 //                     (the home terminal, or the globe, which has no Disconnect)
 //   confirming / onConfirming   whether the "Disconnect Rome?" step is showing (the page owns it, for its Escape)
 // Escape is handled by the page that opens it, as before.
@@ -119,7 +119,20 @@ export default function ConnectedCityModal({ city, economyManager, progressionMa
                             ? (refund === 0 ? <>Disconnect (free)</> : <>Disconnect (refund <img src={cashIcon} alt="£" />{refund.toLocaleString('en-GB', { maximumFractionDigits: 0 })})</>)
                             : <>Disconnect (<img src={cashIcon} alt="£" />{cost.toLocaleString('en-GB', { maximumFractionDigits: 0 })}&nbsp;+&nbsp;<img src={reputationIcon} alt="rep" />20)</>}
                     </button>
-                    {!canAfford && <p className="connectcity-short">Not enough funds or Reputation</p>}
+                    {!canAfford && (() => {
+                        // What's missing, like the other popups' "Need … more" (balance/reputation: what's shown, not checked)
+                        const shortCash = Math.max(0, Math.ceil(cost - (disconnect.balance ?? cost)))
+                        const shortRep = Math.max(0, 20 - (disconnect.reputation ?? 20))
+                        if (!shortCash && !shortRep) return <p className="connectcity-short">Not enough funds or Reputation</p>
+                        return (
+                            <p className="connectcity-short">
+                                Need {shortCash > 0 && <><img src={cashIcon} alt="£" />{shortCash.toLocaleString('en-GB')}</>}
+                                {shortCash > 0 && shortRep > 0 && <span>&nbsp;and</span>}
+                                {shortRep > 0 && <><img src={reputationIcon} alt="rep" />{shortRep}</>}
+                                <span>&nbsp;more</span>
+                            </p>
+                        )
+                    })()}
                     <button className="pk-btn-secondary" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onConfirming(false) }}>Cancel</button>
                 </div>
             )

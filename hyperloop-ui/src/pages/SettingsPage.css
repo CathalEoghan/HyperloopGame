@@ -117,6 +117,17 @@
     color: var(--ui-accent-fill-text, #fff);
 }
 
+/* Manager Title: round chips like the new-game screen's, a little smaller than the On/Off buttons */
+.settings-option-btn.settings-title-chip {
+    border-radius: 999px;
+    padding: 6px 14px;
+    min-width: 52px;
+    background: #fff;
+    border: 1.5px solid rgba(0, 0, 0, 0.2);
+    color: #333;
+}
+.settings-option-btn.settings-title-chip.settings-option-active { border-color: black; }
+
 .settings-name-input-row {
     display: flex;
     gap: 8px;

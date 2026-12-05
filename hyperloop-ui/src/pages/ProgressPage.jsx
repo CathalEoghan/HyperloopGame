@@ -396,7 +396,7 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
     // Alphabetical by label, same as the Lifetime Stats and Active Bonuses sections below.
     const currentRunStats = [
         { label: 'Farewells given', value: farewellsGiven ?? 0 },
-        { label: 'Greets given', value: economyManager.progressionManager.greetingsGiven ?? 0 },
+        { label: 'Greetings given', value: economyManager.progressionManager.greetingsGiven ?? 0 },
         { label: 'Income per day (at current rate)', value: <><CashValue amount={totalRevenue} suffix="/day" /></> },
         { label: 'Least profitable city', value: leastProfitableCity ? <span><span style={{ display: 'block' }}>{leastProfitableCity.name}</span><CashValue amount={economyManager.withFoundersHall(economyManager.calculateCityEarning(leastProfitableCity))} suffix="/day" /></span> : '—' },
         { label: 'Least profitable development', value: leastProfitableDev ? <span><span style={{ display: 'block' }}>{economyManager.progressionManager.getDevelopmentName(leastProfitableDev)}</span><CashValue amount={economyManager.withFoundersHall(economyManager.getEffectiveDevIncomeWithBoosts(leastProfitableDev))} suffix="/day" /></span> : '—' },
@@ -428,7 +428,7 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
         // Points/cost it next offers (see ExperimentalTechnology.js), so this is also a readout of its current tier.
         { label: 'Experimental Technology claims', value: (economyManager.progressionManager.lifetimeExperimentalTechClaims ?? 0).toLocaleString('en-GB') },
         { label: 'Farewells given', value: (achievementManager?.counter('farewells') ?? 0).toLocaleString('en-GB') },
-        { label: 'Greets given', value: (achievementManager?.counter('greetings') ?? 0).toLocaleString('en-GB') },
+        { label: 'Greetings given', value: (achievementManager?.counter('greetings') ?? 0).toLocaleString('en-GB') },
         { label: 'Highest rank reached', value: highestRank },
         // The Manager's own posts (the + in Hyper-Link), and how many of them flopped or went semi-viral
         { label: 'Hyper-Link post flops', value: (achievementManager?.counter('postFlops') ?? 0).toLocaleString('en-GB') },
@@ -526,12 +526,12 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
             { label: 'Daily Login Rep Bonus', value: sum('dailyLoginRep') > 0 ? `+${sum('dailyLoginRep')} rep/day` : '—' },
             { label: 'Delay Compensation Cut', value: sum('delayCompensationReduction') > 0 ? `-${Math.round(sum('delayCompensationReduction') * 100)}%` : '—' },
             { label: 'Delay Rep Cost Reduction', value: sum('delayRepCostReduction') > 0 ? `-${sum('delayRepCostReduction')} rep` : '—' },
-            { label: 'Dev Build Discount', value: sum('developmentDiscount') > 0 ? `-${Math.round(sum('developmentDiscount') * 100)}%` : '—' },
-            { label: 'Dev Continent Connections', value: sum('devContinentBoost') > 0 ? `+${Math.round(sum('devContinentBoost') * uniqueContinents * 100)}% (${uniqueContinents} continents)` : '—' },
-            { label: 'Dev Upgrade Discount', value: sum('developmentUpgradeDiscount') > 0 ? `-${Math.round(sum('developmentUpgradeDiscount') * 100)}%` : '—' },
+            { label: 'Development Build Discount', value: sum('developmentDiscount') > 0 ? `-${Math.round(sum('developmentDiscount') * 100)}%` : '—' },
+            { label: 'Development Continent Connections', value: sum('devContinentBoost') > 0 ? `+${Math.round(sum('devContinentBoost') * uniqueContinents * 100)}% (${uniqueContinents} continents)` : '—' },
             // Legal Loopholes - already baked into getRenameRepCost() wherever a development is renamed, but
             // otherwise invisible: this is the only place that says so.
             { label: 'Development Rename Discount', value: PrestigeManager.owns('legalLoopholes') ? '-50%' : '—' },
+            { label: 'Development Upgrade Discount', value: sum('developmentUpgradeDiscount') > 0 ? `-${Math.round(sum('developmentUpgradeDiscount') * 100)}%` : '—' },
             { label: 'Enterprise Count Boost', value: sum('enterpriseDevBoost') > 0 ? `+${Math.round(sum('enterpriseDevBoost') * enterpriseCount * 100)}% (${enterpriseCount} items)` : '—' },
             { label: 'Equator City Bonus', value: sum('equatorBoost') > 0 ? `+${Math.round(sum('equatorBoost') * 100)}%` : '—' },
             ...(has('eveningBoost') ? [{ label: 'Evening Bonus', value: <>+{Math.round(economyManager.getUpgradeSum('eveningBoost') * 100)}%{hour >= 18 && hour < 22 && <>{activeCheckEl}active</>}</> }] : []),

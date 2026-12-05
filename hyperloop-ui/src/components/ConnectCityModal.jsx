@@ -51,7 +51,7 @@ export default function ConnectCityModal({ city, cost, balance, onConnect, onClo
                         onMouseEnter={() => { if (canAfford) playHoverSound() }}
                         onClick={onConnect}
                     >
-                        Connect (<img src={cashIcon} alt="£" /><AbbreviatedNumber value={cost} />)
+                        Connect (<img src={cashIcon} alt="£" /><AbbreviatedNumber value={cost} exact={false} />)
                     </button>
                     {!canAfford && (
                         <p className="connectcity-short">Need <img src={cashIcon} alt="£" /><AbbreviatedNumber value={short} /><span>&nbsp;more</span></p>

@@ -1038,7 +1038,7 @@ export const POSTS = {
         'Yay! We got a welcome from the manager!',
         'lmao the manager came down and welcomed us',
         'Thanks manager for the welcome!!',
-        'I\'ll defo loop back here! The manager welcoming us to to the terminal was so sweet',
+        'I\'ll defo loop back here! The manager welcoming us to the terminal was so sweet',
         'The manager welcomes us! So thoughtful 💞',
         'Our trip to {homeCity} is off to a good start - the manager just welcomed us!',
         'lol the manager welcomed me to {homeCity}',

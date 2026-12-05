@@ -37,7 +37,7 @@ const savedCheckEl = <img src={checkIcon} alt="" style={{ width: '12px', height:
 // Small icon shown to the left of each settings section's subheading (Terminal, Audio, Alerts, ...)
 const SectionIcon = ({ src }) => <img src={src} alt="" className="settings-section-icon" />
 
-const OptionBtn = ({ active, onClick, children }) => {
+const OptionBtn = ({ active, onClick, children, className = '' }) => {
     const [hovered, setHovered] = useState(false)
     const bg = active
         ? (hovered ? 'color-mix(in srgb, var(--ui-accent, #f5a623) 85%, black)' : 'var(--ui-accent, #f5a623)')
@@ -46,7 +46,7 @@ const OptionBtn = ({ active, onClick, children }) => {
     const border = active || hovered ? 'var(--ui-accent, #f5a623)' : ''
     return (
         <button
-            className={`settings-option-btn ${active ? 'settings-option-active' : ''}`}
+            className={`settings-option-btn ${active ? 'settings-option-active' : ''} ${className}`.trim()}
             onMouseEnter={() => { playHoverSound(); setHovered(true) }}
             onMouseLeave={() => setHovered(false)}
             style={{ background: bg || undefined, color: color || undefined, borderColor: border || undefined }}
@@ -473,8 +473,9 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                         <span className="settings-label-desc">How emails address you: a title uses your surname ("Dear Dr. Smith"), None uses your first name.</span>
                     </div>
                     <div className="settings-options">
-                        <OptionBtn active={playerTitle === ''} onClick={() => handlePlayerTitle('')}>None</OptionBtn>
-                        {PLAYER_TITLES.map(t => <OptionBtn key={t} active={playerTitle === t} onClick={() => handlePlayerTitle(t)}>{t}</OptionBtn>)}
+                        {/* Round chips, as on the new-game screen's "What should we call you?" */}
+                        <OptionBtn className="settings-title-chip" active={playerTitle === ''} onClick={() => handlePlayerTitle('')}>None</OptionBtn>
+                        {PLAYER_TITLES.map(t => <OptionBtn key={t} className="settings-title-chip" active={playerTitle === t} onClick={() => handlePlayerTitle(t)}>{t}</OptionBtn>)}
                     </div>
                 </div>
             </div>

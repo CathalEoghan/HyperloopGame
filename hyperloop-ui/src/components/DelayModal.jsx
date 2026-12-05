@@ -57,7 +57,7 @@ function DelayModal({ delay, onCompensate, onDismiss, economyManager, balance })
                             onCompensate(adjustedCompensation);
                         }}>
                         <span className="delay-btn-label" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '2px' }}>
-                            Issue compensation (<AbbreviatedNumber value={adjustedCompensation} icon={cashIcon} iconAlt="£" iconSize={14} />)
+                            Issue compensation (<AbbreviatedNumber value={adjustedCompensation} icon={cashIcon} iconAlt="£" iconSize={14} exact={false} />)
                         </span>
                         {!canAffordCompensation && <span className="delay-btn-note">Not enough cash</span>}
                         {canAffordCompensation && compensationCutPct > 0 && <span className="delay-btn-note">-{compensationCutPct}% reduced cost</span>}

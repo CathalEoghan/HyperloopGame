@@ -300,13 +300,16 @@ function TopBanner({ terminalName, balance, rank, activeTab, onSelect, reputatio
         const cashIconEl = <img src={cashIcon} alt="cash" className="cash-icon" style={{ width: '12px', height: '12px', verticalAlign: 'middle' }} />
         // Pizza Parties' doubling, already in the figures below - tagged here too, same as on the event popup itself,
         // since this banner stays up for the whole event after the popup is closed
-        const pizza = activeEvent.pizzaBoosted ? ' (×2 - Pizza Parties)' : ''
+        const pizza = activeEvent.pizzaBoosted ? ' · ×2 (Pizza Parties)' : ''
+        // Worded as on the event popup: a boost as a multiple ("6×"), a cut as a percentage ("-50%")
+        const times = (m) => `${Math.round(m * 10) / 10}×`
+        const cut = (m) => `-${Math.round((1 - m) * 100)}%`
         if (effectType === 'instantCash') return <>{title} — +{cashIconEl}{instantCashAmount?.toLocaleString('en-GB', { maximumFractionDigits: 0 })}{pizza}</>
         if (effectType === 'instantCashLoss') return <>{title} — -{cashIconEl}{Math.abs(instantCashAmount)?.toLocaleString('en-GB', { maximumFractionDigits: 0 })}</>
-        if (effectType === 'passiveBoost') return `${title} — +${Math.round(((activeEvent.effect?.multiplier ?? 2) - 1) * 100)}% passive income${pizza}`
-        if (effectType === 'passivePenalty') return `${title} — -50% passive income`
-        if (effectType === 'workBoost') return `${title} — +${Math.round(((activeEvent.effect?.multiplier ?? 1.5) - 1) * 100)}% work earnings${pizza}`
-        if (effectType === 'workPenalty') return `${title} — -50% work earnings`
+        if (effectType === 'passiveBoost') return `${title} — ${times(activeEvent.effect?.multiplier ?? 2)} passive income${pizza}`
+        if (effectType === 'passivePenalty') return `${title} — ${cut(activeEvent.effect?.multiplier ?? 0.5)} passive income`
+        if (effectType === 'workBoost') return `${title} — ${times(activeEvent.effect?.multiplier ?? 1.5)} work earnings${pizza}`
+        if (effectType === 'workPenalty') return `${title} — ${cut(activeEvent.effect?.multiplier ?? 0.5)} work earnings`
         return title
     }
 
@@ -425,7 +428,8 @@ function TopBanner({ terminalName, balance, rank, activeTab, onSelect, reputatio
             <div className={`event-indicator ${activeEvent.type === 'positive' ? 'event-indicator-positive' : 'event-indicator-negative'}`}>
                 <img className="event-indicator-icon" src={activeEvent.type === 'positive' ? increaseIcon : decreaseIcon} alt="" />
                 <span className="event-indicator-text">{getEventIndicatorText()}</span>
-                {!isInstantEvent && <span className="event-indicator-timer">{eventSecondsLeft}s remaining{durationModifierText}</span>}
+                {/* "4m 50s remaining" rather than "290s remaining" once it's over a minute, as on the event popup */}
+                {!isInstantEvent && <span className="event-indicator-timer">{eventSecondsLeft < 60 ? `${eventSecondsLeft}s` : `${Math.floor(eventSecondsLeft / 60)}m ${String(eventSecondsLeft % 60).padStart(2, '0')}s`} remaining{durationModifierText}</span>}
             </div>
         )}
         </>

@@ -240,7 +240,7 @@ function PrestigePage({ rank = 1, hasEarlyRetirement = false, runStats = null, o
                                 <span>Cities connected</span><b>{runStats.cities}</b>
                                 <span>Time on this run</span><b>{fmtSpan(Date.now() - runStats.startedAt)}</b>
                             </div>
-                            <p className="prestige-modal-also">Also: {plural(runStats.developments, 'development')} built · {plural(runStats.farewells, 'farewell')} · {plural(runStats.greets, 'greet')}</p>
+                            <p className="prestige-modal-also">Also: {plural(runStats.developments, 'development')} built · {plural(runStats.farewells, 'farewell')} · {plural(runStats.greets, 'greeting')}</p>
 
                             <div className="prestige-reset-keep">
                                 <div className="prestige-reset">
