@@ -398,6 +398,7 @@ const cityLoopCodes = {
   'Nadi': 'NDI',
   'AlUla': 'ALU',
   'Zanzibar City': 'ZNZ',
+  'Halifax': 'HFX',
 }
 
 export default cityLoopCodes

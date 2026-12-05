@@ -398,6 +398,7 @@ const developmentImages = {
     "Flexible Work Hours Scheme": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/FlexibleWorkHoursScheme.jpg",
     "Date Shop": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/DateShop.jpg",
     "Spiced Coffee Stand": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/SpicedCoffeeStand.jpg",
+    "Lobster Roll Shack": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/LobsterRollShack.jpg",
 
 }
 

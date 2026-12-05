@@ -395,6 +395,7 @@ import PostcardShop from '../assets/developments-reveal/PostcardShop.jpg'
 import FlexibleWorkHoursScheme from '../assets/developments-reveal/FlexibleWorkHoursScheme.jpg'
 import DateShop from '../assets/developments-reveal/DateShop.jpg'
 import SpicedCoffeeStand from '../assets/developments-reveal/SpicedCoffeeStand.jpg'
+import LobsterRollShack from '../assets/developments-reveal/LobsterRollShack.jpg'
 
 
 const developmentRevealImages = {
@@ -795,6 +796,7 @@ const developmentRevealImages = {
     "Flexible Work Hours Scheme": FlexibleWorkHoursScheme,
     "Date Shop": DateShop,
     "Spiced Coffee Stand": SpicedCoffeeStand,
+    "Lobster Roll Shack": LobsterRollShack,
 }
 
 export default developmentRevealImages

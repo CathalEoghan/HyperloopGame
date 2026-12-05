@@ -390,7 +390,8 @@ const cityCoordinates = {
 "Hallstatt": { lat: 47.5622, lng: 13.6493 },
 "Nadi": { lat: -17.8031, lng: 177.4161 },
 "AlUla": { lat: 26.6085, lng: 37.9232 },
-"Zanzibar City": { lat: -6.1659, lng: 39.2026 }
+"Zanzibar City": { lat: -6.1659, lng: 39.2026 },
+"Halifax": { lat: 44.6488, lng: -63.5752 }
 
 
 
