@@ -386,6 +386,7 @@ const developmentImages = {
     "Fried Chicken Shop": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/FriedChickenShop.jpg",
     "Crêperie": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/Creperie.jpg",
     "Coffee Roastery": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/CoffeeRoastery.jpg",
+    "Knitwear Shop": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/KnitwearShop.jpg",
 
 }
 

@@ -378,6 +378,7 @@ import Kazan from '../assets/cities-thumb/Kazan.jpg'
 import Incheon from '../assets/cities-thumb/Incheon.jpg'
 import Rennes from '../assets/cities-thumb/Rennes.jpg'
 import Lviv from '../assets/cities-thumb/Lviv.jpg'
+import Tromsø from '../assets/cities-thumb/Tromsø.jpg'
 
 
 
@@ -517,7 +518,7 @@ const cityImages = {
     Málaga: Málaga,
     Naples: Naples,
     "The Hague": TheHague,
-    Denpasar: Denpasar,
+    Bali: Denpasar,
     Zurich: Zurich,
     Turin: Turin,
     Manchester: Manchester,
@@ -716,6 +717,7 @@ const cityImages = {
     Incheon: Incheon,
     Rennes: Rennes,
     Lviv: Lviv,
+    Tromsø: Tromsø,
     Ankara: Ankara,
     Macau: Macau,
     Brazzaville: Brazzaville,

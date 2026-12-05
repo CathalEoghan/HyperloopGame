@@ -58,7 +58,7 @@ const cityCoordinates = {
     "Dakar":            { lat: 14.6937,  lng: -17.4441 },
     "Dallas":           { lat: 32.7767,  lng: -96.7970 },
     "Dar es Salaam":    { lat: -6.7924,  lng:  39.2083 },
-    "Denpasar":         { lat: -8.6705,  lng: 115.2126 },
+    "Bali":             { lat: -8.6705,  lng: 115.2126 },
     "Denver":           { lat: 39.7392,  lng: -104.9850 },
     "Detroit":          { lat: 42.3314,  lng: -83.0458 },
     "Dhaka":            { lat: 23.8103,  lng:  90.4125 },
@@ -378,7 +378,8 @@ const cityCoordinates = {
 "Kazan": { lat: 55.7961, lng: 49.1064 },
 "Incheon": { lat: 37.4563, lng: 126.7052 },
 "Rennes": { lat: 48.1173, lng: -1.6778 },
-"Lviv": { lat: 49.8397, lng: 24.0297 }
+"Lviv": { lat: 49.8397, lng: 24.0297 },
+"Tromsø": { lat: 69.6492, lng: 18.9553 }
 
 
 

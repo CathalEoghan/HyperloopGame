@@ -70,6 +70,7 @@ const CITY_ALIASES = {
     la: ['Los Angeles'], sf: ['San Francisco'], frisco: ['San Francisco'], nola: ['New Orleans'],
     kl: ['Kuala Lumpur'], hcmc: ['Ho Chi Minh City'], saigon: ['Ho Chi Minh City'], cdmx: ['Mexico City'],
     stpetersburg: ['Saint Petersburg'], stpete: ['Saint Petersburg'],
+    denpasar: ['Bali'],   // Bali's capital: the city was listed under its name until it was renamed to Bali
 }
 const cityAliasMatches = (cityName, query) =>
     (CITY_ALIASES[normaliseForSearch(query)] || []).some(n => normaliseForSearch(n) === normaliseForSearch(cityName))

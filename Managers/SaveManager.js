@@ -29,10 +29,53 @@ const RENAMES = {
     'PortOfSpain': 'Port of Spain',
     // Said nothing about what it does (+Work earnings), and read like the line upgrades once those arrived
     'Route Improvements': 'Map Room',
+    // Listed by the island everyone knows rather than its capital
+    'Denpasar': 'Bali',
 }
 const currentName = name => RENAMES[name] ?? name
 // Lists of names stored outside the save itself, brought up to date on load along with it (see loadGame)
-const SIDE_NAME_LISTS = ['hyperloop_shown_reveals', 'hyperloop_progress_rewards', 'hyperloop_removed_developments', 'hyperloop_hyperlink_fired_dev_upgrades']
+// Names of developments and cities stored outside the save itself, brought up to date on load along with it. Without
+// this a renamed city lost its loop on the timetable, its claimed Progress card could be claimed again, and so on.
+//   lists of names ("dev:"/"city:" in front for the Progress cards)
+const SIDE_NAME_LISTS = ['hyperloop_shown_reveals', 'hyperloop_progress_rewards', 'hyperloop_removed_developments',
+    'hyperloop_hyperlink_fired_dev_upgrades', 'hyperloop_granted_cities', 'hyperloop_opening_party_cities']
+//   tables keyed by name ({ Rome: 3 })
+const SIDE_NAME_MAPS = ['hyperloop_lifetime_city_claims', 'hyperloop_lifetime_city_skips', 'hyperloop_loop_arr_numbers']
+//   lists of entries with a name: the timetable, and each day's departures_<date> / arrivals_<date> schedule
+const isScheduleKey = key => key === 'hyperloop_timetable' || key.startsWith('departures_') || key.startsWith('arrivals_')
+
+function renameSideData() {
+    const renameEntry = entry => {
+        if (typeof entry !== 'string') return entry
+        const prefix = /^(dev|city):/.exec(entry)?.[0] || ''
+        return prefix + currentName(entry.slice(prefix.length))
+    }
+    const rewrite = (key, update) => {
+        try {
+            const raw = localStorage.getItem(key)
+            if (raw === null) return
+            const value = JSON.parse(raw)
+            const next = update(value)
+            if (next !== undefined && JSON.stringify(next) !== raw) localStorage.setItem(key, JSON.stringify(next))
+        } catch { /* unreadable: left for the code that reads it, which already copes */ }
+    }
+    SIDE_NAME_LISTS.forEach(key => rewrite(key, v => Array.isArray(v) ? v.map(renameEntry) : undefined))
+    SIDE_NAME_MAPS.forEach(key => rewrite(key, v => {
+        if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined
+        const out = {}
+        // Counts under the old and new name (if both are somehow there) are added together; anything else keeps the newer one
+        Object.entries(v).forEach(([name, val]) => {
+            const n = currentName(name)
+            out[n] = typeof out[n] === 'number' && typeof val === 'number' && key !== 'hyperloop_loop_arr_numbers' ? out[n] + val : (out[n] ?? val)
+        })
+        return out
+    }))
+    const scheduleKeys = []
+    for (let i = 0; i < localStorage.length; i++) { const key = localStorage.key(i); if (key && isScheduleKey(key)) scheduleKeys.push(key) }
+    scheduleKeys.forEach(key => rewrite(key, v => Array.isArray(v)
+        ? v.map(e => e && typeof e === 'object' && typeof e.name === 'string' ? { ...e, name: currentName(e.name) } : e) : undefined))
+    rewrite('hyperloop_rankup_offer', v => v && Array.isArray(v.names) ? { ...v, names: v.names.map(currentName) } : undefined)
+}
 
 const AUX_KEYS = [
     'hyperloop_shown_reveals',
@@ -678,17 +721,9 @@ export function loadGame(progressionManager, rankManager) {
                 Object.entries(save.developmentBuiltDates).map(([name, date]) => [currentName(name), date])
             )
         }
-        // The name lists kept beside the save too, so a renamed item's Progress card isn't claimable a second time
-        // ("dev:<name>"), its "New development" popup doesn't show again, and so on
-        SIDE_NAME_LISTS.forEach(key => {
-            try {
-                const list = JSON.parse(localStorage.getItem(key))
-                if (!Array.isArray(list)) return
-                const renamed = list.map(entry => typeof entry !== 'string' ? entry
-                    : entry.startsWith('dev:') ? 'dev:' + currentName(entry.slice(4)) : currentName(entry))
-                if (renamed.some((entry, i) => entry !== list[i])) localStorage.setItem(key, JSON.stringify(renamed))
-            } catch { /* unreadable: left for the code that reads it, which already copes */ }
-        })
+        // The names kept beside the save too (see renameSideData): a renamed item's claimed Progress card stays claimed,
+        // a renamed city keeps its timetable slot, and so on
+        renameSideData()
 
         progressionManager.balance = save.balance ?? STARTING_BALANCE
         progressionManager.reputation = save.reputation ?? 50

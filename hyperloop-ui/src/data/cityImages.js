@@ -63,7 +63,7 @@ const cityImages = {
     "Dakar": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/Dakar.jpg",
     "Dallas": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/Dallas.jpg",
     "Dar es Salaam": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/DarEsSalaam.jpg",
-    "Denpasar": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/Denpasar.jpg",
+    "Bali": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/Denpasar.jpg",
     "Denver": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/Denver.jpg",
     "Detroit": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/Detroit.jpg",
     "Dhaka": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/Dhaka.jpg",
@@ -381,6 +381,7 @@ const cityImages = {
     "Incheon": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/Incheon.jpg",
     "Rennes": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/Rennes.jpg",
     "Lviv": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/Lviv.jpg",
+    "Tromsø": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/Tromsø.jpg",
 
 }
 

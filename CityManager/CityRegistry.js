@@ -141,7 +141,7 @@ import { Thessaloniki } from './Thessaloniki.js'
 import { Malaga } from './Malaga.js'
 import { Naples } from './Naples.js'
 import { TheHague } from './TheHague.js'
-import { Denpasar } from './Denpasar.js'
+import { Bali } from './Bali.js'
 import { Zurich } from './Zurich.js'
 import { Turin } from './Turin.js'
 import { Glasgow } from './Glasgow.js'
@@ -379,6 +379,7 @@ import { Kazan } from './Kazan.js'
 import { Incheon } from './Incheon.js'
 import { Rennes } from './Rennes.js'
 import { Lviv } from './Lviv.js'
+import { Tromsø } from './Tromsø.js'
 
 
 export const allCities = [
@@ -515,7 +516,7 @@ export const allCities = [
     Malaga,
     Naples,
     TheHague,
-    Denpasar,
+    Bali,
     Turin,
     Zurich,
     Glasgow,
@@ -762,6 +763,7 @@ export const allCities = [
     Incheon,
     Rennes,
     Lviv,
+    Tromsø,
 
 
 

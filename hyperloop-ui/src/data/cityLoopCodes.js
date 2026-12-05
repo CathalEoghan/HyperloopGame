@@ -104,7 +104,7 @@ const cityLoopCodes = {
   'Dallas': 'DAL',
   'Dar es Salaam': 'DES',
   'Darwin': 'DAR',
-  'Denpasar': 'DPS',
+  'Bali': 'DPS',
   'Denver': 'DEN',
   'Derry': 'DER',
   'Detroit': 'DET',
@@ -386,6 +386,7 @@ const cityLoopCodes = {
   'Incheon': 'ICN',
   'Rennes': 'RNS',
   'Lviv': 'LVI',
+  'Tromsø': 'TOS',
 }
 
 export default cityLoopCodes
