@@ -68,7 +68,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
     useEffect(() => {
         const el = contentRef.current
         if (!el || typeof ResizeObserver === 'undefined') return
-        const observer = new ResizeObserver(([entry]) => setGridColumns(Math.max(1, Math.floor((entry.contentRect.width - 31 + 12) / 162))))
+        const observer = new ResizeObserver(([entry]) => setGridColumns(Math.max(1, Math.floor((entry.contentRect.width - 31 + 12) / 192))))
         observer.observe(el)
         return () => observer.disconnect()
     }, [])

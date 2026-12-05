@@ -62,7 +62,9 @@
 .cg-bulk:active:where(:not([aria-disabled="true"])) { transform: translateY(2px); box-shadow: 0 1px 0 black; }
 .cg-bulk[aria-disabled="true"] { opacity: 0.5; cursor: var(--cursor-default, default); }
 
-.cg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+/* 180px at the narrowest: below that a card's cost and its Connect / Build button no longer fit side by side
+   (and with a scaled-up screen or larger text the button pushed out past the card's edge) */
+.cg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
 
 .background .cg-card {
     display: flex;
@@ -125,8 +127,9 @@
 }
 .cg-name span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .cg-flag { width: 18px; height: auto; margin-top: 2px; flex-shrink: 0; border: none; border-radius: 2px; box-shadow: 0 0 0 1px #000; }
-.cg-line { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 0.78rem; min-height: 22px; }
-.cg-cash { display: inline-flex; align-items: center; gap: 3px; font-weight: 700; color: #222; }
+/* If the cost and the button still don't fit on one line, the button drops below, on the right, rather than spilling out */
+.cg-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 5px; font-size: 0.78rem; min-height: 22px; }
+.cg-cash { display: inline-flex; align-items: center; gap: 3px; font-weight: 700; color: #222; white-space: nowrap; }
 .cg-cash img { width: 13px; height: 13px; border: none; }
 .cg-cash-short { color: #c0392b; }
 .cg-pop { color: #999; font-size: 0.72rem; }
@@ -137,12 +140,15 @@
     color: var(--ui-accent-fill-text, #fff);
     border: 1.5px solid black;
     border-radius: 7px;
-    padding: 2px 8px;
+    padding: 2px 7px;
     font-weight: 800;
     font-size: 0.72rem;
     /* A solid block reads as sitting closer to the edge than the cash icon and text opposite it at the same 11px,
        so it's nudged in to look even */
     margin-right: 3px;
+    margin-left: auto;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 .cg-connect:hover { filter: brightness(1.08); }
 .cg-toolbar .city-sort-select { width: auto; flex: 0 0 auto; }

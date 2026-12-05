@@ -75,8 +75,8 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
     useEffect(() => {
         const el = contentRef.current
         if (!el || typeof ResizeObserver === 'undefined') return
-        // 150px cards and 12px gaps (.cg-grid), inside the Ready box's 14px padding and 1.5px border either side
-        const observer = new ResizeObserver(([entry]) => setGridColumns(Math.max(1, Math.floor((entry.contentRect.width - 31 + 12) / 162))))
+        // 180px cards and 12px gaps (.cg-grid), inside the Ready box's 14px padding and 1.5px border either side
+        const observer = new ResizeObserver(([entry]) => setGridColumns(Math.max(1, Math.floor((entry.contentRect.width - 31 + 12) / 192))))
         observer.observe(el)
         return () => observer.disconnect()
     }, [])
