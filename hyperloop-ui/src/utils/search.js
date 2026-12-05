@@ -24,6 +24,7 @@ const DEVELOPMENT_ALIASES = [
     ['carhire', 'carrental'],
     ['signage', 'signposting'], ['wayfinding', 'signposting'],
     ['winterclothes', 'thermalwear'], ['winterwear', 'thermalwear'], ['wintercoat', 'thermalwear'], ['coat', 'thermalwear'], ['thermals', 'thermalwear'],
+    ['cookies', 'biscuits'], ['cookie', 'biscuit'], ['biscuitshop', 'biscuitsshop'], ['biscuitstore', 'biscuitsshop'],   // the game's name has the s in the middle
     ['stall', 'stand'], ['stand', 'stall'],   // the game has both (Pastries Stall, Frozen Cocktail Stand)
     ['leathershop', 'leathergoodsstore'], ['leatherstore', 'leathergoodsstore'],
     ['hairdresser', 'hairsalon'],
@@ -122,10 +123,10 @@ const CITY_ALIASES = {
     kl: ['Kuala Lumpur'], hcmc: ['Ho Chi Minh City'], saigon: ['Ho Chi Minh City'], cdmx: ['Mexico City'],
     stpetersburg: ['Saint Petersburg'], stpete: ['Saint Petersburg'],
     indy: ['Indianapolis'], cincy: ['Cincinnati'],
-    fes: ['Fez'],
+    fes: ['Fez'],   // Fès, the local (and French) spelling
     halstatt: ['Hallstatt'],   // a common misspelling
     stonetown: ['Zanzibar City'],   // its famous old town
-    tierradelfuego: ['Ushuaia'],   // its island and province   // Fès, the local (and French) spelling
+    tierradelfuego: ['Ushuaia'],   // its island and province
     denpasar: ['Bali'],   // Bali's capital: the city was listed under its name until it was renamed to Bali
 }
 const cityAliasMatches = (cityName, query) =>

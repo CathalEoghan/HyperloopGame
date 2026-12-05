@@ -229,6 +229,7 @@ import { dateShop } from './DateShop.js'
 import { spicedCoffeeStand } from './SpicedCoffeeStand.js'
 import { lobsterRollShack } from './LobsterRollShack.js'
 import { thermalWearStore } from './ThermalWearStore.js'
+import { biscuitsShop } from './BiscuitsShop.js'
 
 
 export const allDevelopments = [
@@ -462,6 +463,7 @@ export const allDevelopments = [
     spicedCoffeeStand,
     lobsterRollShack,
     thermalWearStore,
+    biscuitsShop,
 
 
 ]

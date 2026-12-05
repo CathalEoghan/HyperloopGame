@@ -393,7 +393,8 @@ const cityCoordinates = {
 "Zanzibar City": { lat: -6.1659, lng: 39.2026 },
 "Halifax": { lat: 44.6488, lng: -63.5752 },
 "Luxor": { lat: 25.6872, lng: 32.6396 },
-"Ushuaia": { lat: -54.8019, lng: -68.3030 }
+"Ushuaia": { lat: -54.8019, lng: -68.3030 },
+"Charlotte": { lat: 35.2271, lng: -80.8431 }
 
 
 

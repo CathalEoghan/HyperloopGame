@@ -401,6 +401,7 @@ const cityLoopCodes = {
   'Halifax': 'HFX',
   'Luxor': 'LXR',
   'Ushuaia': 'USH',
+  'Charlotte': 'CLT',
 }
 
 export default cityLoopCodes

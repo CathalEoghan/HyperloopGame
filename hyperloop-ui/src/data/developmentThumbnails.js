@@ -399,6 +399,7 @@ import SpicedCoffeeStand from '../assets/developments-thumb/SpicedCoffeeStand.jp
 import LobsterRollShack from '../assets/developments-thumb/LobsterRollShack.jpg'
 import BetterSignposting from '../assets/developments-thumb/BetterSignposting.jpg'
 import ThermalWearStore from '../assets/developments-thumb/ThermalWearStore.jpg'
+import BiscuitsShop from '../assets/developments-thumb/BiscuitsShop.jpg'
 
 
 const developmentImages = {
@@ -745,6 +746,7 @@ const developmentImages = {
     "Lobster Roll Shack": LobsterRollShack,
     "Better Signposting": BetterSignposting,
     "Thermal Wear Store": ThermalWearStore,
+    "Biscuits Shop": BiscuitsShop,
     "Arrivals Hall Renovation": ArrivalsHallRenovation,
     "International Development Schemes": InternationalDevelopmentSchemes,
     "September Ticket Deals": SeptemberTicketDeals,

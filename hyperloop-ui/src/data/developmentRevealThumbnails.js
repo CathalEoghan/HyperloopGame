@@ -398,6 +398,7 @@ import SpicedCoffeeStand from '../assets/developments-reveal/SpicedCoffeeStand.j
 import LobsterRollShack from '../assets/developments-reveal/LobsterRollShack.jpg'
 import BetterSignposting from '../assets/developments-reveal/BetterSignposting.jpg'
 import ThermalWearStore from '../assets/developments-reveal/ThermalWearStore.jpg'
+import BiscuitsShop from '../assets/developments-reveal/BiscuitsShop.jpg'
 
 
 const developmentRevealImages = {
@@ -801,6 +802,7 @@ const developmentRevealImages = {
     "Lobster Roll Shack": LobsterRollShack,
     "Better Signposting": BetterSignposting,
     "Thermal Wear Store": ThermalWearStore,
+    "Biscuits Shop": BiscuitsShop,
 }
 
 export default developmentRevealImages
