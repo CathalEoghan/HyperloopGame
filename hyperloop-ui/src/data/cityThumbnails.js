@@ -394,6 +394,7 @@ import Halifax from '../assets/cities-thumb/Halifax.jpg'
 import Luxor from '../assets/cities-thumb/Luxor.jpg'
 import Ushuaia from '../assets/cities-thumb/Ushuaia.jpg'
 import Charlotte from '../assets/cities-thumb/Charlotte.jpg'
+import Cartagena from '../assets/cities-thumb/Cartagena.jpg'
 
 
 
@@ -748,6 +749,7 @@ const cityImages = {
     Luxor: Luxor,
     Ushuaia: Ushuaia,
     Charlotte: Charlotte,
+    Cartagena: Cartagena,
     Ankara: Ankara,
     Macau: Macau,
     Brazzaville: Brazzaville,

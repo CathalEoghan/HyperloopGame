@@ -395,6 +395,7 @@ import { Halifax } from './Halifax.js'
 import { Luxor } from './Luxor.js'
 import { Ushuaia } from './Ushuaia.js'
 import { Charlotte } from './Charlotte.js'
+import { Cartagena } from './Cartagena.js'
 
 
 export const allCities = [
@@ -794,6 +795,7 @@ export const allCities = [
     Luxor,
     Ushuaia,
     Charlotte,
+    Cartagena,
 
 
 

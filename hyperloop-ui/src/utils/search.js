@@ -22,6 +22,7 @@ const DEVELOPMENT_ALIASES = [
     ['movietheater', 'cinema'], ['movietheatre', 'cinema'], ['movies', 'cinema'],
     ['sweetshop', 'candystore'], ['sweets', 'candy'],
     ['carhire', 'carrental'],
+    ['adcampaign', 'advertisingcampaign'],
     ['signage', 'signposting'], ['wayfinding', 'signposting'],
     ['winterclothes', 'thermalwear'], ['winterwear', 'thermalwear'], ['wintercoat', 'thermalwear'], ['coat', 'thermalwear'], ['thermals', 'thermalwear'],
     ['cookies', 'biscuits'], ['cookie', 'biscuit'], ['biscuitshop', 'biscuitsshop'], ['biscuitstore', 'biscuitsshop'],   // the game's name has the s in the middle
@@ -128,6 +129,7 @@ const CITY_ALIASES = {
     stonetown: ['Zanzibar City'],   // its famous old town
     tierradelfuego: ['Ushuaia'],   // its island and province
     denpasar: ['Bali'],   // Bali's capital: the city was listed under its name until it was renamed to Bali
+    cartagenadeindias: ['Cartagena'],   // its full name
 }
 const cityAliasMatches = (cityName, query) =>
     (CITY_ALIASES[normaliseForSearch(query)] || []).some(n => normaliseForSearch(n) === normaliseForSearch(cityName))

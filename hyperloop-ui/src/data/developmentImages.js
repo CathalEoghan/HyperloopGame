@@ -402,6 +402,7 @@ const developmentImages = {
     "Better Signposting": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/BetterSignposting.jpg",
     "Thermal Wear Store": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/ThermalWearStore.jpg",
     "Biscuits Shop": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/BiscuitsShop.jpg",
+    "Advertising Campaign: Colombia": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/AdvertisingCampaignColombia.jpg",
 
 }
 

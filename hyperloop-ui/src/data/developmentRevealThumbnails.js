@@ -399,6 +399,7 @@ import LobsterRollShack from '../assets/developments-reveal/LobsterRollShack.jpg
 import BetterSignposting from '../assets/developments-reveal/BetterSignposting.jpg'
 import ThermalWearStore from '../assets/developments-reveal/ThermalWearStore.jpg'
 import BiscuitsShop from '../assets/developments-reveal/BiscuitsShop.jpg'
+import AdvertisingCampaignColombia from '../assets/developments-reveal/AdvertisingCampaignColombia.jpg'
 
 
 const developmentRevealImages = {
@@ -803,6 +804,7 @@ const developmentRevealImages = {
     "Better Signposting": BetterSignposting,
     "Thermal Wear Store": ThermalWearStore,
     "Biscuits Shop": BiscuitsShop,
+    "Advertising Campaign: Colombia": AdvertisingCampaignColombia,
 }
 
 export default developmentRevealImages

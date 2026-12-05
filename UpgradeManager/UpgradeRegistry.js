@@ -9,6 +9,7 @@ import { pitStopCrewTraining } from './PitStopCrewTraining.js'
 import { reefConservationFunds } from './ReefConservationFunds.js'
 import { flexibleWorkHoursScheme } from './FlexibleWorkHoursScheme.js'
 import { betterSignposting } from './BetterSignposting.js'
+import { advertisingCampaignColombia } from './AdvertisingCampaignColombia.js'
 import { sodaMachines } from './SodaMachines.js'
 import { bank } from './Bank.js'
 import { postalOffice } from './PostalOffice.js'
@@ -347,6 +348,7 @@ export const allUpgrades = [
     reefConservationFunds,
     flexibleWorkHoursScheme,
     betterSignposting,
+    advertisingCampaignColombia,
 
 
 

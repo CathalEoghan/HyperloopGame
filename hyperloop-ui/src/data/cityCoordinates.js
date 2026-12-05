@@ -394,7 +394,8 @@ const cityCoordinates = {
 "Halifax": { lat: 44.6488, lng: -63.5752 },
 "Luxor": { lat: 25.6872, lng: 32.6396 },
 "Ushuaia": { lat: -54.8019, lng: -68.3030 },
-"Charlotte": { lat: 35.2271, lng: -80.8431 }
+"Charlotte": { lat: 35.2271, lng: -80.8431 },
+"Cartagena": { lat: 10.3910, lng: -75.4794 }
 
 
 

@@ -402,6 +402,7 @@ const cityLoopCodes = {
   'Luxor': 'LXR',
   'Ushuaia': 'USH',
   'Charlotte': 'CLT',
+  'Cartagena': 'CTG',
 }
 
 export default cityLoopCodes
