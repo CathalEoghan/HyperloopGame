@@ -95,7 +95,7 @@ function OpeningPage({ constructionManager, setPickedCity, setTerminalName, runS
             <div className="opening-background">
                 <div className="opening-card">
                     <div className="opening-logo"><img src={officialLogo} alt="Hyperloop Empire" /></div>
-                    <h1 className="opening-welcome">Welcome.</h1>
+                    <h1 className="opening-welcome">Welcome!</h1>
                     <p className="opening-tagline">
                         You're in charge of the world's first hyperloop network.<br />
                         Connect cities, build developments, and grow your empire!
