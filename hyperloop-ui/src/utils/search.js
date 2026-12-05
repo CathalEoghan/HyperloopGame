@@ -14,6 +14,50 @@ export function normaliseForSearch(text) {
 export function matchesSearch(text, query) {
     return normaliseForSearch(text).includes(normaliseForSearch(query))
 }
+
+// Other ways of writing what a development or upgrade is called: [what someone might type, what the game calls it], both as
+// normaliseForSearch makes them. American spellings for the game's British ones, and other everyday names for the same
+// thing. Longer phrases come first, so "movietheater" becomes "cinema" before "theater" becomes "theatre".
+const DEVELOPMENT_ALIASES = [
+    ['movietheater', 'cinema'], ['movietheatre', 'cinema'], ['movies', 'cinema'],
+    ['sweetshop', 'candystore'], ['sweets', 'candy'],
+    ['carhire', 'carrental'],
+    ['hairdresser', 'hairsalon'],
+    ['frozenyogurt', 'yoghurt'], ['frozenyoghurt', 'yoghurt'],
+    ['chilli', 'chili'], ['donut', 'doughnut'], ['yogurt', 'yoghurt'],
+    ['jewelry', 'jewellery'], ['jewelry', 'jewel'], ['jewelery', 'jewellery'], ['jewelery', 'jewel'],
+    ['theater', 'theatre'], ['center', 'centre'], ['parlor', 'parlour'], ['whiskey', 'whisky'],
+    ['football', 'soccer'], ['chemist', 'pharmacy'], ['drugstore', 'pharmacy'], ['optometrist', 'optician'],
+    ['mobile', 'phone'], ['cellphone', 'phone'], ['laundromat', 'laundry'], ['launderette', 'laundry'],
+    ['boba', 'bubbletea'], ['gelato', 'icecream'], ['fries', 'chips'], ['fitness', 'gym'],
+]
+
+// The Development page's search: as matchesSearch, but also finding a development by another spelling or name for it
+// (DEVELOPMENT_ALIASES: "chilli", "donut", "theater", "football"...), by "shop" for a store and "store" for a shop ("toy
+// shop", "coffee store"), by a plural ("doughnuts"), and by "and" for an "&" ("fish and chips").
+export function matchesDevelopment(name, query) {
+    const q = normaliseForSearch(query)
+    if (!q) return true
+    const texts = [normaliseForSearch(name), normaliseForSearch(String(name ?? '').replace(/&/g, ' and '))]
+    const queries = new Set([q])
+    for (const [typed, called] of DEVELOPMENT_ALIASES) {
+        for (const x of [...queries]) {
+            if (x.includes(typed)) { queries.add(x.split(typed).join(called)); continue }
+            // Still being typed ("chill" on the way to "chilli"): the end of what's typed starts one of these words, so
+            // that bit is read as the game's word - otherwise the results would vanish until the word was finished
+            for (let n = Math.min(x.length, typed.length - 1); n >= 4; n--) {
+                const tail = x.slice(-n)
+                if (typed.startsWith(tail) && !called.startsWith(tail)) { queries.add(x.slice(0, -n) + called); break }
+            }
+        }
+    }
+    for (const x of [...queries]) {
+        if (x.length > 3 && x.endsWith('s')) queries.add(x.slice(0, -1))
+        if (x.includes('shop')) queries.add(x.replace(/shop/g, 'store'))
+        if (x.includes('store')) queries.add(x.replace(/store/g, 'shop'))
+    }
+    return [...queries].some(x => texts.some(t => t.includes(x)))
+}
  
 // Shorthand and alternative names for the city/country search boxes. Each key is a nickname; each
 // value is the country (or countries) the game stores it under. The UK is England + Scotland +

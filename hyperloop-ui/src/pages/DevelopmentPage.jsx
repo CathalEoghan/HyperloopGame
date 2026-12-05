@@ -13,7 +13,7 @@ import crowdIcon from '../assets/misc/crowd.png'
 import growthIcon from '../assets/misc/growth.png'
 import { PrestigeManager } from 'Managers/PrestigeManager/PrestigeManager.js'
 import { allDevelopments } from '../../../DevelopmentManager/DevelopmentRegistry.js'
-import { matchesSearch } from '../utils/search.js'
+import { matchesSearch, matchesDevelopment } from '../utils/search.js'
 import './DevelopmentPage.css'
 import './CardGrid.css'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
@@ -136,7 +136,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
         if (activeCategory === 'Upgrades') result = result.filter(d => !d.revenue)
         else if (activeCategory !== 'All') result = result.filter(d => d.category === activeCategory)
         // A renamed development is found by either of its names
-        if (search.trim()) result = result.filter(d => matchesSearch(nameOf(d), search) || matchesSearch(d.name, search))
+        if (search.trim()) result = result.filter(d => matchesSearch(nameOf(d), search) || matchesDevelopment(d.name, search))
         if (sortBy === 'revenue-high') result.sort((a, b) => incomeOf(b) - incomeOf(a))
         else if (sortBy === 'revenue-low') result.sort((a, b) => incomeOf(a) - incomeOf(b))
         // Ties are A–Z rather than in whatever order the lists happen to hold them
