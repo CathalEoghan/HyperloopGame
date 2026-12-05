@@ -388,6 +388,7 @@ import ChiliRestaurant from '../assets/developments-reveal/ChiliRestaurant.jpg'
 import StickyRiceStall from '../assets/developments-reveal/StickyRiceStall.jpg'
 import LeatherGoodsStore from '../assets/developments-reveal/LeatherGoodsStore.jpg'
 import PitStopCrewTraining from '../assets/developments-reveal/PitStopCrewTraining.jpg'
+import AcaiBar from '../assets/developments-reveal/AçaíBar.jpg'
 
 
 const developmentRevealImages = {
@@ -781,6 +782,7 @@ const developmentRevealImages = {
     "Sticky Rice Stall": StickyRiceStall,
     "Leather Goods Store": LeatherGoodsStore,
     "Pit-Stop Crew Training": PitStopCrewTraining,
+    "Açaí Bar": AcaiBar,
 }
 
 export default developmentRevealImages

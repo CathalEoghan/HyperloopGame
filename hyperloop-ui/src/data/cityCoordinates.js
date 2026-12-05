@@ -383,7 +383,8 @@ const cityCoordinates = {
 "Cincinnati": { lat: 39.1031, lng: -84.5120 },
 "Luang Prabang": { lat: 19.8856, lng: 102.1347 },
 "Fez": { lat: 34.0331, lng: -5.0003 },
-"Indianapolis": { lat: 39.7684, lng: -86.1581 }
+"Indianapolis": { lat: 39.7684, lng: -86.1581 },
+"Manaus": { lat: -3.1190, lng: -60.0217 }
 
 
 

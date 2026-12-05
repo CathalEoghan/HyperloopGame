@@ -391,6 +391,7 @@ const cityLoopCodes = {
   'Luang Prabang': 'LPR',
   'Fez': 'FEZ',
   'Indianapolis': 'IND',
+  'Manaus': 'MAO',
 }
 
 export default cityLoopCodes
