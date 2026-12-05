@@ -102,3 +102,7 @@
 
 /* Not enough Reputation: the trophy above the title */
 .notenoughrep-icon { width: 48px; height: 48px; object-fit: contain; border: none; margin: 0 0 2px; }
+
+/* Not enough funds: the cost and balance under the shortfall, in small print */
+.nef-split { font-size: 0.8rem; color: #777; }
+.nef-split img { width: 13px; height: 13px; border: none; vertical-align: -2px; margin: 0 1px; }

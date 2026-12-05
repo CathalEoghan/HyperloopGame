@@ -1,3 +1,4 @@
+import NotEnoughFundsModal from '../components/NotEnoughFundsModal.jsx'
 import { useState, useMemo, useEffect, useRef, Fragment } from 'react'
 import BoostTooltip from '../components/BoostTooltip.jsx'
 import IncomeRow from '../components/IncomeRow.jsx'
@@ -22,7 +23,6 @@ import { playClickSound2, playHoverSound, playConstructionSound, playNotEnoughFu
 import cashIcon from '../assets/misc/cash.png'
 import { usePersistedChoice } from '../utils/usePersistedChoice.js'
 import { DEV_NAME_MAX_LENGTH, getRenameRepCost, resolveDevelopmentName } from 'Managers/ProgressionManager/ProgressionManager.js'
-import poorIcon from '../assets/misc/poor.png'
 import reputationIcon from '../assets/misc/reputation.png'
 import constructionIcon from '../assets/misc/construction.png'
 import fireworksIcon from '../assets/misc/fireworks.png'
@@ -238,7 +238,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
     const buildNow = (development) => {
         const cost = economyManager.calculateBuildCost(development)
         if (progressionManager.balance >= cost) constructionManager.startDevelopmentConstruction(development, cost)
-        if (!progressionManager.developmentsUnderConstruction.includes(development)) { playNotEnoughFundsSound(); setShowNoFunds(true); return }
+        if (!progressionManager.developmentsUnderConstruction.includes(development)) { playNotEnoughFundsSound(); setShowNoFunds({ cost, balance: progressionManager.balance }); return }
         playClickSound2(); playConstructionSound(); onSave()
     }
 
@@ -540,7 +540,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                                             // The real balance, and only report a build that really started (bug #170)
                                             if (progressionManager.balance >= cost) constructionManager.startDevelopmentConstruction(selectedDevelopment, cost)
                                             // Can't afford it: only the cannot-afford sound, not a click as well
-                                            if (!progressionManager.developmentsUnderConstruction.includes(selectedDevelopment)) { playNotEnoughFundsSound(); setShowNoFunds(true); setSelectedDevelopment(null) }
+                                            if (!progressionManager.developmentsUnderConstruction.includes(selectedDevelopment)) { playNotEnoughFundsSound(); setShowNoFunds({ cost, balance: progressionManager.balance }); setSelectedDevelopment(null) }
                                             else {
                                                 playClickSound2();
                                                 playConstructionSound();
@@ -741,13 +741,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                 )}
 
                 {showNoFunds && (
-                    <div className="modal-overlay" onClick={() => setShowNoFunds(false)}>
-                        <div className="modal" onClick={(e) => e.stopPropagation()}>
-                            <h3><img src={poorIcon} alt="not enough funds" style={{ width: '20px', height: '20px', verticalAlign: 'middle', marginRight: '6px', border: 'none', borderRadius: '0' }} />Not enough funds!</h3>
-                            <p>You need more money to build this development.</p>
-                            <button className="closeButton" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setShowNoFunds(false) }}>Close</button>
-                        </div>
-                    </div>
+                    <NotEnoughFundsModal cost={showNoFunds.cost} balance={showNoFunds.balance} action="build this development" onClose={() => setShowNoFunds(false)} />
                 )}
 
                 {/* Developments waiting to be developed come first - they're what there is to do next */}

@@ -1,3 +1,4 @@
+import NotEnoughFundsModal from '../components/NotEnoughFundsModal.jsx'
 import { formatCompact } from '../utils/formatCompact.js'
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom'
@@ -20,7 +21,6 @@ import cashIcon from '../assets/misc/cash.png'
 import { perHour } from '../utils/income.js'
 import reputationIcon from '../assets/misc/reputation.png'
 import constructionIcon from '../assets/misc/construction.png'
-import poorIcon from '../assets/misc/poor.png'
 import boardIcon from '../assets/misc/board.png'
 import clockIcon from '../assets/misc/clock.png'
 import growthIcon from '../assets/misc/growth.png'
@@ -233,7 +233,7 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
     // Connect straight from a card's Connect button, as the city's own popup does (the real balance, not the one on screen: bug #122)
     const connectNow = (city) => {
         const cost = constructionManager.calculateTierConnectionCost(city)
-        if (constructionManager.progressionManager.balance < cost) { setShowNoFunds(true); playNotEnoughFundsSound(); return }
+        if (constructionManager.progressionManager.balance < cost) { setShowNoFunds({ cost, balance: constructionManager.progressionManager.balance }); playNotEnoughFundsSound(); return }
         playClickSound2()
         constructionManager.startStationConstruction(city)
         if (constructionManager.progressionManager.citiesUnderConstruction.includes(city)) { playConstructionSound(); onSave() }
@@ -430,7 +430,7 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                                         const cost = constructionManager.calculateTierConnectionCost(selectedCity);
                                         // The balance shown on screen refreshes once a second, so check the real one (bug #122).
                                         // Can't afford it: only the cannot-afford sound, not a click as well.
-                                        if (constructionManager.progressionManager.balance < cost) { setShowNoFunds(true); playNotEnoughFundsSound(); closeModal(); }
+                                        if (constructionManager.progressionManager.balance < cost) { setShowNoFunds({ cost, balance: constructionManager.progressionManager.balance }); playNotEnoughFundsSound(); closeModal(); }
                                         else {
                                             playClickSound2();
                                             constructionManager.startStationConstruction(selectedCity);
@@ -604,13 +604,7 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                 )}
 
                 {showNoFunds && (
-                    <div className="modal-overlay" onClick={() => setShowNoFunds(false)}>
-                        <div className="modal" onClick={(e) => e.stopPropagation()}>
-                            <h3><img src={poorIcon} alt="not enough funds" style={{ width: '20px', height: '20px', verticalAlign: 'middle', marginRight: '6px', border: 'none', borderRadius: '0' }} />Not enough funds!</h3>
-                            <p>You need more money to connect this city.</p>
-                            <button className="closeButton" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setShowNoFunds(false) }}>Close</button>
-                        </div>
-                    </div>
+                    <NotEnoughFundsModal cost={showNoFunds.cost} balance={showNoFunds.balance} action="connect this city" onClose={() => setShowNoFunds(false)} />
                 )}
 
                 {/* Line upgrade modal - a per-city, 10-level investment (see ProgressionManager.getCityLineUpgradeCostInfo),
