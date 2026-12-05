@@ -382,6 +382,7 @@ import Tromsø from '../assets/cities-thumb/Tromsø.jpg'
 import Cincinnati from '../assets/cities-thumb/Cincinnati.jpg'
 import LuangPrabang from '../assets/cities-thumb/LuangPrabang.jpg'
 import Fez from '../assets/cities-thumb/Fez.jpg'
+import Indianapolis from '../assets/cities-thumb/Indianapolis.jpg'
 
 
 
@@ -724,6 +725,7 @@ const cityImages = {
     Cincinnati: Cincinnati,
     "Luang Prabang": LuangPrabang,
     Fez: Fez,
+    Indianapolis: Indianapolis,
     Ankara: Ankara,
     Macau: Macau,
     Brazzaville: Brazzaville,

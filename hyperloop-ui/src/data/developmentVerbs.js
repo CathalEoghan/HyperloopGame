@@ -96,6 +96,7 @@ export const LAUNCH_DEVELOPMENTS = new Set([
     'Passenger Appreciation Initiatives',
     'Passenger Loyalty Scheme',
     'Personal Image Branding',
+    'Pit-Stop Crew Training',
     'Personal Styling Retinue',
     'Premier Wine Imports',
     'Quality Tropical Fruit Imports',

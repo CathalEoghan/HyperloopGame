@@ -5,6 +5,7 @@ import { freeWiFi } from './FreeWiFi.js'
 import { improvedAccessibilityServices } from './ImprovedAccessibilityServices.js'
 import { lostAndFoundOffice } from './LostAndFoundOffice.js'
 import { expandedFamilyRooms } from './ExpandedFamilyRooms.js'
+import { pitStopCrewTraining } from './PitStopCrewTraining.js'
 import { sodaMachines } from './SodaMachines.js'
 import { bank } from './Bank.js'
 import { postalOffice } from './PostalOffice.js'
@@ -339,6 +340,7 @@ export const allUpgrades = [
     improvedAccessibilityServices,
     lostAndFoundOffice,
     expandedFamilyRooms,
+    pitStopCrewTraining,
 
 
 

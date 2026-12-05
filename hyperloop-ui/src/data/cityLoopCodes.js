@@ -390,6 +390,7 @@ const cityLoopCodes = {
   'Cincinnati': 'CIN',
   'Luang Prabang': 'LPR',
   'Fez': 'FEZ',
+  'Indianapolis': 'IND',
 }
 
 export default cityLoopCodes

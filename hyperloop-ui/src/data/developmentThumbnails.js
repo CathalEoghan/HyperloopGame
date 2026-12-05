@@ -388,6 +388,7 @@ import KnitwearShop from '../assets/developments-thumb/KnitwearShop.jpg'
 import ChiliRestaurant from '../assets/developments-thumb/ChiliRestaurant.jpg'
 import StickyRiceStall from '../assets/developments-thumb/StickyRiceStall.jpg'
 import LeatherGoodsStore from '../assets/developments-thumb/LeatherGoodsStore.jpg'
+import PitStopCrewTraining from '../assets/developments-thumb/PitStopCrewTraining.jpg'
 
 
 const developmentImages = {
@@ -723,6 +724,7 @@ const developmentImages = {
     "Chili Restaurant": ChiliRestaurant,
     "Sticky Rice Stall": StickyRiceStall,
     "Leather Goods Store": LeatherGoodsStore,
+    "Pit-Stop Crew Training": PitStopCrewTraining,
     "Arrivals Hall Renovation": ArrivalsHallRenovation,
     "International Development Schemes": InternationalDevelopmentSchemes,
     "September Ticket Deals": SeptemberTicketDeals,

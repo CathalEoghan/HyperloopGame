@@ -390,6 +390,7 @@ const developmentImages = {
     "Chili Restaurant": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/ChiliRestaurant.jpg",
     "Sticky Rice Stall": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/StickyRiceStall.jpg",
     "Leather Goods Store": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/LeatherGoodsStore.jpg",
+    "Pit-Stop Crew Training": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/PitStopCrewTraining.jpg",
 
 }
 
