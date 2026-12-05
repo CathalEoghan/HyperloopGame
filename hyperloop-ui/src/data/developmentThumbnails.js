@@ -385,6 +385,7 @@ import FriedChickenShop from '../assets/developments-thumb/FriedChickenShop.jpg'
 import Creperie from '../assets/developments-thumb/Creperie.jpg'
 import CoffeeRoastery from '../assets/developments-thumb/CoffeeRoastery.jpg'
 import KnitwearShop from '../assets/developments-thumb/KnitwearShop.jpg'
+import ChiliRestaurant from '../assets/developments-thumb/ChiliRestaurant.jpg'
 
 
 const developmentImages = {
@@ -717,6 +718,7 @@ const developmentImages = {
     "Crêperie": Creperie,
     "Coffee Roastery": CoffeeRoastery,
     "Knitwear Shop": KnitwearShop,
+    "Chili Restaurant": ChiliRestaurant,
     "Arrivals Hall Renovation": ArrivalsHallRenovation,
     "International Development Schemes": InternationalDevelopmentSchemes,
     "September Ticket Deals": SeptemberTicketDeals,

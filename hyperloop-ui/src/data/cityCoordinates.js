@@ -379,7 +379,8 @@ const cityCoordinates = {
 "Incheon": { lat: 37.4563, lng: 126.7052 },
 "Rennes": { lat: 48.1173, lng: -1.6778 },
 "Lviv": { lat: 49.8397, lng: 24.0297 },
-"Tromsø": { lat: 69.6492, lng: 18.9553 }
+"Tromsø": { lat: 69.6492, lng: 18.9553 },
+"Cincinnati": { lat: 39.1031, lng: -84.5120 }
 
 
 

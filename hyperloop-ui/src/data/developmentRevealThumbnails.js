@@ -384,6 +384,7 @@ import FriedChickenShop from '../assets/developments-reveal/FriedChickenShop.jpg
 import Creperie from '../assets/developments-reveal/Creperie.jpg'
 import CoffeeRoastery from '../assets/developments-reveal/CoffeeRoastery.jpg'
 import KnitwearShop from '../assets/developments-reveal/KnitwearShop.jpg'
+import ChiliRestaurant from '../assets/developments-reveal/ChiliRestaurant.jpg'
 
 
 const developmentRevealImages = {
@@ -773,6 +774,7 @@ const developmentRevealImages = {
     "Crêperie": Creperie,
     "Coffee Roastery": CoffeeRoastery,
     "Knitwear Shop": KnitwearShop,
+    "Chili Restaurant": ChiliRestaurant,
 }
 
 export default developmentRevealImages

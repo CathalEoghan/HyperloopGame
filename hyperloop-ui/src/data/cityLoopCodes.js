@@ -387,6 +387,7 @@ const cityLoopCodes = {
   'Rennes': 'RNS',
   'Lviv': 'LVI',
   'Tromsø': 'TOS',
+  'Cincinnati': 'CVG',
 }
 
 export default cityLoopCodes

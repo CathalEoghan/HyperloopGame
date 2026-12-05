@@ -380,6 +380,7 @@ import { Incheon } from './Incheon.js'
 import { Rennes } from './Rennes.js'
 import { Lviv } from './Lviv.js'
 import { Tromsø } from './Tromsø.js'
+import { Cincinnati } from './Cincinnati.js'
 
 
 export const allCities = [
@@ -764,6 +765,7 @@ export const allCities = [
     Rennes,
     Lviv,
     Tromsø,
+    Cincinnati,
 
 
 

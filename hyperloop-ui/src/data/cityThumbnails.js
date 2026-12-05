@@ -379,6 +379,7 @@ import Incheon from '../assets/cities-thumb/Incheon.jpg'
 import Rennes from '../assets/cities-thumb/Rennes.jpg'
 import Lviv from '../assets/cities-thumb/Lviv.jpg'
 import Tromsø from '../assets/cities-thumb/Tromsø.jpg'
+import Cincinnati from '../assets/cities-thumb/Cincinnati.jpg'
 
 
 
@@ -718,6 +719,7 @@ const cityImages = {
     Rennes: Rennes,
     Lviv: Lviv,
     Tromsø: Tromsø,
+    Cincinnati: Cincinnati,
     Ankara: Ankara,
     Macau: Macau,
     Brazzaville: Brazzaville,
