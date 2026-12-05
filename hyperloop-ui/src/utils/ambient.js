@@ -1,4 +1,4 @@
-// The ambient soundtrack: three tracks played in turn (1 → 2 → 3 → 1, starting from a random one each session) with a
+// The ambient soundtrack: four tracks played in turn (1 → 2 → 3 → 4 → 1, starting from a random one each session) with a
 // quiet gap before each, including a gap before the first one after the player enters the game. It sits under the
 // game's own sounds:
 //   - a quick notification (a Hyper-Link post, an email, a request done or failed, an achievement...) DUCKS it: the
@@ -12,6 +12,7 @@
 import music1 from '../assets/ambient-music/music1.mp3'
 import music2 from '../assets/ambient-music/music2.mp3'
 import music3 from '../assets/ambient-music/music3.mp3'
+import music4 from '../assets/ambient-music/music4.mp3'
 
 // ---- The numbers to tweak ----
 const FIRST_GAP_MS = 5 * 60 * 1000                 // silence after entering the game, before the first track
@@ -27,7 +28,7 @@ const RELEASE_FADE_MS = 2500                       // and once it closes, easing
 const DUCK_FADE_MS = 250                           // how fast a duck dips
 const DUCK_RECOVER_MS = 900                        //   and how fast it comes back
 
-const TRACKS = [music1, music2, music3]
+const TRACKS = [music1, music2, music3, music4]
 const TICK_MS = 100
 
 let started = false
