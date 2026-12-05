@@ -1,3 +1,4 @@
+import ConnectCityModal from '../components/ConnectCityModal.jsx'
 import NotEnoughFundsModal from '../components/NotEnoughFundsModal.jsx'
 import { formatCompact } from '../utils/formatCompact.js'
 import { useState, useMemo, useEffect, useRef } from 'react';
@@ -387,7 +388,28 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                     </div>
                 )}
 
-                {selectedCity && (
+                {/* "Connect Kraków?" - the same popup the globe uses (components/ConnectCityModal.jsx) */}
+                {selectedCity && available.includes(selectedCity) && !underConstruction.some(c => c.name === selectedCity.name) && (
+                    <ConnectCityModal
+                        city={selectedCity}
+                        cost={constructionManager.calculateTierConnectionCost(selectedCity)}
+                        balance={balance}
+                        onClose={closeModal}
+                        onConnect={() => {
+                            const cost = constructionManager.calculateTierConnectionCost(selectedCity)
+                            // The balance shown on screen refreshes once a second, so check the real one (bug #122).
+                            // Can't afford it: only the cannot-afford sound, not a click as well.
+                            if (constructionManager.progressionManager.balance < cost) { setShowNoFunds({ cost, balance: constructionManager.progressionManager.balance }); playNotEnoughFundsSound(); closeModal() }
+                            else {
+                                playClickSound2()
+                                constructionManager.startStationConstruction(selectedCity)
+                                if (constructionManager.progressionManager.citiesUnderConstruction.includes(selectedCity)) { playConstructionSound(); onSave() }
+                                closeModal()
+                            }
+                        }}
+                    />
+                )}
+                {selectedCity && !(available.includes(selectedCity) && !underConstruction.some(c => c.name === selectedCity.name)) && (
                     <div className="modal-overlay" onClick={closeModal}>
                         <div className="modal" onClick={(e) => e.stopPropagation()}>
                             {underConstruction.some(c => c.name === selectedCity.name) ? (
@@ -411,37 +433,6 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                                             </button>
                                         )
                                     })()}
-                                    <button className="closeButton" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); closeModal() }}>Close</button>
-                                </>
-                            ) : available.includes(selectedCity) ? (
-                                <>
-                                    <h3>Connect {selectedCity.name}?</h3>
-                                    {(() => {
-                                        const reward = selectedCity.rewards[0]
-                                        if (!reward) return null
-                                        const article = /^[AEIOU]/i.test(reward.category) ? 'an' : 'a'
-                                        return (
-                                            <p style={{ fontSize: '0.88rem', color: '#555', margin: '8px 0' }}>
-                                                <em>Unlocks {article} <strong>{reward.category}</strong> {reward.revenue ? 'development' : 'upgrade'} once connected</em>
-                                            </p>
-                                        )
-                                    })()}
-                                    <button className="constructionButton" onMouseEnter={() => playHoverSound()} onClick={() => {
-                                        const cost = constructionManager.calculateTierConnectionCost(selectedCity);
-                                        // The balance shown on screen refreshes once a second, so check the real one (bug #122).
-                                        // Can't afford it: only the cannot-afford sound, not a click as well.
-                                        if (constructionManager.progressionManager.balance < cost) { setShowNoFunds({ cost, balance: constructionManager.progressionManager.balance }); playNotEnoughFundsSound(); closeModal(); }
-                                        else {
-                                            playClickSound2();
-                                            constructionManager.startStationConstruction(selectedCity);
-                                            if (constructionManager.progressionManager.citiesUnderConstruction.includes(selectedCity)) { playConstructionSound(); onSave(); }
-                                            closeModal();
-                                        }
-                                    }}>
-                                        <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '2px' }}>
-                                            Connect (<img className="cash-icon" src={cashIcon} alt="£" style={{ width: '14px', height: '14px', verticalAlign: 'middle', border: 'none', borderRadius: '0' }} />{constructionManager.calculateTierConnectionCost(selectedCity).toLocaleString('en-GB', { maximumFractionDigits: 0 })})
-                                        </span>
-                                    </button>
                                     <button className="closeButton" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); closeModal() }}>Close</button>
                                 </>
                             ) : (

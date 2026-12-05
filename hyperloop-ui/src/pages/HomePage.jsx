@@ -1,3 +1,4 @@
+import ConnectCityModal from '../components/ConnectCityModal.jsx'
 import MaskIcon from '../components/MaskIcon.jsx'
 import caretIcon from '../assets/misc/caret.png'
 import ArrowIcon from '../components/ArrowIcon.jsx'
@@ -1543,9 +1544,9 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                 </div>
             )}
             {selectedUnlockedCity && !purchasedCities.some(c => c.name === selectedUnlockedCity.name) && (
+                constructionManager?.progressionManager?.citiesUnderConstruction?.some(c => c.name === selectedUnlockedCity.name) ? (
                 <div className="modal-overlay" onClick={() => setSelectedUnlockedCity(null)}>
                     <div className="modal" onClick={e => e.stopPropagation()}>
-                        {constructionManager?.progressionManager?.citiesUnderConstruction?.some(c => c.name === selectedUnlockedCity.name) ? (
                             <>
                                 <img src={flagSrc(countryFlags[selectedUnlockedCity.country])} alt={selectedUnlockedCity.country} />
                                 <h3>{selectedUnlockedCity.name}</h3>
@@ -1574,49 +1575,29 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                                 })()}
                                 <button className="closeButton" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setSelectedUnlockedCity(null) }}>Close</button>
                             </>
-                        ) : (
-                            <>
-                                <img src={flagSrc(countryFlags[selectedUnlockedCity.country])} alt={selectedUnlockedCity.country} />
-                                <h3>Connect {selectedUnlockedCity.name}?</h3>
-                                <hr />
-                                <p><strong>Country</strong>: {selectedUnlockedCity.country}</p>
-                                <p><strong>Population</strong>: {selectedUnlockedCity.population.toLocaleString('en-GB', { maximumFractionDigits: 0 })}</p>
-                                {constructionManager && (() => {
-                                    const cost = constructionManager.calculateTierConnectionCost(selectedUnlockedCity)
-                                    const canAfford = balance >= cost
-                                    return (
-                                        <>
-                                            <button
-                                                className="constructionButton"
-                                                style={!canAfford ? { opacity: 0.5 } : {}}
-                                                aria-disabled={!canAfford}
-                                                onMouseEnter={() => { if (canAfford) playHoverSound() }}
-                                                onClick={() => {
-                                                    // The balance shown on screen refreshes once a second, so check the real one (bug #122).
-                                                    // Can't afford it: only the cannot-afford sound, not a click as well.
-                                                    if (!canAfford || constructionManager.progressionManager.balance < cost) { playNotEnoughFundsSound(); return }
-                                                    playClickSound2()
-                                                    constructionManager.startStationConstruction(selectedUnlockedCity)
-                                                    if (constructionManager.progressionManager.citiesUnderConstruction.includes(selectedUnlockedCity)) {
-                                                        playConstructionSound()
-                                                        onConnectCity?.()
-                                                    }
-                                                    setSelectedUnlockedCity(null)
-                                                }}
-                                            >
-                                                <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '2px' }}>
-                                                    Connect (<img src={cashIcon} alt="£" style={{ width: '14px', height: '14px', verticalAlign: 'middle', border: 'none', borderRadius: '0' }} />{cost.toLocaleString('en-GB', { maximumFractionDigits: 0 })})
-                                                </span>
-                                                {!canAfford && <span style={{ fontSize: '0.75rem', color: '#c00', fontWeight: 'normal' }}>Not enough funds</span>}
-                                            </button>
-                                        </>
-                                    )
-                                })()}
-                                <button className="closeButton" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setSelectedUnlockedCity(null) }}>Close</button>
-                            </>
-                        )}
                     </div>
                 </div>
+                ) : constructionManager ? (
+                    // The same "Connect Kraków?" popup as the Cities page (components/ConnectCityModal.jsx)
+                    <ConnectCityModal
+                        city={selectedUnlockedCity}
+                        cost={constructionManager.calculateTierConnectionCost(selectedUnlockedCity)}
+                        balance={balance}
+                        onClose={() => setSelectedUnlockedCity(null)}
+                        onConnect={() => {
+                            // The balance shown on screen refreshes once a second, so check the real one (bug #122).
+                            // Can't afford it: only the cannot-afford sound, not a click as well.
+                            if (constructionManager.progressionManager.balance < constructionManager.calculateTierConnectionCost(selectedUnlockedCity)) { playNotEnoughFundsSound(); return }
+                            playClickSound2()
+                            constructionManager.startStationConstruction(selectedUnlockedCity)
+                            if (constructionManager.progressionManager.citiesUnderConstruction.includes(selectedUnlockedCity)) {
+                                playConstructionSound()
+                                onConnectCity?.()
+                            }
+                            setSelectedUnlockedCity(null)
+                        }}
+                    />
+                ) : null
             )}
             {hoveredCity && (
                 <div className="city-hover-panel">

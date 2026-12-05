@@ -106,3 +106,14 @@
 /* Not enough funds: the cost and balance under the shortfall, in small print */
 .nef-split { font-size: 0.8rem; color: #777; }
 .nef-split img { width: 13px; height: 13px; border: none; vertical-align: -2px; margin: 0 1px; }
+
+/* Connect a city (ConnectCityModal): a wider photo than the reveal's square one, and the Connect button's cost */
+.pk-panel.connectcity-panel { width: 400px; }
+.connectcity-image.cityreveal-image { width: 300px; height: 180px; }
+.connectcity-panel .cityreveal-photo { margin-bottom: 12px; }   /* room for the flag tucked under its corner */
+.connectcity-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0; }
+.connectcity-btn img { width: 15px; height: 15px; border: none; margin: 0 3px 0 1px; }
+/* Can't afford it yet: greyed out, with how much more is needed under it */
+.pk-btn.connectcity-btn[aria-disabled="true"] { background: #fff; color: #999; border-color: #bbb; box-shadow: none; cursor: var(--cursor-default, default); }
+.connectcity-short { margin: -4px 0 0; display: inline-flex; align-items: center; gap: 0; font-size: 0.82rem; font-weight: 700; color: #c0392b; }
+.connectcity-short img { width: 13px; height: 13px; border: none; margin: 0 2px 0 4px; }
