@@ -30,6 +30,7 @@ import splitFlapLong from '../assets/sounds/splitFlapLong.wav'
 import splitFlapShort from '../assets/sounds/splitFlapShort.wav'
 import bigMomentSound from '../assets/sounds/bigMoment.mp3'
 import { getEquippedItem } from './cosmetics.js'
+import { startAmbient, duckAmbient } from './ambient.js'
 
 let audioUnlocked = false
 
@@ -54,7 +55,11 @@ function canPlay() {
 // globe can build with no stutter (see App.jsx) meant the reveal-popup "unclaimed from last session" queue and
 // the real-time departure/farewell detection could already be making noise before the player had clicked anything.
 let entered = true
-export function setEntered(value) { entered = value }
+export function setEntered(value) {
+    entered = value
+    // The ambient soundtrack starts its countdown once the player is in (utils/ambient.js)
+    if (value) startAmbient(() => (canPlay() ? categoryMultiplier('ambient') : 0))
+}
 
 // Every distinct sound in the game belongs to one of these categories, each with its own volume slider and mute
 // switch in Settings, on top of the overall Master Sound slider/mute that scales all of them together. Order
@@ -62,6 +67,7 @@ export function setEntered(value) { entered = value }
 export const SOUND_CATEGORIES = [
     { key: 'master', label: 'Master Sound' },
     { key: 'opening', label: 'Opening Audio' },
+    { key: 'ambient', label: 'Ambient Music' },
     { key: 'workClicks', label: 'Work Clicks' },
     { key: 'hover', label: 'Hover Sound Effect' },
     { key: 'hyperlink', label: 'Hyper-Link Notification' },
@@ -143,6 +149,9 @@ function categoryMultiplier(category) {
 // reveal sound piercing there (a production build was fine). Nothing ever wants a double play that close together, so the
 // second request just gets the first one's audio back (some callers keep it to stop it later).
 const SAME_SOUND_GAP_MS = 40
+// Quick notifications that dip the ambient music for a moment so they cut through (utils/ambient.js). An achievement
+// plays the Progress Claim chime. The big popups hold the music instead (App.jsx).
+const DUCKS_AMBIENT = new Set(['hyperlink', 'hyperlinkPost', 'newEmail', 'requestDone', 'requestFailed', 'progressClaim'])
 const lastPlayed = new Map()   // src -> { at, audio }
 
 function play(src, category) {
@@ -156,6 +165,7 @@ function play(src, category) {
     audio.volume = volume
     audio.play().catch(() => {})
     lastPlayed.set(src, { at: now, audio })
+    if (DUCKS_AMBIENT.has(category)) duckAmbient()
     return audio
 }
 

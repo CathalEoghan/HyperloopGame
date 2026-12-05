@@ -1,3 +1,4 @@
+import { setAmbientHeld } from './utils/ambient.js'
 import { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import TopBanner from "./components/TopBanner";
 import ExperienceBar from "./components/ExperienceBar";
@@ -2506,6 +2507,13 @@ function App() {
     && !cityClaimPending && !showCityPicker && !(cityChoices && pendingRankUps > 0 && !autoClaimOn)
   const otherPopupOpen = otherPopupOpenBase || showFeatureUnlock
   const popupOpen = otherPopupOpen || (showEventModal && !!activeEvent)
+  // The big popups that wait for a click (and mostly bring their own fanfare) fade the ambient music right out while
+  // they're up, and it fades back in a moment after they close (utils/ambient.js). Quick toasts only dip it (sound.js).
+  const ambientHeld = !!dailyLoginData || (showOfflineModal && !!offlineData) || !!activeDelay
+    || revealedUpgradeQueue.length > 0 || devRevealQueue.length > 0 || !!claimedCity || !!claimAllCities || !!claimAllDevs || !!paBonus
+    || (pendingRankUps > 0 && !autoClaimOn) || (!!cityChoices && pendingRankUps > 0) || showCityPicker || milestoneQueue.length > 0 || devMilestoneQueue.length > 0
+    || showSecretCityModal || showFeatureUnlock || (showEventModal && !!activeEvent)
+  useEffect(() => { setAmbientHeld(ambientHeld) }, [ambientHeld])
   // Mirrored into a ref so the tick's event-firing checks (a stale closure set up once by startTick, same
   // reason every other thing it reads is a ref) see this render's up-to-date value instead of whatever
   // otherPopupOpen happened to be when that closure was created. Without this, an event could still fire (and
