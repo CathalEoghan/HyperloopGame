@@ -140,6 +140,9 @@
     padding: 2px 8px;
     font-weight: 800;
     font-size: 0.72rem;
+    /* A solid block reads as sitting closer to the edge than the cash icon and text opposite it at the same 11px,
+       so it's nudged in to look even */
+    margin-right: 3px;
 }
 .cg-connect:hover { filter: brightness(1.08); }
 .cg-toolbar .city-sort-select { width: auto; flex: 0 0 auto; }
