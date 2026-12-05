@@ -394,6 +394,7 @@ const cityLoopCodes = {
   'Manaus': 'MAO',
   'Rovaniemi': 'RVN',
   'Cairns': 'CNS',
+  'Hallstatt': 'HST',
 }
 
 export default cityLoopCodes

@@ -387,6 +387,7 @@ import { Indianapolis } from './Indianapolis.js'
 import { Manaus } from './Manaus.js'
 import { Rovaniemi } from './Rovaniemi.js'
 import { Cairns } from './Cairns.js'
+import { Hallstatt } from './Hallstatt.js'
 
 
 export const allCities = [
@@ -778,6 +779,7 @@ export const allCities = [
     Manaus,
     Rovaniemi,
     Cairns,
+    Hallstatt,
 
 
 

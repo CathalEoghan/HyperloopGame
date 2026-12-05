@@ -392,6 +392,7 @@ import PitStopCrewTraining from '../assets/developments-thumb/PitStopCrewTrainin
 import AcaiBar from '../assets/developments-thumb/AçaíBar.jpg'
 import Sauna from '../assets/developments-thumb/Sauna.jpg'
 import ReefConservationFunds from '../assets/developments-thumb/ReefConservationFunds.jpg'
+import PostcardShop from '../assets/developments-thumb/PostcardShop.jpg'
 
 
 const developmentImages = {
@@ -731,6 +732,7 @@ const developmentImages = {
     "Açaí Bar": AcaiBar,
     "Sauna": Sauna,
     "Reef Conservation Funds": ReefConservationFunds,
+    "Postcard Shop": PostcardShop,
     "Arrivals Hall Renovation": ArrivalsHallRenovation,
     "International Development Schemes": InternationalDevelopmentSchemes,
     "September Ticket Deals": SeptemberTicketDeals,

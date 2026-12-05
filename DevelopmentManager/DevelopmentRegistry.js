@@ -224,6 +224,7 @@ import { stickyRiceStall } from './StickyRiceStall.js'
 import { leatherGoodsStore } from './LeatherGoodsStore.js'
 import { acaiBar } from './AçaíBar.js'
 import { sauna } from './Sauna.js'
+import { postcardShop } from './PostcardShop.js'
 
 
 export const allDevelopments = [
@@ -452,6 +453,7 @@ export const allDevelopments = [
     leatherGoodsStore,
     acaiBar,
     sauna,
+    postcardShop,
 
 
 ]

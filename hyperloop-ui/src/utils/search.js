@@ -116,7 +116,8 @@ const CITY_ALIASES = {
     kl: ['Kuala Lumpur'], hcmc: ['Ho Chi Minh City'], saigon: ['Ho Chi Minh City'], cdmx: ['Mexico City'],
     stpetersburg: ['Saint Petersburg'], stpete: ['Saint Petersburg'],
     indy: ['Indianapolis'], cincy: ['Cincinnati'],
-    fes: ['Fez'],   // Fès, the local (and French) spelling
+    fes: ['Fez'],
+    halstatt: ['Hallstatt'],   // a common misspelling   // Fès, the local (and French) spelling
     denpasar: ['Bali'],   // Bali's capital: the city was listed under its name until it was renamed to Bali
 }
 const cityAliasMatches = (cityName, query) =>

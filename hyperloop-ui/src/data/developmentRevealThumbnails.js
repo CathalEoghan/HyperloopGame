@@ -391,6 +391,7 @@ import PitStopCrewTraining from '../assets/developments-reveal/PitStopCrewTraini
 import AcaiBar from '../assets/developments-reveal/AçaíBar.jpg'
 import Sauna from '../assets/developments-reveal/Sauna.jpg'
 import ReefConservationFunds from '../assets/developments-reveal/ReefConservationFunds.jpg'
+import PostcardShop from '../assets/developments-reveal/PostcardShop.jpg'
 
 
 const developmentRevealImages = {
@@ -787,6 +788,7 @@ const developmentRevealImages = {
     "Açaí Bar": AcaiBar,
     "Sauna": Sauna,
     "Reef Conservation Funds": ReefConservationFunds,
+    "Postcard Shop": PostcardShop,
 }
 
 export default developmentRevealImages
