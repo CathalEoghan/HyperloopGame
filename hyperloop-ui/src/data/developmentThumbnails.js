@@ -390,6 +390,7 @@ import StickyRiceStall from '../assets/developments-thumb/StickyRiceStall.jpg'
 import LeatherGoodsStore from '../assets/developments-thumb/LeatherGoodsStore.jpg'
 import PitStopCrewTraining from '../assets/developments-thumb/PitStopCrewTraining.jpg'
 import AcaiBar from '../assets/developments-thumb/AçaíBar.jpg'
+import Sauna from '../assets/developments-thumb/Sauna.jpg'
 
 
 const developmentImages = {
@@ -727,6 +728,7 @@ const developmentImages = {
     "Leather Goods Store": LeatherGoodsStore,
     "Pit-Stop Crew Training": PitStopCrewTraining,
     "Açaí Bar": AcaiBar,
+    "Sauna": Sauna,
     "Arrivals Hall Renovation": ArrivalsHallRenovation,
     "International Development Schemes": InternationalDevelopmentSchemes,
     "September Ticket Deals": SeptemberTicketDeals,

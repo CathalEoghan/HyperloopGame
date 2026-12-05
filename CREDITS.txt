@@ -386,7 +386,7 @@ LuangPrabang.jpg - Photo by ROMAN ODINTSOV via Pexels
 Fez.jpg - Photo by Ramon Karolan via Pexels
 Indianapolis.jpg - Photo by K via Pexels
 Manaus.jpg - Photo by K via Pexels
-Rovaniemi.jpg - Photo by MattiKSinisalo via Wikimedia Commons (GNU Free Documentation License, link: https://commons.wikimedia.org/wiki/File:Rovaniemi_06101999_rescanned.jpg)
+Rovaniemi.jpg - Photo by MattiKSinisalo via Wikimedia Commons (Creative Commons Attribution-Share Alike 3.0 Unported License, resized and cropped, link: https://commons.wikimedia.org/wiki/File:Rovaniemi_06101999_rescanned.jpg)
 
 DEVELOPMENTS IMAGES
 CupcakeStore.jpg - Photo by Tom Fisk via Pexels

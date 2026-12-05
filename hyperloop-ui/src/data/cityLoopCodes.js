@@ -392,6 +392,7 @@ const cityLoopCodes = {
   'Fez': 'FEZ',
   'Indianapolis': 'IND',
   'Manaus': 'MAO',
+  'Rovaniemi': 'RVN',
 }
 
 export default cityLoopCodes
