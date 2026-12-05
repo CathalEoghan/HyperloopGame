@@ -4,6 +4,8 @@ import { useState, useMemo, useEffect, useRef, Fragment } from 'react'
 import BoostTooltip from '../components/BoostTooltip.jsx'
 import IncomeRow from '../components/IncomeRow.jsx'
 import LevelRow from '../components/LevelRow.jsx'
+import LevelUpModal from '../components/LevelUpModal.jsx'
+import UnderConstructionModal from '../components/UnderConstructionModal.jsx'
 import PageIntroModal from '../components/PageIntroModal.jsx'
 import AbbreviatedNumber from '../components/AbbreviatedNumber.jsx'
 import { formatCompact } from '../utils/formatCompact.js'
@@ -27,7 +29,6 @@ import { usePersistedChoice } from '../utils/usePersistedChoice.js'
 import { DEV_NAME_MAX_LENGTH, getRenameRepCost, resolveDevelopmentName } from 'Managers/ProgressionManager/ProgressionManager.js'
 import reputationIcon from '../assets/misc/reputation.png'
 import constructionIcon from '../assets/misc/construction.png'
-import fireworksIcon from '../assets/misc/fireworks.png'
 import { developmentVerb, developmentVerbPast } from '../data/developmentVerbs.js'
 import { DEVELOPMENT_MILESTONES, readClaimedMilestones, builtCount } from '../data/developmentMilestones.js'
 import { planBulkBuy } from '../utils/bulkBuy.js'
@@ -371,47 +372,29 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                     </div>
                 )}
 
-                {/* Upgrade modal */}
+                {/* Upgrade modal: one more level (components/LevelUpModal.jsx, shared with a city's line upgrade) */}
                 {showUpgradeModal && selectedDevelopment && (() => {
                     const info = getUpgradeInfo(selectedDevelopment)
-                    // The real balance, not the on-screen one, which can be up to a second old (bug #170)
-                    const canAfford = info && progressionManager.balance >= info.cashCost && progressionManager.reputation >= info.repCost
+                    if (!info) return null
+                    const discount = economyManager.getUpgradeSum('developmentUpgradeDiscount')
                     return (
-                        <div className="modal-overlay" onClick={() => setShowUpgradeModal(false)}>
-                            <div className="modal" onClick={e => e.stopPropagation()}>
-                                <h3>Upgrade {nameOf(selectedDevelopment)}</h3>
-                                <p>to <strong>Level {info.nextLevel}</strong> for a <strong>+{info.boostPct}% income boost</strong>!</p>
-                                <p style={{ fontSize: '0.82rem', color: '#888', margin: '4px 0 12px' }}>
-                                    Cumulative total after this upgrade: <strong style={{ color: '#333' }}>+{info.totalPct}%</strong>
-                                    {info.nextLevel === 10 && <> <img src={fireworksIcon} alt="" style={{ width: '14px', height: '14px', verticalAlign: 'middle', border: 'none' }} /> Maximum reached!</>}
-                                </p>
-                                <p>Cost: <strong><span style={{ display: 'inline-flex', alignItems: 'center', gap: '2px' }}><span className="cost-cash-icon-wrap"><img src={cashIcon} alt="£" className="cash-icon" style={{ border: 'none' }} /></span>{fmtCash(info.cashCost)}
-                                    {/* Star Architect Recruitment's discount - already baked into cashCost above, but shown
-                                        the same way the Build button flags its own discount, so it isn't invisible here too.
-                                        Kept inside the same inline-flex row (rather than after it) so it sits next to the
-                                        cost instead of wrapping onto its own line, and bolded like the rest of the cost. */}
-                                    {(() => {
-                                        const discount = economyManager.getUpgradeSum('developmentUpgradeDiscount')
-                                        return discount > 0 ? <span style={{ color: 'var(--ui-accent-on-light, var(--ui-accent, #f5a623))', fontSize: '0.78rem', fontWeight: 'bold', marginLeft: '2px' }}>(-{Math.round(discount * 100)}%)</span> : null
-                                    })()}</span></strong>
-                                    {info.repCost > 0 && <> + <strong><span style={{ display: 'inline-flex', alignItems: 'center', gap: '2px' }}><img src={reputationIcon} alt="rep" className="rep-icon" style={{ border: 'none' }} />{info.repCost}
-                                        {/* Good Standing's half-price Reputation - already baked into info.repCost above, but
-                                            flagged the same way the cash discount is, so it isn't invisible here either. Kept
-                                            inside the same inline-flex row for the same reason as the cash discount above. */}
-                                        {PrestigeManager.owns('goodStanding') && <span style={{ color: 'var(--ui-accent-on-light, var(--ui-accent, #f5a623))', fontSize: '0.78rem', fontWeight: 'bold', marginLeft: '2px' }}>(-50%)</span>}</span></strong></>}</p>
-                                {!canAfford && <p style={{ color: '#c0392b', fontSize: '0.8rem' }}>Not enough funds or reputation.</p>}
-                                <div style={{ display: 'flex', gap: '8px', justifyContent: 'center', marginTop: '12px' }}>
-                                    <button className="closeButton" style={{ opacity: canAfford ? 1 : 0.5 }} aria-disabled={!canAfford} onMouseEnter={() => { if (canAfford) playHoverSound() }} onClick={() => {
-                                        if (!canAfford || !onUpgrade(selectedDevelopment, 1.0 - economyManager.getUpgradeSum('developmentUpgradeDiscount'))) { playNotEnoughFundsSound(); return; }
-                                        info.nextLevel === 10 ? playBigMomentSound() : playFarewellAcceptSound();
-                                        setShowUpgradeModal(false);
-                                    }}>
-                                        Upgrade
-                                    </button>
-                                    <button className="closeButton" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setShowUpgradeModal(false) }}>Cancel</button>
-                                </div>
-                            </div>
-                        </div>
+                        <LevelUpModal
+                            tag="Upgrade development"
+                            title={nameOf(selectedDevelopment)}
+                            info={info}
+                            cashDiscountPct={Math.round(discount * 100)}
+                            repDiscount={PrestigeManager.owns('goodStanding')}
+                            balance={progressionManager.balance}
+                            reputation={progressionManager.reputation}
+                            onClose={() => setShowUpgradeModal(false)}
+                            onUpgrade={() => {
+                                // The real balance, not the on-screen one, which can be up to a second old (bug #170)
+                                const canAfford = progressionManager.balance >= info.cashCost && progressionManager.reputation >= info.repCost
+                                if (!canAfford || !onUpgrade(selectedDevelopment, 1.0 - economyManager.getUpgradeSum('developmentUpgradeDiscount'))) { playNotEnoughFundsSound(); return }
+                                info.nextLevel === 10 ? playBigMomentSound() : playFarewellAcceptSound()
+                                setShowUpgradeModal(false)
+                            }}
+                        />
                     )
                 })()}
 
@@ -436,40 +419,41 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                     }
                     return (
                         <div className="modal-overlay" onClick={() => { setShowRenameModal(false) }}>
-                            <div className="modal" onClick={e => e.stopPropagation()}>
-                                <h3>Rename {dev.name}</h3>
-                                <p className="rename-note">
+                            <div className="pk-panel rename-panel" onClick={e => e.stopPropagation()} role="dialog" aria-label={`Rename ${dev.name}`}>
+                                <p className="pk-tag">Rename</p>
+                                <h2 className="pk-title">{dev.name}</h2>
+                                <p className="pk-sub">
                                     {isOriginal
                                         ? <>Confirm to give it back its original name.</>
                                         : <>Give it a name of your own. It will show as <em>{clean || '…'}</em>, with <em>{dev.name}</em> beneath it.</>}
                                 </p>
-                                <input
-                                    className="rename-input"
-                                    type="text"
-                                    value={renameText}
-                                    maxLength={DEV_NAME_MAX_LENGTH}
-                                    autoFocus
-                                    spellCheck={false}
-                                    aria-label="New name"
-                                    onChange={e => setRenameText(e.target.value)}
-                                    onKeyDown={e => { if (e.key === 'Enter') confirm(); else if (e.key === 'Escape') setShowRenameModal(false) }}
-                                />
-                                <div className="rename-counter">{isOriginal ? 'Original name' : `${renameText.length}/${DEV_NAME_MAX_LENGTH}`}</div>
-                                {tooPoor && <p style={{ color: '#c0392b', fontSize: '0.8rem', margin: '4px 0' }}>Not enough Reputation.</p>}
-                                <div className="modal-button-row">
-                                    <button className="closeButton" style={{ opacity: renameText === dev.name ? 0.5 : 1 }} aria-disabled={renameText === dev.name} onMouseEnter={() => { if (renameText !== dev.name) playHoverSound() }} onClick={() => { if (renameText === dev.name) return; playClickSound2(); setRenameText(dev.name) }}>Reset</button>
-                                    <button className="closeButton" style={{ opacity: canConfirm ? 1 : 0.5 }} aria-disabled={!canConfirm} onMouseEnter={() => { if (canConfirm) playHoverSound() }} onClick={confirm}>
-                                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
-                                            Confirm (<img src={reputationIcon} alt="rep" className="rep-icon" style={{ width: '14px', height: '14px', verticalAlign: 'middle', border: 'none' }} />{getRenameRepCost()})
-                                            {/* Legal Loopholes' half-price rename - already baked into getRenameRepCost() above, but flagged
-                                                the same way other discounts are, so it isn't invisible once owned. Its own class (rather than
-                                                relying on the button's own hover color) is what lets .closeButton:hover swap it to a readable
-                                                color too - the button's hover background is the same orange, so this text used to vanish into
-                                                it the moment you hovered Confirm. */}
-                                            {PrestigeManager.owns('legalLoopholes') && <span className="rename-discount-tag" style={{ color: 'var(--ui-accent-on-light, var(--ui-accent, #f5a623))', fontSize: '0.78rem', marginLeft: '2px' }}>(-50%)</span>}
-                                        </span>
+                                <div className="rename-field">
+                                    <input
+                                        className="rename-input"
+                                        type="text"
+                                        value={renameText}
+                                        maxLength={DEV_NAME_MAX_LENGTH}
+                                        autoFocus
+                                        spellCheck={false}
+                                        aria-label="New name"
+                                        onChange={e => setRenameText(e.target.value)}
+                                        onKeyDown={e => { if (e.key === 'Enter') confirm(); else if (e.key === 'Escape') setShowRenameModal(false) }}
+                                    />
+                                    <div className="rename-field-foot">
+                                        {/* Reset only puts the original name back in the box */}
+                                        <button className="rename-reset" aria-disabled={renameText === dev.name} onMouseEnter={() => { if (renameText !== dev.name) playHoverSound() }} onClick={() => { if (renameText === dev.name) return; playClickSound2(); setRenameText(dev.name) }}>Reset to original</button>
+                                        <span className="rename-counter">{isOriginal ? 'Original name' : `${renameText.length}/${DEV_NAME_MAX_LENGTH}`}</span>
+                                    </div>
+                                </div>
+                                <div className="pk-actions">
+                                    <button className="pk-btn connectcity-btn" aria-disabled={!canConfirm} onMouseEnter={() => { if (canConfirm) playHoverSound() }} onClick={confirm}>
+                                        Rename (<img src={reputationIcon} alt="rep" />{getRenameRepCost()}
+                                        {/* Legal Loopholes' half-price rename - already baked into getRenameRepCost() above, but flagged
+                                            the same way other discounts are, so it isn't invisible once owned */}
+                                        {PrestigeManager.owns('legalLoopholes') && <span className="devbuild-discount">&nbsp;(-50%)</span>})
                                     </button>
-                                    <button className="closeButton" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setShowRenameModal(false) }}>Cancel</button>
+                                    {tooPoor && <p className="connectcity-short">Need <img src={reputationIcon} alt="rep" />{Math.ceil(getRenameRepCost() - progressionManager.reputation)}<span>&nbsp;more</span></p>}
+                                    <button className="pk-btn-secondary" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setShowRenameModal(false) }}>Cancel</button>
                                 </div>
                             </div>
                         </div>
@@ -537,207 +521,202 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                         </div>
                     )
                 })()}
+                {/* A development still being built - the same popup as a city being connected (components/UnderConstructionModal.jsx) */}
+                {selectedDevelopment && !showUpgradeModal && !showRenameModal && underConstruction.some(d => d.name === selectedDevelopment.name) && (
+                    <UnderConstructionModal
+                        tag={developmentVerb(selectedDevelopment.name) === 'Launch' ? 'Launching' : 'Building'}
+                        name={nameOf(selectedDevelopment)}
+                        image={developmentImages[selectedDevelopment.name] || developmentThumbnails[selectedDevelopment.name]}
+                        fallback={developmentThumbnails[selectedDevelopment.name]}
+                        remaining={formatTime(constructionManager.timeManager.getTimeRemaining(selectedDevelopment.finishTime))}
+                        skipCost={constructionManager.calculateSkipCost(selectedDevelopment)}
+                        skipLabel={`${developmentVerb(selectedDevelopment.name)} instantly`}
+                        reputation={progressionManager.reputation}
+                        onEnlarge={setEnlargedImage}
+                        onClose={closeModal}
+                        onSkip={() => {
+                            // The real Reputation, not the figure on screen, which can be a second old (bug #170)
+                            if (!constructionManager.skipConstruction(selectedDevelopment)) { playNotEnoughFundsSound(); return }
+                            playClickSound2(); playFarewellAcceptSound(); onSave(); closeModal()
+                        }}
+                    />
+                )}
                 {selectedDevelopment && !showUpgradeModal && !showRenameModal
-                    && !(available.some(d => d.name === selectedDevelopment.name) && !underConstruction.some(d => d.name === selectedDevelopment.name)) && (
+                    && !available.some(d => d.name === selectedDevelopment.name) && !underConstruction.some(d => d.name === selectedDevelopment.name) && (
                     <div className="modal-overlay" onClick={closeModal}>
-                        <div className={underConstruction.some(d => d.name === selectedDevelopment.name) ? 'modal' : 'pk-panel devbuild-panel devinfo-panel'} onClick={(e) => e.stopPropagation()}>
-                            {underConstruction.some(d => d.name === selectedDevelopment.name) ? (
-                                <>
-                                    <h3><img src={constructionIcon} alt="construction" style={{ width: '20px', height: '20px', verticalAlign: 'middle', marginRight: '6px', border: 'none', borderRadius: '0' }} />{selectedDevelopment.name}</h3>
-                                    <p>Under construction!</p>
-                                    <p><strong>{formatTime(constructionManager.timeManager.getTimeRemaining(selectedDevelopment.finishTime))}</strong></p>
-                                    {(() => {
-                                        const skipCost = constructionManager.calculateSkipCost(selectedDevelopment)
-                                        if (skipCost <= 0) return null
-                                        const canSkip = progressionManager.reputation >= skipCost
-                                        return (
-                                            <button className="constructionButton" onMouseEnter={() => { if (canSkip) playHoverSound() }} style={{ opacity: canSkip ? 1 : 0.5 }} aria-disabled={!canSkip} onClick={() => {
-                                                // The real Reputation, not the figure on screen, which can be a second old (bug #170)
-                                                if (!constructionManager.skipConstruction(selectedDevelopment)) { playNotEnoughFundsSound(); return }
-                                                playClickSound2(); playFarewellAcceptSound(); onSave(); closeModal()
-                                            }}>
-                                                <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '2px' }}>
-                                                    {developmentVerb(selectedDevelopment.name)} instantly (<img src={reputationIcon} alt="rep" className="rep-icon" style={{ width: '14px', height: '14px', verticalAlign: 'middle', border: 'none' }} />{skipCost})
-                                                </span>
-                                            </button>
-                                        )
-                                    })()}
-                                    <button className="closeButton" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); closeModal() }}>Close</button>
-                                </>
-                            ) : (
-                                <>
-                                    {(() => {
-                                        // A developed development: the same frame as the Build popup (PopupKit.css), with what it
-                                        // earns (or does) in a white box and Upgrade as the one filled button
-                                        const dev = selectedDevelopment
-                                        const sourceCity = purchasedCities.find(city => city.rewards.some(r => r.name === dev.name))
-                                        const date = formatDate(progressionManager.developmentBuiltDates[dev.name])
-                                        const builtVerb = dev.effectType === 'earlyRetirement' ? 'Purchased' : developmentVerbPast(dev.name)
-                                        const sub = [
-                                            sourceCity && <>Unlocked with <strong>{sourceCity.name}</strong></>,
-                                            date && <>{builtVerb} {date}</>,
-                                        ].filter(Boolean)
-                                        const image = developmentImages[dev.name] || developmentThumbnails[dev.name]
-                                        return (
-                                            <>
-                                                <p className="pk-tag">{dev.category} {dev.revenue ? 'development' : 'upgrade'}</p>
-                                                <h2 className="pk-title">{nameOf(dev)}</h2>
-                                                {isRenamed(dev) && <p className="devinfo-original">Originally {dev.name}</p>}
-                                                {sub.length > 0 && <p className="pk-sub">{sub.map((s, i) => <Fragment key={i}>{i > 0 && ' · '}{s}</Fragment>)}</p>}
-                                                {/* Falls back to the (lower-res, but locally bundled) thumbnail for a development that
-                                                    hasn't made it to the Cloudinary host yet, instead of a broken image. */}
-                                                <img className="devbuild-image" src={image} alt={dev.name}
-                                                    onError={fallbackTo(developmentThumbnails[dev.name])}
-                                                    onClick={(e) => { e.stopPropagation(); setEnlargedImage(image) }} />
-                                            </>
-                                        )
-                                    })()}
-                                    {selectedDevelopment.revenue ? (
-                                        <div className="devinfo-stats">
-                                            {(() => {
-                                                const busy = economyManager.getDevelopmentBusyStatus()
-                                                const busyPct = economyManager.getDevelopmentBusyPercent()
-                                                const busyFloor = economyManager.getDevelopmentBusyFloor()
-                                                // Delivery Drones raises the floor from 10% to 50% - the tooltip used to say "10% floor" even
-                                                // when it's owned, which was actively wrong rather than just silent about it.
-                                                const floorNote = PrestigeManager.owns('deliveryDrones') ? ' (Delivery Drones)' : ''
-                                                return (
-                                                    <p
-                                                        className="devinfo-status"
-                                                        style={{ color: busy.color }}
-                                                        onMouseEnter={(e) => setShowBusyTooltip({ anchor: e.currentTarget, text: `How busy the terminal is right now (${busyFloor}% floor${floorNote}, +5% per loop nearing departure or just arrived, capped at 100%) - this scales every development's income, including this one's. ${busy.explanation}` })}
-                                                        onMouseLeave={() => setShowBusyTooltip(null)}
-                                                    >
-                                                        {busy.label}: {busyPct}% footfall
-                                                    </p>
-                                                )
-                                            })()}
-                                            {(() => {
-                                                // Base revenue (the sticker rate), then boosted (every upgrade modifier, including this
-                                                // development's own Level upgrade - the same way a city's own line upgrade is already rolled
-                                                // into its "Boosted income" rather than held back for "live"), then what it's actually earning
-                                                // right now - which on top of all that only adds how busy the terminal is this moment (busyPct,
-                                                // shown above). That's why "live" can land below "boosted": a quiet terminal earns a fraction of
-                                                // its full-capacity rate, not because anything is broken, but because the floor-to-100% footfall
-                                                // curve always applies.
-                                                const { lines: tooltipLines, totalBoost } = economyManager.getDevBoostBreakdown(selectedDevelopment)
-                                                const totalBoostPct = Math.round(totalBoost * 100)
-                                                const liveRevenue = economyManager.withFoundersHall(economyManager.getEffectiveDevIncomeWithBoosts(selectedDevelopment))
-                                                const busyPct = economyManager.getDevelopmentBusyPercent()
-                                                return (
-                                                    <>
-                                                        <IncomeRow label="Base revenue" amount={selectedDevelopment.revenue} />
-                                                        {totalBoostPct > 0 && (
-                                                            <IncomeRow label="Boosted revenue" amount={selectedDevelopment.revenue * (1 + totalBoost)}>
-                                                                <span
-                                                                    style={{ color: 'var(--ui-accent-on-light, var(--ui-accent, #f5a623))', fontSize: '0.78rem', fontWeight: 'bold', cursor: 'var(--cursor-help, help)', position: 'relative' }}
-                                                                    onMouseEnter={(e) => setShowBoostTooltip(e.currentTarget)}
-                                                                    onMouseLeave={() => setShowBoostTooltip(null)}
-                                                                >
-                                                                    (+{totalBoostPct.toLocaleString('en-GB')}%)
-                                                                    <BoostTooltip anchor={showBoostTooltip} lines={tooltipLines} />
-                                                                </span>
-                                                            </IncomeRow>
-                                                        )}
-                                                        <IncomeRow label="Live revenue right now" amount={liveRevenue}>
+                        <div className="pk-panel devbuild-panel devinfo-panel" onClick={(e) => e.stopPropagation()}>
+                            <>
+                                {(() => {
+                                    // A developed development: the same frame as the Build popup (PopupKit.css), with what it
+                                    // earns (or does) in a white box and Upgrade as the one filled button
+                                    const dev = selectedDevelopment
+                                    const sourceCity = purchasedCities.find(city => city.rewards.some(r => r.name === dev.name))
+                                    const date = formatDate(progressionManager.developmentBuiltDates[dev.name])
+                                    const builtVerb = dev.effectType === 'earlyRetirement' ? 'Purchased' : developmentVerbPast(dev.name)
+                                    const sub = [
+                                        sourceCity && <>Unlocked with <strong>{sourceCity.name}</strong></>,
+                                        date && <>{builtVerb} {date}</>,
+                                    ].filter(Boolean)
+                                    const image = developmentImages[dev.name] || developmentThumbnails[dev.name]
+                                    return (
+                                        <>
+                                            <p className="pk-tag">{dev.category} {dev.revenue ? 'development' : 'upgrade'}</p>
+                                            <h2 className="pk-title">{nameOf(dev)}</h2>
+                                            {isRenamed(dev) && <p className="devinfo-original">Originally {dev.name}</p>}
+                                            {sub.length > 0 && <p className="pk-sub">{sub.map((s, i) => <Fragment key={i}>{i > 0 && ' · '}{s}</Fragment>)}</p>}
+                                            {/* Falls back to the (lower-res, but locally bundled) thumbnail for a development that
+                                                hasn't made it to the Cloudinary host yet, instead of a broken image. */}
+                                            <img className="devbuild-image" src={image} alt={dev.name}
+                                                onError={fallbackTo(developmentThumbnails[dev.name])}
+                                                onClick={(e) => { e.stopPropagation(); setEnlargedImage(image) }} />
+                                        </>
+                                    )
+                                })()}
+                                {selectedDevelopment.revenue ? (
+                                    <div className="devinfo-stats">
+                                        {(() => {
+                                            const busy = economyManager.getDevelopmentBusyStatus()
+                                            const busyPct = economyManager.getDevelopmentBusyPercent()
+                                            const busyFloor = economyManager.getDevelopmentBusyFloor()
+                                            // Delivery Drones raises the floor from 10% to 50% - the tooltip used to say "10% floor" even
+                                            // when it's owned, which was actively wrong rather than just silent about it.
+                                            const floorNote = PrestigeManager.owns('deliveryDrones') ? ' (Delivery Drones)' : ''
+                                            return (
+                                                <p
+                                                    className="devinfo-status"
+                                                    style={{ color: busy.color }}
+                                                    onMouseEnter={(e) => setShowBusyTooltip({ anchor: e.currentTarget, text: `How busy the terminal is right now (${busyFloor}% floor${floorNote}, +5% per loop nearing departure or just arrived, capped at 100%) - this scales every development's income, including this one's. ${busy.explanation}` })}
+                                                    onMouseLeave={() => setShowBusyTooltip(null)}
+                                                >
+                                                    {busy.label}: {busyPct}% footfall
+                                                </p>
+                                            )
+                                        })()}
+                                        {(() => {
+                                            // Base revenue (the sticker rate), then boosted (every upgrade modifier, including this
+                                            // development's own Level upgrade - the same way a city's own line upgrade is already rolled
+                                            // into its "Boosted income" rather than held back for "live"), then what it's actually earning
+                                            // right now - which on top of all that only adds how busy the terminal is this moment (busyPct,
+                                            // shown above). That's why "live" can land below "boosted": a quiet terminal earns a fraction of
+                                            // its full-capacity rate, not because anything is broken, but because the floor-to-100% footfall
+                                            // curve always applies.
+                                            const { lines: tooltipLines, totalBoost } = economyManager.getDevBoostBreakdown(selectedDevelopment)
+                                            const totalBoostPct = Math.round(totalBoost * 100)
+                                            const liveRevenue = economyManager.withFoundersHall(economyManager.getEffectiveDevIncomeWithBoosts(selectedDevelopment))
+                                            const busyPct = economyManager.getDevelopmentBusyPercent()
+                                            return (
+                                                <>
+                                                    <IncomeRow label="Base revenue" amount={selectedDevelopment.revenue} />
+                                                    {totalBoostPct > 0 && (
+                                                        <IncomeRow label="Boosted revenue" amount={selectedDevelopment.revenue * (1 + totalBoost)}>
                                                             <span
-                                                                style={{ color: '#27ae60', fontSize: '0.78rem', fontWeight: 'bold', cursor: 'var(--cursor-help, help)', position: 'relative' }}
-                                                                onMouseEnter={(e) => setShowBusyTooltip({ anchor: e.currentTarget, text: `What this earns this moment: how busy the terminal is right now (${busyPct}% footfall) applied on top of the figures above.` })}
-                                                                onMouseLeave={() => setShowBusyTooltip(null)}
+                                                                style={{ color: 'var(--ui-accent-on-light, var(--ui-accent, #f5a623))', fontSize: '0.78rem', fontWeight: 'bold', cursor: 'var(--cursor-help, help)', position: 'relative' }}
+                                                                onMouseEnter={(e) => setShowBoostTooltip(e.currentTarget)}
+                                                                onMouseLeave={() => setShowBoostTooltip(null)}
                                                             >
-                                                                ({busyPct}% busy)
+                                                                (+{totalBoostPct.toLocaleString('en-GB')}%)
+                                                                <BoostTooltip anchor={showBoostTooltip} lines={tooltipLines} />
                                                             </span>
                                                         </IncomeRow>
-                                                    </>
-                                                )
-                                            })()}
-                                            <LevelRow label="Upgrade level" level={getLevel(selectedDevelopment)} />
-                                        </div>
-                                    ) : (
-                                        <div className="devbuild-effect">
-                                            {(() => {
-                                                const fn = EFFECT_DESCRIPTIONS[selectedDevelopment.effectType]
-                                                return fn ? fn(selectedDevelopment.effectValue, selectedDevelopment, true) : 'Special effect'
-                                            })()}
-                                            {stackingNote(selectedDevelopment.effectType) && <span className="devbuild-note">{stackingNote(selectedDevelopment.effectType)}</span>}
-                                        </div>
-                                    )}
-                                    {(() => {
-                                        const canEdit = progressionManager.canRenameDevelopment(selectedDevelopment)
-                                        if (canEdit && confirmRemove) {
-                                            // The same two steps as disconnecting a city: ask, then a red Confirm
-                                            const removal = economyManager.getDevelopmentRemoval(selectedDevelopment)
-                                            const income = selectedDevelopment.revenue ? economyManager.withFoundersHall(economyManager.getEffectiveDevIncomeWithBoosts(selectedDevelopment)) : 0
-                                            const level = getLevel(selectedDevelopment)
-                                            const canAfford = removal.amicable || progressionManager.reputation >= removal.repCost
-                                            // What removing it costs you, listed in plain terms rather than lumping a future rebuild cost in as if it were also "lost"
-                                            const losses = []
-                                            if (income > 0) losses.push(<><strong><AbbreviatedNumber value={perHour(income)} icon={cashIcon} iconAlt="cash" iconSize={13} suffix="/hr" /></strong> income</>)
-                                            if (level > 0) losses.push(<>its upgrade level (<strong>LVL {level}</strong>)</>)
-                                            if (isRenamed(selectedDevelopment)) losses.push(<>its name</>)
-                                            return (
-                                                <div className="pk-actions">
-                                                    <div className="info-confirm">
-                                                        <p className="info-confirm-title">Remove {nameOf(selectedDevelopment)}?</p>
-                                                        <p className="info-confirm-text">
-                                                            It goes back to Ready to develop{losses.length > 0 && <>, losing {losses.map((piece, i) => (
-                                                                <Fragment key={i}>
-                                                                    {i > 0 && (i === losses.length - 1 ? ' and ' : ', ')}
-                                                                    {piece}
-                                                                </Fragment>
-                                                            ))}</>}. You'll have to pay full price to {developmentVerb(selectedDevelopment.name).toLowerCase()} it again.
-                                                        </p>
-                                                    </div>
-                                                    <button
-                                                        className="pk-btn connectcity-btn info-danger-btn"
-                                                        onMouseEnter={() => { if (canAfford) playHoverSound() }}
-                                                        aria-disabled={!canAfford}
-                                                        onClick={() => {
-                                                            // Worked out again from the real Reputation: the figure on screen can be a second old (bug #170)
-                                                            const now = economyManager.getDevelopmentRemoval(selectedDevelopment)
-                                                            if (!progressionManager.removeDevelopment(selectedDevelopment, now.repCost, now.refund)) { playNotEnoughFundsSound(); return }
-                                                            playClickSound2()
-                                                            onSave()
-                                                            onRemove?.(selectedDevelopment)
-                                                            closeModal()
-                                                        }}
-                                                    >
-                                                        {removal.amicable
-                                                            ? (removal.refund === 0 ? <>Remove (free)</> : <>Remove (refund <img src={cashIcon} alt="£" />{fmtCash(removal.refund)})</>)
-                                                            : <>Remove (<img src={reputationIcon} alt="rep" />{removal.repCost})</>}
-                                                    </button>
-                                                    {!canAfford && <p className="connectcity-short">Not enough Reputation</p>}
-                                                    <button className="pk-btn-secondary" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setConfirmRemove(false) }}>Cancel</button>
-                                                </div>
+                                                    )}
+                                                    <IncomeRow label="Live revenue right now" amount={liveRevenue}>
+                                                        <span
+                                                            style={{ color: '#27ae60', fontSize: '0.78rem', fontWeight: 'bold', cursor: 'var(--cursor-help, help)', position: 'relative' }}
+                                                            onMouseEnter={(e) => setShowBusyTooltip({ anchor: e.currentTarget, text: `What this earns this moment: how busy the terminal is right now (${busyPct}% footfall) applied on top of the figures above.` })}
+                                                            onMouseLeave={() => setShowBusyTooltip(null)}
+                                                        >
+                                                            ({busyPct}% busy)
+                                                        </span>
+                                                    </IncomeRow>
+                                                </>
                                             )
-                                        }
+                                        })()}
+                                        <LevelRow label="Upgrade level" level={getLevel(selectedDevelopment)} />
+                                    </div>
+                                ) : (
+                                    <div className="devbuild-effect">
+                                        {(() => {
+                                            const fn = EFFECT_DESCRIPTIONS[selectedDevelopment.effectType]
+                                            return fn ? fn(selectedDevelopment.effectValue, selectedDevelopment, true) : 'Special effect'
+                                        })()}
+                                        {stackingNote(selectedDevelopment.effectType) && <span className="devbuild-note">{stackingNote(selectedDevelopment.effectType)}</span>}
+                                    </div>
+                                )}
+                                {(() => {
+                                    const canEdit = progressionManager.canRenameDevelopment(selectedDevelopment)
+                                    if (canEdit && confirmRemove) {
+                                        // The same two steps as disconnecting a city: ask, then a red Confirm
+                                        const removal = economyManager.getDevelopmentRemoval(selectedDevelopment)
+                                        const income = selectedDevelopment.revenue ? economyManager.withFoundersHall(economyManager.getEffectiveDevIncomeWithBoosts(selectedDevelopment)) : 0
                                         const level = getLevel(selectedDevelopment)
+                                        const canAfford = removal.amicable || progressionManager.reputation >= removal.repCost
+                                        // What removing it costs you, listed in plain terms rather than lumping a future rebuild cost in as if it were also "lost"
+                                        const losses = []
+                                        if (income > 0) losses.push(<><strong><AbbreviatedNumber value={perHour(income)} icon={cashIcon} iconAlt="cash" iconSize={13} suffix="/hr" /></strong> income</>)
+                                        if (level > 0) losses.push(<>its upgrade level (<strong>LVL {level}</strong>)</>)
+                                        if (isRenamed(selectedDevelopment)) losses.push(<>its name</>)
                                         return (
                                             <div className="pk-actions">
-                                                {selectedDevelopment.revenue && level < 10 && (
-                                                    <button className="pk-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setShowUpgradeModal(true) }}>
-                                                        Upgrade to Level {level + 1}
-                                                    </button>
-                                                )}
-                                                <div className="info-btn-row">
-                                                    {canEdit && (
-                                                        <button className="pk-btn-secondary connectcity-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); openRename(selectedDevelopment) }}>
-                                                            Rename (<img src={reputationIcon} alt="rep" />{getRenameRepCost()})
-                                                            {PrestigeManager.owns('legalLoopholes') && <span className="rename-discount-tag info-discount">(-50%)</span>}
-                                                        </button>
-                                                    )}
-                                                    <button className="pk-btn-secondary" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); closeModal() }}>Close</button>
+                                                <div className="info-confirm">
+                                                    <p className="info-confirm-title">Remove {nameOf(selectedDevelopment)}?</p>
+                                                    <p className="info-confirm-text">
+                                                        It goes back to Ready to develop{losses.length > 0 && <>, losing {losses.map((piece, i) => (
+                                                            <Fragment key={i}>
+                                                                {i > 0 && (i === losses.length - 1 ? ' and ' : ', ')}
+                                                                {piece}
+                                                            </Fragment>
+                                                        ))}</>}. You'll have to pay full price to {developmentVerb(selectedDevelopment.name).toLowerCase()} it again.
+                                                    </p>
                                                 </div>
-                                                {canEdit && (
-                                                    <button className="info-remove-link" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setConfirmRemove(true) }}>
-                                                        Remove development
-                                                    </button>
-                                                )}
+                                                <button
+                                                    className="pk-btn connectcity-btn info-danger-btn"
+                                                    onMouseEnter={() => { if (canAfford) playHoverSound() }}
+                                                    aria-disabled={!canAfford}
+                                                    onClick={() => {
+                                                        // Worked out again from the real Reputation: the figure on screen can be a second old (bug #170)
+                                                        const now = economyManager.getDevelopmentRemoval(selectedDevelopment)
+                                                        if (!progressionManager.removeDevelopment(selectedDevelopment, now.repCost, now.refund)) { playNotEnoughFundsSound(); return }
+                                                        playClickSound2()
+                                                        onSave()
+                                                        onRemove?.(selectedDevelopment)
+                                                        closeModal()
+                                                    }}
+                                                >
+                                                    {removal.amicable
+                                                        ? (removal.refund === 0 ? <>Remove (free)</> : <>Remove (refund <img src={cashIcon} alt="£" />{fmtCash(removal.refund)})</>)
+                                                        : <>Remove (<img src={reputationIcon} alt="rep" />{removal.repCost})</>}
+                                                </button>
+                                                {!canAfford && <p className="connectcity-short">Not enough Reputation</p>}
+                                                <button className="pk-btn-secondary" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setConfirmRemove(false) }}>Cancel</button>
                                             </div>
                                         )
-                                    })()}
-                                </>
-                            )}
+                                    }
+                                    const level = getLevel(selectedDevelopment)
+                                    return (
+                                        <div className="pk-actions">
+                                            {selectedDevelopment.revenue && level < 10 && (
+                                                <button className="pk-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setShowUpgradeModal(true) }}>
+                                                    Upgrade to Level {level + 1}
+                                                </button>
+                                            )}
+                                            <div className="info-btn-row">
+                                                {canEdit && (
+                                                    <button className="pk-btn-secondary connectcity-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); openRename(selectedDevelopment) }}>
+                                                        Rename (<img src={reputationIcon} alt="rep" />{getRenameRepCost()})
+                                                        {PrestigeManager.owns('legalLoopholes') && <span className="rename-discount-tag info-discount">(-50%)</span>}
+                                                    </button>
+                                                )}
+                                                <button className="pk-btn-secondary" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); closeModal() }}>Close</button>
+                                            </div>
+                                            {canEdit && (
+                                                <button className="info-remove-link" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setConfirmRemove(true) }}>
+                                                    Remove development
+                                                </button>
+                                            )}
+                                        </div>
+                                    )
+                                })()}
+                            </>
                         </div>
                     </div>
                 )}

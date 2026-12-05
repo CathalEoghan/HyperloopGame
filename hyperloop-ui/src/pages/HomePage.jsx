@@ -16,10 +16,8 @@ import { formatTime } from '../utils/time.js'
 import { makeStarPositions } from '../utils/stars.js'
 import { allCities } from '../../../CityManager/CityRegistry.js'
 import { PrestigeManager } from 'Managers/PrestigeManager/PrestigeManager.js'
-import cashIcon from '../assets/misc/cash.png'
 import openEyeIcon from '../assets/misc/open-eye.png'
 import reputationIcon from '../assets/misc/reputation.png'
-import fireworksIcon from '../assets/misc/fireworks.png'
 import './HomePage.css'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 import { flagSrc } from '../utils/flagSrc.js'
@@ -28,6 +26,7 @@ import { loopCode } from '../utils/loopCodes.js'
 import { formatDistance } from '../utils/units.js'
 import ScheduleModal from '../components/ScheduleModal.jsx'
 import ConnectedCityModal from '../components/ConnectedCityModal.jsx'
+import LevelUpModal from '../components/LevelUpModal.jsx'
 import { getArcColors, COSMETICS_EVENT } from '../utils/cosmetics.js'
 import { fallbackTo, thumbnailOf } from '../utils/cloudinaryImage.js'
 import { useHoverTip } from '../components/useHoverTip.jsx'
@@ -1401,35 +1400,23 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                 const pm = constructionManager.progressionManager
                 const info = pm.getCityLineUpgradeCostInfo(selectedGlobeCity)
                 if (!info) return null
-                // The real balance, not the on-screen one, which can be up to a second old (bug #170)
-                const canAfford = pm.balance >= info.cashCost && pm.reputation >= info.repCost
                 return (
-                    <div className="modal-overlay" onClick={() => setShowLineUpgradeModal(false)}>
-                        <div className="modal" onClick={e => e.stopPropagation()}>
-                            <h3>Upgrade the line to {selectedGlobeCity.name}</h3>
-                            <p>to <strong>Level {info.nextLevel}</strong> for a <strong>+{info.boostPct}% income boost</strong>!</p>
-                            <p style={{ fontSize: '0.82rem', color: '#888', margin: '4px 0 12px' }}>
-                                Cumulative total after this upgrade: <strong style={{ color: '#333' }}>+{info.totalPct}%</strong>
-                                {info.nextLevel === 10 && <> <img src={fireworksIcon} alt="" style={{ width: '14px', height: '14px', verticalAlign: 'middle', border: 'none' }} /> Maximum reached!</>}
-                            </p>
-                            <p>Cost: <strong><span style={{ display: 'inline-flex', alignItems: 'center', gap: '2px' }}><span className="cost-cash-icon-wrap"><img src={cashIcon} alt="£" className="cash-icon" style={{ border: 'none' }} /></span>{info.cashCost.toLocaleString('en-GB', { maximumFractionDigits: 0 })}</span></strong>{info.repCost > 0 && <> + <strong><span style={{ display: 'inline-flex', alignItems: 'center', gap: '2px' }}><img src={reputationIcon} alt="rep" className="rep-icon" style={{ border: 'none' }} />{info.repCost}
-                                {/* Good Standing's half-price Reputation - already baked into info.repCost above, but
-                                    flagged the same way the cash discount is, so it isn't invisible here either. Kept
-                                    inside the same inline-flex row and bolded like the rest of the cost. */}
-                                {PrestigeManager.owns('goodStanding') && <span style={{ color: 'var(--ui-accent-on-light, var(--ui-accent, #f5a623))', fontSize: '0.78rem', fontWeight: 'bold', marginLeft: '2px' }}>(-50%)</span>}</span></strong></>}</p>
-                            {!canAfford && <p style={{ color: '#c0392b', fontSize: '0.8rem' }}>Not enough funds or reputation.</p>}
-                            <div style={{ display: 'flex', gap: '8px', justifyContent: 'center', marginTop: '12px' }}>
-                                <button className="closeButton" style={{ opacity: canAfford ? 1 : 0.5 }} aria-disabled={!canAfford} onMouseEnter={() => { if (canAfford) playHoverSound() }} onClick={() => {
-                                    if (!canAfford || !onUpgradeCityLine?.(selectedGlobeCity)) { playNotEnoughFundsSound(); return }
-                                    info.nextLevel === 10 ? playBigMomentSound() : playFarewellAcceptSound()
-                                    setShowLineUpgradeModal(false)
-                                }}>
-                                    Upgrade
-                                </button>
-                                <button className="closeButton" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setShowLineUpgradeModal(false) }}>Cancel</button>
-                            </div>
-                        </div>
-                    </div>
+                    <LevelUpModal
+                        tag="Upgrade line"
+                        title={`Line to ${selectedGlobeCity.name}`}
+                        info={info}
+                        repDiscount={PrestigeManager.owns('goodStanding')}
+                        balance={pm.balance}
+                        reputation={pm.reputation}
+                        onClose={() => setShowLineUpgradeModal(false)}
+                        onUpgrade={() => {
+                        // The real balance, not the on-screen one, which can be up to a second old (bug #170)
+                        const canAfford = pm.balance >= info.cashCost && pm.reputation >= info.repCost
+                        if (!canAfford || !onUpgradeCityLine?.(selectedGlobeCity)) { playNotEnoughFundsSound(); return }
+                        info.nextLevel === 10 ? playBigMomentSound() : playFarewellAcceptSound()
+                        setShowLineUpgradeModal(false)
+                        }}
+                    />
                 )
             })()}
             {scheduleCity && createPortal(

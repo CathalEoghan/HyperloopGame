@@ -5,6 +5,7 @@ import reputationIcon from '../assets/misc/reputation.png'
 import { playClickSound2, playHoverSound, playNotEnoughFundsSound, playWorkClickSound } from '../utils/sound.js'
 import { getPlayerName } from '../utils/emailEngine.js'
 import AbbreviatedNumber from './AbbreviatedNumber.jsx'
+import './PopupKit.css'
 import './OfflineModal.css'
 
 const DOUBLE_COST = 20
@@ -50,17 +51,17 @@ function OfflineModal({ offlineSeconds, awaySeconds, offlineIncome, arrived = 0,
     // The figure counts up when the modal opens, and again from the old figure when it's doubled
     const shownIncome = useCountUp(displayIncome)
     const ranks = ranksFor(displayIncome)
-    // (sized inline: a bare ".modal img" rule on the Cities page outranks a class here)
-    const trophy = <img src={reputationIcon} alt="Reputation" className="offline-inline-icon" style={{ width: '14px', height: '14px', border: 'none', borderRadius: 0, objectFit: 'contain' }} />
+    const trophy = <img src={reputationIcon} alt="Reputation" className="offline-inline-icon" />
 
     return (
         <div className="modal-overlay">
-            <div className="modal offline-modal">
-                {/* Sizes are inline: a bare ".modal img" rule on the Cities page outranks a class here */}
-                <img src={helloIcon} alt="hello" className="offline-icon" style={{ width: '56px', height: '56px', objectFit: 'contain', border: 'none', borderRadius: 0 }} />
+            {/* The shared popup frame (PopupKit.css), not the old ".modal", whose page-wide img and button rules fought this one */}
+            <div className="pk-panel offline-modal" role="dialog" aria-label="Welcome back">
+                <img src={helloIcon} alt="" className="offline-icon" />
+                <p className="pk-tag">While you were away</p>
                 {/* A long name gets a smaller heading, and a single very long word may break rather than overflow */}
-                <h2 className={`offline-title${title.length > 28 ? ' offline-title-long' : ''}`}>{title}</h2>
-                <p className="offline-subtitle">
+                <h2 className={`pk-title offline-title${title.length > 28 ? ' offline-title-long' : ''}`}>{title}</h2>
+                <p className="pk-sub">
                     You were away for <strong>{formatDuration(away)}</strong>
                 </p>
                 {(arrived > 0 || departed > 0 || passengers > 0) && (
@@ -87,27 +88,29 @@ function OfflineModal({ offlineSeconds, awaySeconds, offlineIncome, arrived = 0,
                     </span>
                 </div>
                 {/* Double it (optional) above Collect (the main button), as on the daily bonus */}
-                {!doubled && (
-                    <button
-                        className={`offline-double-btn${canDouble ? '' : ' offline-double-btn-locked'}`}
-                        aria-disabled={!canDouble}
-                        onMouseEnter={() => { if (canDouble) playHoverSound() }}
-                        onClick={() => {
-                            if (!canDouble) { playNotEnoughFundsSound(); return }
-                            playClickSound2()
-                            onSpendRep(DOUBLE_COST)
-                            setDoubled(true)
-                        }}
-                    >
-                        {/* The reward first, then what it costs, so the figure can't be read as the price */}
-                        {canDouble
-                            ? <span>{bonusWord} to <AbbreviatedNumber value={Math.floor(offlineIncome * bonusFactor)} exact={false} /> for {trophy}{DOUBLE_COST} Reputation</span>
-                            : <span>{bonusWord} to <AbbreviatedNumber value={Math.floor(offlineIncome * bonusFactor)} exact={false} />: needs {trophy}{DOUBLE_COST} (you have {reputation})</span>}
+                <div className="pk-actions">
+                    {!doubled && (
+                        <button
+                            className={`pk-btn-secondary offline-double-btn${canDouble ? '' : ' offline-double-btn-locked'}`}
+                            aria-disabled={!canDouble}
+                            onMouseEnter={() => { if (canDouble) playHoverSound() }}
+                            onClick={() => {
+                                if (!canDouble) { playNotEnoughFundsSound(); return }
+                                playClickSound2()
+                                onSpendRep(DOUBLE_COST)
+                                setDoubled(true)
+                            }}
+                        >
+                            {/* The reward first, then what it costs, so the figure can't be read as the price */}
+                            {canDouble
+                                ? <span>{bonusWord} to <AbbreviatedNumber value={Math.floor(offlineIncome * bonusFactor)} exact={false} /> for {trophy}{DOUBLE_COST} Reputation</span>
+                                : <span>{bonusWord} to <AbbreviatedNumber value={Math.floor(offlineIncome * bonusFactor)} exact={false} />: needs {trophy}{DOUBLE_COST} (you have {reputation})</span>}
+                        </button>
+                    )}
+                    <button className="pk-btn offline-collect" onMouseEnter={() => playHoverSound()} onClick={collect}>
+                        Collect
                     </button>
-                )}
-                <button className="offline-collect-btn" onMouseEnter={() => playHoverSound()} onClick={collect}>
-                    Collect
-                </button>
+                </div>
             </div>
         </div>
     )

@@ -1,3 +1,4 @@
+import '../components/PopupKit.css'
 import MaskIcon from '../components/MaskIcon.jsx'
 import caretIcon from '../assets/misc/caret.png'
 import { useState, useRef, useEffect } from 'react'
@@ -83,13 +84,15 @@ function LegalModal({ onClose }) {
                     <p className="credits-line">The game is provided as-is with no warranties expressed or implied.</p>
                     <p className="credits-line legal-updated">Last updated December 2026</p>
                 </div>
-                <button
-                    className="closeButton"
-                    onMouseEnter={() => playHoverSound()}
-                    onClick={() => { playClickSound2(); onClose() }}
-                >
-                    Close
-                </button>
+                <div className="pk-actions">
+                    <button
+                        className="pk-btn-secondary"
+                        onMouseEnter={() => playHoverSound()}
+                        onClick={() => { playClickSound2(); onClose() }}
+                    >
+                        Close
+                    </button>
+                </div>
             </div>
         </div>
     )

@@ -1,3 +1,4 @@
+import './PopupKit.css'
 import { useState } from 'react'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 import { playClickSound2, playHoverSound } from '../utils/sound.js'
@@ -103,7 +104,9 @@ function CreditsModal({ onClose, onReputationBonus, onSurprise }) {
                     <p style={{ fontStyle: 'italic', color: '#888', fontSize: '0.85rem', margin: 0 }}>Thanks for playing!</p>
                     {showToast && <p className="dev-bonus-toast"><img src={sparkleIcon} alt="" className="dev-bonus-toast-icon" /> +50 REPUTATION</p>}
                 </div>
-                <button className="closeButton" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onClose() }}>Close</button>
+                <div className="pk-actions">
+                    <button className="pk-btn-secondary" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onClose() }}>Close</button>
+                </div>
             </div>
         </div>
     )
