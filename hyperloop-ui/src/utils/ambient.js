@@ -9,6 +9,11 @@
 // Its own volume slider and mute are the "Ambient Music" sound category in Settings (under Master, like the rest).
 // It carries on in a background tab, like the game's other sounds. Muting it (or turning the sound off) stops it, and
 // turning it back on starts the countdown again rather than playing straight away.
+// Each track starts at its full volume: the files fade themselves in and out (over their first and last 5-12 seconds).
+// The game used to add a 15-second fade of its own on top, stepped by the timer below - but in a background tab Chrome
+// runs that timer only once a minute while the page is silent, so a track sat at volume 0 for up to a minute and then
+// jumped straight to full, well past the file's own fade (the music "just juts on"). With no fade to step, there's
+// nothing for a slowed timer to get wrong.
 import music1 from '../assets/ambient-music/music1.mp3'
 import music2 from '../assets/ambient-music/music2.mp3'
 import music3 from '../assets/ambient-music/music3.mp3'
@@ -19,7 +24,6 @@ const FIRST_GAP_MS = 5 * 60 * 1000                 // silence after entering the
 const GAP_MIN_MS = 4 * 60 * 1000                   // silence between tracks: a random length in this range,
 const GAP_MAX_MS = 6 * 60 * 1000                   //   so it doesn't feel mechanical over a long session
 const MUSIC_LEVEL = 0.45                           // the music's own loudness under the game's sounds (before sliders)
-const FADE_IN_MS = 15 * 1000                       // a track starting
 const DUCK_LEVEL = 0.3                             // a notification: dip to this share of the volume...
 const DUCK_HOLD_MS = 1800                          //   ...for this long, then ease back
 const HELD_LEVEL = 0.4                             // a big popup open: lower to this share of the volume...
@@ -36,7 +40,6 @@ let volumeOf = () => 0                             // sound.js hands over its "h
 let audio = null
 let trackIndex = Math.floor(Math.random() * TRACKS.length)
 let gapLeft = FIRST_GAP_MS
-let rampStart = 0                                  // when the current track started fading in
 let duckUntil = 0
 let held = false
 let heldReleasedAt = 0
@@ -50,15 +53,19 @@ function stopTrack(resetGap) {
     if (resetGap) gapLeft = resetGap
 }
 
-function startTrack() {
+// The music's volume for the sliders' allowance and the current duck/hold level
+const musicVolume = (allowed) => Math.max(0, Math.min(1, allowed * MUSIC_LEVEL * level))
+
+function startTrack(allowed) {
+    // A track starting under an open popup (or a notification) starts at that lower level, not full then dipping
+    level = levelTarget(performance.now())[0]
     audio = new Audio(TRACKS[trackIndex])
-    audio.volume = 0
+    audio.volume = musicVolume(allowed)
     audio.addEventListener('ended', () => {
         stopTrack(randomGap())
         trackIndex = (trackIndex + 1) % TRACKS.length
     })
     audio.play().catch(() => { stopTrack(randomGap()) })
-    rampStart = performance.now()
 }
 
 // Where the duck/hold multiplier is heading right now, and how fast it moves there (ms for a full 0 → 1 swing)
@@ -84,7 +91,7 @@ function tick() {
     if (!audio) {
         // Waiting out the gap (in a background tab too: the browser slows this timer there, but dt keeps the count right)
         gapLeft -= dt
-        if (gapLeft <= 0) startTrack()
+        if (gapLeft <= 0) startTrack(allowed)
         return
     }
 
@@ -92,8 +99,7 @@ function tick() {
     const step = dt / fadeMs
     level = level < target ? Math.min(target, level + step) : Math.max(target, level - step)
     if (level >= 1 && heldReleasedAt) heldReleasedAt = 0
-    const ramp = Math.min(1, (now - rampStart) / FADE_IN_MS)
-    audio.volume = Math.max(0, Math.min(1, allowed * MUSIC_LEVEL * ramp * level))
+    audio.volume = musicVolume(allowed)
 }
 
 // Called once the player is in the game (sound.js, when it's told the player has entered). `getVolume` is sound.js's
