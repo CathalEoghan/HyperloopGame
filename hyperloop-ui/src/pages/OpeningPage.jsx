@@ -190,7 +190,7 @@ function OpeningPage({ constructionManager, setPickedCity, setTerminalName, runS
                         This will be your home city - the beating heart of your network.
                     </p>
                 )}
-                <div className="starter-city-row">
+                <div className={`starter-city-row${offered.length === 1 ? ' starter-city-row-single' : ''}`}>
                     {offered.map((city) => (
                         <div
     className="starter-city-card"
@@ -220,19 +220,26 @@ function OpeningPage({ constructionManager, setPickedCity, setTerminalName, runS
                                 <span className="starter-city-country">{city.country}</span>
                                 <span className="starter-city-pop">{city.population.toLocaleString('en-GB', { maximumFractionDigits: 0 })} population</span>
                                 <span className="starter-city-tier">Tier {city.tier}</span>
-                                <span className="starter-city-choose">Choose {city.name} <ArrowIcon size="0.8em" /></span>
+                                <span className="starter-city-choose">{choosingFreely ? 'Choose' : 'Continue in'} {city.name} <ArrowIcon size="0.8em" /></span>
                             </div>
                         </div>
                     ))}
                 </div>
                 {(() => {
                     const showChangeHome = runStart && !choosingFreely
-                    if (!showChangeHome && !canPickAny) return null
+                    // Changed their mind after "Change home terminal": back to last run's home city
+                    const showKeepHome = runStart && home && changingHome
+                    if (!showChangeHome && !showKeepHome && !canPickAny) return null
                     return (
                         <div className="opening-secondary-actions">
                             {showChangeHome && (
                                 <button className="opening-btn starter-any-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setChangingHome(true) }}>
                                     Change home terminal
+                                </button>
+                            )}
+                            {showKeepHome && (
+                                <button className="opening-btn starter-any-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setChangingHome(false) }}>
+                                    Keep {home.name}
                                 </button>
                             )}
                             {canPickAny && (

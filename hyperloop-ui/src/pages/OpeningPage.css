@@ -263,6 +263,8 @@
     justify-content: center;
     margin-top: 26px;
 }
+/* A new run continuing from last time's home city: just the one card, centred */
+.starter-city-row.starter-city-row-single { grid-template-columns: 290px; }
 @media (max-width: 960px) { .starter-city-row { grid-template-columns: repeat(2, 290px); } }
 @media (max-width: 640px) { .starter-city-row { grid-template-columns: minmax(0, 320px); } }
 
