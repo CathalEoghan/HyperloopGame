@@ -194,3 +194,8 @@
 .cg-toolbar .sort-select, .cg-toolbar .city-sort-select { width: auto; flex: 0 0 auto; }
 .cg-toolbar .dev-search, .cg-toolbar .city-search { width: 200px; box-sizing: border-box; }   /* room for "Search developments..." in full */
 .cg-toolbar .city-search { width: 215px; }   /* "Search cities or countries..." - Cities has fewer chips, so the room is there */
+
+/* Keyboard focus: the sort menus had their outline switched off with nothing in its place, so Tab landed on them
+   invisibly. The same accent ring as the search boxes' focus. */
+.cg-toolbar .city-sort-select:focus-visible,
+.cg-toolbar .sort-select:focus-visible { box-shadow: 0 0 0 2px var(--ui-accent, #f5a623); }

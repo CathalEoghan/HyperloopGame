@@ -1,5 +1,7 @@
 .settings-page {
-    padding: 24px;
+    /* On a wide screen the rows stop at 1200px and sit in the middle, instead of each label being an arm's length
+       from its switch */
+    padding: 24px max(24px, calc((100% - 1200px) / 2));
     padding-bottom: 116px;
     background: rgb(255, 246, 239);
     /* The height is set in SettingsPage.jsx to fit between the banner and the bottom bar. A min-height of 100vh here
