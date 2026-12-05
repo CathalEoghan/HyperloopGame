@@ -381,7 +381,7 @@ Odesa.jpg - Photo by Konstantin Brizhnichenko via Wikimedia Commons (Creative Co
 Lviv.jpg - Photo by Sergei Gussev via Pexels
 Edmonton.jpg - Photo by Alexander Aubin via Pexels
 Tromsø.jpg - Photo by Francesco Ungaro via Pexels
-
+Cincinnati.jpg - Photo by Eyes2Soul Eyes2Soul via Pexels
 
 DEVELOPMENTS IMAGES
 CupcakeStore.jpg - Photo by Tom Fisk via Pexels
@@ -770,6 +770,7 @@ PartyShop.jpg - Photo by Juan Chamo via Pexels
 StationeryShop.jpg - Photo by Natalia S via Pexels
 FriedChickenShop.jpg - Photo by Eric Moura via Pexels
 KnitwearShop.jpg - Photo by Lokman Sevim via Pexels
+ChiliRestaurant.jpg - Photo by Rachel Claire via Pexels
 
 PRESTIGE UPGRADES
 CultOfCelebrity.jpg - Photo by Pavel Danilyuk via Pexels
