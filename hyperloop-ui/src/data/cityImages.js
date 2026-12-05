@@ -388,6 +388,7 @@ const cityImages = {
     "Indianapolis": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/Indianapolis.jpg",
     "Manaus": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/Manaus.jpg",
     "Rovaniemi": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/Rovaniemi.jpg",
+    "Cairns": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/Cairns.jpg",
 
 }
 

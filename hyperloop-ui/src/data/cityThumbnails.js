@@ -385,6 +385,7 @@ import Fez from '../assets/cities-thumb/Fez.jpg'
 import Indianapolis from '../assets/cities-thumb/Indianapolis.jpg'
 import Manaus from '../assets/cities-thumb/Manaus.jpg'
 import Rovaniemi from '../assets/cities-thumb/Rovaniemi.jpg'
+import Cairns from '../assets/cities-thumb/Cairns.jpg'
 
 
 
@@ -730,6 +731,7 @@ const cityImages = {
     Indianapolis: Indianapolis,
     Manaus: Manaus,
     Rovaniemi: Rovaniemi,
+    Cairns: Cairns,
     Ankara: Ankara,
     Macau: Macau,
     Brazzaville: Brazzaville,

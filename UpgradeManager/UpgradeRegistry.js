@@ -6,6 +6,7 @@ import { improvedAccessibilityServices } from './ImprovedAccessibilityServices.j
 import { lostAndFoundOffice } from './LostAndFoundOffice.js'
 import { expandedFamilyRooms } from './ExpandedFamilyRooms.js'
 import { pitStopCrewTraining } from './PitStopCrewTraining.js'
+import { reefConservationFunds } from './ReefConservationFunds.js'
 import { sodaMachines } from './SodaMachines.js'
 import { bank } from './Bank.js'
 import { postalOffice } from './PostalOffice.js'
@@ -341,6 +342,7 @@ export const allUpgrades = [
     lostAndFoundOffice,
     expandedFamilyRooms,
     pitStopCrewTraining,
+    reefConservationFunds,
 
 
 

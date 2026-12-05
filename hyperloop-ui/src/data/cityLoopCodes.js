@@ -393,6 +393,7 @@ const cityLoopCodes = {
   'Indianapolis': 'IND',
   'Manaus': 'MAO',
   'Rovaniemi': 'RVN',
+  'Cairns': 'CNS',
 }
 
 export default cityLoopCodes

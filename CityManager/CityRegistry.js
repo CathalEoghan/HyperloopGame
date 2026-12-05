@@ -386,6 +386,7 @@ import { Fez } from './Fez.js'
 import { Indianapolis } from './Indianapolis.js'
 import { Manaus } from './Manaus.js'
 import { Rovaniemi } from './Rovaniemi.js'
+import { Cairns } from './Cairns.js'
 
 
 export const allCities = [
@@ -776,6 +777,7 @@ export const allCities = [
     Indianapolis,
     Manaus,
     Rovaniemi,
+    Cairns,
 
 
 

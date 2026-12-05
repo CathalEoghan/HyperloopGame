@@ -393,6 +393,7 @@ const developmentImages = {
     "Pit-Stop Crew Training": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/PitStopCrewTraining.jpg",
     "Açaí Bar": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/AçaíBar.jpg",
     "Sauna": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/Sauna.jpg",
+    "Reef Conservation Funds": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/ReefConservationFunds.jpg",
 
 }
 

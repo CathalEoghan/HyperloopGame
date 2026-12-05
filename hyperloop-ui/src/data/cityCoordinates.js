@@ -385,7 +385,8 @@ const cityCoordinates = {
 "Fez": { lat: 34.0331, lng: -5.0003 },
 "Indianapolis": { lat: 39.7684, lng: -86.1581 },
 "Manaus": { lat: -3.1190, lng: -60.0217 },
-"Rovaniemi": { lat: 66.5039, lng: 25.7294 }
+"Rovaniemi": { lat: 66.5039, lng: 25.7294 },
+"Cairns": { lat: -16.9186, lng: 145.7781 }
 
 
 
