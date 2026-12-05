@@ -132,5 +132,6 @@
     background: #fff;
 }
 .cityreveal-meta { margin: 6px 0 0; font-size: 0.85rem; font-weight: 600; color: #777; }
-.cityreveal-reroll { display: inline-flex; align-items: center; justify-content: center; gap: 2px; }
-.cityreveal-reroll img { width: 14px; height: 14px; border: none; margin: 0 2px 1px 0; vertical-align: middle; }
+/* Spaced like the Connect button's cost ("(💵1.25 million)"): a flex gap here as well used to loosen it to "( 🏆 15)" */
+.cityreveal-reroll { display: inline-flex; align-items: center; justify-content: center; gap: 0; }
+.cityreveal-reroll img { width: 14px; height: 14px; border: none; margin: 0 3px 1px 1px; vertical-align: middle; }

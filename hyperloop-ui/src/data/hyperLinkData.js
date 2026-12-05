@@ -315,7 +315,7 @@ export const POSTS = {
         'the sunrise through the terminal windows is actually gorgeous 🌅',
         'someone please tell me u can get coffee around here',
         'Morning commuters unite!! #MorningRush',
-        'got here wayyy too early i geneuinely could have spent more time in bed ugh',
+        'got here wayyy too early i genuinely could have spent more time in bed ugh',
         'just had the best croissant of my life. good morning 🥐',
         'i need sleep',
         'Early start, big plans!! Lets gooo 💪',
@@ -490,7 +490,7 @@ export const POSTS = {
         'wensday is easier to say than spell',
         'wednesday. ive had enough',
         '2 more days until the weekend!! woo 🥳',
-        'Stay calm guys. Weekend is almost here. Just be patient! #postivity',
+        'Stay calm guys. Weekend is almost here. Just be patient! #positivity',
         'we made it to the middle of the week!! 🎉',
         'Hump day!! The weekend is finally within sight 🌄',
         'happy wednesday! anyone have any weekend plans yet ✨',
@@ -1427,7 +1427,7 @@ export const POSTS = {
     bookstore: [
         'If you\'re looking for a cozy reading nook, go to the bookstore - it\'s honestly a vibe',
         'books and quiet at the bookstore 📖 #needed',
-        'At the bookstore... surrounded by soaring shelves and dusty literatures...'
+        'At the bookstore... surrounded by soaring shelves and dusty old books...'
     ],
 
     bowlingAlley: [
@@ -2000,7 +2000,7 @@ export const POSTS = {
     outdoorGarden: [
         'yeah im definitely out appreciating nature at the new outdoor garden. defo not just having a smoke',
         'Love walking around the outdoor garden. So much nature and serenity 🌷',
-        'Here the birdsong! What a treat - to step outside the busy hubbub of the terminal into the beautiful ourdoor garden 🪴 #lovenature',
+        'Here the birdsong! What a treat - to step outside the busy hubbub of the terminal into the beautiful outdoor garden 🪴 #lovenature',
     ],
 
     staffFeedbackForms: [
@@ -2203,7 +2203,7 @@ export const POSTS = {
     photoRoom: [
         'The photo rooms are such a good way to spend all that extra waiting time! Love love love 📸',
         'Some dude just jumped into our photo room and photobombed us. 🙄',
-        'The props at the photo room are hilarous. I dressed up as a bag of frozen vegetables lol',
+        'The props at the photo room are hilarious. I dressed up as a bag of frozen vegetables lol',
     ],
 
     iceCreamParlour: [
@@ -2672,7 +2672,7 @@ export const POSTS = {
         'who named it {developmentName} lmaoo',
         'not sure how I feel about the new {development} name. Might grow on me over time',
         'For people confused, the {development} is now known as {developmentName}.',
-        'I defo could ahve thought of a better name than {developmentName} 😂',
+        'I defo could have thought of a better name than {developmentName} 😂',
         'idc what anyone says {developmentName} is acc a pretty cool name for it!'
     ],
 
