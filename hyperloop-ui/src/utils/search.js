@@ -22,6 +22,7 @@ const DEVELOPMENT_ALIASES = [
     ['movietheater', 'cinema'], ['movietheatre', 'cinema'], ['movies', 'cinema'],
     ['sweetshop', 'candystore'], ['sweets', 'candy'],
     ['carhire', 'carrental'],
+    ['stall', 'stand'], ['stand', 'stall'],   // the game has both (Pastries Stall, Frozen Cocktail Stand)
     ['leathershop', 'leathergoodsstore'], ['leatherstore', 'leathergoodsstore'],
     ['hairdresser', 'hairsalon'],
     ['frozenyogurt', 'yoghurt'], ['frozenyoghurt', 'yoghurt'],
@@ -39,8 +40,11 @@ const DEVELOPMENT_ALIASES = [
 export function matchesDevelopment(name, query) {
     const q = normaliseForSearch(query)
     if (!q) return true
-    const texts = [normaliseForSearch(name), normaliseForSearch(String(name ?? '').replace(/&/g, ' and '))]
+    const texts = [normaliseForSearch(name)]
     const queries = new Set([q])
+    // "and" typed as a word for a name's "&" ("fish and chips" for Fish & Chips): the word is dropped, as the "&" is. Only
+    // as a word, so "stand" doesn't find Lost & Found ("lostandfound" contains "stand")
+    if (String(name ?? '').includes('&') && /\band\b/i.test(query)) queries.add(normaliseForSearch(String(query).replace(/\band\b/gi, ' ')))
     for (const [typed, called] of DEVELOPMENT_ALIASES) {
         for (const x of [...queries]) {
             if (x.includes(typed)) { queries.add(x.split(typed).join(called)); continue }
@@ -117,7 +121,8 @@ const CITY_ALIASES = {
     stpetersburg: ['Saint Petersburg'], stpete: ['Saint Petersburg'],
     indy: ['Indianapolis'], cincy: ['Cincinnati'],
     fes: ['Fez'],
-    halstatt: ['Hallstatt'],   // a common misspelling   // Fès, the local (and French) spelling
+    halstatt: ['Hallstatt'],   // a common misspelling
+    stonetown: ['Zanzibar City'],   // its famous old town   // Fès, the local (and French) spelling
     denpasar: ['Bali'],   // Bali's capital: the city was listed under its name until it was renamed to Bali
 }
 const cityAliasMatches = (cityName, query) =>

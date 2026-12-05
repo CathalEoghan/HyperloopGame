@@ -397,6 +397,7 @@ const cityLoopCodes = {
   'Hallstatt': 'HST',
   'Nadi': 'NDI',
   'AlUla': 'ALU',
+  'Zanzibar City': 'ZNZ',
 }
 
 export default cityLoopCodes
