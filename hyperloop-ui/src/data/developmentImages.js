@@ -211,7 +211,7 @@ const developmentImages = {
     "Ecotourism Awareness Campaigns": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/EcotourismAwarenessCampaigns.jpg",
     "Temperature Regulation Enhancements": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/TemperatureRegulationEnhancements.jpg",
     "Scarf Shop": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/ScarfShop.jpg",
-    "Route Improvements": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/RouteImprovements.jpg",
+    "Map Room": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/RouteImprovements.jpg",
     "Embassy Hotline Centre": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/EmbassyHotlineCentre.jpg",
     "Autumn Getaway Packages": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/AutumnGetawayPackages.jpg",
     "Arts and Crafts Store": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/ArtsAndCraftsStore.jpg",

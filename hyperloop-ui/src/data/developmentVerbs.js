@@ -100,7 +100,6 @@ export const LAUNCH_DEVELOPMENTS = new Set([
     'Premier Wine Imports',
     'Quality Tropical Fruit Imports',
     'Rainforest Conservation Projects',
-    'Route Improvements',
     'Security Streamlining',
     'September Ticket Deals',
     'Service Delivery Training',

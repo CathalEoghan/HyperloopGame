@@ -61,7 +61,7 @@ import { exteriorBeautificationProject } from './ExteriorBeautificationProject.j
 import { shippingPort } from './ShippingPort.js'
 import { ecotourismAwarenessCampaigns } from './EcotourismAwarenessCampaigns.js'
 import { temperatureRegulationEnhancements } from './TemperatureRegulationEnhancements.js'
-import { routeImprovements } from './RouteImprovements.js'
+import { mapRoom } from './MapRoom.js'
 import { autumnGetawayPackages } from './AutumnGetawayPackages.js'
 import { embassyHotlineCentre } from './EmbassyHotlineCentre.js'
 import { muralCommissions } from './MuralCommissions.js'
@@ -229,7 +229,7 @@ export const allUpgrades = [
     temperatureRegulationEnhancements,
     exteriorBeautificationProject,
     shippingPort,
-    routeImprovements,
+    mapRoom,
     securityStreamlining,
     autumnGetawayPackages,
     embassyHotlineCentre,

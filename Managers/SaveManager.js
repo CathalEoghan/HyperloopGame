@@ -27,8 +27,12 @@ const RENAMES = {
     'Dar Es Salaam': 'Dar es Salaam',
     'Quebec City': 'Québec City',
     'PortOfSpain': 'Port of Spain',
+    // Said nothing about what it does (+Work earnings), and read like the line upgrades once those arrived
+    'Route Improvements': 'Map Room',
 }
 const currentName = name => RENAMES[name] ?? name
+// Lists of names stored outside the save itself, brought up to date on load along with it (see loadGame)
+const SIDE_NAME_LISTS = ['hyperloop_shown_reveals', 'hyperloop_progress_rewards', 'hyperloop_removed_developments', 'hyperloop_hyperlink_fired_dev_upgrades']
 
 const AUX_KEYS = [
     'hyperloop_shown_reveals',
@@ -670,6 +674,17 @@ export function loadGame(progressionManager, rankManager) {
                 Object.entries(save.developmentBuiltDates).map(([name, date]) => [currentName(name), date])
             )
         }
+        // The name lists kept beside the save too, so a renamed item's Progress card isn't claimable a second time
+        // ("dev:<name>"), its "New development" popup doesn't show again, and so on
+        SIDE_NAME_LISTS.forEach(key => {
+            try {
+                const list = JSON.parse(localStorage.getItem(key))
+                if (!Array.isArray(list)) return
+                const renamed = list.map(entry => typeof entry !== 'string' ? entry
+                    : entry.startsWith('dev:') ? 'dev:' + currentName(entry.slice(4)) : currentName(entry))
+                if (renamed.some((entry, i) => entry !== list[i])) localStorage.setItem(key, JSON.stringify(renamed))
+            } catch { /* unreadable: left for the code that reads it, which already copes */ }
+        })
 
         progressionManager.balance = save.balance ?? STARTING_BALANCE
         progressionManager.reputation = save.reputation ?? 50

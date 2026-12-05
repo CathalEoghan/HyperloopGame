@@ -598,7 +598,7 @@ const developmentImages = {
     "Ecotourism Awareness Campaigns": EcotourismAwarenessCampaigns,
     "Temperature Regulation Enhancements": TemperatureRegulationEnhancements,
     "Scarf Shop": ScarfShop,
-    "Route Improvements": RouteImprovements,
+    "Map Room": RouteImprovements,
     "Embassy Hotline Centre": EmbassyHotlineCentre,
     "Autumn Getaway Packages": AutumnGetawayPackages,
     "Arts and Crafts Store": ArtsAndCraftsStore,
