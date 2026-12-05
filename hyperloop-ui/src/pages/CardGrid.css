@@ -30,6 +30,11 @@
 
 .cg-sechead { display: flex; align-items: center; gap: 14px; margin: 14px 0 10px; }
 .cg-sechead h2 { margin: 0; font-size: 1.05rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+/* On a narrow window the bulk-buy buttons go onto their own line under the heading, rather than squeezing it ("Ready to
+   develop" on two lines) and themselves (the cost breaking up inside its brackets: "( 2.49 million )") */
+.cg-ready .cg-sechead { flex-wrap: wrap; row-gap: 8px; }
+.cg-sechead h2 { white-space: nowrap; }
+.cg-bulk .bulk-buy-cost { white-space: nowrap; }
 .cg-count { background: #222; color: #fff; font-size: 0.72rem; border-radius: 999px; padding: 2px 8px; font-weight: 700; }
 
 /* Ready to connect: a lightly tinted box so it reads as "to do" */

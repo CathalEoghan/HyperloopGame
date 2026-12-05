@@ -735,9 +735,10 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                                 onMouseLeave={() => setShowDevelopAllTip(null)}
                                 onClick={() => developAll(false)}>
                                 Develop all affordable
+                                {/* Totals shortened ("2.67 million"), as on Cities' Connect all affordable */}
                                 {developAllPlan.toBuy.length > 0 && (
                                     <span className="bulk-buy-cost">
-                                        (<img src={cashIcon} alt="£" />{fmtCash(developAllPlan.totalCash)}
+                                        (<img src={cashIcon} alt="£" /><AbbreviatedNumber value={developAllPlan.totalCash} exact={false} />
                                         {developAllPlan.totalRep > 0 && <> + <img src={reputationIcon} alt="rep" />{developAllPlan.totalRep.toLocaleString('en-GB', { maximumFractionDigits: 0 })}</>})
                                         {economyManager.getUpgradeSum('developmentDiscount') > 0 && <span className="cg-discount">(-{Math.round(economyManager.getUpgradeSum('developmentDiscount') * 100)}%)</span>}
                                     </span>
@@ -750,7 +751,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                                 onClick={() => developAll(true)}>
                                 Excluding upgrades
                                 {developAllExcludingUpgradesPlan.toBuy.length > 0 && (
-                                    <span className="bulk-buy-cost">(<img src={cashIcon} alt="£" />{fmtCash(developAllExcludingUpgradesPlan.totalCash)})</span>
+                                    <span className="bulk-buy-cost">(<img src={cashIcon} alt="£" /><AbbreviatedNumber value={developAllExcludingUpgradesPlan.totalCash} exact={false} />)</span>
                                 )}
                                 <BoostTooltip anchor={showDevelopAllExclTip} lines={developAllExcludingUpgradesLines} />
                             </button>

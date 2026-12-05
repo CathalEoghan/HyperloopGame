@@ -452,3 +452,13 @@ font-size: 1rem;
     .MysterySpot { flex-basis: 170px; }
     .TerminalNameBlock { min-width: 130px; }
 }
+/* Narrower still (a tablet, or a half-screen window): the name, Shop and Emails group used to keep shrinking after its
+   two buttons had run out of room, and they slid underneath the Work button (half of Emails hidden at 820px, both
+   buttons at 768px). The group now stops at what its contents need, and the room comes from the rest of the bar. */
+@media (max-width: 860px) {
+    .TopBannerLeft { min-width: min-content; }
+    .TerminalNameBlock { min-width: 120px; padding: 0 10px; }
+    .work-banner-btn { margin: 0 6px; padding: 0 10px; font-size: 0.9rem; }
+    .rightSideDetails { padding: 8px 6px; }
+    .MysterySpot { flex: 0 1 130px; min-width: 96px; }
+}
