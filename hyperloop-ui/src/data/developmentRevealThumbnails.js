@@ -402,6 +402,7 @@ import BiscuitsShop from '../assets/developments-reveal/BiscuitsShop.jpg'
 import AdvertisingCampaignColombia from '../assets/developments-reveal/AdvertisingCampaignColombia.jpg'
 import AdvertisingCampaignChile from '../assets/developments-reveal/AdvertisingCampaignChile.jpg'
 import BungeeJump from '../assets/developments-reveal/BungeeJump.jpg'
+import PedestrianAccessImprovements from '../assets/developments-reveal/PedestrianAccessImprovements.jpg'
 
 
 const developmentRevealImages = {
@@ -809,6 +810,7 @@ const developmentRevealImages = {
     "Advertising Campaign: Colombia": AdvertisingCampaignColombia,
     "Advertising Campaign: Chile": AdvertisingCampaignChile,
     "Bungee Jump": BungeeJump,
+    "Pedestrian Access Improvements": PedestrianAccessImprovements,
 }
 
 export default developmentRevealImages

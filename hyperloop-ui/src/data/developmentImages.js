@@ -405,6 +405,7 @@ const developmentImages = {
     "Advertising Campaign: Colombia": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/AdvertisingCampaignColombia.jpg",
     "Advertising Campaign: Chile": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/AdvertisingCampaignChile.jpg",
     "Bungee Jump": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/BungeeJump.jpg",
+    "Pedestrian Access Improvements": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/PedestrianAccessImprovements.jpg",
 
 }
 

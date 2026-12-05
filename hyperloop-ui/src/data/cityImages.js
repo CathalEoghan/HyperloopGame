@@ -400,6 +400,7 @@ const cityImages = {
     "Cartagena": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/Cartagena.jpg",
     "Valparaíso": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/Valparaíso.jpg",
     "Queenstown": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/Queenstown.jpg",
+    "Iquitos": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/Iquitos.jpg",
 
 }
 

@@ -405,6 +405,7 @@ const cityLoopCodes = {
   'Cartagena': 'CTG',
   'Valparaíso': 'VAP',
   'Queenstown': 'ZQN',
+  'Iquitos': 'IQT',
 }
 
 export default cityLoopCodes

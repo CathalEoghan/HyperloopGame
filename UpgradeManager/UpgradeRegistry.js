@@ -11,6 +11,7 @@ import { flexibleWorkHoursScheme } from './FlexibleWorkHoursScheme.js'
 import { betterSignposting } from './BetterSignposting.js'
 import { advertisingCampaignColombia } from './AdvertisingCampaignColombia.js'
 import { advertisingCampaignChile } from './AdvertisingCampaignChile.js'
+import { pedestrianAccessImprovements } from './PedestrianAccessImprovements.js'
 import { sodaMachines } from './SodaMachines.js'
 import { bank } from './Bank.js'
 import { postalOffice } from './PostalOffice.js'
@@ -351,6 +352,7 @@ export const allUpgrades = [
     betterSignposting,
     advertisingCampaignColombia,
     advertisingCampaignChile,
+    pedestrianAccessImprovements,
 
 
 

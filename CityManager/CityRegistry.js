@@ -398,6 +398,7 @@ import { Charlotte } from './Charlotte.js'
 import { Cartagena } from './Cartagena.js'
 import { Valparaíso } from './Valparaíso.js'
 import { Queenstown } from './Queenstown.js'
+import { Iquitos } from './Iquitos.js'
 
 
 export const allCities = [
@@ -800,6 +801,7 @@ export const allCities = [
     Cartagena,
     Valparaíso,
     Queenstown,
+    Iquitos,
 
 
 

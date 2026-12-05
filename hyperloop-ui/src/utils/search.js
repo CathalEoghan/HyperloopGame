@@ -24,6 +24,7 @@ const DEVELOPMENT_ALIASES = [
     ['carhire', 'carrental'],
     ['adcampaign', 'advertisingcampaign'],
     ['bungy', 'bungee'], ['bungeejumping', 'bungeejump'],   // bungy: the New Zealand spelling
+    ['walkway', 'pedestrianaccess'], ['footpath', 'pedestrianaccess'], ['sidewalk', 'pedestrianaccess'], ['pavement', 'pedestrianaccess'],
     ['signage', 'signposting'], ['wayfinding', 'signposting'],
     ['winterclothes', 'thermalwear'], ['winterwear', 'thermalwear'], ['wintercoat', 'thermalwear'], ['coat', 'thermalwear'], ['thermals', 'thermalwear'],
     ['cookies', 'biscuits'], ['cookie', 'biscuit'], ['biscuitshop', 'biscuitsshop'], ['biscuitstore', 'biscuitsshop'],   // the game's name has the s in the middle

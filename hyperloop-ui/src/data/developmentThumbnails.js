@@ -403,6 +403,7 @@ import BiscuitsShop from '../assets/developments-thumb/BiscuitsShop.jpg'
 import AdvertisingCampaignColombia from '../assets/developments-thumb/AdvertisingCampaignColombia.jpg'
 import AdvertisingCampaignChile from '../assets/developments-thumb/AdvertisingCampaignChile.jpg'
 import BungeeJump from '../assets/developments-thumb/BungeeJump.jpg'
+import PedestrianAccessImprovements from '../assets/developments-thumb/PedestrianAccessImprovements.jpg'
 
 
 const developmentImages = {
@@ -753,6 +754,7 @@ const developmentImages = {
     "Advertising Campaign: Colombia": AdvertisingCampaignColombia,
     "Advertising Campaign: Chile": AdvertisingCampaignChile,
     "Bungee Jump": BungeeJump,
+    "Pedestrian Access Improvements": PedestrianAccessImprovements,
     "Arrivals Hall Renovation": ArrivalsHallRenovation,
     "International Development Schemes": InternationalDevelopmentSchemes,
     "September Ticket Deals": SeptemberTicketDeals,

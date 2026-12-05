@@ -397,7 +397,8 @@ const cityCoordinates = {
 "Charlotte": { lat: 35.2271, lng: -80.8431 },
 "Cartagena": { lat: 10.3910, lng: -75.4794 },
 "Valparaíso": { lat: -33.0472, lng: -71.6127 },
-"Queenstown": { lat: -45.0312, lng: 168.6626 }
+"Queenstown": { lat: -45.0312, lng: 168.6626 },
+"Iquitos": { lat: -3.7437, lng: -73.2516 }
 
 
 
