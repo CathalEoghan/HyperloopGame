@@ -397,6 +397,7 @@ Luxor.jpg - Photo by Diego F. Parra via Pexels
 Ushuaia.jpg - Photo by Cecilia Risiglione via Pexels
 Charlotte.jpg - Photo by andres Nino via Pexels
 Cartagena.jpg - Photo by K via Pexels
+Valparaíso.jpg - Photo by David Vives via Pexels
 
 DEVELOPMENTS IMAGES
 CupcakeStore.jpg - Photo by Tom Fisk via Pexels
@@ -801,6 +802,7 @@ BetterSignposting.jpg - Photo by Esther via Pexels
 ThermalWearStore.jpg - Photo by Tirachard Kumtanom via Pexels
 BiscuitsShop.jpg - Photo by Clem Onojeghuo via Pexels
 AdvertisingCampaignColombia.jpg - Photo by aboodi vesakaran via Pexels
+AdvertisingCampaignChile.jpg - Photo by aboodi vesakaran via Pexels
 
 PRESTIGE UPGRADES
 CultOfCelebrity.jpg - Photo by Pavel Danilyuk via Pexels
