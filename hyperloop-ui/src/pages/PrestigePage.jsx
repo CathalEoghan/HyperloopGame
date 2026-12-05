@@ -41,11 +41,23 @@ const cashIconEl = <img src={cashIcon} alt="cash" className="cash-icon" style={{
 const ownedIconEl = <img src={checkIcon} alt="" style={{ width: '13px', height: '13px', verticalAlign: 'middle', marginRight: '3px', border: 'none' }} />
 // Shown on a card's tag in place of a plain lock emoji, for an upgrade that's neither owned nor unlocked yet
 const lockedTagIconEl = <img src={padlockIcon} alt="" style={{ width: '11px', height: '11px', verticalAlign: 'middle', border: 'none' }} />
+// Zeros after the point say nothing: "742 million" and "1.9 billion", not "742.00 million" and "1.90 billion"
+const trimZeros = text => String(text).replace(/\.(\d*?)0+(?=\D|$)/, (_, kept) => kept ? `.${kept}` : '')
 const fmtCashIcon = n => {
     if (!Number.isFinite(n)) return '—'
-    if (n >= 999_995_000) return <>{cashIconEl}{n < 1e9 ? '1.00 billion' : formatBalance(n)}</>
-    if (n >= 1e6) return <>{cashIconEl}{(n / 1e6).toFixed(2)} million</>
+    if (n >= 999_995_000) return <>{cashIconEl}{n < 1e9 ? '1 billion' : trimZeros(formatBalance(n))}</>
+    if (n >= 1e6) return <>{cashIconEl}{trimZeros(`${(n / 1e6).toFixed(2)} million`)}</>
     return <>{cashIconEl}{Math.floor(n).toLocaleString('en-GB')}</>
+}
+// When a past run ended, for the Past Runs list: "Today", "Yesterday", "3 days ago", then the date
+const fmtWhen = endedAt => {
+    if (!Number.isFinite(endedAt)) return '—'
+    const startOfDay = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime() }
+    const days = Math.round((startOfDay(Date.now()) - startOfDay(endedAt)) / 86400000)
+    if (days <= 0) return 'Today'
+    if (days === 1) return 'Yesterday'
+    if (days < 30) return `${days} days ago`
+    return new Date(endedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
 function UpgradeArt({ upgrade, className }) {
@@ -278,14 +290,23 @@ function PrestigePage({ rank = 1, hasEarlyRetirement = false, runStats = null, o
                     <div className="prestige-modal prestige-modal-wide" onClick={e => e.stopPropagation()}>
                         <h2 style={{ textAlign: 'center' }}>Past Runs</h2>
                         <div className="prestige-runs">
-                            <div className="prestige-runs-row prestige-runs-head"><span>Run</span><span>Rank</span><span>Points</span><span>Cash earned</span><span>Time</span></div>
+                            <div className="prestige-runs-row prestige-runs-head"><span>Run</span><span>Ended</span><span>Rank</span><span>Points</span><span>Cash earned</span><span>Time</span></div>
                             {history.map((r, i) => (
                                 <div className="prestige-runs-row" key={i}>
-                                    <span>{i + 1}</span><span>{r.rank}</span><span>+{fmtPoints(r.points)}</span><span>{fmtCashIcon(r.cash)}</span><span>{fmtSpan(r.endedAt - r.startedAt)}</span>
+                                    <span>{i + 1}</span><span>{fmtWhen(r.endedAt)}</span><span>{r.rank}</span><span>+{fmtPoints(r.points)}</span><span>{fmtCashIcon(r.cash)}</span><span>{fmtSpan(r.endedAt - r.startedAt)}</span>
                                 </div>
                             ))}
+                            {/* Everything the runs add up to, so the list says something at a glance */}
+                            {history.length > 1 && (
+                                <div className="prestige-runs-row prestige-runs-total">
+                                    <span>All</span><span /><span>{Math.max(...history.map(r => r.rank || 0))} best</span>
+                                    <span>+{fmtPoints(history.reduce((sum, r) => sum + (r.points || 0), 0))}</span>
+                                    <span>{fmtCashIcon(history.reduce((sum, r) => sum + (r.cash || 0), 0))}</span>
+                                    <span>{fmtSpan(history.reduce((sum, r) => sum + Math.max(0, (r.endedAt || 0) - (r.startedAt || 0)), 0))}</span>
+                                </div>
+                            )}
                         </div>
-                        <div className="prestige-modal-actions">
+                        <div className="prestige-modal-actions prestige-runs-actions">
                             <button className="prestige-retire-btn" onClick={() => { playClickSound2(); setShowRuns(false) }}>Close</button>
                         </div>
                     </div>
