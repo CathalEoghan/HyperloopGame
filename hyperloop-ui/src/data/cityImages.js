@@ -383,6 +383,7 @@ const cityImages = {
     "Lviv": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/Lviv.jpg",
     "Tromsø": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/Tromsø.jpg",
     "Cincinnati": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/Cincinnati.jpg",
+    "Luang Prabang": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/LuangPrabang.jpg",
 
 }
 

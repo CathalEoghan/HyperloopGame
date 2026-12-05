@@ -380,6 +380,7 @@ import Rennes from '../assets/cities-thumb/Rennes.jpg'
 import Lviv from '../assets/cities-thumb/Lviv.jpg'
 import Tromsø from '../assets/cities-thumb/Tromsø.jpg'
 import Cincinnati from '../assets/cities-thumb/Cincinnati.jpg'
+import LuangPrabang from '../assets/cities-thumb/LuangPrabang.jpg'
 
 
 
@@ -720,6 +721,7 @@ const cityImages = {
     Lviv: Lviv,
     Tromsø: Tromsø,
     Cincinnati: Cincinnati,
+    "Luang Prabang": LuangPrabang,
     Ankara: Ankara,
     Macau: Macau,
     Brazzaville: Brazzaville,

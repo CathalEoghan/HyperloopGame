@@ -388,6 +388,7 @@ const cityLoopCodes = {
   'Lviv': 'LVI',
   'Tromsø': 'TOS',
   'Cincinnati': 'CVG',
+  'Luang Prabang': 'LPQ',
 }
 
 export default cityLoopCodes

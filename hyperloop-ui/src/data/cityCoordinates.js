@@ -380,7 +380,8 @@ const cityCoordinates = {
 "Rennes": { lat: 48.1173, lng: -1.6778 },
 "Lviv": { lat: 49.8397, lng: 24.0297 },
 "Tromsø": { lat: 69.6492, lng: 18.9553 },
-"Cincinnati": { lat: 39.1031, lng: -84.5120 }
+"Cincinnati": { lat: 39.1031, lng: -84.5120 },
+"Luang Prabang": { lat: 19.8856, lng: 102.1347 }
 
 
 
