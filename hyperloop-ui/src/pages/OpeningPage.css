@@ -12,12 +12,12 @@
     padding: 40px 20px;
 }
 
-/* Step 1 — white card */
+/* Steps 1 and 3 - the game's popup card (cream, black border: components/PopupKit.css) */
 .opening-card {
-    background: white;
+    background: rgb(255, 239, 224);
     border: 2px solid black;
-    border-radius: 20px;
-    padding: 48px 56px;
+    border-radius: 16px;
+    padding: 40px 52px 36px;
     max-width: 520px;
     width: 100%;
     text-align: center;
@@ -51,13 +51,18 @@
 .opening-logo {
     display: flex;
     justify-content: center;
-    margin-bottom: 24px;
+    margin-bottom: 18px;
 }
 
 .opening-logo img {
-    width: 130px;
-    height: 130px;
+    width: 110px;
+    height: 110px;
 }
+/* The city step has six cards to fit on one screen, so it gets a smaller logo and heading */
+.opening-city-step .opening-logo { margin-bottom: 10px; }
+.opening-city-step .opening-logo img { width: 84px; height: 84px; }
+.opening-city-step .opening-welcome { font-size: 2.6rem; margin-bottom: 10px; }
+.opening-city-step .opening-tagline { margin-bottom: 0; }
 
 .opening-welcome {
     font-size: 3rem;
@@ -74,8 +79,8 @@
 
 .opening-divider {
     border: none;
-    border-top: 1px solid #eee;
-    margin: 24px 0;
+    border-top: 1.5px solid rgba(0, 0, 0, 0.1);
+    margin: 22px 0;
 }
 
 .opening-label {
@@ -83,7 +88,8 @@
     font-weight: bold;
     text-transform: uppercase;
     letter-spacing: 1.5px;
-    color: #888;
+    color: var(--ui-accent-on-light, var(--ui-accent, #f5a623));
+    letter-spacing: 2px;
     margin: 0 0 12px;
 }
 
@@ -100,54 +106,51 @@
     padding: 12px 16px;
     font-family: 'Inter', sans-serif;
     font-size: 1rem;
-    border: 2px solid #ddd;
+    border: 2px solid black;
     border-radius: 10px;
-    background: #fafafa;
+    background: #fff;
     outline: none;
-    transition: border-color 0.15s;
+    transition: box-shadow 0.15s;
     color: #111;
+    text-align: center;
 }
 
 .opening-input:focus {
-    border-color: var(--ui-accent, #f5a623);
+    box-shadow: 0 0 0 3px var(--ui-accent, #f5a623);
 }
 
 .opening-hint {
     font-size: 0.75rem;
-    color: #aaa;
-    margin: 0 0 24px;
+    color: #888;
+    margin: 0 0 22px;
 }
 
 .opening-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     background: var(--ui-accent, #f5a623);
     color: var(--ui-accent-fill-text, #fff);
-    border: none;
+    border: 2px solid black;
     border-radius: 10px;
-    padding: 14px 36px;
+    box-shadow: 0 3px 0 black;
+    padding: 12px 34px;
     font-family: 'Inter', sans-serif;
-    font-weight: bold;
+    font-weight: 800;
     font-size: 1rem;
     cursor: var(--cursor-pointer, pointer);
-    transition: background 0.15s, transform 0.1s;
-    letter-spacing: 0.5px;
+    transition: filter 0.15s, transform 0.1s, box-shadow 0.1s;
 }
 
-.opening-btn-arrow {
-    width: 0.9em;
-    height: 0.9em;
-    margin-left: 6px;
-    vertical-align: -0.1em;
-    /* The icon is black: shown white, like the button's text */
-    filter: brightness(0) invert(1);
-}
+.opening-btn:hover:not(:disabled) { filter: brightness(1.05); transform: translateY(-1px); box-shadow: 0 4px 0 black; }
+.opening-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 black; }
 
-.opening-btn:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--ui-accent, #f5a623) 85%, black);
-    transform: translateY(-1px);
-}
-
+/* Nothing typed yet: plain grey, as on the other popups (faded orange behind white text was hard to read) */
 .opening-btn:disabled {
-    opacity: 0.4;
+    background: #fff;
+    color: #999;
+    border-color: #bbb;
+    box-shadow: none;
     cursor: var(--cursor-default, default);
 }
 
@@ -162,21 +165,22 @@
 }
 .opening-back-btn {
     background: white;
-    border: 2px solid #d6cfc8;
+    border: 2px solid black;
     border-radius: 10px;
-    padding: 12px 24px;
+    box-shadow: 0 3px 0 black;
+    padding: 12px 22px;
     font-family: 'Inter', sans-serif;
     font-size: 1rem;
-    font-weight: bold;
-    letter-spacing: 0.5px;
-    color: #3a2e24;
+    font-weight: 800;
+    color: #222;
     cursor: var(--cursor-pointer, pointer);
-    transition: border-color 0.15s, color 0.15s, transform 0.1s;
+    transition: background 0.15s, color 0.15s, transform 0.1s, box-shadow 0.1s;
 }
 .opening-back-btn:hover {
-    border-color: var(--ui-accent, #f5a623);
-    color: var(--ui-accent-on-light, var(--ui-accent, #f5a623));
+    background: var(--ui-accent, #f5a623);
+    color: var(--ui-accent-contrast, #222222);
     transform: translateY(-1px);
+    box-shadow: 0 4px 0 black;
 }
 .opening-back-arrow {
     display: inline-block;
@@ -203,7 +207,10 @@
 .opening-corner-back .opening-back-btn {
     background: rgba(255, 255, 255, 0.08);
     border-color: rgba(255, 255, 255, 0.55);
+    box-shadow: none;
     color: white;
+    padding: 9px 18px;
+    font-size: 0.92rem;
 }
 .opening-corner-back .opening-back-btn:hover {
     background: rgba(255, 255, 255, 0.14);
@@ -225,15 +232,15 @@
 }
 
 .opening-title-btn {
-    min-width: 64px;
-    padding: 9px 14px;
+    min-width: 58px;
+    padding: 7px 14px;
     font-family: 'Inter', sans-serif;
-    font-size: 0.9rem;
-    font-weight: bold;
-    color: #444;
-    background: #fafafa;
-    border: 2px solid #ddd;
-    border-radius: 10px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #333;
+    background: #fff;
+    border: 1.5px solid rgba(0, 0, 0, 0.2);
+    border-radius: 999px;
     cursor: var(--cursor-pointer, pointer);
     transition: border-color 0.15s, background 0.15s, color 0.15s;
 }
@@ -244,48 +251,66 @@
 
 .opening-title-btn.active {
     background: var(--ui-accent, #f5a623);
-    border-color: var(--ui-accent, #f5a623);
+    border-color: black;
     color: var(--ui-accent-fill-text, #fff);
 }
 
-/* City cards */
+/* City cards: six in a 3 x 2 grid that fits on one screen */
 .starter-city-row {
-    display: flex;
-    gap: 24px;
+    display: grid;
+    grid-template-columns: repeat(3, 290px);
+    gap: 18px;
     justify-content: center;
-    margin-top: 32px;
-    flex-wrap: wrap;
+    margin-top: 26px;
 }
+@media (max-width: 960px) { .starter-city-row { grid-template-columns: repeat(2, 290px); } }
+@media (max-width: 640px) { .starter-city-row { grid-template-columns: minmax(0, 320px); } }
 
 .starter-city-card {
-    background: white;
-    border: 2px solid #444;
-    border-radius: 16px;
-    width: 280px;
+    position: relative;
+    background: rgb(255, 239, 224);
+    border: 2px solid black;
+    border-radius: 14px;
     overflow: hidden;
     cursor: var(--cursor-pointer, pointer);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-.starter-city-card:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
-    border-color: var(--ui-accent, #f5a623);
+.starter-city-card:hover,
+.starter-city-card:focus-visible {
+    transform: translateY(-5px);
+    box-shadow: 0 0 0 3px var(--ui-accent, #f5a623), 0 16px 36px rgba(0, 0, 0, 0.55);
+    outline: none;
 }
 
 .starter-city-image {
     width: 100%;
-    height: 180px;
+    height: 140px;
     object-fit: cover;
     display: block;
+    border-bottom: 2px solid black;
+}
+
+/* The tier as a dark tag in the photo's corner, like the Cities page cards */
+.starter-city-tier {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.72);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
 }
 
 .starter-city-info {
-    padding: 16px;
+    padding: 11px 14px 12px;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 2px;
     text-align: left;
 }
 
@@ -293,40 +318,42 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-bottom: 2px;
 }
 
 .starter-city-flag {
     width: 24px;
     height: 16px;
     object-fit: cover;
-    border: 1px solid #ddd;
+    border-radius: 2px;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6);
 }
 
 .starter-city-name {
     font-size: 1.1rem;
-    font-weight: bold;
+    font-weight: 800;
     color: #111;
 }
 
 .starter-city-country {
     font-size: 0.8rem;
-    color: #888;
+    color: #777;
 }
 
 .starter-city-pop {
-    font-size: 0.82rem;
-    color: #555;
+    font-size: 0.8rem;
+    color: #444;
     font-variant-numeric: tabular-nums;
 }
 
-.starter-city-tier {
-    font-size: 0.75rem;
-    font-weight: bold;
+/* "Choose London →": makes it clear a click on the card picks that city */
+.starter-city-choose {
+    margin-top: 6px;
+    font-size: 0.78rem;
+    font-weight: 800;
     color: var(--ui-accent-on-light, var(--ui-accent, #f5a623));
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-top: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
 }
 .starter-any-btn {
     margin-top: 24px;
@@ -348,12 +375,10 @@
 .opening-secondary-actions .starter-any-btn {
     margin-top: 0;
     background: white;
-    color: #333;
-    border: 2px solid #999;
+    color: #222;
 }
 .opening-secondary-actions .starter-any-btn:hover {
-    background: white;
-    color: var(--ui-accent-on-light, var(--ui-accent, #f5a623));
-    border-color: var(--ui-accent, #f5a623);
-    transform: translateY(-1px);
+    background: var(--ui-accent, #f5a623);
+    color: var(--ui-accent-contrast, #222222);
+    filter: none;
 }

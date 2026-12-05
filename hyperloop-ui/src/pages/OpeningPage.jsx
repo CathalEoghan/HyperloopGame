@@ -5,6 +5,7 @@ import { playClickSound2, playHoverSound, playConstructionSound, playBigMomentSo
 import { useState, useRef, useEffect } from 'react'
 import { allCities } from '../../../CityManager/CityRegistry'
 import CityPickerModal from '../components/CityPickerModal.jsx'
+import ArrowIcon from '../components/ArrowIcon.jsx'
 import { PrestigeManager } from 'Managers/PrestigeManager/PrestigeManager.js'
 import officialLogo from '../assets/misc/officialLogo.png'
 import rightArrow from '../assets/misc/rightArrow.png'
@@ -118,7 +119,7 @@ function OpeningPage({ constructionManager, setPickedCity, setTerminalName, runS
                         onClick={handleConfirm}
                         disabled={!localName.trim()}
                     >
-                        Continue <img className="opening-btn-arrow" src={rightArrow} alt="" />
+                        Continue <ArrowIcon style={{ marginLeft: '7px' }} />
                     </button>
                 </div>
             </div>
@@ -164,7 +165,7 @@ function OpeningPage({ constructionManager, setPickedCity, setTerminalName, runS
                         {/* The home city isn't kept until Launch terminal, so it can still be changed */}
                         <BackButton onClick={() => setPendingCity(null)} />
                         <button className="opening-btn" onClick={confirmPlayer} disabled={!playerName.trim()}>
-                            Launch terminal <img className="opening-btn-arrow" src={rightArrow} alt="" />
+                            Launch terminal <ArrowIcon style={{ marginLeft: '7px' }} />
                         </button>
                     </div>
                 </div>
@@ -218,7 +219,8 @@ function OpeningPage({ constructionManager, setPickedCity, setTerminalName, runS
                                 </div>
                                 <span className="starter-city-country">{city.country}</span>
                                 <span className="starter-city-pop">{city.population.toLocaleString('en-GB', { maximumFractionDigits: 0 })} population</span>
-                                <span className="starter-city-tier">Tier {city.tier} city</span>
+                                <span className="starter-city-tier">Tier {city.tier}</span>
+                                <span className="starter-city-choose">Choose {city.name} <ArrowIcon size="0.8em" /></span>
                             </div>
                         </div>
                     ))}
