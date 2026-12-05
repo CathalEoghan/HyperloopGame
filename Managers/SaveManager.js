@@ -57,6 +57,8 @@ const AUX_KEYS = [
     // the same way as hyperloop_hyperlink_fired_devposts above, since it's part of the current run.
     'hyperloop_hyperlink_fired_dev_upgrades',
     'hyperloop_hyperlink_liked',
+    // When each Hyper-Link profile picture was last shown (kept for good, so every picture comes round before any repeats)
+    'hyperloop_hyperlink_pfp_shown',
     // Emails (requests to the Manager): the list and when the next one may arrive. Both belong to the run, so a prestige cancels open requests with no penalty.
     'hyperloop_emails',
     'hyperloop_email_meta',
@@ -310,6 +312,8 @@ const PRESTIGE_KEEP_KEYS = [
     'hyperloop_progress_collapsed',
     'hyperloop_loop_counted',
     'hyperloop_hyperlink_liked',
+    // When each Hyper-Link profile picture was last shown (kept for good, so every picture comes round before any repeats)
+    'hyperloop_hyperlink_pfp_shown',
     'hyperloop_email_cast',
     'hyperloop_email_used',
     'hyperloop_lifetime_cash_earned',

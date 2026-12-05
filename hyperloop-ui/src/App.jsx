@@ -79,7 +79,7 @@ import { allCities } from "../../CityManager/CityRegistry.js";
 import { departureTimestamp, minutesUntilDeparture, skipMissingMinutes } from './utils/time.js'
 import { pickCelebrityDeparture } from './utils/celebrity.js'
 import { NUM_GATES, ensureSchedules, tallyLoops, injectCityIntoSchedules, pruneSchedules, arrivalsKey, departuresKey, shiftDays, readSchedule, writeSchedule, entryTimestamp, entryDuration, farewellWindowMinutes, ARRIVAL_DELAY_MAX_MINUTES, getActiveLoops, getTerminalFootfallBreakdown, makeFootfallEstimator, distanceMiles, trafficBetween } from './utils/loops.js'
-import { readStoredList } from './utils/storedList.js'
+import { readStoredList, readPfpShown, PFP_SHOWN_KEY } from './utils/storedList.js'
 import { playRankUpSound, playReputationWorkBonusSound, playEventSound, playDepartureBoardSound, playClickSound2, playClickSound3, playHoverSound, playOpeningAudio, resetSoundSettings, setEntered } from './utils/sound.js'
 import { saveGame, buildSave, loadGame, hasSave, deleteSave, exportSave, importSave, clearGameState, clearSettings, startPrestigeRun, readRunStart, getLifetimeCreatedAt } from 'Managers/SaveManager.js'
 import { getRandomEvent } from "./data/events.js"
@@ -2073,8 +2073,11 @@ function App() {
         // readSchedule never throws, so an unreadable schedule can't stop the rest of the tick (as bug #178)
         const sched = readSchedule(departuresKey())
         const todaysArrivals = readSchedule(arrivalsKey())
-        // When each template and picture was last shown, so the engine can pick the one used longest ago
-        const templateLastUsed = {}, pfpLastUsed = {}
+        // When each template and picture was last shown, so the engine can pick the one used longest ago. Pictures also
+        // have a record of their own that outlasts the feed (hyperloop_hyperlink_pfp_shown): the feed forgets posts after
+        // 2 days, and with only that to go on, someone playing an hour a day saw a few pictures again and again while
+        // others never came up. With it, every picture is shown once before any is shown twice, however the game is played.
+        const templateLastUsed = {}, pfpLastUsed = readPfpShown()
         cleanFeed.forEach(p => {
           if (p.usedPostId) templateLastUsed[p.usedPostId] = Math.max(templateLastUsed[p.usedPostId] || 0, p.timestamp)
           if (p.usedPfpId) pfpLastUsed[p.usedPfpId] = Math.max(pfpLastUsed[p.usedPfpId] || 0, p.timestamp)
@@ -2111,6 +2114,7 @@ function App() {
           if (post.usedPfpId && post.usedPfpId !== 'default' && post.usedPfpId !== 'official') {
             usedPfps.push(post.usedPfpId)
             localStorage.setItem('hyperloop_hyperlink_used_pfps', JSON.stringify(usedPfps))
+            try { localStorage.setItem(PFP_SHOWN_KEY, JSON.stringify({ ...readPfpShown(), [post.usedPfpId]: Date.now() })) } catch { /* storage full: falls back to the feed's own record */ }
           }
           if (post.monthPostId) {
             usedMonthPostRecords.push({ id: post.monthPostId, year: currentYear })
