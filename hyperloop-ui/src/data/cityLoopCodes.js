@@ -404,6 +404,7 @@ const cityLoopCodes = {
   'Charlotte': 'CLT',
   'Cartagena': 'CTG',
   'Valparaíso': 'VAP',
+  'Queenstown': 'ZQN',
 }
 
 export default cityLoopCodes

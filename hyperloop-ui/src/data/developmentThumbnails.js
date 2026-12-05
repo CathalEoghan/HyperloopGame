@@ -402,6 +402,7 @@ import ThermalWearStore from '../assets/developments-thumb/ThermalWearStore.jpg'
 import BiscuitsShop from '../assets/developments-thumb/BiscuitsShop.jpg'
 import AdvertisingCampaignColombia from '../assets/developments-thumb/AdvertisingCampaignColombia.jpg'
 import AdvertisingCampaignChile from '../assets/developments-thumb/AdvertisingCampaignChile.jpg'
+import BungeeJump from '../assets/developments-thumb/BungeeJump.jpg'
 
 
 const developmentImages = {
@@ -751,6 +752,7 @@ const developmentImages = {
     "Biscuits Shop": BiscuitsShop,
     "Advertising Campaign: Colombia": AdvertisingCampaignColombia,
     "Advertising Campaign: Chile": AdvertisingCampaignChile,
+    "Bungee Jump": BungeeJump,
     "Arrivals Hall Renovation": ArrivalsHallRenovation,
     "International Development Schemes": InternationalDevelopmentSchemes,
     "September Ticket Deals": SeptemberTicketDeals,

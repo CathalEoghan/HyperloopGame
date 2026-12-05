@@ -396,6 +396,7 @@ import Ushuaia from '../assets/cities-thumb/Ushuaia.jpg'
 import Charlotte from '../assets/cities-thumb/Charlotte.jpg'
 import Cartagena from '../assets/cities-thumb/Cartagena.jpg'
 import Valparaíso from '../assets/cities-thumb/Valparaíso.jpg'
+import Queenstown from '../assets/cities-thumb/Queenstown.jpg'
 
 
 
@@ -752,6 +753,7 @@ const cityImages = {
     Charlotte: Charlotte,
     Cartagena: Cartagena,
     Valparaíso: Valparaíso,
+    Queenstown: Queenstown,
     Ankara: Ankara,
     Macau: Macau,
     Brazzaville: Brazzaville,
