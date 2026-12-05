@@ -389,7 +389,8 @@ Manaus.jpg - Photo by K via Pexels
 Rovaniemi.jpg - Photo by MattiKSinisalo via Wikimedia Commons (Creative Commons Attribution-Share Alike 3.0 Unported License, resized and cropped, link: https://commons.wikimedia.org/wiki/File:Rovaniemi_06101999_rescanned.jpg)
 Cairns.jpg - Photo by Frances76 via Wikimedia Commons (Creative Commons Attribution-Share Alike 3.0 Unported license, link: https://commons.wikimedia.org/wiki/File:Cairns-copperlode.JPG)
 Hallstatt.jpg - Photo by Usman Younas via Pexels
-Nadi.jpg - Photo by Henning Blatt (Creative Commons Attribution-Share Alike 3.0, link: https://commons.wikimedia.org/wiki/File:Nadi.jpg)
+Nadi.jpg - Photo by Henning Blatt via Wikimedia Commons (Creative Commons Attribution-Share Alike 3.0, link: https://commons.wikimedia.org/wiki/File:Nadi.jpg)
+AlUla.jpg - Photo by Sammy Six via Wikimedia Commons (Creative Commons Attribution 2.0 Generic License, link: https://commons.wikimedia.org/wiki/File:Al_Ula_(6748577917).jpg)
 
 DEVELOPMENTS IMAGES
 CupcakeStore.jpg - Photo by Tom Fisk via Pexels
@@ -787,6 +788,7 @@ Sauna.jpg - Photo by Gustavo Galeano Maz via Pexels
 ReefConservationFunds.jpg - Photo by Francesco Ungaro via Pexels
 PostcardShop.jpg - Photo by Çiğdem Bilgin via Pexels
 FlexibleWorkHoursScheme.jpg - Photo by Atlantic Ambience via Pexels
+DateShop.jpg - Photo by Alari Tammsalu via Pexels
 
 PRESTIGE UPGRADES
 CultOfCelebrity.jpg - Photo by Pavel Danilyuk via Pexels
