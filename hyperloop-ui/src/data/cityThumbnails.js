@@ -387,6 +387,7 @@ import Manaus from '../assets/cities-thumb/Manaus.jpg'
 import Rovaniemi from '../assets/cities-thumb/Rovaniemi.jpg'
 import Cairns from '../assets/cities-thumb/Cairns.jpg'
 import Hallstatt from '../assets/cities-thumb/Hallstatt.jpg'
+import Nadi from '../assets/cities-thumb/Nadi.jpg'
 
 
 
@@ -734,6 +735,7 @@ const cityImages = {
     Rovaniemi: Rovaniemi,
     Cairns: Cairns,
     Hallstatt: Hallstatt,
+    Nadi: Nadi,
     Ankara: Ankara,
     Macau: Macau,
     Brazzaville: Brazzaville,

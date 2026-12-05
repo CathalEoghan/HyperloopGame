@@ -395,6 +395,7 @@ const cityLoopCodes = {
   'Rovaniemi': 'RVN',
   'Cairns': 'CNS',
   'Hallstatt': 'HST',
+  'Nadi': 'NDI',
 }
 
 export default cityLoopCodes

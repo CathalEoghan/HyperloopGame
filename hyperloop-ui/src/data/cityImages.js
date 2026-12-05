@@ -390,6 +390,7 @@ const cityImages = {
     "Rovaniemi": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/Rovaniemi.jpg",
     "Cairns": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/Cairns.jpg",
     "Hallstatt": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/Hallstatt.jpg",
+    "Nadi": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/Nadi.jpg",
 
 }
 

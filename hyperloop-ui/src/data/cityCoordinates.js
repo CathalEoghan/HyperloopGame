@@ -387,7 +387,8 @@ const cityCoordinates = {
 "Manaus": { lat: -3.1190, lng: -60.0217 },
 "Rovaniemi": { lat: 66.5039, lng: 25.7294 },
 "Cairns": { lat: -16.9186, lng: 145.7781 },
-"Hallstatt": { lat: 47.5622, lng: 13.6493 }
+"Hallstatt": { lat: 47.5622, lng: 13.6493 },
+"Nadi": { lat: -17.8031, lng: 177.4161 }
 
 
 

@@ -388,6 +388,7 @@ import { Manaus } from './Manaus.js'
 import { Rovaniemi } from './Rovaniemi.js'
 import { Cairns } from './Cairns.js'
 import { Hallstatt } from './Hallstatt.js'
+import { Nadi } from './Nadi.js'
 
 
 export const allCities = [
@@ -780,6 +781,7 @@ export const allCities = [
     Rovaniemi,
     Cairns,
     Hallstatt,
+    Nadi,
 
 
 

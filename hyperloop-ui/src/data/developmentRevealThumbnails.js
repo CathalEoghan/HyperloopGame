@@ -392,6 +392,7 @@ import AcaiBar from '../assets/developments-reveal/AçaíBar.jpg'
 import Sauna from '../assets/developments-reveal/Sauna.jpg'
 import ReefConservationFunds from '../assets/developments-reveal/ReefConservationFunds.jpg'
 import PostcardShop from '../assets/developments-reveal/PostcardShop.jpg'
+import FlexibleWorkHoursScheme from '../assets/developments-reveal/FlexibleWorkHoursScheme.jpg'
 
 
 const developmentRevealImages = {
@@ -789,6 +790,7 @@ const developmentRevealImages = {
     "Sauna": Sauna,
     "Reef Conservation Funds": ReefConservationFunds,
     "Postcard Shop": PostcardShop,
+    "Flexible Work Hours Scheme": FlexibleWorkHoursScheme,
 }
 
 export default developmentRevealImages

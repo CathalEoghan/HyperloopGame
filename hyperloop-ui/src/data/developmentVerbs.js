@@ -71,6 +71,7 @@ export const LAUNCH_DEVELOPMENTS = new Set([
     'February Ticket Deals',
     'Fine Whisky Imports',
     'Flexible Network Contracts',
+    'Flexible Work Hours Scheme',
     'Fourth of July Shows',
     'Free Staff Breakfasts',
     'Free Trade Agreements',
