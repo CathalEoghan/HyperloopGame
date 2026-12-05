@@ -403,6 +403,7 @@ const developmentImages = {
     "Thermal Wear Store": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/ThermalWearStore.jpg",
     "Biscuits Shop": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/BiscuitsShop.jpg",
     "Advertising Campaign: Colombia": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/AdvertisingCampaignColombia.jpg",
+    "Advertising Campaign: Chile": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/AdvertisingCampaignChile.jpg",
 
 }
 

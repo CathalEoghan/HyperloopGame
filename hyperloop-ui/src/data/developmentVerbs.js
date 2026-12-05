@@ -12,6 +12,7 @@ export const LAUNCH_DEVELOPMENTS = new Set([
     'Advertising Campaign: Belgium',
     'Advertising Campaign: Brazil',
     'Advertising Campaign: Canada',
+    'Advertising Campaign: Chile',
     'Advertising Campaign: China',
     'Advertising Campaign: Colombia',
     'Advertising Campaign: Egypt',

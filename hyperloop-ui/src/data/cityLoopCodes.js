@@ -403,6 +403,7 @@ const cityLoopCodes = {
   'Ushuaia': 'USH',
   'Charlotte': 'CLT',
   'Cartagena': 'CTG',
+  'Valparaíso': 'VAP',
 }
 
 export default cityLoopCodes

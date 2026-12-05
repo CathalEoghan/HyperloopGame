@@ -395,6 +395,7 @@ import Luxor from '../assets/cities-thumb/Luxor.jpg'
 import Ushuaia from '../assets/cities-thumb/Ushuaia.jpg'
 import Charlotte from '../assets/cities-thumb/Charlotte.jpg'
 import Cartagena from '../assets/cities-thumb/Cartagena.jpg'
+import Valparaíso from '../assets/cities-thumb/Valparaíso.jpg'
 
 
 
@@ -750,6 +751,7 @@ const cityImages = {
     Ushuaia: Ushuaia,
     Charlotte: Charlotte,
     Cartagena: Cartagena,
+    Valparaíso: Valparaíso,
     Ankara: Ankara,
     Macau: Macau,
     Brazzaville: Brazzaville,

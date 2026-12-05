@@ -130,6 +130,7 @@ const CITY_ALIASES = {
     tierradelfuego: ['Ushuaia'],   // its island and province
     denpasar: ['Bali'],   // Bali's capital: the city was listed under its name until it was renamed to Bali
     cartagenadeindias: ['Cartagena'],   // its full name
+    valpo: ['Valparaíso'],   // its everyday nickname in Chile
 }
 const cityAliasMatches = (cityName, query) =>
     (CITY_ALIASES[normaliseForSearch(query)] || []).some(n => normaliseForSearch(n) === normaliseForSearch(cityName))

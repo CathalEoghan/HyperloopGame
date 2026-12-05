@@ -398,6 +398,7 @@ const cityImages = {
     "Ushuaia": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/Ushuaia.jpg",
     "Charlotte": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/Charlotte.jpg",
     "Cartagena": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/Cartagena.jpg",
+    "Valparaíso": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/Valparaíso.jpg",
 
 }
 

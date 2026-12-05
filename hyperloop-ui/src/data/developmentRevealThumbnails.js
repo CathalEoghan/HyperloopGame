@@ -400,6 +400,7 @@ import BetterSignposting from '../assets/developments-reveal/BetterSignposting.j
 import ThermalWearStore from '../assets/developments-reveal/ThermalWearStore.jpg'
 import BiscuitsShop from '../assets/developments-reveal/BiscuitsShop.jpg'
 import AdvertisingCampaignColombia from '../assets/developments-reveal/AdvertisingCampaignColombia.jpg'
+import AdvertisingCampaignChile from '../assets/developments-reveal/AdvertisingCampaignChile.jpg'
 
 
 const developmentRevealImages = {
@@ -805,6 +806,7 @@ const developmentRevealImages = {
     "Thermal Wear Store": ThermalWearStore,
     "Biscuits Shop": BiscuitsShop,
     "Advertising Campaign: Colombia": AdvertisingCampaignColombia,
+    "Advertising Campaign: Chile": AdvertisingCampaignChile,
 }
 
 export default developmentRevealImages
