@@ -22,6 +22,7 @@ const DEVELOPMENT_ALIASES = [
     ['movietheater', 'cinema'], ['movietheatre', 'cinema'], ['movies', 'cinema'],
     ['sweetshop', 'candystore'], ['sweets', 'candy'],
     ['carhire', 'carrental'],
+    ['leathershop', 'leathergoodsstore'], ['leatherstore', 'leathergoodsstore'],
     ['hairdresser', 'hairsalon'],
     ['frozenyogurt', 'yoghurt'], ['frozenyoghurt', 'yoghurt'],
     ['chilli', 'chili'], ['donut', 'doughnut'], ['yogurt', 'yoghurt'],
@@ -114,6 +115,7 @@ const CITY_ALIASES = {
     la: ['Los Angeles'], sf: ['San Francisco'], frisco: ['San Francisco'], nola: ['New Orleans'],
     kl: ['Kuala Lumpur'], hcmc: ['Ho Chi Minh City'], saigon: ['Ho Chi Minh City'], cdmx: ['Mexico City'],
     stpetersburg: ['Saint Petersburg'], stpete: ['Saint Petersburg'],
+    fes: ['Fez'],   // Fès, the local (and French) spelling
     denpasar: ['Bali'],   // Bali's capital: the city was listed under its name until it was renamed to Bali
 }
 const cityAliasMatches = (cityName, query) =>

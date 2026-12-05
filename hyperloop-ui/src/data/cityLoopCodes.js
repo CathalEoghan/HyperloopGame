@@ -389,6 +389,7 @@ const cityLoopCodes = {
   'Tromsø': 'TOS',
   'Cincinnati': 'CVG',
   'Luang Prabang': 'LPQ',
+  'Fez': 'FEZ',
 }
 
 export default cityLoopCodes

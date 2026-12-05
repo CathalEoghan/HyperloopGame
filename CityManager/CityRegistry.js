@@ -382,6 +382,7 @@ import { Lviv } from './Lviv.js'
 import { Tromsø } from './Tromsø.js'
 import { Cincinnati } from './Cincinnati.js'
 import { LuangPrabang } from './LuangPrabang.js'
+import { Fez } from './Fez.js'
 
 
 export const allCities = [
@@ -768,6 +769,7 @@ export const allCities = [
     Tromsø,
     Cincinnati,
     LuangPrabang,
+    Fez,
 
 
 
