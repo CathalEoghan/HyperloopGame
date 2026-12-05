@@ -124,8 +124,10 @@ function FarewellModal({ departure, onFarewell, onMiss, economyManager }) {
                     VideoMessageToast instead (see giveFarewell/the videoMessageFlashQueue render site), since
                     this popup's window can expire and must stay interactive for everyone else. */}
                 <button className="farewell-button" onMouseEnter={() => playHoverSound()} onClick={accept}>
+                    {/* <bdi>: a right-to-left phrase (Arabic, Hebrew, Urdu...) kept to itself, so it doesn't flip the
+                        "(+🏆60)" after it round into "(60🏆+)" */}
                     {phrase
-                        ? phrase.text
+                        ? <bdi>{phrase.text}</bdi>
                         : isArrival
                             ? (departure.vip ? 'Give a VIP welcome' : 'Greet the passengers')
                             : (departure.vip ? 'Give a VIP farewell' : 'Give a personal farewell')} (+<img src={reputationIcon} alt="reputation" style={{ width: '16px', height: '16px', verticalAlign: 'middle' }} />{repGain})

@@ -13,6 +13,7 @@ import { playHoverSound, playClickSound2, playFarewellAcceptSound, playReputatio
 import reputationIcon from '../assets/misc/reputation.png'
 import { PrestigeManager } from 'Managers/PrestigeManager/PrestigeManager.js'
 import { PRESTIGE_VALUES, PRESTIGE_UPGRADES } from 'Managers/PrestigeManager/prestigeUpgrades.js'
+import { livestreamSettings } from 'Managers/PrestigeManager/livestream.js'
 import { ACHIEVEMENT_IDS } from 'Managers/AchievementManager/achievements.js'
 import { INCOME_SCALE } from 'Managers/EconomyManager/incomeScale.js'
 import PageIntroModal from '../components/PageIntroModal.jsx'
@@ -549,14 +550,26 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
                 })()
             },
             { label: 'Farewell Window', value: count('farewellWindowExtension') > 0 ? `${5 + count('farewellWindowExtension') * 5} minutes` : '—' },
+            // Cult of Celebrity: a like pays Reputation
+            { label: 'Hyper-Link Like Reward', value: PrestigeManager.owns('cultOfCelebrity') ? '+1 rep per post liked' : '—' },
             { label: 'Food Category Bonus', value: economyManager.getCategoryBoost('Food') > 0 ? `+${Math.round(economyManager.getCategoryBoost('Food') * 100)}%` : '—' },
+            // Free Wi-Fi: a liked post may set off a positive event
+            { label: 'Free Wi-Fi Event Chance', value: has('likePositiveEventChance') ? `${Math.round(sum('likePositiveEventChance') * 100)}% per post liked` : '—' },
             { label: 'Free Rep on Rank Up', value: sum('freeRepOnRankUp') > 0 ? `+${sum('freeRepOnRankUp')} rep` : '—' },
             { label: 'Free Reroll on Rank Up', value: has('freeRerollOnRankUp') ? 'Active' : '—' },
+            // Livestream Everything (and Streaming Mastery): Reputation for every so many Work clicks
+            { label: 'Livestream Reputation', value: (() => { const l = livestreamSettings(id => PrestigeManager.owns(id)); return l ? `+${l.rep} rep every ${l.every} Work clicks` : '—' })() },
+            // Delivery Drones: the lowest the footfall that scales development income can drop to
+            { label: 'Footfall Floor', value: PrestigeManager.owns('deliveryDrones') ? `${economyManager.getDevelopmentBusyFloor()}% (Delivery Drones)` : '—' },
             { label: 'Infrastructure Count Boost', value: sum('infrastructureDevBoost') > 0 ? `+${Math.round(sum('infrastructureDevBoost') * infraCount * 100)}% (${infraCount} items)` : '—' },
             { label: 'Local Country Bonus', value: economyManager.getLocalCountryBoost() > 0 ? `+${Math.round(economyManager.getLocalCountryBoost() * 100)}%` : '—' },
+            // Expanded Family Rooms: Reputation on top of each rank milestone's reward
+            { label: 'Milestone Reputation Bonus', value: sum('milestoneReputationBonus') > 0 ? `+${sum('milestoneReputationBonus')} rep per rank milestone` : '—' },
             ...(has('morningBoost') ? [{ label: 'Morning Bonus', value: <>+{Math.round(economyManager.getUpgradeSum('morningBoost') * 100)}%{hour >= 6 && hour < 12 && <>{activeCheckEl}active</>}</> }] : []),
             { label: 'Negative Event Reduction', value: sum('negativeEventReduction') > 0 ? `${Math.round(economyManager.getNegativeEventReduction() * 100)}% chance to skip` : '—' },
             ...(has('nightBoost') ? [{ label: 'Night Bonus', value: <>+{Math.round(economyManager.getUpgradeSum('nightBoost') * 100)}%{(hour >= 22 || hour < 6) && <>{activeCheckEl}active</>}</> }] : []),
+            // Elite Accountants: the optional bonus on offline earnings triples instead of doubles
+            { label: 'Offline Earnings Bonus', value: PrestigeManager.owns('eliteAccountants') ? 'Triple instead of double (same Reputation cost)' : '—' },
             {
                 label: 'Offline Earnings Cap', value: PrestigeManager.owns('automatedScheduling') ? 'No cap' : count('offlineCapExtension') === 0 ? '—' : (() => {
                     const hours = 48 + count('offlineCapExtension') * 24
@@ -564,13 +577,24 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
                     return `${Math.round(hours / 24)} days`
                 })()
             },
+            // Improved Accessibility Services, then News Column doubling it: Reputation a positive event pays on top of its effect
+            { label: 'Positive Event Reputation', value: (() => { const base = sum('positiveEventReputationBonus'); if (base <= 0) return '—'; const news = PrestigeManager.owns('newsColumn'); return `+${base * (news ? PRESTIGE_VALUES.newsColumnFactor : 1)} rep per positive event${news ? ' (News Column ×2)' : ''}` })() },
+            // Pizza Parties and Resilience: how strong positive events are and how long negative ones last
+            { label: 'Positive Event Strength', value: PrestigeManager.owns('pizzaParties') ? `×${PRESTIGE_VALUES.pizzaParties} (Pizza Parties)` : '—' },
             { label: 'Positive Event Preference', value: has('positiveEventBoost') ? 'Active' : '—' },
             // The category rows read the same figure the income uses (getCategoryBoost), which adds Lost & Found Office's
             // bonus to Shopping and Recreation
+            // The Prestige income multipliers, also listed in every city's and development's boost breakdown
+            { label: 'Prestige City Income', value: (() => { const m = economyManager.prestigeMultipliers('city'); return m.length ? `×${+economyManager.getPrestigeCityMultiplier().toFixed(2)} (${m.map(([n]) => n).join(', ')})` : '—' })() },
+            { label: 'Prestige Development Income', value: (() => { const m = economyManager.prestigeMultipliers('dev'); return m.length ? `×${+economyManager.getPrestigeDevMultiplier().toFixed(2)} (${m.map(([n]) => n).join(', ')})` : '—' })() },
+            // Expanded Duty-Free and Viral Superstar: what claiming a collected card on this page pays
+            { label: 'Progress Reward Boost', value: getRewardFactor() > 1 ? `×${getRewardFactor()} cash and Reputation` : '—' },
             { label: 'Recreation Category Bonus', value: economyManager.getCategoryBoost('Recreation') > 0 ? `+${Math.round(economyManager.getCategoryBoost('Recreation') * 100)}%` : '—' },
             { label: 'Service Category Bonus', value: economyManager.getCategoryBoost('Service') > 0 ? `+${Math.round(economyManager.getCategoryBoost('Service') * 100)}%` : '—' },
             { label: 'Service Count Boost', value: sum('serviceDevBoost') > 0 ? `+${Math.round(sum('serviceDevBoost') * serviceCount * 100)}% (${serviceCount} items)` : '—' },
             { label: 'Shopping Category Bonus', value: economyManager.getCategoryBoost('Shopping') > 0 ? `+${Math.round(economyManager.getCategoryBoost('Shopping') * 100)}%` : '—' },
+            // Social Media Managers: a city that is the only one connected in its country
+            { label: 'Sole City in Country Bonus', value: sum('soleCityInCountryBoost') > 0 ? `+${Math.round(sum('soleCityInCountryBoost') * 100)}% for a country's only city` : '—' },
             { label: 'Small City Bonus', value: sum('smallCityBoost') > 0 ? `+${Math.round(sum('smallCityBoost') * 100)}%` : '—' },
             { label: 'Southern Hemisphere Bonus', value: sum('southernHemisphereBoost') > 0 ? `+${Math.round(sum('southernHemisphereBoost') * 100)}%` : '—' },
             {
@@ -587,16 +611,21 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
                     return <>{owned.join(', ')}{economyManager.getSpecialDayBonus() > 0 && <>{activeCheckEl}active</>}</>
                 })()
             },
+            // Resilience: negative events are cut short
+            { label: 'Negative Event Duration', value: PrestigeManager.owns('resilience') ? `×${PRESTIGE_VALUES.resilienceDurationFactor} (Resilience)` : '—' },
             { label: 'Terminal Age Bonus', value: has('terminalAgeBoost') ? `×${+economyManager.getFoundersHallMultiplier(lifetimeCreatedAt).toFixed(2)} on top of all boosts (grows over time)` : '—' },
             // Good Standing - already baked into every development/city upgrade's Reputation cost, but
             // otherwise invisible: this is the only place that says so.
             { label: 'Upgrade Reputation Discount', value: PrestigeManager.owns('goodStanding') ? '-50%' : '—' },
+            // VIP Pods: how often a departure carries a VIP
+            { label: 'VIP Chance', value: has('vipChanceMultiplier') ? `${Math.round(economyManager.getVipChance() * 100)}% per loop (×${sum('vipChanceMultiplier')})` : '—' },
             { label: 'Weekend Bonus', value: sum('weekendBoost') > 0 ? <>+{Math.round(sum('weekendBoost') * 100)}%{isWeekend && <>{activeCheckEl}active</>}</> : '—' },
             { label: 'Work Click Bonus', value: (count('workClickBonus') > 0 || PrestigeManager.owns('speedyConveyorBelts') || economyManager.hasUpgrade('workPerAchievement')) ? `×${economyManager.getWorkMultiplier(count('workClickBonus')).toFixed(2)} to click earnings` : '—' },
             { label: 'Work Reputation Chance', value: economyManager.getWorkRepChance() > 0.005 ? `${(economyManager.getWorkRepChance() * 100).toFixed(1)}% per click` : '—' },
         ]
 
-        return stats.filter(s => s.value !== '—')
+        // Sorted here, so a row added anywhere above still lands in alphabetical order
+        return stats.filter(s => s.value !== '—').sort((a, b) => a.label.localeCompare(b.label))
     }
 
     const upgradeStats = getUpgradeStats()

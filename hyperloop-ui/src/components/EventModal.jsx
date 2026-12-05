@@ -7,6 +7,7 @@ import decreaseIcon from '../assets/misc/decrease.png'
 import AbbreviatedNumber from './AbbreviatedNumber.jsx'
 import './EventModal.css'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
+import { PrestigeManager } from 'Managers/PrestigeManager/PrestigeManager.js'
 
 function EventModal({ event, onContinue, terminalName }) {
     // Escape = Continue: an event popup is only a notice, the event carries on either way
@@ -91,9 +92,15 @@ function EventModal({ event, onContinue, terminalName }) {
                         )}
                     </div>
                     {event.eventRepBonus > 0 && (
-                        <div className="event-effect-row">
-                            <img src={reputationIcon} alt="" className="event-rep-icon" />
-                            <span className="event-effect-text">+{event.eventRepBonus} Reputation</span>
+                        <div className="event-effect-group">
+                            <div className="event-effect-row">
+                                <img src={reputationIcon} alt="" className="event-rep-icon" />
+                                <span className="event-effect-text">+{event.eventRepBonus} Reputation</span>
+                            </div>
+                            {/* News Column doubled it (see App.jsx): tagged like Pizza Parties, so the bigger figure has a reason */}
+                            {isPositive && PrestigeManager.owns('newsColumn') && (
+                                <div className="event-modifier-tags"><span className="event-modifier-tag">×2 (News Column)</span></div>
+                            )}
                         </div>
                     )}
                     {event.eventRepLoss > 0 && (
