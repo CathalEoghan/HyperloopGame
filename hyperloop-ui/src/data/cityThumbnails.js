@@ -388,6 +388,7 @@ import Rovaniemi from '../assets/cities-thumb/Rovaniemi.jpg'
 import Cairns from '../assets/cities-thumb/Cairns.jpg'
 import Hallstatt from '../assets/cities-thumb/Hallstatt.jpg'
 import Nadi from '../assets/cities-thumb/Nadi.jpg'
+import AlUla from '../assets/cities-thumb/AlUla.jpg'
 
 
 
@@ -736,6 +737,7 @@ const cityImages = {
     Cairns: Cairns,
     Hallstatt: Hallstatt,
     Nadi: Nadi,
+    AlUla: AlUla,
     Ankara: Ankara,
     Macau: Macau,
     Brazzaville: Brazzaville,

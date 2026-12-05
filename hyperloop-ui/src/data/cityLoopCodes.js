@@ -396,6 +396,7 @@ const cityLoopCodes = {
   'Cairns': 'CNS',
   'Hallstatt': 'HST',
   'Nadi': 'NDI',
+  'AlUla': 'ALU',
 }
 
 export default cityLoopCodes

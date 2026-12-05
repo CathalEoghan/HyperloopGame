@@ -225,6 +225,7 @@ import { leatherGoodsStore } from './LeatherGoodsStore.js'
 import { acaiBar } from './AçaíBar.js'
 import { sauna } from './Sauna.js'
 import { postcardShop } from './PostcardShop.js'
+import { dateShop } from './DateShop.js'
 
 
 export const allDevelopments = [
@@ -454,6 +455,7 @@ export const allDevelopments = [
     acaiBar,
     sauna,
     postcardShop,
+    dateShop,
 
 
 ]

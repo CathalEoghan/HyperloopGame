@@ -388,7 +388,8 @@ const cityCoordinates = {
 "Rovaniemi": { lat: 66.5039, lng: 25.7294 },
 "Cairns": { lat: -16.9186, lng: 145.7781 },
 "Hallstatt": { lat: 47.5622, lng: 13.6493 },
-"Nadi": { lat: -17.8031, lng: 177.4161 }
+"Nadi": { lat: -17.8031, lng: 177.4161 },
+"AlUla": { lat: 26.6085, lng: 37.9232 }
 
 
 

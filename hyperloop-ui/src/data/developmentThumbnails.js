@@ -394,6 +394,7 @@ import Sauna from '../assets/developments-thumb/Sauna.jpg'
 import ReefConservationFunds from '../assets/developments-thumb/ReefConservationFunds.jpg'
 import PostcardShop from '../assets/developments-thumb/PostcardShop.jpg'
 import FlexibleWorkHoursScheme from '../assets/developments-thumb/FlexibleWorkHoursScheme.jpg'
+import DateShop from '../assets/developments-thumb/DateShop.jpg'
 
 
 const developmentImages = {
@@ -735,6 +736,7 @@ const developmentImages = {
     "Reef Conservation Funds": ReefConservationFunds,
     "Postcard Shop": PostcardShop,
     "Flexible Work Hours Scheme": FlexibleWorkHoursScheme,
+    "Date Shop": DateShop,
     "Arrivals Hall Renovation": ArrivalsHallRenovation,
     "International Development Schemes": InternationalDevelopmentSchemes,
     "September Ticket Deals": SeptemberTicketDeals,
