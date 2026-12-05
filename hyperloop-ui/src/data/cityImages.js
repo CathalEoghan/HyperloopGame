@@ -395,6 +395,7 @@ const cityImages = {
     "Zanzibar City": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/ZanzibarCity.jpg",
     "Halifax": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/Halifax.jpg",
     "Luxor": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/Luxor.jpg",
+    "Ushuaia": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/Ushuaia.jpg",
 
 }
 

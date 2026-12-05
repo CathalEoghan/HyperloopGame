@@ -23,6 +23,7 @@ const DEVELOPMENT_ALIASES = [
     ['sweetshop', 'candystore'], ['sweets', 'candy'],
     ['carhire', 'carrental'],
     ['signage', 'signposting'], ['wayfinding', 'signposting'],
+    ['winterclothes', 'thermalwear'], ['winterwear', 'thermalwear'], ['wintercoat', 'thermalwear'], ['coat', 'thermalwear'], ['thermals', 'thermalwear'],
     ['stall', 'stand'], ['stand', 'stall'],   // the game has both (Pastries Stall, Frozen Cocktail Stand)
     ['leathershop', 'leathergoodsstore'], ['leatherstore', 'leathergoodsstore'],
     ['hairdresser', 'hairsalon'],
@@ -123,7 +124,8 @@ const CITY_ALIASES = {
     indy: ['Indianapolis'], cincy: ['Cincinnati'],
     fes: ['Fez'],
     halstatt: ['Hallstatt'],   // a common misspelling
-    stonetown: ['Zanzibar City'],   // its famous old town   // Fès, the local (and French) spelling
+    stonetown: ['Zanzibar City'],   // its famous old town
+    tierradelfuego: ['Ushuaia'],   // its island and province   // Fès, the local (and French) spelling
     denpasar: ['Bali'],   // Bali's capital: the city was listed under its name until it was renamed to Bali
 }
 const cityAliasMatches = (cityName, query) =>

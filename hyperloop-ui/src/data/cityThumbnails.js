@@ -392,6 +392,7 @@ import AlUla from '../assets/cities-thumb/AlUla.jpg'
 import ZanzibarCity from '../assets/cities-thumb/ZanzibarCity.jpg'
 import Halifax from '../assets/cities-thumb/Halifax.jpg'
 import Luxor from '../assets/cities-thumb/Luxor.jpg'
+import Ushuaia from '../assets/cities-thumb/Ushuaia.jpg'
 
 
 
@@ -744,6 +745,7 @@ const cityImages = {
     "Zanzibar City": ZanzibarCity,
     Halifax: Halifax,
     Luxor: Luxor,
+    Ushuaia: Ushuaia,
     Ankara: Ankara,
     Macau: Macau,
     Brazzaville: Brazzaville,
