@@ -386,9 +386,9 @@ const cityLoopCodes = {
   'Incheon': 'ICN',
   'Rennes': 'RNS',
   'Lviv': 'LVI',
-  'Tromsø': 'TOS',
-  'Cincinnati': 'CVG',
-  'Luang Prabang': 'LPQ',
+  'Tromsø': 'TSO',
+  'Cincinnati': 'CIN',
+  'Luang Prabang': 'LPR',
   'Fez': 'FEZ',
 }
 
