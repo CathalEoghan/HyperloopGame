@@ -102,14 +102,13 @@ function fitTerminalName(h1) {
 const formatCounter = (value) => formatCompact(Math.floor(value), 1_000_000)
 
 // 1.2k, 3.4m, 5.6b ... through the short names in bigNumbers.js; scientific notation for a tier with no name
-const formatWorkAmount = (value, tilde = false) => {
-    const t = tilde ? '~' : ''
-    if (!Number.isFinite(value)) return `0${t}`
-    if (value < 1000) return `${Math.round(value)}${t}`
+const formatWorkAmount = (value) => {
+    if (!Number.isFinite(value)) return '0'
+    if (value < 1000) return `${Math.round(value)}`
     const { tier, scaled } = scaleToTier(value, 1)
     const suffix = tier === 1 ? 'k' : BIG_NUMBER_TIERS[tier]?.[1]
-    if (!suffix) return `${value.toExponential(1).replace('e+', 'e')}${t}`
-    return `${scaled.toFixed(1)}${suffix}${t}`
+    if (!suffix) return value.toExponential(1).replace('e+', 'e')
+    return `${scaled.toFixed(1)}${suffix}`
 }
 
 function TopBanner({ terminalName, balance, rank, activeTab, onSelect, reputation, onWork, autoWork, autoWorkTick, workRange, hasFarewellPending, activeEvent, onEventExpire, homeCity, onOpenShop, onOpenEmails, unreadEmails = 0, emailBubble = false, workDisabled = false }) {
@@ -366,7 +365,9 @@ function TopBanner({ terminalName, balance, rank, activeTab, onSelect, reputatio
             </div>
            <button ref={btnRef} className={`work-banner-btn${autoWork ? ' work-banner-auto' : ''}${workEventTone ? ` work-event-${workEventTone}` : ''}`} onClick={handleWork} onKeyDown={e => { if (e.repeat) e.preventDefault() }} onMouseEnter={() => playHoverSound()}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: '2px' }}>
-                    Work (+<img src={cashIcon} alt="£" style={{ width: '14px', height: '14px', verticalAlign: 'middle', border: 'none', borderRadius: '0' }} />{formatWorkAmount(((workRange?.low || 0) + (workRange?.high || 0)) / 2, workRange?.low !== workRange?.high)})
+                    {/* "~" (about) goes in front of the amount, as in "~£415", when a click can earn a range rather than one figure.
+                        No "+": the word Work already says it's earned (the float that pops up on each click keeps its +) */}
+                    Work ({workRange?.low !== workRange?.high ? '~' : ''}<img src={cashIcon} alt="£" style={{ width: '14px', height: '14px', verticalAlign: 'middle', border: 'none', borderRadius: '0' }} />{formatWorkAmount(((workRange?.low || 0) + (workRange?.high || 0)) / 2)})
                 </span>
             </button>
             <div className="work-divider" />
