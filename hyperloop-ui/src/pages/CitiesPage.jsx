@@ -5,8 +5,7 @@ import { useState, useMemo, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom'
 import BoostTooltip from '../components/BoostTooltip.jsx'
 import ScheduleModal from '../components/ScheduleModal.jsx'
-import { readTimetable } from '../utils/timetable.js'
-import IncomeRow from '../components/IncomeRow.jsx'
+import ConnectedCityModal from '../components/ConnectedCityModal.jsx'
 import PageIntroModal from '../components/PageIntroModal.jsx'
 import AbbreviatedNumber from '../components/AbbreviatedNumber.jsx'
 import './CitiesPage.css'
@@ -17,7 +16,6 @@ import cityImages from '../data/cityImages.js'
 import cityThumbnails from '../data/cityThumbnails.js'
 import countryFlags from '../data/countryFlags.js'
 import { matchesPlace } from '../utils/search.js'
-import cityCoordinates from '../data/cityCoordinates.js'
 import cashIcon from '../assets/misc/cash.png'
 import { perHour } from '../utils/income.js'
 import reputationIcon from '../assets/misc/reputation.png'
@@ -32,7 +30,7 @@ import { usePersistedChoice } from '../utils/usePersistedChoice.js'
 import { isGrantedCity } from '../utils/grantedCities.js'
 import { CITY_MILESTONES, CONTINENT_MILESTONES, readClaimedMilestones } from '../data/developmentMilestones.js'
 import { playClickSound2, playConstructionSound, playFarewellAcceptSound, playHoverSound, playNotEnoughFundsSound, playBigMomentSound } from '../utils/sound.js'
-import { formatTime, formatDate } from '../utils/time.js';
+import { formatTime } from '../utils/time.js';
 import { flagSrc } from '../utils/flagSrc.js'
 import { fallbackTo, thumbnailOf } from '../utils/cloudinaryImage.js'
 import { useHoverTip } from '../components/useHoverTip.jsx'
@@ -64,7 +62,6 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
     const [scheduleCity, setScheduleCity] = useState(null)
     const [, setTimetableTick] = useState(0)   // re-draws the card once a departure has been added or moved
     const [confirmDisconnect, setConfirmDisconnect] = useState(false)
-    const [showCityBoostTip, setShowCityBoostTip] = useState(null) // the badge being hovered
     const [showBulkBuyTip, setShowBulkBuyTip] = useState(null) // the Connect all affordable button, while hovered
     const [continentTip, setContinentTip] = useState(null) // the continent filter button being hovered ({ anchor, continent })
     const [showIncomeTip, setShowIncomeTip] = useState(null) // the toolbar's income total, while hovered (what's boosting it)
@@ -409,190 +406,66 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                         }}
                     />
                 )}
-                {selectedCity && !(available.includes(selectedCity) && !underConstruction.some(c => c.name === selectedCity.name)) && (
+                {selectedCity && underConstruction.some(c => c.name === selectedCity.name) && (
                     <div className="modal-overlay" onClick={closeModal}>
                         <div className="modal" onClick={(e) => e.stopPropagation()}>
-                            {underConstruction.some(c => c.name === selectedCity.name) ? (
-                                <>
-                                    <h3><img src={constructionIcon} alt="construction" style={{ width: '20px', height: '20px', verticalAlign: 'middle', marginRight: '6px', border: 'none', borderRadius: '0' }} />{selectedCity.name}</h3>
-                                    <p>Under construction!</p>
-                                    <p><strong>{formatTime(constructionManager.timeManager.getTimeRemaining(selectedCity.finishTime))}</strong></p>
-                                    {(() => {
-                                        const skipCost = constructionManager.calculateSkipCost(selectedCity)
-                                        if (skipCost <= 0) return null
-                                        const canSkip = constructionManager.progressionManager.reputation >= skipCost
-                                        return (
-                                            <button className="constructionButton" onMouseEnter={() => { if (canSkip) playHoverSound() }} style={{ opacity: canSkip ? 1 : 0.5 }} aria-disabled={!canSkip} onClick={() => {
-                                                // The real Reputation, not the figure on screen, which can be a second old (bug #170)
-                                                if (!constructionManager.skipConstruction(selectedCity)) { playNotEnoughFundsSound(); return }
-                                                playClickSound2(); playFarewellAcceptSound(); onSave(); closeModal()
-                                            }}>
-                                                <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '2px' }}>
-                                                    Build instantly (<img src={reputationIcon} alt="rep" className="rep-icon" style={{ width: '14px', height: '14px', verticalAlign: 'middle', border: 'none' }} />{skipCost})
-                                                </span>
-                                            </button>
-                                        )
-                                    })()}
-                                    <button className="closeButton" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); closeModal() }}>Close</button>
-                                </>
-                            ) : (
-                                <>
-                                    <img src={flagSrc(countryFlags[selectedCity.country])} />
-                                    <h3>{selectedCity.name}</h3>
-                                    <hr />
-                                    <p><strong>Country</strong>: {selectedCity.country}</p>
-                                    {/* The secret Antarctic city has no permanent population, so there's no figure to show */}
-                                    {selectedCity.population > 0 && <p><strong>Population</strong>: {selectedCity.population.toLocaleString('en-GB', { maximumFractionDigits: 0 })}</p>}
-                                    {(() => {
-                                        const date = formatDate(constructionManager.progressionManager.cityConnectedDates[selectedCity.name])
-                                        return date ? <p><strong>Connected</strong>: {date}</p> : null
-                                    })()}
-                                    {(() => {
-                                        const coords = cityCoordinates[selectedCity.name]
-                                        const coordsMap = coords ? { [selectedCity.name]: coords } : null
-                                        const effectiveIncome = economyManager.withFoundersHall(economyManager.calculateCityIncome(selectedCity, coordsMap))
-                                        const { lines, totalBoost } = economyManager.getCityBoostBreakdown(selectedCity, coordsMap)
-                                        const boostPct = Math.round(totalBoost * 100)
-                                        const baseIncome = economyManager.getCityBaseIncome(selectedCity)
-                                        const isHome = economyManager.isHomeCity(selectedCity)
-                                        const earning = economyManager.isCityEarning(selectedCity)
-                                        const capacity = !isHome && earning ? economyManager.getConnectionCapacityInfo(selectedCity) : null
-                                        return (
-                                            <div style={{ width: '100%', margin: '8px 0' }}>
-                                                {isHome ? (
-                                                    <p style={{ margin: '0 0 6px', color: '#555', fontSize: '0.82rem', fontWeight: 'bold' }}>
-                                                        This is your home terminal. It earns no departure income.
-                                                    </p>
-                                                ) : !earning ? (
-                                                    <p style={{ margin: '0 0 6px', color: '#c0392b', fontSize: '0.82rem', fontWeight: 'bold' }}>
-                                                        Not on the timetable: earning nothing until it has a scheduled departure. The income below is what it earns once it does.
-                                                    </p>
-                                                ) : capacity && (
-                                                    <p style={{ margin: '0 0 6px', color: '#555', fontSize: '0.82rem' }}>
-                                                        Running at <strong>{Math.round(capacity.percent)}% capacity</strong> ({capacity.band}) · about <strong>{capacity.passengers} / {capacity.capacity}</strong> passengers
-                                                    </p>
-                                                )}
-                                                {/* Schedule (or change) this city's departure without leaving its card for the Terminal Board */}
-                                                {!isHome && purchasedCities.some(c => c.name === selectedCity.name) && (
-                                                    <div style={{ display: 'flex', justifyContent: 'center', margin: '2px 0 8px' }}>
-                                                        <button className="lineUpgradeButton"
-                                                            onMouseEnter={() => playHoverSound()}
-                                                            onClick={(e) => { e.stopPropagation(); playClickSound2(); setScheduleCity(selectedCity.name) }}>
-                                                            {readTimetable().some(e => e.name === selectedCity.name) ? 'Edit departure' : 'Schedule departure'}
-                                                        </button>
-                                                    </div>
-                                                )}
-                                                {!isHome && (
-                                                    <>
-                                                        <IncomeRow label="Base income" amount={baseIncome} last={boostPct <= 0 && !capacity} />
-                                                        {boostPct > 0 && (
-                                                            <IncomeRow label="Boosted income" amount={effectiveIncome} last={!capacity}>
-                                                                <span
-                                                                    style={{ color: 'var(--ui-accent-on-light, var(--ui-accent, #f5a623))', fontSize: '0.78rem', fontWeight: 'bold', cursor: 'var(--cursor-help, help)', position: 'relative' }}
-                                                                    onMouseEnter={(e) => setShowCityBoostTip(e.currentTarget)}
-                                                                    onMouseLeave={() => setShowCityBoostTip(null)}
-                                                                >
-                                                                    (+{boostPct.toLocaleString('en-GB')}%)
-                                                                    <BoostTooltip anchor={showCityBoostTip} lines={lines} />
-                                                                </span>
-                                                            </IncomeRow>
-                                                        )}
-                                                        {/* What it's actually earning right now: Boosted income is the full-capacity rate, but a loop
-                                                            is rarely at 100% capacity - this scales it by the same running-at-X% figure shown above,
-                                                            so it's clear why "live" lands below the boosted figure rather than looking like a bug. */}
-                                                        {capacity && (
-                                                            <IncomeRow label="Live income right now" amount={economyManager.withFoundersHall(economyManager.calculateCityEarning(selectedCity, coordsMap))} last>
-                                                                <span style={{ color: '#27ae60', fontSize: '0.78rem', fontWeight: 'bold' }}>
-                                                                    ({Math.round(capacity.percent)}% capacity)
-                                                                </span>
-                                                            </IncomeRow>
-                                                        )}
-                                                    </>
-                                                )}
-                                            </div>
-                                        )
-                                    })()}
-                                    {!economyManager.isHomeCity(selectedCity) && constructionManager.progressionManager.canUpgradeCityLine(selectedCity) && (() => {
-                                        const pm = constructionManager.progressionManager
-                                        const lineLevel = pm.getCityLineLevel(selectedCity)
-                                        const lineInfo = pm.getCityLineUpgradeCostInfo(selectedCity)
-                                        return (
-                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', padding: '8px 0' }}>
-                                                <span style={{ fontSize: '0.85rem', color: '#888' }}>Line upgrade</span>
-                                                <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                                    <span style={{ fontWeight: 'bold' }}>{lineLevel} / 10</span>
-                                                    {lineInfo && (
-                                                        <button className="lineUpgradeButton"
-                                                            onMouseEnter={() => playHoverSound()}
-                                                            onClick={(e) => { e.stopPropagation(); playClickSound2(); setShowLineUpgradeModal(true) }}>
-                                                            Upgrade
-                                                        </button>
-                                                    )}
-                                                </span>
-                                            </div>
-                                        )
-                                    })()}
-                                    <p><em>{selectedCity.fact}</em></p>
-                                    <img
-                                        className="modal-city-image"
-                                        // Falls back to the (lower-res, but locally bundled) thumbnail for a city that hasn't
-                                        // made it to the Cloudinary host yet, instead of a broken image (bug #91 follow-up).
-                                        src={cityImages[selectedCity.name] || cityThumbnails[selectedCity.name]}
-                                        onError={fallbackTo(cityThumbnails[selectedCity.name])}
-                                        alt={selectedCity.name}
-                                        onClick={(e) => { e.stopPropagation(); setEnlargedImage(cityImages[selectedCity.name] || cityThumbnails[selectedCity.name]) }}
-                                        style={{ width: '160px', height: '160px', borderRadius: '10px', border: '3px solid black', objectFit: 'cover', cursor: 'zoom-in' }}
-                                    />
-                                    {homeCity && selectedCity.name !== homeCity.name && (() => {
-                                        // Amicable Breakups: disconnecting costs nothing and refunds half the connection cost
-                                        const amicable = PrestigeManager.owns('amicableBreakups')
-                                        const disconnectCost = amicable ? 0 : getDisconnectCost(selectedCity)
-                                        // A city Government Grants connected for free has nothing to refund
-                                        const refund = amicable && !isGrantedCity(selectedCity.name) ? getDisconnectCost(selectedCity) : 0
-                                        const canAfford = amicable || (balance >= disconnectCost && reputation >= 20)
-                                        return confirmDisconnect ? (
-                                            <>
-                                                <p style={{ color: '#c0392b', fontWeight: 'bold', fontSize: '0.85rem', margin: '12px 0 4px' }}>
-                                                    Are you sure? Unbuilt developments will be lost.
-                                                </p>
-                                                <button
-                                                    className="constructionButton"
-                                                    onMouseEnter={() => { if (canAfford) playHoverSound() }}
-                                                    style={{ borderColor: '#c0392b', color: '#c0392b', opacity: canAfford ? 1 : 0.5 }}
-                                                    aria-disabled={!canAfford}
-                                                    onClick={() => {
-                                                        // Checked again against the real balance and Reputation: the figures on screen can be a second old (bug #170)
-                                                        const pm = constructionManager.progressionManager
-                                                        if (!canAfford || (!amicable && (pm.balance < disconnectCost || pm.reputation < 20))) { playNotEnoughFundsSound(); return; }
-                                                        playClickSound2();
-                                                        onDisconnect(selectedCity);
-                                                        closeModal();
-                                                    }}
-                                                >
-                                                    <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '2px' }}>
-                                                        {amicable ? (refund === 0 ? <>Confirm (free)</> : <>Confirm (refund <img className="cash-icon cash-icon-refund-gap" src={cashIcon} alt="£" style={{ width: '14px', height: '14px', verticalAlign: 'middle', border: 'none', borderRadius: '0' }} />{refund.toLocaleString('en-GB', { maximumFractionDigits: 0 })})</>) : <>Confirm (<img className="cash-icon" src={cashIcon} alt="£" style={{ width: '14px', height: '14px', verticalAlign: 'middle', border: 'none', borderRadius: '0' }} />{disconnectCost.toLocaleString('en-GB', { maximumFractionDigits: 0 })} + <img src={reputationIcon} alt="rep" className="rep-icon" style={{ width: '14px', height: '14px', verticalAlign: 'middle', margin: '0 3px 1px 0', border: 'none' }} />20)</>}
-                                                    </span>
-                                                </button>
-                                                {!canAfford && <p style={{ color: '#c0392b', fontSize: '0.75rem', margin: '4px 0' }}>Not enough funds or reputation</p>}
-                                                <button className="closeButton" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setConfirmDisconnect(false) }}>Cancel</button>
-                                            </>
-                                        ) : (
-                                            <>
-                                                <button className="closeButton" onMouseEnter={() => playHoverSound()} style={{ borderColor: '#c0392b', color: '#c0392b', marginTop: '8px' }} onClick={() => { playClickSound2(); setConfirmDisconnect(true) }}>
-                                                    Disconnect city
-                                                </button>
-                                                <button className="closeButton" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); closeModal() }}>Close</button>
-                                            </>
-                                        )
-                                    })()}
-                                    {(!homeCity || selectedCity.name === homeCity.name) && (
-                                        <button className="closeButton" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); closeModal() }}>Close</button>
-                                    )}
-                                </>
-                            )}
+                            <h3><img src={constructionIcon} alt="construction" style={{ width: '20px', height: '20px', verticalAlign: 'middle', marginRight: '6px', border: 'none', borderRadius: '0' }} />{selectedCity.name}</h3>
+                            <p>Under construction!</p>
+                            <p><strong>{formatTime(constructionManager.timeManager.getTimeRemaining(selectedCity.finishTime))}</strong></p>
+                            {(() => {
+                                const skipCost = constructionManager.calculateSkipCost(selectedCity)
+                                if (skipCost <= 0) return null
+                                const canSkip = constructionManager.progressionManager.reputation >= skipCost
+                                return (
+                                    <button className="constructionButton" onMouseEnter={() => { if (canSkip) playHoverSound() }} style={{ opacity: canSkip ? 1 : 0.5 }} aria-disabled={!canSkip} onClick={() => {
+                                        // The real Reputation, not the figure on screen, which can be a second old (bug #170)
+                                        if (!constructionManager.skipConstruction(selectedCity)) { playNotEnoughFundsSound(); return }
+                                        playClickSound2(); playFarewellAcceptSound(); onSave(); closeModal()
+                                    }}>
+                                        <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '2px' }}>
+                                            Build instantly (<img src={reputationIcon} alt="rep" className="rep-icon" style={{ width: '14px', height: '14px', verticalAlign: 'middle', border: 'none' }} />{skipCost})
+                                        </span>
+                                    </button>
+                                )
+                            })()}
+                            <button className="closeButton" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); closeModal() }}>Close</button>
                         </div>
                     </div>
                 )}
+                {/* A connected city - the same popup the globe uses (components/ConnectedCityModal.jsx) */}
+                {selectedCity && !available.includes(selectedCity) && !underConstruction.some(c => c.name === selectedCity.name) && (() => {
+                    const canDisconnect = homeCity && selectedCity.name !== homeCity.name
+                    // Amicable Breakups: disconnecting costs nothing and refunds half the connection cost
+                    const amicable = PrestigeManager.owns('amicableBreakups')
+                    const disconnectCost = canDisconnect && !amicable ? getDisconnectCost(selectedCity) : 0
+                    // A city Government Grants connected for free has nothing to refund
+                    const refund = canDisconnect && amicable && !isGrantedCity(selectedCity.name) ? getDisconnectCost(selectedCity) : 0
+                    const canAfford = amicable || (balance >= disconnectCost && reputation >= 20)
+                    return (
+                        <ConnectedCityModal
+                            city={selectedCity}
+                            economyManager={economyManager}
+                            progressionManager={constructionManager.progressionManager}
+                            onClose={closeModal}
+                            onEnlarge={setEnlargedImage}
+                            onSchedule={purchasedCities.some(c => c.name === selectedCity.name) ? setScheduleCity : null}
+                            onUpgradeLine={() => setShowLineUpgradeModal(true)}
+                            confirming={confirmDisconnect}
+                            onConfirming={setConfirmDisconnect}
+                            disconnect={canDisconnect ? {
+                                cost: disconnectCost, refund, amicable, canAfford,
+                                onConfirm: () => {
+                                    // Checked again against the real balance and Reputation: the figures on screen can be a second old (bug #170)
+                                    const pm = constructionManager.progressionManager
+                                    if (!canAfford || (!amicable && (pm.balance < disconnectCost || pm.reputation < 20))) { playNotEnoughFundsSound(); return }
+                                    playClickSound2()
+                                    onDisconnect(selectedCity)
+                                    closeModal()
+                                },
+                            } : null}
+                        />
+                    )
+                })()}
 
                 {showNoFunds && (
                     <NotEnoughFundsModal cost={showNoFunds.cost} balance={showNoFunds.balance} action="connect this city" onClose={() => setShowNoFunds(false)} />

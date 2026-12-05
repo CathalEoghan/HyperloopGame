@@ -192,5 +192,5 @@
 .cg-discount { margin-left: 3px; font-size: 0.75rem; opacity: 0.85; }
 .cg-summary-help { cursor: var(--cursor-help, help); }
 .cg-toolbar .sort-select, .cg-toolbar .city-sort-select { width: auto; flex: 0 0 auto; }
-.cg-toolbar .dev-search, .cg-toolbar .city-search { width: 175px; box-sizing: border-box; }
+.cg-toolbar .dev-search, .cg-toolbar .city-search { width: 200px; box-sizing: border-box; }   /* room for "Search developments..." in full */
 .cg-toolbar .city-search { width: 215px; }   /* "Search cities or countries..." - Cities has fewer chips, so the room is there */
