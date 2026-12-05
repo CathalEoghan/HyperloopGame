@@ -113,6 +113,7 @@ export function setCategoryVolume(category, volume) {
     const map = readMap(VOLUME_KEY)
     map[category] = Math.max(0, Math.min(1, volume))
     writeMap(VOLUME_KEY, map)
+    refreshPlayingSounds()
 }
 
 export function isCategoryMuted(category) {
@@ -123,6 +124,13 @@ export function setCategoryMuted(category, muted) {
     const map = readMap(MUTE_KEY)
     map[category] = !!muted
     writeMap(MUTE_KEY, map)
+    refreshPlayingSounds()
+}
+
+// The master Sound On/Off switch in Settings
+export function setSoundEnabled(enabled) {
+    localStorage.setItem('soundEnabled', enabled)
+    refreshPlayingSounds()
 }
 
 // Delete Save starts the game over, including the sound sliders and mutes (master On/Off too) - without this
@@ -154,6 +162,22 @@ const SAME_SOUND_GAP_MS = 40
 const DUCKS_AMBIENT = new Set(['hyperlink', 'hyperlinkPost', 'newEmail', 'requestDone', 'requestFailed', 'progressClaim'])
 const lastPlayed = new Map()   // src -> { at, audio }
 
+// Sounds still playing, with the category whose slider and mute they follow (null: Master only, as the Shop's previews
+// do). A sound's volume used to be set once, as it started, so muting it in Settings only silenced the next one: a long
+// clip already playing, like the Opening audio, carried on at full volume. Now a change in Settings reaches these at once.
+// (Work clicks aren't listed: workVoices.js sets their volumes itself, and they're only a moment long.)
+const playingSounds = new Map()   // audio -> category
+function trackPlaying(audio, category) {
+    playingSounds.set(audio, category)
+    audio.addEventListener('ended', () => playingSounds.delete(audio), { once: true })
+}
+function refreshPlayingSounds() {
+    for (const [audio, category] of playingSounds) {
+        if (audio.ended) { playingSounds.delete(audio); continue }
+        audio.volume = canPlay() ? categoryMultiplier(category) : 0
+    }
+}
+
 function play(src, category) {
     if (!canPlay() || !entered) return null
     const volume = categoryMultiplier(category)
@@ -165,6 +189,7 @@ function play(src, category) {
     audio.volume = volume
     audio.play().catch(() => {})
     lastPlayed.set(src, { at: now, audio })
+    if (category !== 'workClicks') trackPlaying(audio, category)
     if (DUCKS_AMBIENT.has(category)) duckAmbient()
     return audio
 }
@@ -269,6 +294,7 @@ export function playPreviewSound(src) {
     previewAudio = new Audio(Array.isArray(src) ? src[Math.floor(Math.random() * src.length)] : src)
     previewAudio.volume = volume
     previewAudio.play().catch(() => {})
+    trackPlaying(previewAudio, null)
     return previewAudio
 }
 // Stops whichever Shop preview is currently playing. Called when the Shop closes, so a preview doesn't keep

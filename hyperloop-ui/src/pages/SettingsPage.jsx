@@ -4,7 +4,7 @@ import caretIcon from '../assets/misc/caret.png'
 import { useState, useRef, useEffect } from 'react'
 import { getDistanceUnit, setDistanceUnit, getTimeFormat, setTimeFormat } from '../utils/units.js'
 import { fullscreenSupported, isFullscreen, setFullscreen, onFullscreenChange } from '../utils/display.js'
-import { playHoverSound, playClickSound2, playSaveConfirmSound, SOUND_CATEGORIES, getCategoryVolume, setCategoryVolume, isCategoryMuted, setCategoryMuted } from '../utils/sound.js'
+import { playHoverSound, playClickSound2, playSaveConfirmSound, SOUND_CATEGORIES, getCategoryVolume, setCategoryVolume, isCategoryMuted, setCategoryMuted, setSoundEnabled as saveSoundEnabled } from '../utils/sound.js'
 import CreditsModal from '../components/CreditsModal.jsx'
 import GuideModal from '../components/GuideModal.jsx'
 import legalIcon from '../assets/misc/legal.png'
@@ -279,7 +279,7 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
 
     const handleSoundToggle = (enabled) => {
         setSoundEnabled(enabled)
-        localStorage.setItem('soundEnabled', enabled)
+        saveSoundEnabled(enabled)   // also silences (or brings back) anything already playing
     }
 
     const handleCategoryVolume = (key, value) => {
