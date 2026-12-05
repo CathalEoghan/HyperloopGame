@@ -17,7 +17,6 @@ import { makeStarPositions } from '../utils/stars.js'
 import { allCities } from '../../../CityManager/CityRegistry.js'
 import { PrestigeManager } from 'Managers/PrestigeManager/PrestigeManager.js'
 import openEyeIcon from '../assets/misc/open-eye.png'
-import reputationIcon from '../assets/misc/reputation.png'
 import './HomePage.css'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 import { flagSrc } from '../utils/flagSrc.js'
@@ -27,6 +26,7 @@ import { formatDistance } from '../utils/units.js'
 import ScheduleModal from '../components/ScheduleModal.jsx'
 import ConnectedCityModal from '../components/ConnectedCityModal.jsx'
 import LevelUpModal from '../components/LevelUpModal.jsx'
+import UnderConstructionModal from '../components/UnderConstructionModal.jsx'
 import { getArcColors, COSMETICS_EVENT } from '../utils/cosmetics.js'
 import { fallbackTo, thumbnailOf } from '../utils/cloudinaryImage.js'
 import { useHoverTip } from '../components/useHoverTip.jsx'
@@ -1436,38 +1436,30 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
             )}
             {selectedUnlockedCity && !purchasedCities.some(c => c.name === selectedUnlockedCity.name) && (
                 constructionManager?.progressionManager?.citiesUnderConstruction?.some(c => c.name === selectedUnlockedCity.name) ? (
-                <div className="modal-overlay" onClick={() => setSelectedUnlockedCity(null)}>
-                    <div className="modal" onClick={e => e.stopPropagation()}>
-                            <>
-                                <img src={flagSrc(countryFlags[selectedUnlockedCity.country])} alt={selectedUnlockedCity.country} />
-                                <h3>{selectedUnlockedCity.name}</h3>
-                                <hr />
-                                <p>Under construction!</p>
-                                {(() => {
-                                    const uc = constructionManager.progressionManager.citiesUnderConstruction.find(c => c.name === selectedUnlockedCity.name)
-                                    return uc ? <p><strong>{formatTime(constructionManager.timeManager.getTimeRemaining(uc.finishTime))}</strong> remaining</p> : null
-                                })()}
-                                {(() => {
-                                    // The same "Build instantly" as the Cities page, so the globe's popup offers it too
-                                    const uc = constructionManager.progressionManager.citiesUnderConstruction.find(c => c.name === selectedUnlockedCity.name)
-                                    const skipCost = constructionManager.calculateSkipCost(uc)
-                                    if (skipCost <= 0) return null
-                                    const canSkip = constructionManager.progressionManager.reputation >= skipCost
-                                    return (
-                                        <button className="constructionButton" onMouseEnter={() => { if (canSkip) playHoverSound() }} style={{ opacity: canSkip ? 1 : 0.5 }} aria-disabled={!canSkip} onClick={() => {
-                                            if (!constructionManager.skipConstruction(uc)) { playNotEnoughFundsSound(); return }
-                                            playClickSound2(); playFarewellAcceptSound(); onConnectCity?.(); setSelectedUnlockedCity(null)
-                                        }}>
-                                            <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '2px' }}>
-                                                Build instantly (<img src={reputationIcon} alt="rep" className="rep-icon" style={{ width: '14px', height: '14px', verticalAlign: 'middle', border: 'none' }} />{skipCost})
-                                            </span>
-                                        </button>
-                                    )
-                                })()}
-                                <button className="closeButton" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setSelectedUnlockedCity(null) }}>Close</button>
-                            </>
-                    </div>
-                </div>
+                    // Being connected: the same popup as the Cities page (components/UnderConstructionModal.jsx)
+                    (() => {
+                        const uc = constructionManager.progressionManager.citiesUnderConstruction.find(c => c.name === selectedUnlockedCity.name)
+                        return (
+                            <UnderConstructionModal
+                                tag="Connecting"
+                                name={selectedUnlockedCity.name}
+                                image={cityImages[selectedUnlockedCity.name] || cityThumbnails[selectedUnlockedCity.name]}
+                                fallback={cityThumbnails[selectedUnlockedCity.name]}
+                                country={selectedUnlockedCity.country}
+                                remaining={formatTime(constructionManager.timeManager.getTimeRemaining(uc.finishTime))}
+                                skipCost={constructionManager.calculateSkipCost(uc)}
+                                skipLabel="Connect instantly"
+                                reputation={constructionManager.progressionManager.reputation}
+                                onEnlarge={setEnlargedImage}
+                                onClose={() => setSelectedUnlockedCity(null)}
+                                onSkip={() => {
+                                    // The real Reputation, not the figure on screen, which can be a second old (bug #170)
+                                    if (!constructionManager.skipConstruction(uc)) { playNotEnoughFundsSound(); return }
+                                    playClickSound2(); playFarewellAcceptSound(); onConnectCity?.(); setSelectedUnlockedCity(null)
+                                }}
+                            />
+                        )
+                    })()
                 ) : constructionManager ? (
                     // The same "Connect Kraków?" popup as the Cities page (components/ConnectCityModal.jsx)
                     <ConnectCityModal

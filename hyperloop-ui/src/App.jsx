@@ -2583,12 +2583,16 @@ function App() {
   if (blockedByOtherTab) {
     return (
       <div style={{ position: 'fixed', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#111', padding: '24px', boxSizing: 'border-box' }}>
-        <div style={{ background: 'rgb(255, 239, 224)', border: '2px solid black', borderRadius: '12px', padding: '32px 24px', maxWidth: '380px', textAlign: 'center', fontFamily: 'Inter, sans-serif' }}>
-          <h2 style={{ fontFamily: 'Courier New, monospace', color: 'var(--ui-accent-on-light, var(--ui-accent, #f5a623))', margin: '0 0 12px' }}>Open in another tab</h2>
-          <p style={{ color: '#555', fontSize: '0.9rem', lineHeight: 1.6, margin: '0 0 20px' }}>
+        {/* The shared popup frame (components/PopupKit.css) */}
+        <div className="pk-panel" style={{ width: '380px' }} role="dialog" aria-label="Open in another tab">
+          <img src={monitorIcon} alt="" className="notenoughrep-icon" />
+          <p className="pk-tag">Already playing</p>
+          <h2 className="pk-title">Open in another tab</h2>
+          <p className="pk-sub">
             Hyperloop Empire is already running in another tab. Only one tab can play at a time, so your progress isn&#39;t overwritten.
           </p>
-          <button className="closeButton" onClick={() => {
+          <div className="pk-actions">
+          <button className="pk-btn" onClick={() => {
             // Ask the active tab to save and step aside; take over anyway if it doesn't answer.
             localStorage.setItem(TAKEOVER_REQUEST_KEY, tabId);
             const started = Date.now();
@@ -2602,6 +2606,7 @@ function App() {
           }}>
             Play here instead
           </button>
+          </div>
         </div>
       </div>
     );
@@ -3557,26 +3562,22 @@ function App() {
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           padding: '24px', boxSizing: 'border-box'
         }}>
-          <div style={{
-            background: 'rgb(255, 239, 224)', border: '2px solid black',
-            borderRadius: '12px', padding: '32px 24px', maxWidth: '340px',
-            textAlign: 'center', fontFamily: 'Inter, sans-serif',
-            boxShadow: '0 8px 32px rgba(0,0,0,0.4)'
-          }}>
-            <img src={monitorIcon} alt="monitor" style={{ width: '48px', height: '48px', marginBottom: '12px', border: 'none', borderRadius: '0' }} />
-            <h2 style={{ fontFamily: 'Courier New, monospace', color: 'var(--ui-accent-on-light, var(--ui-accent, #f5a623))', margin: '0 0 12px' }}>
-              Desktop Recommended
-            </h2>
-            <p style={{ color: '#555', fontSize: '0.9rem', lineHeight: 1.6, margin: '0 0 20px' }}>
+          <div className="pk-panel" style={{ width: '340px' }} role="dialog" aria-label="Desktop recommended">
+            <img src={monitorIcon} alt="" className="notenoughrep-icon" />
+            <p className="pk-tag">Small screen</p>
+            <h2 className="pk-title">Desktop recommended</h2>
+            <p className="pk-sub">
               Hyperloop Empire is designed for desktop browsers. On smaller screens some features may not display correctly.
             </p>
-            <button
-              className="closeButton"
-              onMouseEnter={() => playHoverSound()}
-              onClick={() => { playClickSound2(); setShowMobileWarning(false); }}
-            >
-              Continue anyway
-            </button>
+            <div className="pk-actions">
+              <button
+                className="pk-btn"
+                onMouseEnter={() => playHoverSound()}
+                onClick={() => { playClickSound2(); setShowMobileWarning(false); }}
+              >
+                Continue anyway
+              </button>
+            </div>
           </div>
         </div>
       )}
