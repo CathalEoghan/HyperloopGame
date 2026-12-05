@@ -392,6 +392,7 @@ import { Nadi } from './Nadi.js'
 import { AlUla } from './AlUla.js'
 import { ZanzibarCity } from './ZanzibarCity.js'
 import { Halifax } from './Halifax.js'
+import { Luxor } from './Luxor.js'
 
 
 export const allCities = [
@@ -788,6 +789,7 @@ export const allCities = [
     AlUla,
     ZanzibarCity,
     Halifax,
+    Luxor,
 
 
 

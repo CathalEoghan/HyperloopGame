@@ -399,6 +399,7 @@ const cityLoopCodes = {
   'AlUla': 'ALU',
   'Zanzibar City': 'ZNZ',
   'Halifax': 'HFX',
+  'Luxor': 'LXR',
 }
 
 export default cityLoopCodes

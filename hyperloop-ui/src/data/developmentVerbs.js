@@ -48,6 +48,7 @@ export const LAUNCH_DEVELOPMENTS = new Set([
     'Asian Travel Packages',
     'August Ticket Deals',
     'Autumn Getaway Packages',
+    'Better Signposting',
     'Bus Transfers',
     'Cheaper Fuel Imports',
     'Christmas Day Festival',

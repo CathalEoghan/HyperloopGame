@@ -22,6 +22,7 @@ const DEVELOPMENT_ALIASES = [
     ['movietheater', 'cinema'], ['movietheatre', 'cinema'], ['movies', 'cinema'],
     ['sweetshop', 'candystore'], ['sweets', 'candy'],
     ['carhire', 'carrental'],
+    ['signage', 'signposting'], ['wayfinding', 'signposting'],
     ['stall', 'stand'], ['stand', 'stall'],   // the game has both (Pastries Stall, Frozen Cocktail Stand)
     ['leathershop', 'leathergoodsstore'], ['leatherstore', 'leathergoodsstore'],
     ['hairdresser', 'hairsalon'],
