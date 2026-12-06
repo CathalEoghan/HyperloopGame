@@ -437,7 +437,7 @@ export const SHOP_ITEMS = {
         openingSound('starlight', 'Starlight opening', 25, starlightOpening, 'Out of this world! Part of the Starlight bundle.'),
         openingSound('duck', 'Duck opening', 25, duckOpening, 'Silly and unserious. Part of the Duck bundle.'),
         openingSound('woof', 'Woof opening', 25, woofOpening, 'Good vibes. Part of the Woof bundle.'),
-        openingSound('ocean', 'Ocean opening', 25, oceanOpening, 'Perfect for exploring the deep blue sea. Part of the Ocean bundle.'),
+        openingSound('ocean', 'Ocean opening', 25, oceanOpening, 'Like the deep blue sea. Part of the Ocean bundle.'),
         openingSound('rockstar', 'Rockstar opening', 25, rockstarOpening, 'For the rock music enthusiasts. Part of the Rockstar bundle.'),
         openingSound('western', 'Western opening', 25, westernOpening, 'Wilder than the west. Part of the Western bundle.'),
         openingSound('paradise', 'Paradise opening', 25, paradiseOpening, 'Relaxing ukulele strums. Part of the Paradise bundle.'),
