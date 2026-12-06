@@ -308,6 +308,8 @@ html.reduce-motion .MysterySpot:hover::before { transform: none; }
     min-width: 0;
 }
 
+.TerminalNameBlock-link { cursor: var(--cursor-pointer, pointer); }
+.TerminalNameBlock-link:hover .TerminalName { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .TerminalNameBlock {
     flex: 0 1 auto;
     display: flex;

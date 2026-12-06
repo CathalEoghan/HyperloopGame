@@ -426,6 +426,7 @@ function HyperLinkModal({ feed, onClose, terminalName, onLikeReward, muted = fal
 }
 
 export function HyperLinkButton({ unread, onClick, showBubble }) {
+    const tip = useHoverTip()
     return (
         <div style={{ position: 'fixed', bottom: 110, left: 12, zIndex: 150 }}>
             {showBubble && (
@@ -434,8 +435,11 @@ export function HyperLinkButton({ unread, onClick, showBubble }) {
             <button
                 className={`hyperlink-phone-btn${unread > 0 ? ' hyperlink-phone-btn-pulse' : ''}`}
                 onClick={() => { playClickSound2(); onClick() }}
-                onMouseEnter={() => playHoverSound()}
+                onMouseEnter={(e) => { playHoverSound(); tip.enter(e, 'btn') }}
+                onMouseLeave={tip.leave}
+                aria-label="Hyper-Link"
             >
+                {tip.show('btn', unread > 0 ? `Hyper-Link · ${unread} new` : 'Hyper-Link')}
                 <img src={phoneIcon} alt="Hyper-Link" />
                 {unread > 0 && <span className="hyperlink-badge">{unread > 9 ? '9+' : unread}</span>}
             </button>

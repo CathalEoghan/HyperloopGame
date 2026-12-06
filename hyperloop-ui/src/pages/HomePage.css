@@ -64,7 +64,7 @@
     position: absolute;
     left: 16px;
     top: calc(var(--globe-bar-h) + 8px);
-    width: 340px;
+    width: 300px;
     max-width: calc(100% - 32px);
     background-color: linen;
     border: 2px solid black;
@@ -78,7 +78,7 @@
 
 .city-hover-image {
     width: calc(100% - 24px);
-    height: 210px;
+    height: 180px;
     object-fit: cover;
     display: block;
     border: 2px solid black;
@@ -89,7 +89,7 @@
 .city-hover-name {
     font-family: 'Inter', sans-serif;
     font-weight: bold;
-    font-size: 1.3rem;
+    font-size: 1.2rem;
     color: #111;
     margin: 10px 0 2px;
     text-align: center;
@@ -129,10 +129,10 @@
 .city-hover-fact {
     color: #333;
     font-family: 'Inter', sans-serif;
-    font-size: 0.86rem;
+    font-size: 0.8rem;
     font-weight: bold;
-    line-height: 1.6;
-    padding: 0 18px;
+    line-height: 1.55;
+    padding: 0 16px;
     margin: 0;
 }
 
@@ -359,6 +359,26 @@
     line-height: 1.5;
 }
 
+/* What the two loop colours mean */
+.loops-legend {
+    display: flex;
+    gap: 14px;
+    padding: 0 10px 7px 26px;
+    font-size: 0.66rem;
+    color: #999;
+    flex-shrink: 0;
+}
+.loops-legend-item { display: inline-flex; align-items: center; gap: 5px; }
+.loops-legend-item::before { content: ''; width: 10px; height: 4px; border-radius: 2px; background: var(--legend-color); box-shadow: 0 0 4px var(--legend-color); }
+.loops-legend-departure { --legend-color: var(--arc-departure, #f5a623); }
+.loops-legend-arrival { --legend-color: var(--arc-arrival, #4fc3f7); }
+
+/* More loops below: the bottom of the list fades out */
+.loops-list-more {
+    -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 36px), transparent);
+    mask-image: linear-gradient(to bottom, black calc(100% - 36px), transparent);
+}
+
 .loops-list {
     list-style: none;
     margin: 0;
@@ -441,36 +461,22 @@
 
 /* The bar's line runs up to a small rectangle (a shuttle pod, like the ones on the globe) that marks where the loop is */
 .loop-bar {
-    --pod-w: 14px;
     position: relative;
-    height: 4px;
+    height: 5px;
     background: rgba(255, 255, 255, 0.12);
-    border-radius: 2px;
-    margin: 9px 0 7px;
+    border-radius: 3px;
+    margin: 8px 0 6px;
+    overflow: hidden;
 }
 
+/* A plain progress bar (it used to end in a white pod-shaped knob, which looked like a slider to drag) */
 .loop-bar-fill {
     height: 100%;
+    width: calc(var(--p) * 100%);
     background: var(--loop-color);
-    border-radius: 2px;
-    /* From the start to the middle of the pod */
-    width: calc((100% - var(--pod-w)) * var(--p) + var(--pod-w) / 2);
+    border-radius: 3px;
+    box-shadow: 0 0 6px var(--loop-color);
     transition: width 1s linear;
-}
-
-.loop-pod {
-    position: absolute;
-    top: 50%;
-    left: calc((100% - var(--pod-w)) * var(--p));
-    width: var(--pod-w);
-    height: 9px;
-    transform: translateY(-50%);
-    background: #fff;
-    border: 1px solid var(--loop-color);
-    border-radius: 2px;
-    box-shadow: 0 0 5px var(--loop-color);
-    box-sizing: border-box;
-    transition: left 1s linear;
 }
 
 .loop-eta {

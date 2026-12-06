@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
+import { useHoverTip } from './useHoverTip.jsx'
 import './AchievementsModal.css'
 import './HyperLink.css'
 import trophyIcon from '../assets/misc/trophy.svg'
@@ -17,6 +18,7 @@ import { achievementLogo } from '../utils/achievementLogos.js'
 const SORTED_ACHIEVEMENTS = [...ACHIEVEMENTS].sort((a, b) => a.name.localeCompare(b.name))
 
 export function AchievementsButton({ unseen = 0, showBubble = false, bubbleKey = 0, onClick }) {
+    const tip = useHoverTip()
     return (
         <div style={{ position: 'fixed', bottom: 110, right: 12, zIndex: 150 }}>
             {showBubble && (
@@ -25,9 +27,11 @@ export function AchievementsButton({ unseen = 0, showBubble = false, bubbleKey =
             <button
                 className={`hyperlink-phone-btn${unseen > 0 ? ' hyperlink-phone-btn-pulse' : ''}`}
                 onClick={() => { playClickSound2(); onClick() }}
-                onMouseEnter={() => playHoverSound()}
+                onMouseEnter={(e) => { playHoverSound(); tip.enter(e, 'btn') }}
+                onMouseLeave={tip.leave}
                 aria-label="Achievements"
             >
+                {tip.show('btn', unseen > 0 ? `Achievements · ${unseen} new` : 'Achievements')}
                 <img src={trophyIcon} alt="Achievements" />
                 {unseen > 0 && <span className="hyperlink-badge">{unseen > 9 ? '9+' : unseen}</span>}
             </button>

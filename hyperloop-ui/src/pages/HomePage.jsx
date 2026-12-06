@@ -219,6 +219,22 @@ function getSunWorldPosition() {
 const GLOBE_CITY_FILTERS = ['all', 'owned', 'available']
 const GLOBE_CITY_FILTER_LABELS = { all: 'All cities', owned: 'Owned only', available: 'Available to connect' }
 
+// The "Drag to rotate & scroll to zoom" hint above the globe goes once the player has dragged it a few times: by then
+// they know. Counted across sessions, in this browser.
+const GLOBE_DRAGS_KEY = 'hyperloop_globe_drags'
+const GLOBE_DRAGS_TO_HIDE_HINT = 3
+const readGlobeDrags = () => { try { return Number(localStorage.getItem(GLOBE_DRAGS_KEY)) || 0 } catch { return 0 } }
+function noteGlobeDrag(onHide) {
+    const n = readGlobeDrags() + 1
+    try { localStorage.setItem(GLOBE_DRAGS_KEY, String(n)) } catch { /* storage blocked: the hint just stays */ }
+    if (n >= GLOBE_DRAGS_TO_HIDE_HINT) onHide()
+}
+
+// Fades the bottom of the Active Loops list while there's more of it to scroll to
+function markMoreLoops(list) {
+    list.classList.toggle('loops-list-more', list.scrollTop + list.clientHeight < list.scrollHeight - 4)
+}
+
 function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disabled, economyManager, balance, constructionManager, terminalName, onConnectCity, onSave, onUpgradeCityLine, active = true, onGlobeReady }) {
     const tip = useHoverTip()   // the game's own tooltips, in place of the browser's plain ones
     const mountRef = useRef(null)
@@ -302,6 +318,8 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
     const hoveredLoopsRef = useRef(new Set())
     const hoverSourceRef = useRef('panel') // 'globe' or 'panel': only the globe scrolls the list
     const loopsListRef = useRef(null)
+    useEffect(() => { if (loopsListRef.current) markMoreLoops(loopsListRef.current) })
+    const [showGlobeHint, setShowGlobeHint] = useState(() => readGlobeDrags() < GLOBE_DRAGS_TO_HIDE_HINT)
     // Turns the globe to face a loop; set up with the scene
     const focusLoopRef = useRef(null)
 
@@ -1020,7 +1038,7 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
             if (disabledRef.current) return // don't let a click reach the globe while an overlay/modal has it disabled
             const dx = e.clientX - mouseDownPos.x
             const dy = e.clientY - mouseDownPos.y
-            if (Math.sqrt(dx * dx + dy * dy) > (e.pointerType === 'mouse' ? 5 : 12)) return // was a drag
+            if (Math.sqrt(dx * dx + dy * dy) > (e.pointerType === 'mouse' ? 5 : 12)) { noteGlobeDrag(() => setShowGlobeHint(false)); return } // was a drag
             const rect = mount.getBoundingClientRect()
             const mx = ((e.clientX - rect.left) / rect.width) * 2 - 1
             const my = -((e.clientY - rect.top) / rect.height) * 2 + 1
@@ -1292,7 +1310,7 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
     return (
         <div className={`home-page${disabled ? ' home-page-disabled' : ''}`} style={{ pointerEvents: disabled ? 'none' : 'auto', display: active ? undefined : 'none' }}>
             <div className="globe-top-info">
-                <p className="globe-hint">Drag to rotate & scroll to zoom</p>
+                {showGlobeHint && <p className="globe-hint">Drag to rotate & scroll to zoom</p>}
                 <p className="globe-cities">{purchasedCitiesCount} {purchasedCitiesCount === 1 ? 'city' : 'cities'} connected</p>
             </div>
             <div className="globe-right-controls" ref={rightControlsRef}>
@@ -1365,7 +1383,12 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                                         : 'No loops are travelling right now. Check the Terminal Board for the next one.'}
                                 </p>
                             ) : (
-                                <ul className="loops-list" ref={loopsListRef} onMouseLeave={() => hoverLoops([])}>
+                                <>
+                                <div className="loops-legend" aria-hidden="true">
+                                    <span className="loops-legend-item loops-legend-departure">Departing</span>
+                                    <span className="loops-legend-item loops-legend-arrival">Arriving</span>
+                                </div>
+                                <ul className="loops-list" ref={loopsListRef} onMouseLeave={() => hoverLoops([])} onScroll={e => markMoreLoops(e.currentTarget)}>
                                     {loops.map(loop => {
                                         const progress = Math.min(100, Math.max(0, ((nowMs - loop.startTs) / Math.max(1, loop.endTs - loop.startTs)) * 100))
                                         const fromFlag = countryFlags[loop.fromCountry], toFlag = countryFlags[loop.toCountry]
@@ -1392,16 +1415,17 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                                                     <span className="loop-city">{loop.to}</span>
                                                     <span className="loop-tag" onMouseEnter={e => tip.enter(e, `tag-${loop.id}`)} onMouseLeave={tip.leave}>{code}{tip.show(`tag-${loop.id}`, loop.kind === 'arrival' ? 'Arrival' : 'Departure')}</span>
                                                 </div>
-                                                <div className="loop-bar" style={{ '--p': progress / 100 }}><div className="loop-bar-fill" /><div className="loop-pod" /></div>
+                                                <div className="loop-bar" style={{ '--p': progress / 100 }}><div className="loop-bar-fill" /></div>
                                                 <div className="loop-eta">
                                                     {loop.delayed && <span className="loop-delayed">DELAYED · </span>}
                                                     Expected {formatClock(loop.endTs)} · {formatDuration(loop.endTs - nowMs)} left
                                                 </div>
-                                                <div className="loop-pax">{loop.passengers.toLocaleString('en-GB')} {loop.passengers === 1 ? 'passenger' : 'passengers'} onboard{milesLeft !== null && <> · {formatDistance(milesLeft)} left</>}</div>
+                                                <div className="loop-pax">{loop.passengers.toLocaleString('en-GB')} {loop.passengers === 1 ? 'passenger' : 'passengers'}{milesLeft !== null && <> · {formatDistance(milesLeft)} left</>}</div>
                                             </li>
                                         )
                                     })}
                                 </ul>
+                                </>
                             )
                         )}
                     </div>
