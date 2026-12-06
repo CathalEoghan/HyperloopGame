@@ -205,6 +205,8 @@
 .shop-tier-heading-supporter::before { background: url('../assets/misc/padlock.png') center / contain no-repeat; }
 .shop-tier-heading-featured { color: #e8941a; border-left-color: #e8941a; border-bottom-color: color-mix(in srgb, #e8941a 40%, transparent); }
 .shop-tier-heading-featured::before { background: url('../assets/misc/star.png') center / contain no-repeat; }
+/* "More cursors" etc.: the rest of a tab under its Featured card, when the tab has only the one tier */
+.shop-tier-heading-more { color: #888; }
 
 /* The Featured group's own card gets a gold ring and a slightly lifted shadow so it reads as spotlighted even
    before you notice the heading above it - the same card component as everywhere else, just dressed up. */
@@ -255,6 +257,25 @@
 }
 
 .shop-item-name { font-weight: bold; font-size: 0.92rem; }
+/* The theme's photo, clear, as a strip across the top of the card (the card's own padding is undone so it runs edge
+   to edge). A plain card underneath keeps the text and mock-up readable. */
+.shop-item-banner {
+    height: 48px; margin: -12px -12px 2px;
+    border-radius: 8px 8px 0 0;
+    background-size: cover; background-position: center;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+.shop-item-locked .shop-item-banner { filter: grayscale(0.6); }
+/* The bundle a piece belongs to, as a small link to it on the Bundles tab */
+.shop-item-bundle-link {
+    align-self: flex-start;
+    display: inline-flex; align-items: center; gap: 5px;
+    font-family: inherit; font-size: 0.7rem; font-weight: bold; color: #666;
+    background: white; border: 1px solid #ddd; border-radius: 10px; padding: 2px 8px 2px 6px;
+    cursor: var(--cursor-pointer, pointer);
+}
+.shop-item-bundle-link:hover { border-color: var(--card-glow-color, #f5a623); color: #333; }
+.shop-item-bundle-link img { width: 12px; height: 12px; object-fit: contain; }
 .shop-item-desc { font-size: 0.78rem; color: #666; }
 
 /* flex-wrap so a narrow card (more categories now have 4+ items per row than when this was written) wraps its
@@ -366,6 +387,13 @@
 
 /* ── Bundles tab ────────────────────────────────────────────────────────────────────────────────────────── */
 .shop-bundle-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+/* Flashed when a card's bundle link brings you here */
+.shop-bundle-card-focus { animation: shop-bundle-focus 1.5s ease; }
+@keyframes shop-bundle-focus {
+    0%, 60% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--card-glow-color, #f5a623) 70%, transparent), 0 0 18px 4px var(--card-glow-color, #f5a623); }
+    100% { box-shadow: none; }
+}
+html.reduce-motion .shop-bundle-card-focus { animation: none; box-shadow: 0 0 0 4px color-mix(in srgb, var(--card-glow-color, #f5a623) 70%, transparent); }
 .shop-bundle-card { gap: 8px; padding: 0 0 10px; overflow: hidden; }
 .shop-bundle-card > :not(.shop-bundle-banner) { margin-left: 10px; margin-right: 10px; }
 /* The theme's photo, clear, across the top of the card (a band of gold for any bundle without one) */

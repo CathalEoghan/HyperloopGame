@@ -10,6 +10,7 @@ import { SHOP_CATEGORIES, SHOP_ITEMS, SHOP_BUNDLES, TIERS, fullVarsFor, THEME_PI
 import { isOwned, isBundleOwned, isBundleEquipped, bundlePieces, bundlePrice, getEquippedItem, readableAccentVars } from '../utils/cosmetics.js'
 import { playClickSound2, playHoverSound, playPreviewSound, playWorkPreviewSound, stopPreviewSound } from '../utils/sound.js'
 import { refuseForReputation } from '../utils/notEnoughRep.js'
+import { scrollBehavior } from '../utils/reduceMotion.js'
 import reputationIcon from '../assets/misc/reputation.png'
 import paletteIcon from '../assets/misc/palette.png'
 import boardIcon from '../assets/misc/board.png'
@@ -93,33 +94,6 @@ function ThemePreview({ categoryId, item, full = false }) {
     )
 }
 
-// Every piece of a themed bundle shares one id (the Fairy work sound, Fairy board, Fairy general theme... are
-// all id 'fairy'), so a card's own item.id is also the key into THEME_PICS. When that theme has a photo, the
-// card gets it dimmed into its background, with a border in that theme's own General-theme accent colour (e.g.
-// Poltergeist's spooky green) - a plain accent recolour (no THEME_PICS entry) is left exactly as it looks today.
-// The Classic/default piece in every category has no theme of its own, so without this it would fall through to
-// the .shop-item-equipped CSS rule and pick up whatever theme is currently equipped (--ui-accent) - its card
-// stays gold always instead, regardless of what's equipped (bug report: Classic's border went red when Rockstar
-// was equipped).
-//
-// The same accent also drives the card's hover glow (see .shop-item:hover in ShopModal.css) via the
-// --card-glow-color custom property: set it here and the CSS just colour-mixes it into a soft box-shadow, the
-// same color-mix(...) trick .shop-nav-item-active already uses for the equipped tab's glow. A card with no
-// accent of its own (no THEME_PICS entry) simply has no --card-glow-color, so the CSS's own fallback (gold,
-// matching Classic) takes over - every card gets SOME glow, themed ones just get their own colour.
-function themedCardStyle(id) {
-    if (id === 'default') return { borderColor: '#f5a623' }
-    const pic = THEME_PICS[id]
-    if (!pic) return {}
-    const accent = SHOP_ITEMS.generalTheme.find(i => i.id === id)?.vars?.['--ui-accent']
-    return {
-        backgroundImage: `linear-gradient(rgba(255, 250, 244, 0.86), rgba(255, 250, 244, 0.86)), url(${pic})`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        ...(accent ? { borderColor: accent, '--card-glow-color': accent } : {}),
-    }
-}
-
 // Category names for a bundle's pieces, shown in the hover tooltip on each piece's icon (the icon is the same one
 // that category has in the sidebar), together with that piece's own name.
 const PIECE_LABELS = { generalTheme: 'General theme', boardTheme: 'Board theme', hyperLinkTheme: 'Hyper-Link theme', workSound: 'Work sound', openingAudio: 'Opening audio', cursorTheme: 'Cursor' }
@@ -133,17 +107,24 @@ function bundleTag(bundle) {
     return null
 }
 
-// A bundle card's border and hover glow in its theme's accent colour. The theme's photo goes in the card's banner
-// (not faded into the whole card's background, as on the single-item cards).
-function bundleCardStyle(id) {
+// Every piece of a themed bundle shares one id (the Fairy work sound, Fairy board, Fairy general theme... are all id
+// 'fairy'), so any card's id is also the key into THEME_PICS and into that theme's General-theme accent colour. A card
+// gets its border and hover glow (--card-glow-color, see .shop-item:hover) in that accent, and the theme's photo as a
+// strip across its top (themePic). Classic stays gold whatever is equipped.
+function cardStyle(id) {
     if (id === 'default') return { borderColor: '#f5a623' }
     const accent = SHOP_ITEMS.generalTheme.find(i => i.id === id)?.vars?.['--ui-accent']
     return accent ? { borderColor: accent, '--card-glow-color': accent } : {}
 }
 
-// The photo on a bundle's card and preview window: the one that theme puts behind the Terminal Board button, so
-// Classic's is the board's own hyperloop photo
-const bundlePic = (bundle) => (bundle.id === 'default' ? departureBoardImg : THEME_PICS[bundle.id])
+// A theme's photo, on its cards and its bundle's preview window: the one that theme puts behind the Terminal Board
+// button, so Classic's is the board's own hyperloop photo
+const themePic = (id) => (id === 'default' ? departureBoardImg : THEME_PICS[id])
+const bundlePic = (bundle) => themePic(bundle.id)
+
+// The bundle a piece belongs to (shown as a link on its card, in place of "Part of the X bundle." in its description)
+const bundleFor = (categoryId, id) => (id === 'default' ? null : SHOP_BUNDLES.find(b => b.items[categoryId] === id) || null)
+const withoutBundleNote = (text) => String(text || '').replace(/\s*Part of the [^.]* bundle\.\s*$/, '').trim()
 
 
 const BUNDLES_TAB = { id: 'bundles', name: 'Bundles', blurb: 'One item from every category, under a single theme - buy the pieces you don’t have yet for 20% off their combined price.' }
@@ -183,6 +164,16 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
     // A bundle's preview can be playing one of its sounds, which stops with it
     const closeLightbox = () => { if (lightbox?.bundle) { stopPreviewSound(); setPreviewingKey(null) } setLightbox(null) }
     useEscapeToClose(() => { if (lightbox) { closeLightbox() } else { playClickSound2(); onClose() } })
+    // A card's bundle link: opens the Bundles tab with the search and Owned filter cleared, so that bundle is sure to be
+    // there, then scrolls to its card and flashes it (see the effect below)
+    const [focusBundleId, setFocusBundleId] = useState(null)
+    const showBundle = (id) => { setSearch(''); setViewMode('shop'); setCategoryId('bundles'); setFocusBundleId(id) }
+    useEffect(() => {
+        if (!focusBundleId || categoryId !== 'bundles') return
+        document.querySelector(`[data-bundle-id="${focusBundleId}"]`)?.scrollIntoView({ block: 'center', behavior: scrollBehavior() })
+        const t = setTimeout(() => setFocusBundleId(null), 1600)
+        return () => clearTimeout(t)
+    }, [focusBundleId, categoryId])
     // Hover tooltip for a bundle piece chip - { text, left, top } in viewport coordinates, or null. Rendered
     // through a portal to document.body so it can't be clipped by the scrollable shop-content column it sits in
     // (that column's overflow-y:auto forces overflow-x to clip too, which cut off the tooltip for edge-column chips).
@@ -212,6 +203,10 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
     const matchesSearch = (name) => !query || name.toLowerCase().includes(query)
     const visibleItems = items.filter(item => matchesSearch(item.name) && (viewMode !== 'owned' || isOwned(cosmetics, categoryId, item.id)))
     const featuredVisible = featuredItem && matchesSearch(featuredItem.name) && (viewMode !== 'owned' || isOwned(cosmetics, categoryId, featuredItem.id)) ? featuredItem : null
+    // The tab's items by tier, leaving out the Featured one (it already has its own spot at the top)
+    const tierGroups = TIERS
+        .map(tier => ({ tier, tierItems: visibleItems.filter(item => (item.tier || 'standard') === tier.id && item !== featuredVisible).sort((a, b) => a.name.localeCompare(b.name)) }))
+        .filter(g => g.tierItems.length > 0)
     const visibleBundles = SHOP_BUNDLES.filter(b => matchesSearch(b.name) && (viewMode !== 'owned' || isBundleOwned(cosmetics, b)))
         // Classic (the one set everybody owns) stays on top; the rest go alphabetically
         .sort((a, b) => (b.id === 'default') - (a.id === 'default') || a.name.localeCompare(b.name))
@@ -309,15 +304,24 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
         const owned = isOwned(cosmetics, categoryId, item.id)
         const equipped = owned && equippedId === item.id
         const shakeKey = featured ? `featured-${item.id}` : item.id
+        const pic = themePic(item.id)
+        const bundle = bundleFor(categoryId, item.id)
+        const description = bundle ? withoutBundleNote(item.description) : item.description
         return (
-            <div key={shakeKey} className={`shop-item${equipped ? ' shop-item-equipped' : ''}${locked ? ' shop-item-locked' : ''}${featured ? ' shop-item-featured' : ''}${shaking === shakeKey ? ' shop-item-shake' : ''}`} style={themedCardStyle(item.id)} onMouseEnter={() => playHoverSound()}>
+            <div key={shakeKey} className={`shop-item${equipped ? ' shop-item-equipped' : ''}${locked ? ' shop-item-locked' : ''}${featured ? ' shop-item-featured' : ''}${shaking === shakeKey ? ' shop-item-shake' : ''}`} style={cardStyle(item.id)} onMouseEnter={() => playHoverSound()}>
+                {pic && <div className="shop-item-banner" style={{ backgroundImage: `url(${pic})` }} />}
                 <div className="shop-item-name">{item.name}{locked && <img src={padlockIcon} alt="" className="shop-item-lock" />}</div>
                 {item.vars && (
                     <button type="button" className="shop-preview-trigger" onClick={() => setLightbox({ categoryId, item })} aria-label={`Enlarge ${item.name} preview`}>
                         <ThemePreview categoryId={categoryId} item={item} />
                     </button>
                 )}
-                {item.description && <div className="shop-item-desc">{item.description}</div>}
+                {description && <div className="shop-item-desc">{description}</div>}
+                {bundle && (
+                    <button type="button" className="shop-item-bundle-link" onClick={() => { playClickSound2(); showBundle(bundle.id) }} onMouseEnter={() => playHoverSound()}>
+                        <img src={giftIcon} alt="" />{bundle.name} bundle
+                    </button>
+                )}
                 <div className="shop-item-actions">
                     {locked ? (
                         <span className="shop-locked-note">Coming with the Supporter's Set</span>
@@ -403,7 +407,7 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
                                         const tag = bundleTag(bundle)
                                         const pic = bundlePic(bundle)
                                         return (
-                                            <div key={bundle.id} className={`shop-item shop-bundle-card${equipped ? ' shop-item-equipped' : ''}${locked ? ' shop-item-locked' : ''}${shaking === bundle.id ? ' shop-item-shake' : ''}`} style={bundleCardStyle(bundle.id)} onMouseEnter={() => playHoverSound()}>
+                                            <div key={bundle.id} data-bundle-id={bundle.id} className={`shop-item shop-bundle-card${focusBundleId === bundle.id ? ' shop-bundle-card-focus' : ''}${equipped ? ' shop-item-equipped' : ''}${locked ? ' shop-item-locked' : ''}${shaking === bundle.id ? ' shop-item-shake' : ''}`} style={cardStyle(bundle.id)} onMouseEnter={() => playHoverSound()}>
                                                 <div className={`shop-bundle-banner${pic ? '' : ' shop-bundle-banner-plain'}`} style={pic ? { backgroundImage: `url(${pic})` } : undefined}>
                                                     {tag && <span className={`shop-bundle-tag shop-bundle-tag-${tag.kind}`}>{tag.label}</span>}
                                                 </div>
@@ -451,13 +455,13 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
                                     </div>
                                 </div>
                             )}
-                            {TIERS.map(tier => {
-                                const tierItems = visibleItems.filter(item => (item.tier || 'standard') === tier.id)
-                                    .sort((a, b) => a.name.localeCompare(b.name))
-                                if (tierItems.length === 0) return null
+                            {tierGroups.map(({ tier, tierItems }) => {
+                                // A tier's heading is only worth showing when the tab mixes tiers. With just the one, a
+                                // plain "More <category>" heading still separates the list from the Featured card above.
+                                const heading = tierGroups.length > 1 ? tier.name : featuredVisible ? `More ${category.name.startsWith('Hyper-Link') ? category.name : category.name.toLowerCase()}` : null
                                 return (
                                     <div key={tier.id} className="shop-tier-group">
-                                        <div className={`shop-tier-heading shop-tier-heading-${tier.id}`}>{tier.name}</div>
+                                        {heading && <div className={`shop-tier-heading shop-tier-heading-${tierGroups.length > 1 ? tier.id : 'more'}`}>{heading}</div>}
                                         <div className="shop-grid">
                                             {tierItems.map(item => renderItemCard(item))}
                                         </div>
