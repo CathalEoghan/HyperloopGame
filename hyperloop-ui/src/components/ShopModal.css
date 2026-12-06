@@ -49,19 +49,27 @@
     gap: 6px;
     font-weight: bold;
     font-variant-numeric: tabular-nums;
+    /* the same framed chip as the Reputation readout in the top bar */
+    background: #fff;
+    color: #222;
+    border: 2px solid var(--ui-accent, #f5a623);
+    border-radius: 8px;
+    padding: 4px 10px;
 }
 .shop-balance img, .shop-btn img { width: 16px; height: 16px; object-fit: contain; }
 
-.shop-close {
+/* A round ✕ in the corner, the same as the preview windows' own close buttons */
+.shop-close, .shop-lightbox-close {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 34px; height: 34px; padding: 0;
     background: white;
-    border: 1px solid #bbb;
-    border-radius: 6px;
-    padding: 4px 10px;
-    font-family: inherit;
-    font-size: 0.75rem;
+    border: 1px solid #ccc;
+    border-radius: 50%;
     cursor: var(--cursor-pointer, pointer);
+    transition: background 0.15s, border-color 0.15s;
 }
-.shop-close:hover { background: #f3f3f3; }
+.shop-close:hover, .shop-lightbox-close:hover { background: #f3f3f3; border-color: #999; }
+.shop-close img, .shop-lightbox-close img { width: 14px; height: 14px; }
 
 /* The sidebar (category list) on the left and the scrollable content pane on the right. Stacks vertically
    below a narrow viewport - see the media query at the end of this file. */
@@ -132,10 +140,13 @@
     min-height: 0;
 }
 
+.shop-tab-title { margin: 0 0 2px; font-size: 1.15rem; font-weight: bold; color: #222; }
 .shop-blurb { margin: 0 0 12px; font-size: 0.82rem; color: #666; }
 
 /* Search box + Shop/Owned toggle, sat above every tab's groups. */
-.shop-filter-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.shop-filter-bar { display: flex; align-items: center; gap: 10px; padding-bottom: 12px; position: relative; z-index: 1; transition: box-shadow 0.2s; }
+/* The list has scrolled under it: a soft shadow marks the edge */
+.shop-filter-bar-scrolled { box-shadow: 0 8px 8px -8px rgba(0, 0, 0, 0.25); }
 .shop-search {
     flex: 1;
     min-width: 0;
@@ -542,19 +553,7 @@ html.reduce-motion /* Keep the glow (it's just a colour, not motion) but drop th
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
     font-family: 'Inter', sans-serif;   /* it sits outside .shop-modal, so it doesn't pick up the Shop's font */
 }
-.shop-lightbox-close {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    background: white;
-    border: 1px solid #bbb;
-    border-radius: 6px;
-    padding: 3px 9px;
-    font-family: inherit;
-    font-size: 0.72rem;
-    cursor: var(--cursor-pointer, pointer);
-}
-.shop-lightbox-close:hover { background: #f3f3f3; }
+.shop-lightbox-close { position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; }
 .shop-lightbox-name { font-weight: bold; font-size: 1rem; margin-bottom: 10px; padding-right: 50px; }
 .shop-lightbox .shop-preview { font-size: 1.05rem; pointer-events: auto; }
 .shop-lightbox .pv-gen-globe { height: 92px; }

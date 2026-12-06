@@ -191,7 +191,7 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
     const workSoundingKey = workSounding?.key
     // Switching tabs mid-preview would otherwise leave a stale "Stop" button (or playing look) on whichever card in the
     // new tab happens to share that id, so a tab change always stops the clip and resets them too.
-    const changeCategory = (id) => { stopPreviewSound(); setPreviewingKey(null); setWorkSounding(null); setCategoryId(id) }
+    const changeCategory = (id) => { stopPreviewSound(); setPreviewingKey(null); setWorkSounding(null); setScrolled(false); setCategoryId(id) }
     // How long each Opening audio is ("0:12"), read from the files' own details when that tab is opened
     const [durations, setDurations] = useState({})
     useEffect(() => {
@@ -206,6 +206,9 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
         })
         return () => loaders.forEach(stop => stop())
     }, [categoryId]) // eslint-disable-line react-hooks/exhaustive-deps -- durations only skips files already read
+    // Once the list is scrolled, a soft shadow under the search bar shows where the list now starts
+    const [scrolled, setScrolled] = useState(false)
+    const onGroupsScroll = (e) => setScrolled(e.currentTarget.scrollTop > 2)
     const isBundlesTab = categoryId === 'bundles'
     const category = isBundlesTab ? BUNDLES_TAB : SHOP_CATEGORIES.find(c => c.id === categoryId)
     const items = SHOP_ITEMS[categoryId] || []
@@ -392,8 +395,8 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
             <div className="shop-modal" onClick={e => e.stopPropagation()} role="dialog" aria-label="Shop">
                 <div className="shop-header">
                     <h2 className="shop-title">Shop</h2>
-                    <div className="shop-balance" onMouseEnter={e => tip.enter(e, 'balance')} onMouseLeave={tip.leave}>{tip.show('balance', 'Your Reputation')}<img src={reputationIcon} alt="Reputation" /> {Math.floor(reputation)}</div>
-                    <button className="shop-close" onClick={() => { playClickSound2(); onClose() }} onMouseEnter={() => playHoverSound()}><img src={closeIcon} alt="" className="modal-close-icon modal-close-icon-dark" /> Close</button>
+                    <div className="shop-balance" onMouseEnter={e => tip.enter(e, 'balance')} onMouseLeave={tip.leave}>{tip.show('balance', 'Your Reputation. Earn more from farewells and greetings, Progress rewards, emails and well-received posts.')}<img src={reputationIcon} alt="Reputation" /> {Math.floor(reputation)}</div>
+                    <button className="shop-close" aria-label="Close the Shop" onClick={() => { playClickSound2(); onClose() }} onMouseEnter={(e) => { playHoverSound(); tip.enter(e, 'close') }} onMouseLeave={tip.leave}>{tip.show('close', 'Close')}<img src={closeIcon} alt="" className="modal-close-icon modal-close-icon-dark" /></button>
                 </div>
 
                 <div className="shop-body">
@@ -416,21 +419,22 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
                     </nav>
 
                     <div className="shop-content">
+                        <h3 className="shop-tab-title">{category.name}</h3>
                         <p className="shop-blurb">{category.blurb}</p>
 
-                        <div className="shop-filter-bar">
+                        <div className={`shop-filter-bar${scrolled ? ' shop-filter-bar-scrolled' : ''}`}>
                             <input type="text" className="shop-search" placeholder="Search…" value={search}
                                 onChange={e => setSearch(e.target.value)} aria-label="Search this tab" />
                             <div className="shop-view-toggle" role="group" aria-label="Filter by ownership">
                                 <button type="button" className={`shop-view-btn${viewMode === 'shop' ? ' shop-view-btn-active' : ''}`}
-                                    onClick={() => { if (viewMode !== 'shop') { playClickSound2(); setViewMode('shop') } }} onMouseEnter={() => playHoverSound()}>Shop</button>
+                                    onClick={() => { if (viewMode !== 'shop') { playClickSound2(); setViewMode('shop') } }} onMouseEnter={() => playHoverSound()}>All</button>
                                 <button type="button" className={`shop-view-btn${viewMode === 'owned' ? ' shop-view-btn-active' : ''}`}
                                     onClick={() => { if (viewMode !== 'owned') { playClickSound2(); setViewMode('owned') } }} onMouseEnter={() => playHoverSound()}>Owned</button>
                             </div>
                         </div>
 
                         {isBundlesTab ? (
-                            <div className="shop-groups">
+                            <div className="shop-groups" onScroll={onGroupsScroll}>
                                 {visibleBundles.length === 0 && <p className="shop-empty">No bundles match.</p>}
                                 <div className="shop-grid shop-bundle-grid">
                                     {visibleBundles.map(bundle => {
@@ -475,7 +479,7 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
                                 </div>
                             </div>
                         ) : (
-                        <div className="shop-groups">
+                        <div className="shop-groups" onScroll={onGroupsScroll}>
                             {!featuredVisible && visibleItems.length === 0 && <p className="shop-empty">No items match.</p>}
                             {featuredVisible && (
                                 <div className="shop-tier-group shop-featured-group">
