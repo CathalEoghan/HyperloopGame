@@ -357,14 +357,12 @@
 .pv-cursor {
     pointer-events: auto;
     background: #fffaf4;
-    border: 1px dashed #ccc;
     border-radius: 6px;
-    padding: 14px 6px;
-    text-align: center;
-    color: #888;
-    font-size: 0.62rem;
-    letter-spacing: 0.5px;
+    padding: 8px 4px 6px;
+    display: flex; align-items: center; justify-content: space-around; gap: 4px;
 }
+.pv-cursor-item { display: flex; flex-direction: column; align-items: center; gap: 3px; color: #888; font-size: 0.66rem; }
+.pv-cursor-item span { width: 30px; height: 30px; background: center / contain no-repeat; }
 
 /* ── Bundles tab ────────────────────────────────────────────────────────────────────────────────────────── */
 .shop-bundle-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
@@ -441,13 +439,6 @@
 .shop-bundle-preview-kind { font-weight: normal; color: #999; font-size: 0.7rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .shop-bundle-preview-owned { display: inline-flex; align-items: center; gap: 3px; margin-left: auto; font-size: 0.66rem; color: #4a8f3c; white-space: nowrap; }
 .shop-bundle-preview-owned img { width: 9px; height: 9px; object-fit: contain; }
-/* The cursor theme's own arrow, hand and drag cursors, drawn large */
-.shop-bundle-preview-cursors {
-    flex: 1; display: flex; align-items: center; justify-content: space-around; gap: 8px;
-    border: 1px solid rgba(0, 0, 0, 0.2); border-radius: 6px; background: #fffaf4; padding: 10px 6px;
-}
-.shop-bundle-preview-cursor { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 0.66rem; color: #888; }
-.shop-bundle-preview-cursor span { width: 44px; height: 44px; background: center / contain no-repeat; }
 .shop-bundle-preview-sounds { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px 14px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #eee; }
 .shop-bundle-preview-sound { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .shop-bundle-preview-sound .shop-btn { flex-shrink: 0; min-width: 76px; justify-content: center; }
@@ -525,7 +516,9 @@ html.reduce-motion /* Keep the glow (it's just a colour, not motion) but drop th
 .shop-lightbox-name { font-weight: bold; font-size: 1rem; margin-bottom: 10px; padding-right: 50px; }
 .shop-lightbox .shop-preview { font-size: 1.05rem; pointer-events: auto; }
 .shop-lightbox .pv-gen-globe { height: 92px; }
-.shop-lightbox .pv-cursor { padding: 26px 10px; font-size: 0.95rem; }
+.shop-lightbox .pv-cursor { padding: 18px 10px 14px; }
+.shop-lightbox .pv-cursor-item { font-size: 0.7rem; gap: 6px; }
+.shop-lightbox .pv-cursor-item span { width: 44px; height: 44px; }
 
 /* Below this width there's no room for a side-by-side sidebar - it becomes a horizontal scrolling strip above
    the content instead, same nav items, just laid out as a row. */
@@ -548,3 +541,7 @@ html.reduce-motion /* Keep the glow (it's just a colour, not motion) but drop th
     .shop-filter-bar { flex-wrap: wrap; }
     .shop-search { flex: 1 1 100%; }
 }
+
+/* In a bundle's preview window the cursors fill their panel, level with the Hyper-Link one beside it */
+.shop-lightbox.shop-lightbox-bundle .shop-preview-cursorTheme { display: flex; }
+.shop-lightbox.shop-lightbox-bundle .shop-preview-cursorTheme .pv-cursor { flex: 1; }

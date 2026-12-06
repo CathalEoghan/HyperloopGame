@@ -35,10 +35,18 @@ const NAV_ICONS = {
     bundles: giftIcon,
 }
 
+// The picture inside a cursor theme's CSS value (url("data:...") 4 2, pointer), to show it as an image
+const cursorImage = (value) => String(value || '').match(/url\((["']?).*?\1\)/)?.[0] || 'none'
+
+// The cursors a cursor theme's preview shows, with what each one is for: the main three on a card, all five enlarged
+const PREVIEW_CURSORS = [['--cursor-default', 'Arrow'], ['--cursor-pointer', 'Clickable'], ['--cursor-grab', 'Drag']]
+const PREVIEW_CURSORS_ALL = [...PREVIEW_CURSORS, ['--cursor-grabbing', 'Dragging'], ['--cursor-help', 'Explained']]
+
 // A small mock of whatever the theme changes, drawn with the theme's own colours. The colours are set as CSS variables on
 // the preview itself (every property filled in, see fullVarsFor), and the mock's CSS in ShopModal.css reads the same
-// variables as the real game, so a new theme gets a correct preview with nothing extra to make.
-function ThemePreview({ categoryId, item }) {
+// variables as the real game, so a new theme gets a correct preview with nothing extra to make. `full` is the enlarged
+// preview, which has room for more (every one of a cursor theme's cursors, not just the main three).
+function ThemePreview({ categoryId, item, full = false }) {
     const vars = fullVarsFor(categoryId, item)
     return (
         <div className={`shop-preview shop-preview-${categoryId}`} style={{ ...vars, ...readableAccentVars(vars) }} aria-hidden="true">
@@ -70,7 +78,16 @@ function ThemePreview({ categoryId, item }) {
                 </div>
             )}
             {categoryId === 'cursorTheme' && (
-                <div className="pv-cursor" style={{ cursor: 'var(--cursor-pointer)' }}>Hover to try it</div>
+                // The theme's own cursors drawn large, so they can be compared at a glance. Hovering the box still
+                // turns the real pointer into this theme's hand, to try it.
+                <div className="pv-cursor" style={{ cursor: 'var(--cursor-pointer)' }}>
+                    {(full ? PREVIEW_CURSORS_ALL : PREVIEW_CURSORS).map(([cssVar, label]) => (
+                        <div key={cssVar} className="pv-cursor-item">
+                            <span style={{ backgroundImage: cursorImage(vars[cssVar]) }} />
+                            {label}
+                        </div>
+                    ))}
+                </div>
             )}
         </div>
     )
@@ -128,11 +145,6 @@ function bundleCardStyle(id) {
 // Classic's is the board's own hyperloop photo
 const bundlePic = (bundle) => (bundle.id === 'default' ? departureBoardImg : THEME_PICS[bundle.id])
 
-// The picture inside a cursor theme's CSS value (url("data:...") 4 2, pointer), to show it as an image
-const cursorImage = (value) => String(value || '').match(/url\((["']?).*?\1\)/)?.[0] || 'none'
-
-// The cursors shown in a bundle's preview, with what each one is for
-const PREVIEW_CURSORS = [['--cursor-default', 'Arrow'], ['--cursor-pointer', 'Clickable'], ['--cursor-grab', 'Drag']]
 
 const BUNDLES_TAB = { id: 'bundles', name: 'Bundles', blurb: 'One item from every category, under a single theme - buy the pieces you don’t have yet for 20% off their combined price.' }
 
@@ -490,18 +502,7 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
                                 {themePieces.map(pc => (
                                     <div key={pc.category} className={`shop-bundle-preview-cell shop-bundle-preview-cell-${pc.category}`}>
                                         {pieceLabel(pc)}
-                                        {pc.category === 'cursorTheme' ? (
-                                            <div className="shop-bundle-preview-cursors" style={{ cursor: pc.item.vars['--cursor-pointer'] }}>
-                                                {PREVIEW_CURSORS.map(([cssVar, label]) => (
-                                                    <div key={cssVar} className="shop-bundle-preview-cursor">
-                                                        <span style={{ backgroundImage: cursorImage(fullVarsFor('cursorTheme', pc.item)[cssVar]) }} />
-                                                        {label}
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        ) : (
-                                            <ThemePreview categoryId={pc.category} item={pc.item} />
-                                        )}
+                                        <ThemePreview categoryId={pc.category} item={pc.item} />
                                     </div>
                                 ))}
                             </div>
@@ -537,7 +538,7 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
                 <div className="shop-lightbox" onClick={e => e.stopPropagation()} role="dialog" aria-label={`${lightbox.item.name} preview`}>
                     <button className="shop-lightbox-close" onClick={() => setLightbox(null)} aria-label="Close preview"><img src={closeIcon} alt="" className="modal-close-icon modal-close-icon-dark" /></button>
                     <div className="shop-lightbox-name">{lightbox.item.name}</div>
-                    <ThemePreview categoryId={lightbox.categoryId} item={lightbox.item} />
+                    <ThemePreview categoryId={lightbox.categoryId} item={lightbox.item} full />
                 </div>
             </div>
         )}
