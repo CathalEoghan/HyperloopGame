@@ -116,6 +116,7 @@ function OpeningPage({ constructionManager, setPickedCity, setTerminalName, runS
                     <p className="opening-hint">Names can be changed at any time in Settings.</p>
                     <button
                         className="opening-btn"
+                        onMouseEnter={() => { if (localName.trim()) playHoverSound() }}
                         onClick={handleConfirm}
                         disabled={!localName.trim()}
                     >
@@ -164,7 +165,7 @@ function OpeningPage({ constructionManager, setPickedCity, setTerminalName, runS
                     <div className="opening-actions">
                         {/* The home city isn't kept until Launch terminal, so it can still be changed */}
                         <BackButton onClick={() => setPendingCity(null)} />
-                        <button className="opening-btn" onClick={confirmPlayer} disabled={!playerName.trim()}>
+                        <button className="opening-btn" onMouseEnter={() => { if (playerName.trim()) playHoverSound() }} onClick={confirmPlayer} disabled={!playerName.trim()}>
                             Launch terminal <ArrowIcon style={{ marginLeft: '7px' }} />
                         </button>
                     </div>
