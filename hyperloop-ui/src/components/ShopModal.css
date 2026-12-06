@@ -16,7 +16,9 @@
     border-radius: 12px;
     padding: 22px 26px;
     width: min(1040px, 100%);
-    max-height: 86vh;
+    /* A fixed height, not just a cap: searching or the Owned filter would otherwise shrink the whole Shop to fit a
+       couple of cards, and grow it back again as the filter was cleared */
+    height: 86vh;
     display: flex;
     flex-direction: column;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);

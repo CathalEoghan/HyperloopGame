@@ -341,11 +341,11 @@ function TopBanner({ terminalName, balance, rank, activeTab, onSelect, reputatio
             {/* The terminal's name takes you back to Home from any other tab */}
             <div
                 className={`TerminalNameBlock${activeTab !== 'Home' ? ' TerminalNameBlock-link' : ''}`}
-                onClick={activeTab !== 'Home' ? () => { playClickSound2(); onSelect('Home') } : undefined}
+                onClick={activeTab !== 'Home' ? () => { playClickSound2(); tip.leave(); onSelect('Home') } : undefined}
                 onMouseEnter={activeTab !== 'Home' ? (e) => { playHoverSound(); tip.enter(e, 'home') } : undefined}
                 onMouseLeave={tip.leave}
             >
-                {tip.show('home', 'Back to Home')}
+                {activeTab !== 'Home' && tip.show('home', 'Back to Home')}
                 <h1 className="TerminalName" ref={nameRef} onMouseEnter={e => tip.enterIfCut(e, 'name')} onMouseLeave={tip.leave}>{terminalName}</h1>
                 {tip.show('name', terminalName)}
                 {homeCity && (

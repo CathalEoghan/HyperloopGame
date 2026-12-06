@@ -434,7 +434,7 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
                         </div>
 
                         {isBundlesTab ? (
-                            <div className="shop-groups" onScroll={onGroupsScroll}>
+                            <div className="shop-groups" key={categoryId} onScroll={onGroupsScroll}>
                                 {visibleBundles.length === 0 && <p className="shop-empty">No bundles match.</p>}
                                 <div className="shop-grid shop-bundle-grid">
                                     {visibleBundles.map(bundle => {
@@ -479,7 +479,7 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
                                 </div>
                             </div>
                         ) : (
-                        <div className="shop-groups" onScroll={onGroupsScroll}>
+                        <div className="shop-groups" key={categoryId} onScroll={onGroupsScroll}>
                             {!featuredVisible && visibleItems.length === 0 && <p className="shop-empty">No items match.</p>}
                             {featuredVisible && (
                                 <div className="shop-tier-group shop-featured-group">
