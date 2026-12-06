@@ -32,12 +32,15 @@
     margin: 0;
 }
 
-/* "39 cities connected", as a chip at the left end of the bar, matching the view controls at the right end */
+/* "26 countries connected" and "39 cities connected", as chips at the left end of the bar, matching the view controls
+   at the right end */
 .globe-left-controls {
     position: absolute;
     top: 4px;
     left: 16px;
     z-index: 10;
+    display: flex;
+    gap: 8px;
 }
 .home-page-disabled .globe-left-controls > * { pointer-events: none; }
 .globe-cities-chip {
@@ -510,10 +513,11 @@
     color: #e74c3c;
 }
 
-/* On narrower windows the switch and filter would run into the hint in the middle of the bar, so they drop just below
-   the bar instead (the cities chip at the left end is short enough to stay in it) */
+/* On narrower windows the chips and the switch would run into the hint in the middle of the bar, so the controls at both
+   ends drop just below the bar instead */
 @media (max-width: 1000px) {
-    .globe-right-controls {
+    .globe-right-controls,
+    .globe-left-controls {
         top: calc(var(--globe-bar-h) + 6px);
     }
 }

@@ -3,7 +3,7 @@ import { scrollBehavior } from '../utils/reduceMotion.js'
 import MaskIcon from '../components/MaskIcon.jsx'
 import caretIcon from '../assets/misc/caret.png'
 import ArrowIcon from '../components/ArrowIcon.jsx'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { refuseForReputation } from '../utils/notEnoughRep.js'
 import { createPortal } from 'react-dom'
 import * as THREE from 'three'
@@ -20,6 +20,7 @@ import { allCities } from '../../../CityManager/CityRegistry.js'
 import { PrestigeManager } from 'Managers/PrestigeManager/PrestigeManager.js'
 import openEyeIcon from '../assets/misc/open-eye.png'
 import cityIcon from '../assets/misc/city.png'
+import globeIcon from '../assets/misc/globe.png'
 import './HomePage.css'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 import { flagSrc } from '../utils/flagSrc.js'
@@ -319,6 +320,7 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
     const hoveredLoopsRef = useRef(new Set())
     const hoverSourceRef = useRef('panel') // 'globe' or 'panel': only the globe scrolls the list
     const loopsListRef = useRef(null)
+    const connectedCountryCount = useMemo(() => new Set(purchasedCities.map(c => c.country)).size, [purchasedCities])
     useEffect(() => { if (loopsListRef.current) markMoreLoops(loopsListRef.current) })
     const [showGlobeHint, setShowGlobeHint] = useState(() => readGlobeDrags() < GLOBE_DRAGS_TO_HIDE_HINT)
     // Turns the globe to face a loop; set up with the scene
@@ -1313,9 +1315,18 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
             <div className="globe-top-info">
                 {showGlobeHint && <p className="globe-hint">Drag to rotate & scroll to zoom</p>}
             </div>
-            {/* How many cities are connected, as a chip at the left end of the bar to balance the view controls at the
-                right end. It opens the Cities page. */}
+            {/* How many countries and cities are connected, as chips at the left end of the bar to balance the view controls
+                at the right end. Either opens the Cities page. */}
             <div className="globe-left-controls">
+                <button
+                    className="globe-cities-chip"
+                    onMouseEnter={() => playHoverSound()}
+                    onClick={() => { playClickSound2(); onOpenCities?.() }}
+                    aria-label={`${connectedCountryCount} ${connectedCountryCount === 1 ? 'country' : 'countries'} connected. Open the Cities page`}
+                >
+                    <img src={globeIcon} alt="" />
+                    <span><strong>{connectedCountryCount}</strong> {connectedCountryCount === 1 ? 'country' : 'countries'} connected</span>
+                </button>
                 <button
                     className="globe-cities-chip"
                     onMouseEnter={() => playHoverSound()}
