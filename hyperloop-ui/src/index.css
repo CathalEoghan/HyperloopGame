@@ -45,3 +45,34 @@ html.reduce-motion .work-float {
     0%, 55% { opacity: 1; }
     100% { opacity: 0; }
 }
+/* Cards and buttons that lift or grow under the mouse stay where they are; their glow, border and colour changes still show
+   what's under the mouse and what can be clicked. (The 1-2px nudge of a popup's main button when hovered or pressed is
+   kept: it reads as the button being pressed rather than as movement.) The Shop's cards and the Terminal Board button's
+   photo do the same in their own stylesheets. */
+html.reduce-motion .achievement-card:hover,
+html.reduce-motion .citychoice-card:hover,
+html.reduce-motion .citychoice-card-on,
+html.reduce-motion .dev-portrait-clickable:hover,
+html.reduce-motion .emails-pfp-option:hover,
+html.reduce-motion .hyperlink-phone-btn:hover,
+html.reduce-motion .hyperlink-fab:hover,
+html.reduce-motion .hyperlink-profile-pfp:hover,
+html.reduce-motion .rankup-auto-btn-confirm:hover,
+html.reduce-motion .cg-card:hover,
+html.reduce-motion .city:hover,
+html.reduce-motion .development:hover,
+html.reduce-motion .globe-toggle-btn:hover,
+html.reduce-motion .starter-city-card:hover,
+html.reduce-motion .starter-city-card:focus-visible,
+html.reduce-motion .prestige-node:hover,
+html.reduce-motion .prestige-node:hover .prestige-node-img,
+html.reduce-motion .prestige-buy-btn:hover,
+html.reduce-motion .stat-card:hover,
+html.reduce-motion .progress-claim-all:hover,
+html.reduce-motion .progress-country-connected:hover,
+html.reduce-motion .progress-country-unlocked:hover,
+html.reduce-motion .progress-city-connected:hover,
+html.reduce-motion .progress-city-unlocked:hover,
+html.reduce-motion .settings-pfp-option:hover {
+    transform: none !important;
+}
