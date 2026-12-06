@@ -19,6 +19,7 @@ import { makeStarPositions } from '../utils/stars.js'
 import { allCities } from '../../../CityManager/CityRegistry.js'
 import { PrestigeManager } from 'Managers/PrestigeManager/PrestigeManager.js'
 import openEyeIcon from '../assets/misc/open-eye.png'
+import cityIcon from '../assets/misc/city.png'
 import './HomePage.css'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 import { flagSrc } from '../utils/flagSrc.js'
@@ -235,7 +236,7 @@ function markMoreLoops(list) {
     list.classList.toggle('loops-list-more', list.scrollTop + list.clientHeight < list.scrollHeight - 4)
 }
 
-function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disabled, economyManager, balance, constructionManager, terminalName, onConnectCity, onSave, onUpgradeCityLine, active = true, onGlobeReady }) {
+function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disabled, economyManager, balance, constructionManager, terminalName, onConnectCity, onSave, onUpgradeCityLine, active = true, onGlobeReady, onOpenCities }) {
     const tip = useHoverTip()   // the game's own tooltips, in place of the browser's plain ones
     const mountRef = useRef(null)
     // Chrome (and some other browsers) can drop the WebGL context entirely on certain GPU/compositor transitions -
@@ -1311,7 +1312,19 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
         <div className={`home-page${disabled ? ' home-page-disabled' : ''}`} style={{ pointerEvents: disabled ? 'none' : 'auto', display: active ? undefined : 'none' }}>
             <div className="globe-top-info">
                 {showGlobeHint && <p className="globe-hint">Drag to rotate & scroll to zoom</p>}
-                <p className="globe-cities"><strong>{purchasedCitiesCount}</strong> {purchasedCitiesCount === 1 ? 'city' : 'cities'} connected</p>
+            </div>
+            {/* How many cities are connected, as a chip at the left end of the bar to balance the view controls at the
+                right end. It opens the Cities page. */}
+            <div className="globe-left-controls">
+                <button
+                    className="globe-cities-chip"
+                    onMouseEnter={() => playHoverSound()}
+                    onClick={() => { playClickSound2(); onOpenCities?.() }}
+                    aria-label={`${purchasedCitiesCount} ${purchasedCitiesCount === 1 ? 'city' : 'cities'} connected. Open the Cities page`}
+                >
+                    <img src={cityIcon} alt="" />
+                    <span><strong>{purchasedCitiesCount}</strong> {purchasedCitiesCount === 1 ? 'city' : 'cities'} connected</span>
+                </button>
             </div>
             <div className="globe-right-controls" ref={rightControlsRef}>
                 <div className="globe-controls-row">

@@ -2788,6 +2788,7 @@ function App() {
         onSave={triggerSave}
         onUpgradeCityLine={upgradeCityLine}
         onGlobeReady={() => setGlobeBuilt(true)}
+        onOpenCities={() => setActiveTab('Cities')}
       />
       </div>
       {isLoading && (
