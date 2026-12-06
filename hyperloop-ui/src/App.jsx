@@ -3167,7 +3167,7 @@ function App() {
         />
       )}
 
-      {!dailyLoginData && !showOfflineModal && revealedUpgradeQueue.length > 0 && devRevealQueue.length === 0 && !claimedCity && !claimAllCities && !claimAllDevs && (
+      {!dailyLoginData && !showOfflineModal && revealedUpgradeQueue.length > 0 && devRevealQueue.length === 0 && !claimedCity && !cityClaimPending && !claimAllCities && !claimAllDevs && (
         <UpgradeRevealModal
           key={revealedUpgradeQueue[0].name}
           upgrade={revealedUpgradeQueue[0]}
@@ -3239,7 +3239,7 @@ function App() {
         />
       )}
 
-      {!dailyLoginData && !showOfflineModal && !activeDelay && activeDeparture && !claimedCity && !claimAllCities && !claimAllDevs && !paBonus && (
+      {!dailyLoginData && !showOfflineModal && !activeDelay && activeDeparture && !claimedCity && !cityClaimPending && !claimAllCities && !claimAllDevs && !paBonus && (
         <FarewellModal
           key={departureId(activeDeparture)}
           departure={activeDeparture}
@@ -3253,7 +3253,7 @@ function App() {
           this is cosmetic only, so it waits behind anything that actually needs the player, same gating as the real
           FarewellModal plus !activeDeparture (an older real departure, from before Video Message was owned, still
           gets to go first). */}
-      {!dailyLoginData && !showOfflineModal && !activeDelay && !activeDeparture && !claimedCity && !claimAllCities && !claimAllDevs && !paBonus && videoMessageFlashQueue.length > 0 && (
+      {!dailyLoginData && !showOfflineModal && !activeDelay && !activeDeparture && !claimedCity && !cityClaimPending && !claimAllCities && !claimAllDevs && !paBonus && videoMessageFlashQueue.length > 0 && (
         <VideoMessageToast
           key={departureId(videoMessageFlashQueue[0])}
           entry={videoMessageFlashQueue[0]}
@@ -3262,7 +3262,7 @@ function App() {
       )}
 
       {/* Rank-ups and milestones wait while the Shop, the inbox or the Terminal Board is open, instead of popping up over them */}
-      {!dailyLoginData && !showOfflineModal && !activeDelay && !activeDeparture && pendingRankUps > 0 && !autoClaimOn && devRevealQueue.length === 0 && revealedUpgradeQueue.length === 0 && !claimedCity && !claimAllCities && !claimAllDevs && !paBonus && !cityChoices && !showCityPicker && !showShop && !emailsOpen && !showDepartureBoard && (
+      {!dailyLoginData && !showOfflineModal && !activeDelay && !activeDeparture && pendingRankUps > 0 && !autoClaimOn && devRevealQueue.length === 0 && revealedUpgradeQueue.length === 0 && !claimedCity && !cityClaimPending && !claimAllCities && !claimAllDevs && !paBonus && !cityChoices && !showCityPicker && !showShop && !emailsOpen && !showDepartureBoard && (
         <RankUpModal key={rankSet} rank={rankSet} waiting={pendingRankUps} onClaimAll={claimAllRankUps} onEnableAuto={() => { try { localStorage.setItem(AUTO_CLAIM_RANKUPS_KEY, 'true') } catch { /* storage blocked: this one still claims */ } claimAllRankUps(true) }} choose={progressionManager.getUnlockableCities(allCities).length > 0} onClaim={() => {
          // A second click before the first city's reveal appears would unlock another city and skip the first reveal (bug #122)
          if (claimedCityRef.current) return;
