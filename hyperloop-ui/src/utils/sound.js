@@ -76,7 +76,7 @@ export const SOUND_CATEGORIES = [
     { key: 'requestDone', label: 'Request Fulfilled Notification' },
     { key: 'requestFailed', label: 'Request Failed Notification' },
     { key: 'emailTyping', label: 'Email Reply Typing' },
-    { key: 'departureBoard', label: 'Departure Board Flaps' },
+    { key: 'departureBoard', label: 'Terminal Board Flaps' },
     { key: 'event', label: 'Event Notification' },
     { key: 'dailyBonus', label: 'Daily Bonus Notification' },
     { key: 'rankUp', label: 'Rank-Up Notification' },

@@ -313,7 +313,7 @@ export const WIKIMEDIA_CREDITS = [
         url: 'https://commons.wikimedia.org/wiki/File:Flag_of_Japan_(1).jpg'
     },
     {
-        name: 'Departure board graphic',
+        name: 'Terminal Board graphic',
         author: 'Neuhausengroup',
         license: 'CC BY 4.0',
         url: 'https://commons.wikimedia.org/wiki/File:Na19-Apr-Hyperloop.jpg'

@@ -99,7 +99,8 @@ function fitTerminalName(h1) {
 }
 
 // The cash and Reputation counters: full digits with commas below a million, then "1.50 million", "4.56 billion" and so on
-const formatCounter = (value) => formatCompact(Math.floor(value), 1_000_000)
+// Two decimals always, so the box doesn't shrink and grow as the cash ticks from 19.29 to 19.3 to 19.31 million
+const formatCounter = (value) => formatCompact(Math.floor(value), 1_000_000, { keepZeros: true })
 
 // 1.2k, 3.4m, 5.6b ... through the short names in bigNumbers.js; scientific notation for a tier with no name
 const formatWorkAmount = (value) => {

@@ -73,7 +73,7 @@ function EventModal({ event, onContinue, terminalName }) {
                 <p className="event-type-label">{trendIconEl} {isPositive ? 'POSITIVE EVENT' : 'NEGATIVE EVENT'}</p>
                 <h2 className="event-title">{event.title}</h2>
                 <p className="event-description">{description}</p>
-                {event.celebrityHint && <p className="event-hint">Keep an eye on the departure board...</p>}
+                {event.celebrityHint && <p className="event-hint">Keep an eye on the Terminal Board...</p>}
                 {/* The effects as matching rows - the event's own, then any Reputation it brings or takes (a positive event's
                     bonus from Improved Accessibility Services / News Column; a negative passive event's loss, which Legal
                     Loopholes stops) - so the Reputation isn't only a sound. */}

@@ -57,7 +57,7 @@ export const DEVELOPMENT_MILESTONES = {
 export const CITY_MILESTONES = [
     { count: 5, reputation: 10, text: 'Five cities connected! Your loops are starting to feel like a real network.' },
     { count: 15, reputation: 20, text: 'Fifteen cities. Passengers are eagerly planning new journeys.' },
-    { count: 30, reputation: 40, text: 'Thirty cities on the network, and the departure board is filling up nicely.' },
+    { count: 30, reputation: 40, text: 'Thirty cities on the network, and the Terminal Board is filling up nicely.' },
     { count: 50, reputation: 50, text: 'Fifty cities! Your network is growing huge.' },
     { count: 100, reputation: 75, text: 'One hundred cities! Your network spans the world!' },
     { count: 250, reputation: 150, text: 'Two hundred and fifty cities. Hardly anywhere is out of reach of a Hyperloop now.' },
