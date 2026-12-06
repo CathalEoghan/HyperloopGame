@@ -556,7 +556,7 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
             // Free Wi-Fi: a liked post may set off a positive event
             { label: 'Free Wi-Fi Event Chance', value: has('likePositiveEventChance') ? `${Math.round(sum('likePositiveEventChance') * 100)}% per post liked` : '—' },
             { label: 'Free Rep on Rank Up', value: sum('freeRepOnRankUp') > 0 ? `+${sum('freeRepOnRankUp')} rep` : '—' },
-            { label: 'Free Reroll on Rank Up', value: has('freeRerollOnRankUp') ? 'Active' : '—' },
+            { label: 'Free Re-roll on Rank Up', value: has('freeRerollOnRankUp') ? 'Active' : '—' },
             // Livestream Everything (and Streaming Mastery): Reputation for every so many Work clicks
             { label: 'Livestream Reputation', value: (() => { const l = livestreamSettings(id => PrestigeManager.owns(id)); return l ? `+${l.rep} rep every ${l.every} Work clicks` : '—' })() },
             // Delivery Drones: the lowest the footfall that scales development income can drop to
