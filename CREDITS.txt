@@ -380,6 +380,26 @@ Kazan.jpg - Photo by Dmitry Sidorov difoto via Pexels
 Odesa.jpg - Photo by Konstantin Brizhnichenko via Wikimedia Commons (Creative Commons Attribution-Share Alike 4.0 International License, link: https://commons.wikimedia.org/wiki/File:%D0%91%D1%83%D0%B4%D0%B8%D0%BD%D0%BE%D0%BA_%D1%82%D0%B5%D0%B0%D1%82%D1%80%D1%83_%D0%BE%D0%BF%D0%B5%D1%80%D0%B8_%D1%82%D0%B0_%D0%B1%D0%B0%D0%BB%D0%B5%D1%82%D1%83_DJI_0023_(cropped).jpg)
 Lviv.jpg - Photo by Sergei Gussev via Pexels
 Edmonton.jpg - Photo by Alexander Aubin via Pexels
+Tromsø.jpg - Photo by Francesco Ungaro via Pexels
+Cincinnati.jpg - Photo by Eyes2Soul Eyes2Soul via Pexels
+LuangPrabang.jpg - Photo by ROMAN ODINTSOV via Pexels
+Fez.jpg - Photo by Ramon Karolan via Pexels
+Indianapolis.jpg - Photo by K via Pexels
+Manaus.jpg - Photo by K via Pexels
+Rovaniemi.jpg - Photo by MattiKSinisalo via Wikimedia Commons (Creative Commons Attribution-Share Alike 3.0 Unported License, resized and cropped, link: https://commons.wikimedia.org/wiki/File:Rovaniemi_06101999_rescanned.jpg)
+Cairns.jpg - Photo by Frances76 via Wikimedia Commons (Creative Commons Attribution-Share Alike 3.0 Unported license, link: https://commons.wikimedia.org/wiki/File:Cairns-copperlode.JPG)
+Hallstatt.jpg - Photo by Usman Younas via Pexels
+Nadi.jpg - Photo by Henning Blatt via Wikimedia Commons (Creative Commons Attribution-Share Alike 3.0, link: https://commons.wikimedia.org/wiki/File:Nadi.jpg)
+AlUla.jpg - Photo by Sammy Six via Wikimedia Commons (Creative Commons Attribution 2.0 Generic License, link: https://commons.wikimedia.org/wiki/File:Al_Ula_(6748577917).jpg)
+ZanzibarCity.jpg - Photo by George John via Pexels
+Halifax.jpg - Photo by Mayank M via Pexels
+Luxor.jpg - Photo by Diego F. Parra via Pexels
+Ushuaia.jpg - Photo by Cecilia Risiglione via Pexels
+Charlotte.jpg - Photo by andres Nino via Pexels
+Cartagena.jpg - Photo by K via Pexels
+Valparaíso.jpg - Photo by David Vives via Pexels
+Queenstown.jpg - Photo by Ketan Kumawat via Pexels
+Iquitos.jpg - Photo by Nando Freitas via Pexels
 
 DEVELOPMENTS IMAGES
 CupcakeStore.jpg - Photo by Tom Fisk via Pexels
@@ -767,6 +787,26 @@ CoffeeRoastery.jpg - Photo by Hussein Haidar Salman via Pexels
 PartyShop.jpg - Photo by Juan Chamo via Pexels
 StationeryShop.jpg - Photo by Natalia S via Pexels
 FriedChickenShop.jpg - Photo by Eric Moura via Pexels
+KnitwearShop.jpg - Photo by Lokman Sevim via Pexels
+ChiliRestaurant.jpg - Photo by Rachel Claire via Pexels
+StickyRiceStall.jpg - Photo by Augustinus Martinus Noppé via Pexels
+LeatherGoodsStore.jpg - Photo by Magda Ehlers via Pexels
+PitStopCrewTraining.jpg - Photo by Sergey Sergeev via Pexels
+AçaíBar.jpg - Photo by Gonzalo Ruiz via Pexels
+Sauna.jpg - Photo by Gustavo Galeano Maz via Pexels
+ReefConservationFunds.jpg - Photo by Francesco Ungaro via Pexels
+PostcardShop.jpg - Photo by Çiğdem Bilgin via Pexels
+FlexibleWorkHoursScheme.jpg - Photo by Atlantic Ambience via Pexels
+DateShop.jpg - Photo by Alari Tammsalu via Pexels
+SpicedCoffeeStand.jpg - Photo by Ngô Trọng An via Pexels
+LobsterRollShack.jpg - Photo by Mahmoud Yahyaoui via Pexels
+BetterSignposting.jpg - Photo by Esther via Pexels
+ThermalWearStore.jpg - Photo by Tirachard Kumtanom via Pexels
+BiscuitsShop.jpg - Photo by Clem Onojeghuo via Pexels
+AdvertisingCampaignColombia.jpg - Photo by aboodi vesakaran via Pexels
+AdvertisingCampaignChile.jpg - Photo by aboodi vesakaran via Pexels
+BungeeJump.jpg - Photo by Carlos Ruiz via Pexels
+PedestrianAccessImprovements.jpg - Photo by Jan van der Wolf via Pexels
 
 PRESTIGE UPGRADES
 CultOfCelebrity.jpg - Photo by Pavel Danilyuk via Pexels
@@ -1107,6 +1147,10 @@ pointerQuestion.png - <a href="https://www.flaticon.com/free-icons/click" title=
 fullHand.png - <a href="https://www.flaticon.com/free-icons/hand" title="hand icons">Hand icons created by Pixel perfect - Flaticon</a>
 plus.png - <a href="https://www.flaticon.com/free-icons/plus" title="plus icons">Plus icons created by Magnific - Flaticon</a>
 yourProfile.png - <a href="https://www.flaticon.com/free-icons/user" title="user icons">User icons created by Phoenix Group - Flaticon</a>
+bareTick.png - <a href="https://www.flaticon.com/free-icons/tick" title="tick icons">Tick icons created by Maxim Basinski Premium - Flaticon</a>
+caret.png - <a href="https://www.flaticon.com/free-icons/triangle" title="triangle icons">Triangle icons created by GOFOX - Flaticon</a>
+play.png - <a href="https://www.flaticon.com/free-icons/play" title="play icons">Play icons created by Magnific - Flaticon</a>
+stop.png - <a href="https://www.flaticon.com/free-icons/stop-button" title="stop button icons">Stop button icons created by Pixel perfect - Flaticon</a>
 
 WORK CLICK SOUNDS
 poltergeist1.mp3, poltergeist2.mp3, poltergeist3.mp3 - Universfield (Pixabay Content License)
@@ -1187,3 +1231,9 @@ HYPER-LINK CUSTOM PROFILE PICS
 VANNGO Ng, Andy Lee, shubh gupta, KATRIN BOLOVTSOVA, dumitru bumbu, Rafael Cerqueira, Vlada Karpovich,
 Jana Malenová, Vinod Kumar, Zelch Csaba, Ömür Murat Zehir, Stephan Leuzinger, Radis B, ablho prro,
 Marek Piwnikci, Melih Özmen, Jan Tang, Benni Fish, Pablo Fernandez, Katie Rainbow 🏳️‍🌈
+
+AMBIENT MUSIC
+music1 - Music by <a href="https://pixabay.com/users/velariomusic-54515099/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=585363">Marco Conti</a> from <a href="https://pixabay.com//?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=585363">Pixabay</a>
+music2 - Music by <a href="https://pixabay.com/users/sub_clair-55456531/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=634887">Sub_Clair</a> from <a href="https://pixabay.com//?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=634887">Pixabay</a>
+music3 - Music by <a href="https://pixabay.com/users/sub_clair-55456531/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=592195">Sub_Clair</a> from <a href="https://pixabay.com//?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=592195">Pixabay</a>
+music4 - Music by <a href="https://pixabay.com/users/sub_clair-55456531/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=626015">Sub_Clair</a> from <a href="https://pixabay.com/music//?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=626015">Pixabay</a>

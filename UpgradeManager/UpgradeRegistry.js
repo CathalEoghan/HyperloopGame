@@ -5,6 +5,13 @@ import { freeWiFi } from './FreeWiFi.js'
 import { improvedAccessibilityServices } from './ImprovedAccessibilityServices.js'
 import { lostAndFoundOffice } from './LostAndFoundOffice.js'
 import { expandedFamilyRooms } from './ExpandedFamilyRooms.js'
+import { pitStopCrewTraining } from './PitStopCrewTraining.js'
+import { reefConservationFunds } from './ReefConservationFunds.js'
+import { flexibleWorkHoursScheme } from './FlexibleWorkHoursScheme.js'
+import { betterSignposting } from './BetterSignposting.js'
+import { advertisingCampaignColombia } from './AdvertisingCampaignColombia.js'
+import { advertisingCampaignChile } from './AdvertisingCampaignChile.js'
+import { pedestrianAccessImprovements } from './PedestrianAccessImprovements.js'
 import { sodaMachines } from './SodaMachines.js'
 import { bank } from './Bank.js'
 import { postalOffice } from './PostalOffice.js'
@@ -61,7 +68,7 @@ import { exteriorBeautificationProject } from './ExteriorBeautificationProject.j
 import { shippingPort } from './ShippingPort.js'
 import { ecotourismAwarenessCampaigns } from './EcotourismAwarenessCampaigns.js'
 import { temperatureRegulationEnhancements } from './TemperatureRegulationEnhancements.js'
-import { routeImprovements } from './RouteImprovements.js'
+import { mapRoom } from './MapRoom.js'
 import { autumnGetawayPackages } from './AutumnGetawayPackages.js'
 import { embassyHotlineCentre } from './EmbassyHotlineCentre.js'
 import { muralCommissions } from './MuralCommissions.js'
@@ -229,7 +236,7 @@ export const allUpgrades = [
     temperatureRegulationEnhancements,
     exteriorBeautificationProject,
     shippingPort,
-    routeImprovements,
+    mapRoom,
     securityStreamlining,
     autumnGetawayPackages,
     embassyHotlineCentre,
@@ -339,6 +346,13 @@ export const allUpgrades = [
     improvedAccessibilityServices,
     lostAndFoundOffice,
     expandedFamilyRooms,
+    pitStopCrewTraining,
+    reefConservationFunds,
+    flexibleWorkHoursScheme,
+    betterSignposting,
+    advertisingCampaignColombia,
+    advertisingCampaignChile,
+    pedestrianAccessImprovements,
 
 
 

@@ -1,3 +1,6 @@
+import MaskIcon from './MaskIcon.jsx'
+import playIcon from '../assets/misc/play.png'
+import stopIcon from '../assets/misc/stop.png'
 import { useState, useEffect } from 'react'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 import { createPortal } from 'react-dom'
@@ -249,7 +252,9 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
                         <>
                             {(item.src || item.srcs) && (
                                 <button className="shop-btn shop-btn-ghost" onClick={() => handlePreviewClick(item, shakeKey)}>
-                                    {categoryId !== 'workSound' && previewingKey === shakeKey ? '■ Stop' : '▶ Preview'}
+                                    {categoryId !== 'workSound' && previewingKey === shakeKey
+                                        ? <><MaskIcon src={stopIcon} size="0.95em" style={{ marginRight: '4px', verticalAlign: '-0.17em' }} />Stop</>
+                                        : <><MaskIcon src={playIcon} size="0.8em" style={{ marginRight: '5px' }} />Preview</>}
                                 </button>
                             )}
                             {equipped ? (

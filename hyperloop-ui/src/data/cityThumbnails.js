@@ -378,6 +378,26 @@ import Kazan from '../assets/cities-thumb/Kazan.jpg'
 import Incheon from '../assets/cities-thumb/Incheon.jpg'
 import Rennes from '../assets/cities-thumb/Rennes.jpg'
 import Lviv from '../assets/cities-thumb/Lviv.jpg'
+import Tromsø from '../assets/cities-thumb/Tromsø.jpg'
+import Cincinnati from '../assets/cities-thumb/Cincinnati.jpg'
+import LuangPrabang from '../assets/cities-thumb/LuangPrabang.jpg'
+import Fez from '../assets/cities-thumb/Fez.jpg'
+import Indianapolis from '../assets/cities-thumb/Indianapolis.jpg'
+import Manaus from '../assets/cities-thumb/Manaus.jpg'
+import Rovaniemi from '../assets/cities-thumb/Rovaniemi.jpg'
+import Cairns from '../assets/cities-thumb/Cairns.jpg'
+import Hallstatt from '../assets/cities-thumb/Hallstatt.jpg'
+import Nadi from '../assets/cities-thumb/Nadi.jpg'
+import AlUla from '../assets/cities-thumb/AlUla.jpg'
+import ZanzibarCity from '../assets/cities-thumb/ZanzibarCity.jpg'
+import Halifax from '../assets/cities-thumb/Halifax.jpg'
+import Luxor from '../assets/cities-thumb/Luxor.jpg'
+import Ushuaia from '../assets/cities-thumb/Ushuaia.jpg'
+import Charlotte from '../assets/cities-thumb/Charlotte.jpg'
+import Cartagena from '../assets/cities-thumb/Cartagena.jpg'
+import Valparaíso from '../assets/cities-thumb/Valparaíso.jpg'
+import Queenstown from '../assets/cities-thumb/Queenstown.jpg'
+import Iquitos from '../assets/cities-thumb/Iquitos.jpg'
 
 
 
@@ -517,7 +537,7 @@ const cityImages = {
     Málaga: Málaga,
     Naples: Naples,
     "The Hague": TheHague,
-    Denpasar: Denpasar,
+    Bali: Denpasar,
     Zurich: Zurich,
     Turin: Turin,
     Manchester: Manchester,
@@ -716,6 +736,26 @@ const cityImages = {
     Incheon: Incheon,
     Rennes: Rennes,
     Lviv: Lviv,
+    Tromsø: Tromsø,
+    Cincinnati: Cincinnati,
+    "Luang Prabang": LuangPrabang,
+    Fez: Fez,
+    Indianapolis: Indianapolis,
+    Manaus: Manaus,
+    Rovaniemi: Rovaniemi,
+    Cairns: Cairns,
+    Hallstatt: Hallstatt,
+    Nadi: Nadi,
+    AlUla: AlUla,
+    "Zanzibar City": ZanzibarCity,
+    Halifax: Halifax,
+    Luxor: Luxor,
+    Ushuaia: Ushuaia,
+    Charlotte: Charlotte,
+    Cartagena: Cartagena,
+    Valparaíso: Valparaíso,
+    Queenstown: Queenstown,
+    Iquitos: Iquitos,
     Ankara: Ankara,
     Macau: Macau,
     Brazzaville: Brazzaville,

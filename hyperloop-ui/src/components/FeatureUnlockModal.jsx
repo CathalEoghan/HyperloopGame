@@ -41,7 +41,7 @@ export default function FeatureUnlockModal({ features, onClose }) {
                         ))}
                     </ul>
                 )}
-                <button className="feature-unlock-btn" onMouseEnter={() => playHoverSound()} onClick={close} autoFocus>
+                <button className="feature-unlock-btn" onMouseEnter={() => playHoverSound()} onClick={close}>
                     Got it
                 </button>
             </div>

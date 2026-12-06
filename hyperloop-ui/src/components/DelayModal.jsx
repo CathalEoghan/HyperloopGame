@@ -56,8 +56,8 @@ function DelayModal({ delay, onCompensate, onDismiss, economyManager, balance })
                             playClickSound2();
                             onCompensate(adjustedCompensation);
                         }}>
-                        <span className="delay-btn-label" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '2px' }}>
-                            Issue compensation (<AbbreviatedNumber value={adjustedCompensation} icon={cashIcon} iconAlt="£" iconSize={14} />)
+                        <span className="delay-btn-label" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
+                            Issue compensation <span className="delay-btn-cost">(<AbbreviatedNumber value={adjustedCompensation} icon={cashIcon} iconAlt="£" iconSize={14} exact={false} />)</span>
                         </span>
                         {!canAffordCompensation && <span className="delay-btn-note">Not enough cash</span>}
                         {canAffordCompensation && compensationCutPct > 0 && <span className="delay-btn-note">-{compensationCutPct}% reduced cost</span>}
@@ -66,7 +66,7 @@ function DelayModal({ delay, onCompensate, onDismiss, economyManager, balance })
                         onMouseEnter={() => playHoverSound()}
                         onClick={() => { playClickSound2(); onDismiss(adjustedRepCost) }}>
                         <span className="delay-btn-label" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
-                            Refuse compensation (-<img src={reputationIcon} alt="rep" style={{ width: '14px', height: '14px', verticalAlign: 'middle', border: 'none', borderRadius: '0' }} />{adjustedRepCost})
+                            Refuse compensation <span className="delay-btn-cost">(-<img src={reputationIcon} alt="rep" style={{ width: '14px', height: '14px', verticalAlign: 'middle', border: 'none', borderRadius: '0' }} />{adjustedRepCost})</span>
                         </span>
                         {repCostCut > 0 && <span className="delay-btn-note">-{repCostCut} reduced cost</span>}
                     </button>

@@ -99,7 +99,8 @@ function fitTerminalName(h1) {
 }
 
 // The cash and Reputation counters: full digits with commas below a million, then "1.50 million", "4.56 billion" and so on
-const formatCounter = (value) => formatCompact(Math.floor(value), 1_000_000)
+// Two decimals always, so the box doesn't shrink and grow as the cash ticks from 19.29 to 19.3 to 19.31 million
+const formatCounter = (value) => formatCompact(Math.floor(value), 1_000_000, { keepZeros: true })
 
 // 1.2k, 3.4m, 5.6b ... through the short names in bigNumbers.js; scientific notation for a tier with no name
 const formatWorkAmount = (value) => {
@@ -300,13 +301,16 @@ function TopBanner({ terminalName, balance, rank, activeTab, onSelect, reputatio
         const cashIconEl = <img src={cashIcon} alt="cash" className="cash-icon" style={{ width: '12px', height: '12px', verticalAlign: 'middle' }} />
         // Pizza Parties' doubling, already in the figures below - tagged here too, same as on the event popup itself,
         // since this banner stays up for the whole event after the popup is closed
-        const pizza = activeEvent.pizzaBoosted ? ' (×2 - Pizza Parties)' : ''
+        const pizza = activeEvent.pizzaBoosted ? ' · ×2 (Pizza Parties)' : ''
+        // Worded as on the event popup: a boost as a multiple ("6×"), a cut as a percentage ("-50%")
+        const times = (m) => `${Math.round(m * 10) / 10}×`
+        const cut = (m) => `-${Math.round((1 - m) * 100)}%`
         if (effectType === 'instantCash') return <>{title} — +{cashIconEl}{instantCashAmount?.toLocaleString('en-GB', { maximumFractionDigits: 0 })}{pizza}</>
         if (effectType === 'instantCashLoss') return <>{title} — -{cashIconEl}{Math.abs(instantCashAmount)?.toLocaleString('en-GB', { maximumFractionDigits: 0 })}</>
-        if (effectType === 'passiveBoost') return `${title} — +${Math.round(((activeEvent.effect?.multiplier ?? 2) - 1) * 100)}% passive income${pizza}`
-        if (effectType === 'passivePenalty') return `${title} — -50% passive income`
-        if (effectType === 'workBoost') return `${title} — +${Math.round(((activeEvent.effect?.multiplier ?? 1.5) - 1) * 100)}% work earnings${pizza}`
-        if (effectType === 'workPenalty') return `${title} — -50% work earnings`
+        if (effectType === 'passiveBoost') return `${title} — ${times(activeEvent.effect?.multiplier ?? 2)} passive income${pizza}`
+        if (effectType === 'passivePenalty') return `${title} — ${cut(activeEvent.effect?.multiplier ?? 0.5)} passive income`
+        if (effectType === 'workBoost') return `${title} — ${times(activeEvent.effect?.multiplier ?? 1.5)} work earnings${pizza}`
+        if (effectType === 'workPenalty') return `${title} — ${cut(activeEvent.effect?.multiplier ?? 0.5)} work earnings`
         return title
     }
 
@@ -365,8 +369,14 @@ function TopBanner({ terminalName, balance, rank, activeTab, onSelect, reputatio
             </div>
            <button ref={btnRef} className={`work-banner-btn${autoWork ? ' work-banner-auto' : ''}${workEventTone ? ` work-event-${workEventTone}` : ''}`} onClick={handleWork} onKeyDown={e => { if (e.repeat) e.preventDefault() }} onMouseEnter={() => playHoverSound()}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: '2px' }}>
+<<<<<<< HEAD
                     {/* "~" in front when a tap varies (it reads "about"), "+" when every tap pays the same */}
                     Work ({workRange?.low !== workRange?.high ? '~' : '+'}<img src={cashIcon} alt="£" style={{ width: '14px', height: '14px', verticalAlign: 'middle', border: 'none', borderRadius: '0' }} />{formatWorkAmount(((workRange?.low || 0) + (workRange?.high || 0)) / 2)})
+=======
+                    {/* "~" (about) goes in front of the amount, as in "~£415", when a click can earn a range rather than one figure.
+                        No "+": the word Work already says it's earned (the float that pops up on each click keeps its +) */}
+                    Work ({workRange?.low !== workRange?.high ? '~' : ''}<img src={cashIcon} alt="£" style={{ width: '14px', height: '14px', verticalAlign: 'middle', border: 'none', borderRadius: '0' }} />{formatWorkAmount(((workRange?.low || 0) + (workRange?.high || 0)) / 2)})
+>>>>>>> 6a988a9240ad9cc7ef34db28d01e54a76c947fa4
                 </span>
             </button>
             <div className="work-divider" />
@@ -424,7 +434,8 @@ function TopBanner({ terminalName, balance, rank, activeTab, onSelect, reputatio
             <div className={`event-indicator ${activeEvent.type === 'positive' ? 'event-indicator-positive' : 'event-indicator-negative'}`}>
                 <img className="event-indicator-icon" src={activeEvent.type === 'positive' ? increaseIcon : decreaseIcon} alt="" />
                 <span className="event-indicator-text">{getEventIndicatorText()}</span>
-                {!isInstantEvent && <span className="event-indicator-timer">{eventSecondsLeft}s remaining{durationModifierText}</span>}
+                {/* "4m 50s remaining" rather than "290s remaining" once it's over a minute, as on the event popup */}
+                {!isInstantEvent && <span className="event-indicator-timer">{eventSecondsLeft < 60 ? `${eventSecondsLeft}s` : `${Math.floor(eventSecondsLeft / 60)}m ${String(eventSecondsLeft % 60).padStart(2, '0')}s`} remaining{durationModifierText}</span>}
             </div>
         )}
         </>

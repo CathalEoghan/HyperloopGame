@@ -38,7 +38,7 @@ function RankUpModal({ rank = 0, onClaim, choose = false, waiting = 0, onClaimAl
             onMouseEnter={() => playHoverSound()}
             onClick={() => { playClickSound2(); onClaim(); }}
           >
-            {choose ? 'Choose a City' : 'Claim City'}
+            {choose ? 'Choose a city' : 'Claim city'}
           </button>
           {waiting >= CLAIM_ALL_FROM && onClaimAll && (
             <button

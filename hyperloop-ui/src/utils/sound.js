@@ -30,6 +30,7 @@ import splitFlapLong from '../assets/sounds/splitFlapLong.wav'
 import splitFlapShort from '../assets/sounds/splitFlapShort.wav'
 import bigMomentSound from '../assets/sounds/bigMoment.mp3'
 import { getEquippedItem } from './cosmetics.js'
+import { startAmbient, duckAmbient } from './ambient.js'
 
 let audioUnlocked = false
 
@@ -54,7 +55,11 @@ function canPlay() {
 // globe can build with no stutter (see App.jsx) meant the reveal-popup "unclaimed from last session" queue and
 // the real-time departure/farewell detection could already be making noise before the player had clicked anything.
 let entered = true
-export function setEntered(value) { entered = value }
+export function setEntered(value) {
+    entered = value
+    // The ambient soundtrack starts its countdown once the player is in (utils/ambient.js)
+    if (value) startAmbient(() => (canPlay() ? categoryMultiplier('ambient') : 0))
+}
 
 // Every distinct sound in the game belongs to one of these categories, each with its own volume slider and mute
 // switch in Settings, on top of the overall Master Sound slider/mute that scales all of them together. Order
@@ -62,6 +67,7 @@ export function setEntered(value) { entered = value }
 export const SOUND_CATEGORIES = [
     { key: 'master', label: 'Master Sound' },
     { key: 'opening', label: 'Opening Audio' },
+    { key: 'ambient', label: 'Ambient Music' },
     { key: 'workClicks', label: 'Work Clicks' },
     { key: 'hover', label: 'Hover Sound Effect' },
     { key: 'hyperlink', label: 'Hyper-Link Notification' },
@@ -70,7 +76,7 @@ export const SOUND_CATEGORIES = [
     { key: 'requestDone', label: 'Request Fulfilled Notification' },
     { key: 'requestFailed', label: 'Request Failed Notification' },
     { key: 'emailTyping', label: 'Email Reply Typing' },
-    { key: 'departureBoard', label: 'Departure Board Flaps' },
+    { key: 'departureBoard', label: 'Terminal Board Flaps' },
     { key: 'event', label: 'Event Notification' },
     { key: 'dailyBonus', label: 'Daily Bonus Notification' },
     { key: 'rankUp', label: 'Rank-Up Notification' },
@@ -107,6 +113,7 @@ export function setCategoryVolume(category, volume) {
     const map = readMap(VOLUME_KEY)
     map[category] = Math.max(0, Math.min(1, volume))
     writeMap(VOLUME_KEY, map)
+    refreshPlayingSounds()
 }
 
 export function isCategoryMuted(category) {
@@ -117,6 +124,13 @@ export function setCategoryMuted(category, muted) {
     const map = readMap(MUTE_KEY)
     map[category] = !!muted
     writeMap(MUTE_KEY, map)
+    refreshPlayingSounds()
+}
+
+// The master Sound On/Off switch in Settings
+export function setSoundEnabled(enabled) {
+    localStorage.setItem('soundEnabled', enabled)
+    refreshPlayingSounds()
 }
 
 // Delete Save starts the game over, including the sound sliders and mutes (master On/Off too) - without this
@@ -143,7 +157,26 @@ function categoryMultiplier(category) {
 // reveal sound piercing there (a production build was fine). Nothing ever wants a double play that close together, so the
 // second request just gets the first one's audio back (some callers keep it to stop it later).
 const SAME_SOUND_GAP_MS = 40
+// Quick notifications that dip the ambient music for a moment so they cut through (utils/ambient.js). An achievement
+// plays the Progress Claim chime. The big popups hold the music instead (App.jsx).
+const DUCKS_AMBIENT = new Set(['hyperlink', 'hyperlinkPost', 'newEmail', 'requestDone', 'requestFailed', 'progressClaim'])
 const lastPlayed = new Map()   // src -> { at, audio }
+
+// Sounds still playing, with the category whose slider and mute they follow (null: Master only, as the Shop's previews
+// do). A sound's volume used to be set once, as it started, so muting it in Settings only silenced the next one: a long
+// clip already playing, like the Opening audio, carried on at full volume. Now a change in Settings reaches these at once.
+// (Work clicks aren't listed: workVoices.js sets their volumes itself, and they're only a moment long.)
+const playingSounds = new Map()   // audio -> category
+function trackPlaying(audio, category) {
+    playingSounds.set(audio, category)
+    audio.addEventListener('ended', () => playingSounds.delete(audio), { once: true })
+}
+function refreshPlayingSounds() {
+    for (const [audio, category] of playingSounds) {
+        if (audio.ended) { playingSounds.delete(audio); continue }
+        audio.volume = canPlay() ? categoryMultiplier(category) : 0
+    }
+}
 
 function play(src, category) {
     if (!canPlay() || !entered) return null
@@ -156,6 +189,8 @@ function play(src, category) {
     audio.volume = volume
     audio.play().catch(() => {})
     lastPlayed.set(src, { at: now, audio })
+    if (category !== 'workClicks') trackPlaying(audio, category)
+    if (DUCKS_AMBIENT.has(category)) duckAmbient()
     return audio
 }
 
@@ -259,6 +294,7 @@ export function playPreviewSound(src) {
     previewAudio = new Audio(Array.isArray(src) ? src[Math.floor(Math.random() * src.length)] : src)
     previewAudio.volume = volume
     previewAudio.play().catch(() => {})
+    trackPlaying(previewAudio, null)
     return previewAudio
 }
 // Stops whichever Shop preview is currently playing. Called when the Shop closes, so a preview doesn't keep

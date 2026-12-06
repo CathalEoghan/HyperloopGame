@@ -1,0 +1,124 @@
+// The ambient soundtrack: four tracks played in turn (1 → 2 → 3 → 4 → 1, starting from a random one each session) with a
+// quiet gap before each, including a gap before the first one after the player enters the game. It sits under the
+// game's own sounds:
+//   - a quick notification (a Hyper-Link post, an email, a request done or failed, an achievement...) DUCKS it: the
+//     music dips for a moment so the sound cuts through, then eases back (duckAmbient, called from sound.js)
+//   - a big popup that waits for a click (a rank-up, a milestone, an unlock, an event...) LOWERS it: the music eases
+//     down while the popup is open (it never stops: a sudden stop is jarring) and back up after it closes
+//     (setAmbientHeld, from App.jsx)
+// Its own volume slider and mute are the "Ambient Music" sound category in Settings (under Master, like the rest).
+// It carries on in a background tab, like the game's other sounds. Muting it (or turning the sound off) stops it, and
+// turning it back on starts the countdown again rather than playing straight away.
+// Each track starts at its full volume: the files fade themselves in and out (over their first and last 5-12 seconds).
+// The game used to add a 15-second fade of its own on top, stepped by the timer below - but in a background tab Chrome
+// runs that timer only once a minute while the page is silent, so a track sat at volume 0 for up to a minute and then
+// jumped straight to full, well past the file's own fade (the music "just juts on"). With no fade to step, there's
+// nothing for a slowed timer to get wrong.
+import music1 from '../assets/ambient-music/music1.mp3'
+import music2 from '../assets/ambient-music/music2.mp3'
+import music3 from '../assets/ambient-music/music3.mp3'
+import music4 from '../assets/ambient-music/music4.mp3'
+
+// ---- The numbers to tweak ----
+const FIRST_GAP_MS = 5 * 60 * 1000                 // silence after entering the game, before the first track
+const GAP_MIN_MS = 4 * 60 * 1000                   // silence between tracks: a random length in this range,
+const GAP_MAX_MS = 6 * 60 * 1000                   //   so it doesn't feel mechanical over a long session
+const MUSIC_LEVEL = 0.45                           // the music's own loudness under the game's sounds (before sliders)
+const DUCK_LEVEL = 0.3                             // a notification: dip to this share of the volume...
+const DUCK_HOLD_MS = 1800                          //   ...for this long, then ease back
+const HELD_LEVEL = 0.4                             // a big popup open: lower to this share of the volume...
+const HOLD_FADE_MS = 1200                          //   ...easing down over this long
+const RELEASE_FADE_MS = 2500                       // and once it closes, easing back up over this long
+const DUCK_FADE_MS = 250                           // how fast a duck dips
+const DUCK_RECOVER_MS = 900                        //   and how fast it comes back
+
+const TRACKS = [music1, music2, music3, music4]
+const TICK_MS = 100
+
+let started = false
+let volumeOf = () => 0                             // sound.js hands over its "how loud may Ambient Music be" check
+let audio = null
+let trackIndex = Math.floor(Math.random() * TRACKS.length)
+let gapLeft = FIRST_GAP_MS
+let duckUntil = 0
+let held = false
+let heldReleasedAt = 0
+let level = 1                                      // smoothed duck/hold multiplier, 0..1
+let lastTick = 0
+
+const randomGap = () => GAP_MIN_MS + Math.random() * (GAP_MAX_MS - GAP_MIN_MS)
+
+function stopTrack(resetGap) {
+    if (audio) { audio.pause(); audio.src = ''; audio = null }
+    if (resetGap) gapLeft = resetGap
+}
+
+// The music's volume for the sliders' allowance and the current duck/hold level
+const musicVolume = (allowed) => Math.max(0, Math.min(1, allowed * MUSIC_LEVEL * level))
+
+function startTrack(allowed) {
+    // A track starting under an open popup (or a notification) starts at that lower level, not full then dipping
+    level = levelTarget(performance.now())[0]
+    audio = new Audio(TRACKS[trackIndex])
+    audio.volume = musicVolume(allowed)
+    audio.addEventListener('ended', () => {
+        stopTrack(randomGap())
+        trackIndex = (trackIndex + 1) % TRACKS.length
+    })
+    audio.play().catch(() => { stopTrack(randomGap()) })
+}
+
+// Where the duck/hold multiplier is heading right now, and how fast it moves there (ms for a full 0 → 1 swing)
+function levelTarget(now) {
+    // A notification while a big popup is open dips from the popup's lower level, not from full
+    if (now < duckUntil) return [Math.min(DUCK_LEVEL, held ? HELD_LEVEL * DUCK_LEVEL : 1), DUCK_FADE_MS]
+    if (held) return [HELD_LEVEL, HOLD_FADE_MS]
+    return [1, heldReleasedAt ? RELEASE_FADE_MS : DUCK_RECOVER_MS]
+}
+
+function tick() {
+    const now = performance.now()
+    const dt = lastTick ? now - lastTick : TICK_MS
+    lastTick = now
+    const allowed = volumeOf()
+
+    // Off or muted: stop, and start the countdown over for when it's turned back on
+    if (allowed <= 0) {
+        if (audio) stopTrack(randomGap())
+        else if (gapLeft < GAP_MIN_MS) gapLeft = randomGap()
+        return
+    }
+    if (!audio) {
+        // Waiting out the gap (in a background tab too: the browser slows this timer there, but dt keeps the count right)
+        gapLeft -= dt
+        if (gapLeft <= 0) startTrack(allowed)
+        return
+    }
+
+    const [target, fadeMs] = levelTarget(now)
+    const step = dt / fadeMs
+    level = level < target ? Math.min(target, level + step) : Math.max(target, level - step)
+    if (level >= 1 && heldReleasedAt) heldReleasedAt = 0
+    audio.volume = musicVolume(allowed)
+}
+
+// Called once the player is in the game (sound.js, when it's told the player has entered). `getVolume` is sound.js's
+// own Master × Ambient Music check, so a slider moved in Settings is picked up on the next tick.
+export function startAmbient(getVolume) {
+    volumeOf = getVolume
+    if (started) return
+    started = true
+    setInterval(tick, TICK_MS)
+}
+
+// A quick notification sound just played: dip the music for a moment
+export function duckAmbient() {
+    duckUntil = performance.now() + DUCK_HOLD_MS
+}
+
+// A big popup is open (true) or has closed (false): lower the music while it's up
+export function setAmbientHeld(isHeld) {
+    if (isHeld === held) return
+    held = isHeld
+    if (!isHeld) heldReleasedAt = performance.now()
+}

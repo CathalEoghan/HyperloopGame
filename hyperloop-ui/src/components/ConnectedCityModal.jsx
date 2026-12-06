@@ -1,0 +1,181 @@
+import { useState } from 'react'
+import './PopupKit.css'
+import './CityRevealModal.css'
+import IncomeRow from './IncomeRow.jsx'
+import LevelRow from './LevelRow.jsx'
+import BoostTooltip from './BoostTooltip.jsx'
+import cityImages from '../data/cityImages.js'
+import cityThumbnails from '../data/cityThumbnails.js'
+import countryFlags from '../data/countryFlags.js'
+import cityCoordinates from '../data/cityCoordinates.js'
+import { flagSrc } from '../utils/flagSrc.js'
+import { fallbackTo } from '../utils/cloudinaryImage.js'
+import { formatDate } from '../utils/time.js'
+import { readTimetable } from '../utils/timetable.js'
+import { playClickSound2, playHoverSound } from '../utils/sound.js'
+import cashIcon from '../assets/misc/cash.png'
+import reputationIcon from '../assets/misc/reputation.png'
+
+// A connected city (or the home terminal), opened from its card on the Cities page or from the globe - one popup for
+// both, as with ConnectCityModal for connecting one. The same frame as the Connect popup: its photo with the flag in
+// the corner, what it earns in a white box (with its line upgrade), its fact, then the buttons.
+//   onSchedule(name)  opens the Schedule Departures popup for it (not offered for the home terminal)
+//   onUpgradeLine()   opens the line upgrade popup; leave it out to hide the Upgrade button
+//   onEnlarge(src)    shows the photo full size
+//   disconnect        { cost, refund, amicable, canAfford, balance, reputation, onConfirm }, or nothing where it can't be disconnected
+//                     (the home terminal, or the globe, which has no Disconnect)
+//   confirming / onConfirming   whether the "Disconnect Rome?" step is showing (the page owns it, for its Escape)
+// Escape is handled by the page that opens it, as before.
+export default function ConnectedCityModal({ city, economyManager, progressionManager, onClose, onSchedule, onUpgradeLine, onEnlarge, disconnect, confirming = false, onConfirming }) {
+    const [boostTip, setBoostTip] = useState(null)   // the income-boost badge being hovered
+    const close = () => { playClickSound2(); onClose() }
+
+    const isHome = economyManager.isHomeCity(city)
+    const date = formatDate(progressionManager.cityConnectedDates[city.name])
+    const image = cityImages[city.name] || cityThumbnails[city.name]
+    const sub = [
+        city.country,
+        city.tier === 0 ? 'Secret city' : `Tier ${city.tier}`,
+        // The secret Antarctic city has no permanent population, so there's no figure to show
+        city.population > 0 && `${city.population.toLocaleString('en-GB', { maximumFractionDigits: 0 })} people`,
+    ].filter(Boolean).join(' · ')
+
+    const coords = cityCoordinates[city.name]
+    const coordsMap = coords ? { [city.name]: coords } : null
+    const earning = economyManager.isCityEarning(city)
+    const capacity = !isHome && earning ? economyManager.getConnectionCapacityInfo(city) : null
+    const canLine = !isHome && progressionManager.canUpgradeCityLine(city)
+    const lineInfo = canLine ? progressionManager.getCityLineUpgradeCostInfo(city) : null
+
+    const figures = () => {
+        if (isHome) return <p className="devbuild-effect">This is your home terminal. It earns no departure income.</p>
+        const { lines, totalBoost } = economyManager.getCityBoostBreakdown(city, coordsMap)
+        const boostPct = Math.round(totalBoost * 100)
+        return (
+            <div className="devinfo-stats">
+                {!earning ? (
+                    <p className="devinfo-status" style={{ color: '#c0392b' }}>
+                        Not on the timetable: earning nothing until it has a scheduled departure. The income below is what it earns once it does.
+                    </p>
+                ) : capacity && (
+                    <p className="devinfo-status" style={{ color: '#555', fontWeight: 500 }}>
+                        Running at <strong>{Math.round(capacity.percent)}% capacity</strong> ({capacity.band}) · about <strong>{capacity.passengers} / {capacity.capacity}</strong> passengers
+                    </p>
+                )}
+                <IncomeRow label="Base income" amount={economyManager.getCityBaseIncome(city)} />
+                {boostPct > 0 && (
+                    <IncomeRow label="Boosted income" amount={economyManager.withFoundersHall(economyManager.calculateCityIncome(city, coordsMap))}>
+                        <span
+                            style={{ color: 'var(--ui-accent-on-light, var(--ui-accent, #f5a623))', fontSize: '0.78rem', fontWeight: 'bold', cursor: 'var(--cursor-help, help)', position: 'relative' }}
+                            onMouseEnter={(e) => setBoostTip(e.currentTarget)}
+                            onMouseLeave={() => setBoostTip(null)}
+                        >
+                            (+{boostPct.toLocaleString('en-GB')}%)
+                            <BoostTooltip anchor={boostTip} lines={lines} />
+                        </span>
+                    </IncomeRow>
+                )}
+                {/* What it's actually earning right now: Boosted income is the full-capacity rate, but a loop is rarely at
+                    100% capacity - this scales it by the same running-at-X% figure shown above, so it's clear why "live"
+                    lands below the boosted figure rather than looking like a bug. */}
+                {capacity && (
+                    <IncomeRow label="Live income right now" amount={economyManager.withFoundersHall(economyManager.calculateCityEarning(city, coordsMap))}>
+                        <span style={{ color: '#27ae60', fontSize: '0.78rem', fontWeight: 'bold' }}>
+                            ({Math.round(capacity.percent)}% capacity)
+                        </span>
+                    </IncomeRow>
+                )}
+                {canLine && (
+                    <LevelRow label="Line upgrade" level={progressionManager.getCityLineLevel(city)}>
+                        {lineInfo && onUpgradeLine && (
+                            <button className="level-row-btn"
+                                onMouseEnter={() => playHoverSound()}
+                                onClick={(e) => { e.stopPropagation(); playClickSound2(); onUpgradeLine() }}>
+                                Upgrade
+                            </button>
+                        )}
+                    </LevelRow>
+                )}
+            </div>
+        )
+    }
+
+    const actions = () => {
+        if (disconnect && confirming) {
+            const { cost, refund, amicable, canAfford, onConfirm } = disconnect
+            return (
+                <div className="pk-actions">
+                    <div className="info-confirm">
+                        <p className="info-confirm-title">Disconnect {city.name}?</p>
+                        <p className="info-confirm-text">Its developments you haven't built yet will be lost.</p>
+                    </div>
+                    <button
+                        className="pk-btn connectcity-btn info-danger-btn"
+                        onMouseEnter={() => { if (canAfford) playHoverSound() }}
+                        aria-disabled={!canAfford}
+                        onClick={onConfirm}
+                    >
+                        {amicable
+                            ? (refund === 0 ? <>Disconnect (free)</> : <>Disconnect (refund <img src={cashIcon} alt="£" />{refund.toLocaleString('en-GB', { maximumFractionDigits: 0 })})</>)
+                            : <>Disconnect (<img src={cashIcon} alt="£" />{cost.toLocaleString('en-GB', { maximumFractionDigits: 0 })}&nbsp;+&nbsp;<img src={reputationIcon} alt="rep" />20)</>}
+                    </button>
+                    {!canAfford && (() => {
+                        // What's missing, like the other popups' "Need … more" (balance/reputation: what's shown, not checked)
+                        const shortCash = Math.max(0, Math.ceil(cost - (disconnect.balance ?? cost)))
+                        const shortRep = Math.max(0, 20 - (disconnect.reputation ?? 20))
+                        if (!shortCash && !shortRep) return <p className="connectcity-short">Not enough funds or Reputation</p>
+                        return (
+                            <p className="connectcity-short">
+                                Need {shortCash > 0 && <><img src={cashIcon} alt="£" />{shortCash.toLocaleString('en-GB')}</>}
+                                {shortCash > 0 && shortRep > 0 && <span>&nbsp;and</span>}
+                                {shortRep > 0 && <><img src={reputationIcon} alt="rep" />{shortRep}</>}
+                                <span>&nbsp;more</span>
+                            </p>
+                        )
+                    })()}
+                    <button className="pk-btn-secondary" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onConfirming(false) }}>Cancel</button>
+                </div>
+            )
+        }
+        const scheduled = readTimetable().some(e => e.name === city.name)
+        return (
+            <div className="pk-actions">
+                {/* Schedule (or change) this city's departure without going to the Terminal Board */}
+                {!isHome && onSchedule && (
+                    <button className="pk-btn" onMouseEnter={() => playHoverSound()}
+                        onClick={(e) => { e.stopPropagation(); playClickSound2(); onSchedule(city.name) }}>
+                        {scheduled ? 'Edit departure' : 'Schedule departure'}
+                    </button>
+                )}
+                <button className="pk-btn-secondary" onMouseEnter={() => playHoverSound()} onClick={close}>Close</button>
+                {disconnect && (
+                    <button className="info-remove-link" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onConfirming(true) }}>
+                        Disconnect city
+                    </button>
+                )}
+            </div>
+        )
+    }
+
+    return (
+        <div className="modal-overlay" onClick={onClose}>
+            <div className="pk-panel connectcity-panel cityinfo-panel" onClick={e => e.stopPropagation()} role="dialog" aria-label={city.name}>
+                <p className="pk-tag">{isHome ? 'Home terminal' : 'Connected city'}</p>
+                <h2 className="pk-title">{city.name}</h2>
+                <p className="pk-sub">{sub}</p>
+                {date && !isHome && <p className="devinfo-original">Connected {date}</p>}
+                <div className="cityreveal-photo">
+                    {/* Falls back to the (lower-res, but locally bundled) thumbnail for a city that hasn't made it to the
+                        Cloudinary host yet, instead of a broken image (bug #91 follow-up). */}
+                    <img className="cityreveal-image connectcity-image cityinfo-image" src={image} alt={city.name}
+                        onError={fallbackTo(cityThumbnails[city.name])}
+                        onClick={(e) => { e.stopPropagation(); onEnlarge?.(image) }} />
+                    {countryFlags[city.country] && <img className="cityreveal-flag" src={flagSrc(countryFlags[city.country])} alt="" />}
+                </div>
+                {figures()}
+                {city.fact && <p className="cityinfo-fact">{city.fact}</p>}
+                {actions()}
+            </div>
+        </div>
+    )
+}

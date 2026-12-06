@@ -141,7 +141,7 @@ import { Thessaloniki } from './Thessaloniki.js'
 import { Malaga } from './Malaga.js'
 import { Naples } from './Naples.js'
 import { TheHague } from './TheHague.js'
-import { Denpasar } from './Denpasar.js'
+import { Bali } from './Bali.js'
 import { Zurich } from './Zurich.js'
 import { Turin } from './Turin.js'
 import { Glasgow } from './Glasgow.js'
@@ -379,6 +379,26 @@ import { Kazan } from './Kazan.js'
 import { Incheon } from './Incheon.js'
 import { Rennes } from './Rennes.js'
 import { Lviv } from './Lviv.js'
+import { Tromsø } from './Tromsø.js'
+import { Cincinnati } from './Cincinnati.js'
+import { LuangPrabang } from './LuangPrabang.js'
+import { Fez } from './Fez.js'
+import { Indianapolis } from './Indianapolis.js'
+import { Manaus } from './Manaus.js'
+import { Rovaniemi } from './Rovaniemi.js'
+import { Cairns } from './Cairns.js'
+import { Hallstatt } from './Hallstatt.js'
+import { Nadi } from './Nadi.js'
+import { AlUla } from './AlUla.js'
+import { ZanzibarCity } from './ZanzibarCity.js'
+import { Halifax } from './Halifax.js'
+import { Luxor } from './Luxor.js'
+import { Ushuaia } from './Ushuaia.js'
+import { Charlotte } from './Charlotte.js'
+import { Cartagena } from './Cartagena.js'
+import { Valparaíso } from './Valparaíso.js'
+import { Queenstown } from './Queenstown.js'
+import { Iquitos } from './Iquitos.js'
 
 
 export const allCities = [
@@ -515,7 +535,7 @@ export const allCities = [
     Malaga,
     Naples,
     TheHague,
-    Denpasar,
+    Bali,
     Turin,
     Zurich,
     Glasgow,
@@ -762,6 +782,26 @@ export const allCities = [
     Incheon,
     Rennes,
     Lviv,
+    Tromsø,
+    Cincinnati,
+    LuangPrabang,
+    Fez,
+    Indianapolis,
+    Manaus,
+    Rovaniemi,
+    Cairns,
+    Hallstatt,
+    Nadi,
+    AlUla,
+    ZanzibarCity,
+    Halifax,
+    Luxor,
+    Ushuaia,
+    Charlotte,
+    Cartagena,
+    Valparaíso,
+    Queenstown,
+    Iquitos,
 
 
 

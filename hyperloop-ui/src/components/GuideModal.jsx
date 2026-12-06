@@ -1,3 +1,4 @@
+import './PopupKit.css'
 import { playClickSound2, playHoverSound } from '../utils/sound.js'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 import rocketIcon from '../assets/misc/rocket.png'
@@ -67,13 +68,15 @@ function GuideModal({ onClose }) {
                         </div>
                     ))}
                 </div>
-                <button
-                    className="closeButton"
-                    onMouseEnter={() => playHoverSound()}
-                    onClick={() => { playClickSound2(); onClose() }}
-                >
-                    Close
-                </button>
+                <div className="pk-actions">
+                    <button
+                        className="pk-btn-secondary"
+                        onMouseEnter={() => playHoverSound()}
+                        onClick={() => { playClickSound2(); onClose() }}
+                    >
+                        Close
+                    </button>
+                </div>
             </div>
         </div>
     )

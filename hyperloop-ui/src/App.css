@@ -82,7 +82,7 @@ input, textarea, [contenteditable="true"], .selectable {
 }
 
 /* The ✕ close icon used on the various modal/panel close buttons across the app (Achievements, Tips, Shop,
-   Schedule, Departure Board, ...) - one shared size so they all match regardless of which page's CSS styles
+   Schedule, Terminal Board, ...) - one shared size so they all match regardless of which page's CSS styles
    the button itself. */
 .modal-close-icon {
     width: 12px;

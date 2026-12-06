@@ -12,7 +12,8 @@ const DOUBLE_COST = 20
 // "Good morning, Cathal": the time of day, and the Manager Name when there is one
 function greeting(now = new Date()) {
     const h = now.getHours()
-    const part = h < 5 ? 'Good evening' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'
+    // Midnight to noon is morning (2 am included), noon to 6 pm afternoon, then evening
+    const part = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'
     const name = getPlayerName()
     return name ? `${part}, ${name.split(' ')[0]}` : part
 }

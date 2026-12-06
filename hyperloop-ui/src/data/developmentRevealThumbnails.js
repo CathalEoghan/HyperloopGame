@@ -383,6 +383,26 @@ import DoughnutShop from '../assets/developments-reveal/DoughnutShop.jpg'
 import FriedChickenShop from '../assets/developments-reveal/FriedChickenShop.jpg'
 import Creperie from '../assets/developments-reveal/Creperie.jpg'
 import CoffeeRoastery from '../assets/developments-reveal/CoffeeRoastery.jpg'
+import KnitwearShop from '../assets/developments-reveal/KnitwearShop.jpg'
+import ChiliRestaurant from '../assets/developments-reveal/ChiliRestaurant.jpg'
+import StickyRiceStall from '../assets/developments-reveal/StickyRiceStall.jpg'
+import LeatherGoodsStore from '../assets/developments-reveal/LeatherGoodsStore.jpg'
+import PitStopCrewTraining from '../assets/developments-reveal/PitStopCrewTraining.jpg'
+import AcaiBar from '../assets/developments-reveal/AçaíBar.jpg'
+import Sauna from '../assets/developments-reveal/Sauna.jpg'
+import ReefConservationFunds from '../assets/developments-reveal/ReefConservationFunds.jpg'
+import PostcardShop from '../assets/developments-reveal/PostcardShop.jpg'
+import FlexibleWorkHoursScheme from '../assets/developments-reveal/FlexibleWorkHoursScheme.jpg'
+import DateShop from '../assets/developments-reveal/DateShop.jpg'
+import SpicedCoffeeStand from '../assets/developments-reveal/SpicedCoffeeStand.jpg'
+import LobsterRollShack from '../assets/developments-reveal/LobsterRollShack.jpg'
+import BetterSignposting from '../assets/developments-reveal/BetterSignposting.jpg'
+import ThermalWearStore from '../assets/developments-reveal/ThermalWearStore.jpg'
+import BiscuitsShop from '../assets/developments-reveal/BiscuitsShop.jpg'
+import AdvertisingCampaignColombia from '../assets/developments-reveal/AdvertisingCampaignColombia.jpg'
+import AdvertisingCampaignChile from '../assets/developments-reveal/AdvertisingCampaignChile.jpg'
+import BungeeJump from '../assets/developments-reveal/BungeeJump.jpg'
+import PedestrianAccessImprovements from '../assets/developments-reveal/PedestrianAccessImprovements.jpg'
 
 
 const developmentRevealImages = {
@@ -596,7 +616,7 @@ const developmentRevealImages = {
     "Ecotourism Awareness Campaigns": EcotourismAwarenessCampaigns,
     "Temperature Regulation Enhancements": TemperatureRegulationEnhancements,
     "Scarf Shop": ScarfShop,
-    "Route Improvements": RouteImprovements,
+    "Map Room": RouteImprovements,
     "Embassy Hotline Centre": EmbassyHotlineCentre,
     "Autumn Getaway Packages": AutumnGetawayPackages,
     "Arts and Crafts Store": ArtsAndCraftsStore,
@@ -771,6 +791,26 @@ const developmentRevealImages = {
     "Fried Chicken Shop": FriedChickenShop,
     "Crêperie": Creperie,
     "Coffee Roastery": CoffeeRoastery,
+    "Knitwear Shop": KnitwearShop,
+    "Chili Restaurant": ChiliRestaurant,
+    "Sticky Rice Stall": StickyRiceStall,
+    "Leather Goods Store": LeatherGoodsStore,
+    "Pit-Stop Crew Training": PitStopCrewTraining,
+    "Açaí Bar": AcaiBar,
+    "Sauna": Sauna,
+    "Reef Conservation Funds": ReefConservationFunds,
+    "Postcard Shop": PostcardShop,
+    "Flexible Work Hours Scheme": FlexibleWorkHoursScheme,
+    "Date Shop": DateShop,
+    "Spiced Coffee Stand": SpicedCoffeeStand,
+    "Lobster Roll Shack": LobsterRollShack,
+    "Better Signposting": BetterSignposting,
+    "Thermal Wear Store": ThermalWearStore,
+    "Biscuits Shop": BiscuitsShop,
+    "Advertising Campaign: Colombia": AdvertisingCampaignColombia,
+    "Advertising Campaign: Chile": AdvertisingCampaignChile,
+    "Bungee Jump": BungeeJump,
+    "Pedestrian Access Improvements": PedestrianAccessImprovements,
 }
 
 export default developmentRevealImages

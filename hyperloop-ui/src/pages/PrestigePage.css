@@ -682,7 +682,7 @@
     font-family: 'Inter', sans-serif;
 }
 
-.prestige-modal-wide { width: min(560px, 100%); }
+.prestige-modal-wide { width: min(640px, 100%); }
 .prestige-modal h2 { margin: 0 0 12px; font-size: 1.3rem; }
 
 .prestige-modal-stats {
@@ -707,7 +707,7 @@
 .prestige-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 
 .prestige-runs { display: flex; flex-direction: column; font-size: 0.82rem; max-height: 50vh; overflow-y: auto; }
-.prestige-runs-row { display: grid; grid-template-columns: 0.5fr 0.6fr 0.7fr 1.6fr 1fr; gap: 8px; padding: 6px 4px; border-bottom: 1px solid color-mix(in srgb, var(--ui-accent, #f5a623) 12%, transparent); }
+.prestige-runs-row { display: grid; grid-template-columns: 0.45fr 1.15fr 0.7fr 0.7fr 1.4fr 0.9fr; gap: 8px; padding: 6px 4px; border-bottom: 1px solid color-mix(in srgb, var(--ui-accent, #f5a623) 12%, transparent); }
 .prestige-runs-head { color: var(--pt-muted); font-family: 'Courier New', monospace; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; position: sticky; top: 0; background: var(--pt-panel); }
 
 @media (max-width: 900px) {
@@ -744,8 +744,10 @@
 .prestige-keep h4 { color: var(--pt-gold); }
 .prestige-reset-keep ul { list-style: none; margin: 0; padding: 0; font-size: 0.8rem; color: var(--pt-text); }
 .prestige-reset-keep li { padding: 2px 0 2px 18px; position: relative; }
-.prestige-reset li::before { content: '✕'; position: absolute; left: 0; color: #e74c3c; font-weight: 700; }
-.prestige-keep li::before { content: '✓'; position: absolute; left: 0; color: var(--pt-gold); font-weight: 700; }
+/* The game's close and tick icons, in red and gold */
+.prestige-reset li::before, .prestige-keep li::before { content: ''; position: absolute; left: 1px; top: 0.45em; width: 10px; height: 10px; }
+.prestige-reset li::before { color: #e74c3c; background-color: currentColor; -webkit-mask: url('../assets/misc/close.png') center / contain no-repeat; mask: url('../assets/misc/close.png') center / contain no-repeat; }
+.prestige-keep li::before { color: var(--pt-gold); background-color: currentColor; -webkit-mask: url('../assets/misc/bareTick.png') center / contain no-repeat; mask: url('../assets/misc/bareTick.png') center / contain no-repeat; }
 
 /* Keep playing is the safe, filled choice; the wipe is the outlined one until it is confirmed */
 .prestige-keep-btn { background: var(--pt-gold); color: #111; }
@@ -773,3 +775,8 @@
 .prestige-modal-retire .prestige-modal-stats { margin-top: 14px; }
 .prestige-next-run { margin: 14px 0 4px; padding: 9px 12px; border-radius: 8px; background: rgba(255, 255, 255, 0.045); font-size: 0.8rem; line-height: 1.45; color: var(--pt-muted); text-align: center; }
 .prestige-next-run b { color: var(--pt-text); }
+
+/* Past Runs: the totals under the list, and its Close centred like every other popup's */
+.prestige-runs-total { font-weight: 700; border-bottom: none; border-top: 1.5px solid color-mix(in srgb, var(--ui-accent, #f5a623) 35%, transparent); position: sticky; bottom: 0; background: var(--pt-panel); }
+.prestige-runs-total span:first-child { color: var(--ui-accent, #f5a623); }
+.prestige-modal-actions.prestige-runs-actions { justify-content: center; }

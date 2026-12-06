@@ -31,6 +31,13 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 // A loop line's length is in km here, whatever the player's Distance setting
 const LONG_LOOP_KM = 10000
 const SHORT_LOOP_KM = 200
+// A loop length in the player's distance unit (Settings: miles, the default, or kilometres), as everywhere else in the
+// game shows distances. Reads the same setting as hyperloop-ui/src/utils/units.js, which this folder doesn't import.
+const loopDistance = (km) => {
+    let unit = 'mi'
+    try { if (globalThis.localStorage?.getItem('distanceUnit') === 'km') unit = 'km' } catch { /* storage unavailable */ }
+    return unit === 'km' ? `${km.toLocaleString('en-GB')} km` : `${Math.round(km / 1.609344).toLocaleString('en-GB')} miles`
+}
 
 export const ACHIEVEMENTS = [
     // Cities
@@ -155,8 +162,8 @@ export const ACHIEVEMENTS = [
     { id: 'crowded', group: 'Passengers', name: 'Crowded', description: 'Have 100,000 passengers go through your terminal.', check: atLeast('passengers', 100000) },
     { id: 'jamPacked', group: 'Passengers', name: 'Jam-Packed', description: 'Have 1 million passengers go through your terminal.', check: atLeast('passengers', 1e6) },
     { id: 'littleCity', group: 'Passengers', name: 'Little City', description: 'Have 10 million passengers go through your terminal.', check: atLeast('passengers', 1e7) },
-    { id: 'areWeThereYet', group: 'Loops', name: 'Are We There Yet?', description: `Have an active loop line longer than ${LONG_LOOP_KM.toLocaleString('en-GB')}km.`, check: ctx => ctx.longestLoopKm > LONG_LOOP_KM },
-    { id: 'justTakeTheBus', group: 'Loops', name: 'Just Take the Bus', description: `Have an active loop line shorter than ${SHORT_LOOP_KM}km.`, check: ctx => ctx.shortestLoopKm !== null && ctx.shortestLoopKm < SHORT_LOOP_KM },
+    { id: 'areWeThereYet', group: 'Loops', name: 'Are We There Yet?', get description() { return `Have an active loop line longer than ${loopDistance(LONG_LOOP_KM)}.` }, check: ctx => ctx.longestLoopKm > LONG_LOOP_KM },
+    { id: 'justTakeTheBus', group: 'Loops', name: 'Just Take the Bus', get description() { return `Have an active loop line shorter than ${loopDistance(SHORT_LOOP_KM)}.` }, check: ctx => ctx.shortestLoopKm !== null && ctx.shortestLoopKm < SHORT_LOOP_KM },
     { id: 'beepBoop', group: 'Loops', name: 'Beep Boop', description: 'Automate a loop schedule.' },
     { id: 'wellAlwaysHaveParis', group: 'Loops', name: "We'll Always Have Paris", description: 'Give a farewell to a loop going to Paris from Casablanca.' },
     { id: 'soFancy', group: 'Loops', name: 'So Fancy', description: 'Give a farewell to a loop going to Tokyo from Los Angeles.' },

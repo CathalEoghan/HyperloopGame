@@ -21,7 +21,7 @@ function MilestoneModal({ milestone, onContinue }) {
                 <p className="milestone-new-tag">NEW MILESTONE</p>
                 <p className="milestone-rank-label">RANK {milestone.rank}</p>
                 <img src={fireworksIcon} alt="milestone" style={{ width: '56px', height: '56px', border: 'none', borderRadius: '0' }} />
-                <h2 className="milestone-heading">Milestone Reached!</h2>
+                <h2 className="milestone-heading">Milestone reached!</h2>
                 <p className="milestone-message">
                     Congratulations on reaching Rank {milestone.rank}! You've unlocked a special development for your terminal.
                 </p>
@@ -37,7 +37,7 @@ function MilestoneModal({ milestone, onContinue }) {
                     onMouseEnter={() => playHoverSound()}
                     onClick={() => { playClickSound2(); onContinue(); }}
                 >
-                    Claim Reward
+                    Claim reward
                 </button>
             </div>
         </div>

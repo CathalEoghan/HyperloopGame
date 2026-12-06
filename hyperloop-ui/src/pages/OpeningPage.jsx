@@ -5,6 +5,7 @@ import { playClickSound2, playHoverSound, playConstructionSound, playBigMomentSo
 import { useState, useRef, useEffect } from 'react'
 import { allCities } from '../../../CityManager/CityRegistry'
 import CityPickerModal from '../components/CityPickerModal.jsx'
+import ArrowIcon from '../components/ArrowIcon.jsx'
 import { PrestigeManager } from 'Managers/PrestigeManager/PrestigeManager.js'
 import officialLogo from '../assets/misc/officialLogo.png'
 import rightArrow from '../assets/misc/rightArrow.png'
@@ -94,7 +95,7 @@ function OpeningPage({ constructionManager, setPickedCity, setTerminalName, runS
             <div className="opening-background">
                 <div className="opening-card">
                     <div className="opening-logo"><img src={officialLogo} alt="Hyperloop Empire" /></div>
-                    <h1 className="opening-welcome">Welcome.</h1>
+                    <h1 className="opening-welcome">Welcome!</h1>
                     <p className="opening-tagline">
                         You're in charge of the world's first hyperloop network.<br />
                         Connect cities, build developments, and grow your empire!
@@ -115,10 +116,11 @@ function OpeningPage({ constructionManager, setPickedCity, setTerminalName, runS
                     <p className="opening-hint">Names can be changed at any time in Settings.</p>
                     <button
                         className="opening-btn"
+                        onMouseEnter={() => { if (localName.trim()) playHoverSound() }}
                         onClick={handleConfirm}
                         disabled={!localName.trim()}
                     >
-                        Continue <img className="opening-btn-arrow" src={rightArrow} alt="" />
+                        Continue <ArrowIcon style={{ marginLeft: '7px' }} />
                     </button>
                 </div>
             </div>
@@ -163,8 +165,8 @@ function OpeningPage({ constructionManager, setPickedCity, setTerminalName, runS
                     <div className="opening-actions">
                         {/* The home city isn't kept until Launch terminal, so it can still be changed */}
                         <BackButton onClick={() => setPendingCity(null)} />
-                        <button className="opening-btn" onClick={confirmPlayer} disabled={!playerName.trim()}>
-                            Launch terminal <img className="opening-btn-arrow" src={rightArrow} alt="" />
+                        <button className="opening-btn" onMouseEnter={() => { if (playerName.trim()) playHoverSound() }} onClick={confirmPlayer} disabled={!playerName.trim()}>
+                            Launch terminal <ArrowIcon style={{ marginLeft: '7px' }} />
                         </button>
                     </div>
                 </div>
@@ -189,7 +191,7 @@ function OpeningPage({ constructionManager, setPickedCity, setTerminalName, runS
                         This will be your home city - the beating heart of your network.
                     </p>
                 )}
-                <div className="starter-city-row">
+                <div className={`starter-city-row${offered.length === 1 ? ' starter-city-row-single' : ''}`}>
                     {offered.map((city) => (
                         <div
     className="starter-city-card"
@@ -218,19 +220,27 @@ function OpeningPage({ constructionManager, setPickedCity, setTerminalName, runS
                                 </div>
                                 <span className="starter-city-country">{city.country}</span>
                                 <span className="starter-city-pop">{city.population.toLocaleString('en-GB', { maximumFractionDigits: 0 })} population</span>
-                                <span className="starter-city-tier">Tier {city.tier} city</span>
+                                <span className="starter-city-tier">Tier {city.tier}</span>
+                                <span className="starter-city-choose">{choosingFreely ? 'Choose' : 'Continue in'} {city.name} <ArrowIcon size="0.8em" /></span>
                             </div>
                         </div>
                     ))}
                 </div>
                 {(() => {
                     const showChangeHome = runStart && !choosingFreely
-                    if (!showChangeHome && !canPickAny) return null
+                    // Changed their mind after "Change home terminal": back to last run's home city
+                    const showKeepHome = runStart && home && changingHome
+                    if (!showChangeHome && !showKeepHome && !canPickAny) return null
                     return (
                         <div className="opening-secondary-actions">
                             {showChangeHome && (
                                 <button className="opening-btn starter-any-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setChangingHome(true) }}>
                                     Change home terminal
+                                </button>
+                            )}
+                            {showKeepHome && (
+                                <button className="opening-btn starter-any-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setChangingHome(false) }}>
+                                    Keep {home.name}
                                 </button>
                             )}
                             {canPickAny && (

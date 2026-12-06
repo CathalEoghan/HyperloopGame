@@ -180,6 +180,15 @@ export function smallTextOnLight(colour) {
     return out
 }
 
+// Pure black or pure white, whichever has the higher contrast on a given fill. For small text that sits straight on a
+// fill with no button around it (the XP bar's number over its filled part), where every bit of contrast counts: Woof's
+// blue, for one, reads better under black than under accentContrastText's softer near-black or white.
+export function blackOrWhiteOn(fill) {
+    const lum = relativeLuminance(fill)
+    if (lum === null) return '#000'
+    return contrastRatio(1, lum) > contrastRatio(0, lum) ? '#fff' : '#000'
+}
+
 // The readable colours worked out from a set of theme colours, as CSS variables. applyCosmetics puts them on the page
 // for the equipped themes, and the Shop puts them on each theme's preview, so a preview reads the way the theme will.
 //   --ui-accent-contrast   near-black or white, whichever reads better on an accent fill (buttons that use dark text)
@@ -189,6 +198,7 @@ export function smallTextOnLight(colour) {
 //   --hl-icon-filter       turns the header's white icons (signal, wifi, battery, close) near-black to match
 //   --hl-dark-icon-filter  turns the black icons on the theme colour (the profile button, the new-post button) white on a dark theme
 //   --hl-accent-on-light   the Hyper-Link accent as text on the feed's light posts
+//   --xp-fill-text         the XP bar's number where it's over the filled part (see blackOrWhiteOn)
 export function readableAccentVars(vars = {}) {
     const accent = vars['--ui-accent'] || CLASSIC_ACCENT
     const hlAccent = vars['--hl-accent'] || CLASSIC_ACCENT
@@ -202,6 +212,7 @@ export function readableAccentVars(vars = {}) {
         '--hl-icon-filter': hlText === '#fff' ? 'brightness(1)' : 'brightness(0.133)',
         '--hl-dark-icon-filter': hlText === '#fff' ? 'invert(1)' : 'none',
         '--hl-accent-on-light': accentOnLight(hlAccent),
+        '--xp-fill-text': blackOrWhiteOn(accent),
     }
 }
 

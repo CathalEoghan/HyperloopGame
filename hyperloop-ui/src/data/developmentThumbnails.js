@@ -384,6 +384,26 @@ import DoughnutShop from '../assets/developments-thumb/DoughnutShop.jpg'
 import FriedChickenShop from '../assets/developments-thumb/FriedChickenShop.jpg'
 import Creperie from '../assets/developments-thumb/Creperie.jpg'
 import CoffeeRoastery from '../assets/developments-thumb/CoffeeRoastery.jpg'
+import KnitwearShop from '../assets/developments-thumb/KnitwearShop.jpg'
+import ChiliRestaurant from '../assets/developments-thumb/ChiliRestaurant.jpg'
+import StickyRiceStall from '../assets/developments-thumb/StickyRiceStall.jpg'
+import LeatherGoodsStore from '../assets/developments-thumb/LeatherGoodsStore.jpg'
+import PitStopCrewTraining from '../assets/developments-thumb/PitStopCrewTraining.jpg'
+import AcaiBar from '../assets/developments-thumb/AçaíBar.jpg'
+import Sauna from '../assets/developments-thumb/Sauna.jpg'
+import ReefConservationFunds from '../assets/developments-thumb/ReefConservationFunds.jpg'
+import PostcardShop from '../assets/developments-thumb/PostcardShop.jpg'
+import FlexibleWorkHoursScheme from '../assets/developments-thumb/FlexibleWorkHoursScheme.jpg'
+import DateShop from '../assets/developments-thumb/DateShop.jpg'
+import SpicedCoffeeStand from '../assets/developments-thumb/SpicedCoffeeStand.jpg'
+import LobsterRollShack from '../assets/developments-thumb/LobsterRollShack.jpg'
+import BetterSignposting from '../assets/developments-thumb/BetterSignposting.jpg'
+import ThermalWearStore from '../assets/developments-thumb/ThermalWearStore.jpg'
+import BiscuitsShop from '../assets/developments-thumb/BiscuitsShop.jpg'
+import AdvertisingCampaignColombia from '../assets/developments-thumb/AdvertisingCampaignColombia.jpg'
+import AdvertisingCampaignChile from '../assets/developments-thumb/AdvertisingCampaignChile.jpg'
+import BungeeJump from '../assets/developments-thumb/BungeeJump.jpg'
+import PedestrianAccessImprovements from '../assets/developments-thumb/PedestrianAccessImprovements.jpg'
 
 
 const developmentImages = {
@@ -598,7 +618,7 @@ const developmentImages = {
     "Ecotourism Awareness Campaigns": EcotourismAwarenessCampaigns,
     "Temperature Regulation Enhancements": TemperatureRegulationEnhancements,
     "Scarf Shop": ScarfShop,
-    "Route Improvements": RouteImprovements,
+    "Map Room": RouteImprovements,
     "Embassy Hotline Centre": EmbassyHotlineCentre,
     "Autumn Getaway Packages": AutumnGetawayPackages,
     "Arts and Crafts Store": ArtsAndCraftsStore,
@@ -715,6 +735,26 @@ const developmentImages = {
     "Fried Chicken Shop": FriedChickenShop,
     "Crêperie": Creperie,
     "Coffee Roastery": CoffeeRoastery,
+    "Knitwear Shop": KnitwearShop,
+    "Chili Restaurant": ChiliRestaurant,
+    "Sticky Rice Stall": StickyRiceStall,
+    "Leather Goods Store": LeatherGoodsStore,
+    "Pit-Stop Crew Training": PitStopCrewTraining,
+    "Açaí Bar": AcaiBar,
+    "Sauna": Sauna,
+    "Reef Conservation Funds": ReefConservationFunds,
+    "Postcard Shop": PostcardShop,
+    "Flexible Work Hours Scheme": FlexibleWorkHoursScheme,
+    "Date Shop": DateShop,
+    "Spiced Coffee Stand": SpicedCoffeeStand,
+    "Lobster Roll Shack": LobsterRollShack,
+    "Better Signposting": BetterSignposting,
+    "Thermal Wear Store": ThermalWearStore,
+    "Biscuits Shop": BiscuitsShop,
+    "Advertising Campaign: Colombia": AdvertisingCampaignColombia,
+    "Advertising Campaign: Chile": AdvertisingCampaignChile,
+    "Bungee Jump": BungeeJump,
+    "Pedestrian Access Improvements": PedestrianAccessImprovements,
     "Arrivals Hall Renovation": ArrivalsHallRenovation,
     "International Development Schemes": InternationalDevelopmentSchemes,
     "September Ticket Deals": SeptemberTicketDeals,

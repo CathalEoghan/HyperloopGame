@@ -131,3 +131,7 @@
 .delay-btn-note { font-size: 0.72rem; letter-spacing: 0.5px; opacity: 0.75; }
 /* The Refuse button is grey on purpose, so its note needs its own lift to stay readable */
 .delay-btn-dismiss .delay-btn-note { opacity: 1; color: #a0a0a0; }
+
+/* The cost in brackets, kept together as one piece: the label lays its parts out with a gap, which used to land inside
+   the brackets as well ("(- 🏆 20)") */
+.delay-btn-cost { display: inline-flex; align-items: center; white-space: nowrap; }

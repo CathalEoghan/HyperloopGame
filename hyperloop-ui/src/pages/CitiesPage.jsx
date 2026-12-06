@@ -1,11 +1,14 @@
+import ConnectCityModal from '../components/ConnectCityModal.jsx'
+import NotEnoughFundsModal from '../components/NotEnoughFundsModal.jsx'
 import { formatCompact } from '../utils/formatCompact.js'
 import { refuseForReputation } from '../utils/notEnoughRep.js'
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom'
 import BoostTooltip from '../components/BoostTooltip.jsx'
 import ScheduleModal from '../components/ScheduleModal.jsx'
-import { readTimetable } from '../utils/timetable.js'
-import IncomeRow from '../components/IncomeRow.jsx'
+import ConnectedCityModal from '../components/ConnectedCityModal.jsx'
+import LevelUpModal from '../components/LevelUpModal.jsx'
+import UnderConstructionModal from '../components/UnderConstructionModal.jsx'
 import PageIntroModal from '../components/PageIntroModal.jsx'
 import AbbreviatedNumber from '../components/AbbreviatedNumber.jsx'
 import './CitiesPage.css'
@@ -16,23 +19,18 @@ import cityImages from '../data/cityImages.js'
 import cityThumbnails from '../data/cityThumbnails.js'
 import countryFlags from '../data/countryFlags.js'
 import { matchesPlace } from '../utils/search.js'
-import cityCoordinates from '../data/cityCoordinates.js'
 import cashIcon from '../assets/misc/cash.png'
 import { perHour } from '../utils/income.js'
-import reputationIcon from '../assets/misc/reputation.png'
-import constructionIcon from '../assets/misc/construction.png'
-import poorIcon from '../assets/misc/poor.png'
 import boardIcon from '../assets/misc/board.png'
 import clockIcon from '../assets/misc/clock.png'
 import growthIcon from '../assets/misc/growth.png'
-import fireworksIcon from '../assets/misc/fireworks.png'
 import { PrestigeManager } from 'Managers/PrestigeManager/PrestigeManager.js'
 import { planBulkBuy } from '../utils/bulkBuy.js'
 import { usePersistedChoice } from '../utils/usePersistedChoice.js'
 import { isGrantedCity } from '../utils/grantedCities.js'
 import { CITY_MILESTONES, CONTINENT_MILESTONES, readClaimedMilestones } from '../data/developmentMilestones.js'
 import { playClickSound2, playConstructionSound, playFarewellAcceptSound, playHoverSound, playNotEnoughFundsSound, playBigMomentSound } from '../utils/sound.js'
-import { formatTime, formatDate } from '../utils/time.js';
+import { formatTime } from '../utils/time.js';
 import { flagSrc } from '../utils/flagSrc.js'
 import { fallbackTo, thumbnailOf } from '../utils/cloudinaryImage.js'
 import { useHoverTip } from '../components/useHoverTip.jsx'
@@ -64,7 +62,6 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
     const [scheduleCity, setScheduleCity] = useState(null)
     const [, setTimetableTick] = useState(0)   // re-draws the card once a departure has been added or moved
     const [confirmDisconnect, setConfirmDisconnect] = useState(false)
-    const [showCityBoostTip, setShowCityBoostTip] = useState(null) // the badge being hovered
     const [showBulkBuyTip, setShowBulkBuyTip] = useState(null) // the Connect all affordable button, while hovered
     const [continentTip, setContinentTip] = useState(null) // the continent filter button being hovered ({ anchor, continent })
     const [showIncomeTip, setShowIncomeTip] = useState(null) // the toolbar's income total, while hovered (what's boosting it)
@@ -76,8 +73,8 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
     useEffect(() => {
         const el = contentRef.current
         if (!el || typeof ResizeObserver === 'undefined') return
-        // 150px cards and 12px gaps (.cg-grid), inside the Ready box's 14px padding and 1.5px border either side
-        const observer = new ResizeObserver(([entry]) => setGridColumns(Math.max(1, Math.floor((entry.contentRect.width - 31 + 12) / 162))))
+        // 180px cards and 12px gaps (.cg-grid), inside the Ready box's 14px padding and 1.5px border either side
+        const observer = new ResizeObserver(([entry]) => setGridColumns(Math.max(1, Math.floor((entry.contentRect.width - 31 + 12) / 192))))
         observer.observe(el)
         return () => observer.disconnect()
     }, [])
@@ -235,7 +232,7 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
     // Connect straight from a card's Connect button, as the city's own popup does (the real balance, not the one on screen: bug #122)
     const connectNow = (city) => {
         const cost = constructionManager.calculateTierConnectionCost(city)
-        if (constructionManager.progressionManager.balance < cost) { setShowNoFunds(true); playNotEnoughFundsSound(); return }
+        if (constructionManager.progressionManager.balance < cost) { setShowNoFunds({ cost, balance: constructionManager.progressionManager.balance }); playNotEnoughFundsSound(); return }
         playClickSound2()
         constructionManager.startStationConstruction(city)
         if (constructionManager.progressionManager.citiesUnderConstruction.includes(city)) { playConstructionSound(); onSave() }
@@ -389,6 +386,7 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                     </div>
                 )}
 
+<<<<<<< HEAD
                 {selectedCity && (
                     <div className="modal-overlay" onClick={closeModal}>
                         <div className="modal" onClick={(e) => e.stopPropagation()}>
@@ -603,16 +601,87 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                             )}
                         </div>
                     </div>
+=======
+                {/* "Connect Kraków?" - the same popup the globe uses (components/ConnectCityModal.jsx) */}
+                {selectedCity && available.includes(selectedCity) && !underConstruction.some(c => c.name === selectedCity.name) && (
+                    <ConnectCityModal
+                        city={selectedCity}
+                        cost={constructionManager.calculateTierConnectionCost(selectedCity)}
+                        balance={balance}
+                        onClose={closeModal}
+                        onConnect={() => {
+                            const cost = constructionManager.calculateTierConnectionCost(selectedCity)
+                            // The balance shown on screen refreshes once a second, so check the real one (bug #122).
+                            // Can't afford it: only the cannot-afford sound, not a click as well.
+                            if (constructionManager.progressionManager.balance < cost) { setShowNoFunds({ cost, balance: constructionManager.progressionManager.balance }); playNotEnoughFundsSound(); closeModal() }
+                            else {
+                                playClickSound2()
+                                constructionManager.startStationConstruction(selectedCity)
+                                if (constructionManager.progressionManager.citiesUnderConstruction.includes(selectedCity)) { playConstructionSound(); onSave() }
+                                closeModal()
+                            }
+                        }}
+                    />
+>>>>>>> 6a988a9240ad9cc7ef34db28d01e54a76c947fa4
                 )}
+                {/* A city still being connected - the same popup as a development being built (components/UnderConstructionModal.jsx) */}
+                {selectedCity && underConstruction.some(c => c.name === selectedCity.name) && (
+                    <UnderConstructionModal
+                        tag="Connecting"
+                        name={selectedCity.name}
+                        image={cityImages[selectedCity.name] || cityThumbnails[selectedCity.name]}
+                        fallback={cityThumbnails[selectedCity.name]}
+                        country={selectedCity.country}
+                        remaining={formatTime(constructionManager.timeManager.getTimeRemaining(selectedCity.finishTime))}
+                        skipCost={constructionManager.calculateSkipCost(selectedCity)}
+                        skipLabel="Connect instantly"
+                        reputation={constructionManager.progressionManager.reputation}
+                        onEnlarge={setEnlargedImage}
+                        onClose={closeModal}
+                        onSkip={() => {
+                            // The real Reputation, not the figure on screen, which can be a second old (bug #170)
+                            if (!constructionManager.skipConstruction(selectedCity)) { playNotEnoughFundsSound(); return }
+                            playClickSound2(); playFarewellAcceptSound(); onSave(); closeModal()
+                        }}
+                    />
+                )}
+                {/* A connected city - the same popup the globe uses (components/ConnectedCityModal.jsx) */}
+                {selectedCity && !available.includes(selectedCity) && !underConstruction.some(c => c.name === selectedCity.name) && (() => {
+                    const canDisconnect = homeCity && selectedCity.name !== homeCity.name
+                    // Amicable Breakups: disconnecting costs nothing and refunds half the connection cost
+                    const amicable = PrestigeManager.owns('amicableBreakups')
+                    const disconnectCost = canDisconnect && !amicable ? getDisconnectCost(selectedCity) : 0
+                    // A city Government Grants connected for free has nothing to refund
+                    const refund = canDisconnect && amicable && !isGrantedCity(selectedCity.name) ? getDisconnectCost(selectedCity) : 0
+                    const canAfford = amicable || (balance >= disconnectCost && reputation >= 20)
+                    return (
+                        <ConnectedCityModal
+                            city={selectedCity}
+                            economyManager={economyManager}
+                            progressionManager={constructionManager.progressionManager}
+                            onClose={closeModal}
+                            onEnlarge={setEnlargedImage}
+                            onSchedule={purchasedCities.some(c => c.name === selectedCity.name) ? setScheduleCity : null}
+                            onUpgradeLine={() => setShowLineUpgradeModal(true)}
+                            confirming={confirmDisconnect}
+                            onConfirming={setConfirmDisconnect}
+                            disconnect={canDisconnect ? {
+                                cost: disconnectCost, refund, amicable, canAfford, balance, reputation,
+                                onConfirm: () => {
+                                    // Checked again against the real balance and Reputation: the figures on screen can be a second old (bug #170)
+                                    const pm = constructionManager.progressionManager
+                                    if (!canAfford || (!amicable && (pm.balance < disconnectCost || pm.reputation < 20))) { playNotEnoughFundsSound(); return }
+                                    playClickSound2()
+                                    onDisconnect(selectedCity)
+                                    closeModal()
+                                },
+                            } : null}
+                        />
+                    )
+                })()}
 
                 {showNoFunds && (
-                    <div className="modal-overlay" onClick={() => setShowNoFunds(false)}>
-                        <div className="modal" onClick={(e) => e.stopPropagation()}>
-                            <h3><img src={poorIcon} alt="not enough funds" style={{ width: '20px', height: '20px', verticalAlign: 'middle', marginRight: '6px', border: 'none', borderRadius: '0' }} />Not enough funds!</h3>
-                            <p>You need more money to connect this city.</p>
-                            <button className="closeButton" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setShowNoFunds(false) }}>Close</button>
-                        </div>
-                    </div>
+                    <NotEnoughFundsModal cost={showNoFunds.cost} balance={showNoFunds.balance} action="connect this city" onClose={() => setShowNoFunds(false)} />
                 )}
 
                 {/* Line upgrade modal - a per-city, 10-level investment (see ProgressionManager.getCityLineUpgradeCostInfo),
@@ -621,9 +690,8 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                     const pm = constructionManager.progressionManager
                     const info = pm.getCityLineUpgradeCostInfo(selectedCity)
                     if (!info) return null
-                    // The real balance, not the on-screen one, which can be up to a second old (bug #170)
-                    const canAfford = pm.balance >= info.cashCost && pm.reputation >= info.repCost
                     return (
+<<<<<<< HEAD
                         <div className="modal-overlay" onClick={() => setShowLineUpgradeModal(false)}>
                             <div className="modal" onClick={e => e.stopPropagation()}>
                                 <h3>Upgrade the line to {selectedCity.name}</h3>
@@ -650,6 +718,24 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                                 </div>
                             </div>
                         </div>
+=======
+                        <LevelUpModal
+                            tag="Upgrade line"
+                            title={`Line to ${selectedCity.name}`}
+                            info={info}
+                            repDiscount={PrestigeManager.owns('goodStanding')}
+                            balance={pm.balance}
+                            reputation={pm.reputation}
+                            onClose={() => setShowLineUpgradeModal(false)}
+                            onUpgrade={() => {
+                                // The real balance, not the on-screen one, which can be up to a second old (bug #170)
+                                const canAfford = pm.balance >= info.cashCost && pm.reputation >= info.repCost
+                                if (!canAfford || !onUpgradeCityLine(selectedCity)) { playNotEnoughFundsSound(); return }
+                                info.nextLevel === 10 ? playBigMomentSound() : playFarewellAcceptSound()
+                                setShowLineUpgradeModal(false)
+                            }}
+                        />
+>>>>>>> 6a988a9240ad9cc7ef34db28d01e54a76c947fa4
                     )
                 })()}
 
@@ -663,8 +749,9 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                                 onMouseLeave={() => setShowBulkBuyTip(null)}
                                 onClick={connectAllAffordable}>
                                 Connect all affordable
-                                {connectAllPlan.toBuy.length > 0 && <span className="bulk-buy-cost">(<img src={cashIcon} alt="£" /><AbbreviatedNumber value={connectAllPlan.totalCash} />)</span>}
-                                <BoostTooltip anchor={showBulkBuyTip} lines={connectAllLines} />
+                                {connectAllPlan.toBuy.length > 0 && <span className="bulk-buy-cost">(<img src={cashIcon} alt="£" /><AbbreviatedNumber value={connectAllPlan.totalCash} exact={false} />)</span>}
+                                {/* The button lifts 1px on hover: place the tooltip where it ends up, so it doesn't shift once the lift finishes */}
+                                <BoostTooltip anchor={showBulkBuyTip} lines={connectAllLines} liftTo={connectAllPlan.toBuy.length > 0 ? 1 : 0} />
                             </button>
                         </div>
                         <div className="cg-grid">{(showAllReady ? filteredAvailable : filteredAvailable.slice(0, gridColumns * 2)).map(city => renderCityCard(city, true))}</div>

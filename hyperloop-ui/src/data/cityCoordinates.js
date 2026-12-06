@@ -58,7 +58,7 @@ const cityCoordinates = {
     "Dakar":            { lat: 14.6937,  lng: -17.4441 },
     "Dallas":           { lat: 32.7767,  lng: -96.7970 },
     "Dar es Salaam":    { lat: -6.7924,  lng:  39.2083 },
-    "Denpasar":         { lat: -8.6705,  lng: 115.2126 },
+    "Bali":             { lat: -8.6705,  lng: 115.2126 },
     "Denver":           { lat: 39.7392,  lng: -104.9850 },
     "Detroit":          { lat: 42.3314,  lng: -83.0458 },
     "Dhaka":            { lat: 23.8103,  lng:  90.4125 },
@@ -378,7 +378,27 @@ const cityCoordinates = {
 "Kazan": { lat: 55.7961, lng: 49.1064 },
 "Incheon": { lat: 37.4563, lng: 126.7052 },
 "Rennes": { lat: 48.1173, lng: -1.6778 },
-"Lviv": { lat: 49.8397, lng: 24.0297 }
+"Lviv": { lat: 49.8397, lng: 24.0297 },
+"Tromsø": { lat: 69.6492, lng: 18.9553 },
+"Cincinnati": { lat: 39.1031, lng: -84.5120 },
+"Luang Prabang": { lat: 19.8856, lng: 102.1347 },
+"Fez": { lat: 34.0331, lng: -5.0003 },
+"Indianapolis": { lat: 39.7684, lng: -86.1581 },
+"Manaus": { lat: -3.1190, lng: -60.0217 },
+"Rovaniemi": { lat: 66.5039, lng: 25.7294 },
+"Cairns": { lat: -16.9186, lng: 145.7781 },
+"Hallstatt": { lat: 47.5622, lng: 13.6493 },
+"Nadi": { lat: -17.8031, lng: 177.4161 },
+"AlUla": { lat: 26.6085, lng: 37.9232 },
+"Zanzibar City": { lat: -6.1659, lng: 39.2026 },
+"Halifax": { lat: 44.6488, lng: -63.5752 },
+"Luxor": { lat: 25.6872, lng: 32.6396 },
+"Ushuaia": { lat: -54.8019, lng: -68.3030 },
+"Charlotte": { lat: 35.2271, lng: -80.8431 },
+"Cartagena": { lat: 10.3910, lng: -75.4794 },
+"Valparaíso": { lat: -33.0472, lng: -71.6127 },
+"Queenstown": { lat: -45.0312, lng: 168.6626 },
+"Iquitos": { lat: -3.7437, lng: -73.2516 }
 
 
 

@@ -1,7 +1,10 @@
+import '../components/PopupKit.css'
+import MaskIcon from '../components/MaskIcon.jsx'
+import caretIcon from '../assets/misc/caret.png'
 import { useState, useRef, useEffect } from 'react'
 import { getDistanceUnit, setDistanceUnit, getTimeFormat, setTimeFormat } from '../utils/units.js'
 import { fullscreenSupported, isFullscreen, setFullscreen, onFullscreenChange } from '../utils/display.js'
-import { playHoverSound, playClickSound2, playSaveConfirmSound, SOUND_CATEGORIES, getCategoryVolume, setCategoryVolume, isCategoryMuted, setCategoryMuted } from '../utils/sound.js'
+import { playHoverSound, playClickSound2, playSaveConfirmSound, SOUND_CATEGORIES, getCategoryVolume, setCategoryVolume, isCategoryMuted, setCategoryMuted, setSoundEnabled as saveSoundEnabled } from '../utils/sound.js'
 import CreditsModal from '../components/CreditsModal.jsx'
 import GuideModal from '../components/GuideModal.jsx'
 import legalIcon from '../assets/misc/legal.png'
@@ -34,7 +37,7 @@ const savedCheckEl = <img src={checkIcon} alt="" style={{ width: '12px', height:
 // Small icon shown to the left of each settings section's subheading (Terminal, Audio, Alerts, ...)
 const SectionIcon = ({ src }) => <img src={src} alt="" className="settings-section-icon" />
 
-const OptionBtn = ({ active, onClick, children }) => {
+const OptionBtn = ({ active, onClick, children, className = '' }) => {
     const [hovered, setHovered] = useState(false)
     const bg = active
         ? (hovered ? 'color-mix(in srgb, var(--ui-accent, #f5a623) 85%, black)' : 'var(--ui-accent, #f5a623)')
@@ -43,7 +46,7 @@ const OptionBtn = ({ active, onClick, children }) => {
     const border = active || hovered ? 'var(--ui-accent, #f5a623)' : ''
     return (
         <button
-            className={`settings-option-btn ${active ? 'settings-option-active' : ''}`}
+            className={`settings-option-btn ${active ? 'settings-option-active' : ''} ${className}`.trim()}
             onMouseEnter={() => { playHoverSound(); setHovered(true) }}
             onMouseLeave={() => setHovered(false)}
             style={{ background: bg || undefined, color: color || undefined, borderColor: border || undefined }}
@@ -81,13 +84,15 @@ function LegalModal({ onClose }) {
                     <p className="credits-line">The game is provided as-is with no warranties expressed or implied.</p>
                     <p className="credits-line legal-updated">Last updated December 2026</p>
                 </div>
-                <button
-                    className="closeButton"
-                    onMouseEnter={() => playHoverSound()}
-                    onClick={() => { playClickSound2(); onClose() }}
-                >
-                    Close
-                </button>
+                <div className="pk-actions">
+                    <button
+                        className="pk-btn-secondary"
+                        onMouseEnter={() => playHoverSound()}
+                        onClick={() => { playClickSound2(); onClose() }}
+                    >
+                        Close
+                    </button>
+                </div>
             </div>
         </div>
     )
@@ -274,7 +279,7 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
 
     const handleSoundToggle = (enabled) => {
         setSoundEnabled(enabled)
-        localStorage.setItem('soundEnabled', enabled)
+        saveSoundEnabled(enabled)   // also silences (or brings back) anything already playing
     }
 
     const handleCategoryVolume = (key, value) => {
@@ -468,8 +473,9 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                         <span className="settings-label-desc">How emails address you: a title uses your surname ("Dear Dr. Smith"), None uses your first name.</span>
                     </div>
                     <div className="settings-options">
-                        <OptionBtn active={playerTitle === ''} onClick={() => handlePlayerTitle('')}>None</OptionBtn>
-                        {PLAYER_TITLES.map(t => <OptionBtn key={t} active={playerTitle === t} onClick={() => handlePlayerTitle(t)}>{t}</OptionBtn>)}
+                        {/* Round chips, as on the new-game screen's "What should we call you?" */}
+                        <OptionBtn className="settings-title-chip" active={playerTitle === ''} onClick={() => handlePlayerTitle('')}>None</OptionBtn>
+                        {PLAYER_TITLES.map(t => <OptionBtn key={t} className="settings-title-chip" active={playerTitle === t} onClick={() => handlePlayerTitle(t)}>{t}</OptionBtn>)}
                     </div>
                 </div>
             </div>
@@ -556,7 +562,7 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                 >
                     <span className="version-log-toggle-title">Sound Volumes</span>
                     <span className="sound-volumes-toggle-badge">
-                        <span className="sound-volumes-toggle-arrow">▾</span>
+                        <span className="sound-volumes-toggle-arrow"><MaskIcon src={caretIcon} size="0.95em" style={{ verticalAlign: "-0.15em" }} /></span>
                     </span>
                 </button>
                 <div className={`version-log-drop ${soundVolOpen ? 'version-log-drop-open' : ''}`}>
@@ -943,7 +949,7 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                 >
                     <span className="version-log-toggle-title">Update History</span>
                     <span className="version-log-toggle-current">{VERSION_LOG[0].version}</span>
-                    <span className="version-log-toggle-arrow">▾</span>
+                    <span className="version-log-toggle-arrow"><MaskIcon src={caretIcon} size="1em" style={{ verticalAlign: "-0.15em" }} /></span>
                 </button>
                 <div className={`version-log-drop ${logOpen ? 'version-log-drop-open' : ''}`}>
                 <div className="version-log-drop-inner">

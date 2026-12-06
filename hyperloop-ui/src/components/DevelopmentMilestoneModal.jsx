@@ -67,11 +67,10 @@ function DevelopmentMilestoneModal({ milestone, onContinue }) {
                             : <p className="milestone-next">That was the last {category} milestone. Well done!</p>}
                 <button
                     className="milestone-claim-btn"
-                    autoFocus
                     onMouseEnter={() => playHoverSound()}
                     onClick={() => { playClickSound2(); onContinue() }}
                 >
-                    Claim Reward
+                    Claim reward
                 </button>
             </div>
         </div>

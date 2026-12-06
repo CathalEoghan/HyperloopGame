@@ -1,3 +1,5 @@
+import MaskIcon from './MaskIcon.jsx'
+import caretIcon from '../assets/misc/caret.png'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import './ScheduleModal.css'
@@ -72,7 +74,7 @@ function ScrollSelect({ value, options, onChange, open, onToggle, ariaLabel, dis
                 aria-label={ariaLabel}
             >
                 <span className="sched-select-value">{current ? current.label : ''}</span>
-                <span className="sched-select-caret" aria-hidden="true">▾</span>
+                <MaskIcon src={caretIcon} size="0.7rem" className="sched-select-caret" />
             </button>
             {open && createPortal(
                 <ul
@@ -331,7 +333,7 @@ export default function ScheduleModal({ purchasedCities, terminalName, onChange 
                                     <div><span>Should arrive</span><b>{preview.arriveClock}{preview.nextDay ? ' (next day)' : ''}</b><em>{formatDuration(preview.durationMin * 60000)} trip, not counting delays</em></div>
                                     <div><span>Expected passengers</span><b>about {preview.passengers}{preview.capacity ? ` / ${preview.capacity}` : ''}</b><em>{preview.band} · {Math.round(preview.capacityPercent)}% capacity</em></div>
                                     {Number.isFinite(preview.estimatedDailyIncome) && (
-                                        <div><span>Estimated income</span><b style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}><span>about</span><span style={{ display: 'inline-flex', alignItems: 'center' }}><img src={cashIcon} alt="£" className="cash-icon" style={{ width: '11px', height: '11px', border: 'none', borderRadius: '0' }} />{formatPerHour(preview.estimatedDailyIncome)}/hr</span></b><em>before any boosts you own</em></div>
+                                        <div><span>Estimated income</span><b style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}><span>about</span><span style={{ display: 'inline-flex', alignItems: 'center' }}><img src={cashIcon} alt="£" className="cash-icon" style={{ width: '14px', height: '14px', border: 'none', borderRadius: '0', marginRight: '2px' }} />{formatPerHour(preview.estimatedDailyIncome)}/hr</span></b><em>before any boosts you own</em></div>
                                     )}
                                 </div>
                             )}

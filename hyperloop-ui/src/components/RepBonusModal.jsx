@@ -22,7 +22,6 @@ function RepBonusModal({ title, message, amount, buttonLabel = 'Cool!', onClose 
                 </p>
                 <button className="rb-btn"
                     onMouseEnter={() => playHoverSound()}
-                    autoFocus
                     onClick={() => { playClickSound2(); onClose() }}>
                     {buttonLabel}
                 </button>

@@ -111,7 +111,7 @@
 .sched-preview { display: grid; grid-template-columns: 264px minmax(0, 1fr); gap: 8px 24px; align-content: start; font-size: 0.78rem; min-height: 94px; }   /* two full rows, so the form is the same height even if the income line has nothing to show */
 .sched-preview > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .sched-preview b, .sched-preview em { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sched-preview span { color: #888; font-size: 0.68rem; letter-spacing: 1px; text-transform: uppercase; }
+.sched-preview > div > span { color: #888; font-size: 0.68rem; letter-spacing: 1px; text-transform: uppercase; }   /* the labels only, not the spans inside a value ("about 💵36,352/hr") */
 .sched-preview b { color: var(--board-accent, #f5a623); font-size: 1rem; }
 .sched-preview em { color: #777; font-style: normal; font-size: 0.68rem; }
 

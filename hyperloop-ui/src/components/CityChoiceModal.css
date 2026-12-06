@@ -197,3 +197,6 @@
 .citychoice-confirm:hover:not(:disabled) { filter: brightness(1.05); transform: translateY(-1px); box-shadow: 0 4px 0 black; }
 .citychoice-confirm:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 black; }
 .citychoice-confirm:disabled { background: #fff; color: #999; border-color: #bbb; box-shadow: none; cursor: var(--cursor-default, default); }
+
+/* Keyboard: the card Tab has reached gets the same accent ring as a picked one, so it's clear which a press of Enter picks */
+.citychoice-card:focus-visible { outline: 3px solid var(--ui-accent, #f5a623); outline-offset: 3px; }

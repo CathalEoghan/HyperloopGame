@@ -2,7 +2,9 @@ import { useState, useMemo } from 'react'
 import countryFlags from '../data/countryFlags.js'
 import { matchesPlace } from '../utils/search.js'
 import { playHoverSound, playClickSound2 } from '../utils/sound.js'
+import './PopupKit.css'
 import './CityPickerModal.css'
+import checkIcon from '../assets/misc/check.png'
 import { flagSrc } from '../utils/flagSrc.js'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 
@@ -32,8 +34,9 @@ function CityPickerModal({ hidden = false, cities, onPick, onCancel, title = 'Lo
     return (
         <div className="citypicker-overlay" style={hidden ? { display: 'none' } : undefined}>
             <div className="citypicker-panel" role="dialog" aria-label="Choose a city">
-                <h2 className="citypicker-title">{title}</h2>
-                <p className="citypicker-sub">{subtitle}</p>
+                <p className="pk-tag">{title}</p>
+                <h2 className="pk-title">Choose a city</h2>
+                <p className="pk-sub">{subtitle}</p>
                 <input
                     className="citypicker-search"
                     type="text"
@@ -70,23 +73,27 @@ function CityPickerModal({ hidden = false, cities, onPick, onCancel, title = 'Lo
                                 <span className="citypicker-name">{city.name}</span>
                                 <span className="citypicker-country">{city.country}</span>
                                 <span className="citypicker-badge">Tier {city.tier}</span>
+                                {selected === city && <img className="citypicker-check" src={checkIcon} alt="Picked" />}
                             </button>
                         )
                     })}
                 </div>
-                <div className="citypicker-actions">
-                    <button className="citypicker-back" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onCancel() }}>Back</button>
-                    {onClaimAll && waiting >= 3 && (
-                        <button className="citypicker-back" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onClaimAll() }}>
-                            Claim all cities, randomised ({waiting} waiting)
-                        </button>
-                    )}
+                {/* The filled main button (greyed until a city is picked), then Back and Claim all as white ones */}
+                <div className="pk-actions citypicker-actions">
                     <button
-                        className="citypicker-confirm"
-                        disabled={!selected}
-                        onMouseEnter={() => playHoverSound()}
-                        onClick={() => { playClickSound2(); onPick(selected) }}
+                        className="pk-btn connectcity-btn citypicker-confirm"
+                        aria-disabled={!selected}
+                        onMouseEnter={() => { if (selected) playHoverSound() }}
+                        onClick={() => { if (!selected) return; playClickSound2(); onPick(selected) }}
                     >{selected ? confirmLabel(selected.name) : 'Pick a city'}</button>
+                    <div className="info-btn-row">
+                        <button className="pk-btn-secondary" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onCancel() }}>Back</button>
+                        {onClaimAll && waiting >= 3 && (
+                            <button className="pk-btn-secondary" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onClaimAll() }}>
+                                Claim all {waiting} at random
+                            </button>
+                        )}
+                    </div>
                 </div>
             </div>
         </div>

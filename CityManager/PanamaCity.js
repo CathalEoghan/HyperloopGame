@@ -1,12 +1,12 @@
 
 // Panama City
 import { City } from "./City.js";
-import { routeImprovements } from "../UpgradeManager/RouteImprovements.js";
+import { mapRoom } from "../UpgradeManager/MapRoom.js";
 
 export const PanamaCity = new City(
     "Panama City",
     2000000,
-    [routeImprovements],
+    [mapRoom],
     "Panama",
     "North America",
     2,

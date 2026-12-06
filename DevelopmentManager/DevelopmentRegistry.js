@@ -218,6 +218,19 @@ import { doughnutShop } from './DoughnutShop.js'
 import { friedChickenShop } from './FriedChickenShop.js'
 import { creperie } from './Creperie.js'
 import { coffeeRoastery } from './CoffeeRoastery.js'
+import { knitwearShop } from './KnitwearShop.js'
+import { chiliRestaurant } from './ChiliRestaurant.js'
+import { stickyRiceStall } from './StickyRiceStall.js'
+import { leatherGoodsStore } from './LeatherGoodsStore.js'
+import { acaiBar } from './AçaíBar.js'
+import { sauna } from './Sauna.js'
+import { postcardShop } from './PostcardShop.js'
+import { dateShop } from './DateShop.js'
+import { spicedCoffeeStand } from './SpicedCoffeeStand.js'
+import { lobsterRollShack } from './LobsterRollShack.js'
+import { thermalWearStore } from './ThermalWearStore.js'
+import { biscuitsShop } from './BiscuitsShop.js'
+import { bungeeJump } from './BungeeJump.js'
 
 
 export const allDevelopments = [
@@ -440,6 +453,19 @@ export const allDevelopments = [
     friedChickenShop,
     creperie,
     coffeeRoastery,
+    knitwearShop,
+    chiliRestaurant,
+    stickyRiceStall,
+    leatherGoodsStore,
+    acaiBar,
+    sauna,
+    postcardShop,
+    dateShop,
+    spicedCoffeeStand,
+    lobsterRollShack,
+    thermalWearStore,
+    biscuitsShop,
+    bungeeJump,
 
 
 ]

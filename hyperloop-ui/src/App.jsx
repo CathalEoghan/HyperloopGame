@@ -1,3 +1,4 @@
+import { setAmbientHeld } from './utils/ambient.js'
 import { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import TopBanner from "./components/TopBanner";
 import ExperienceBar from "./components/ExperienceBar";
@@ -79,7 +80,7 @@ import { allCities } from "../../CityManager/CityRegistry.js";
 import { departureTimestamp, minutesUntilDeparture, skipMissingMinutes } from './utils/time.js'
 import { pickCelebrityDeparture } from './utils/celebrity.js'
 import { NUM_GATES, ensureSchedules, tallyLoops, injectCityIntoSchedules, pruneSchedules, arrivalsKey, departuresKey, shiftDays, readSchedule, writeSchedule, entryTimestamp, entryDuration, farewellWindowMinutes, ARRIVAL_DELAY_MAX_MINUTES, getActiveLoops, getTerminalFootfallBreakdown, makeFootfallEstimator, distanceMiles, trafficBetween } from './utils/loops.js'
-import { readStoredList } from './utils/storedList.js'
+import { readStoredList, readPfpShown, PFP_SHOWN_KEY } from './utils/storedList.js'
 import { playRankUpSound, playReputationWorkBonusSound, playEventSound, playDepartureBoardSound, playClickSound2, playClickSound3, playHoverSound, playOpeningAudio, resetSoundSettings, setEntered } from './utils/sound.js'
 import { saveGame, buildSave, loadGame, hasSave, deleteSave, exportSave, importSave, clearGameState, clearSettings, startPrestigeRun, readRunStart, getLifetimeCreatedAt } from 'Managers/SaveManager.js'
 import { getRandomEvent } from "./data/events.js"
@@ -1555,7 +1556,7 @@ function App() {
   }, [showEventModal]);
 
   // The flight-number-style code (see loopCodes.js) for a delayed loop, so the official Hyper-Link post about
-  // it can name the service the same way a real departure board would ("Service DUB098 to Munich is delayed"),
+  // it can name the service the same way a real terminal board would ("Service DUB098 to Munich is delayed"),
   // not just the city. A departure's number is whichever one that entry was actually given (delay.loopNumber,
   // carried over from the schedule entry when the delay was created); an arrival's is looked up live by city
   // name, the same as every other arrival code in the game - see loopCodes.js's file header for why.
@@ -2079,8 +2080,11 @@ function App() {
         // readSchedule never throws, so an unreadable schedule can't stop the rest of the tick (as bug #178)
         const sched = readSchedule(departuresKey())
         const todaysArrivals = readSchedule(arrivalsKey())
-        // When each template and picture was last shown, so the engine can pick the one used longest ago
-        const templateLastUsed = {}, pfpLastUsed = {}
+        // When each template and picture was last shown, so the engine can pick the one used longest ago. Pictures also
+        // have a record of their own that outlasts the feed (hyperloop_hyperlink_pfp_shown): the feed forgets posts after
+        // 2 days, and with only that to go on, someone playing an hour a day saw a few pictures again and again while
+        // others never came up. With it, every picture is shown once before any is shown twice, however the game is played.
+        const templateLastUsed = {}, pfpLastUsed = readPfpShown()
         cleanFeed.forEach(p => {
           if (p.usedPostId) templateLastUsed[p.usedPostId] = Math.max(templateLastUsed[p.usedPostId] || 0, p.timestamp)
           if (p.usedPfpId) pfpLastUsed[p.usedPfpId] = Math.max(pfpLastUsed[p.usedPfpId] || 0, p.timestamp)
@@ -2117,6 +2121,7 @@ function App() {
           if (post.usedPfpId && post.usedPfpId !== 'default' && post.usedPfpId !== 'official') {
             usedPfps.push(post.usedPfpId)
             localStorage.setItem('hyperloop_hyperlink_used_pfps', JSON.stringify(usedPfps))
+            try { localStorage.setItem(PFP_SHOWN_KEY, JSON.stringify({ ...readPfpShown(), [post.usedPfpId]: Date.now() })) } catch { /* storage full: falls back to the feed's own record */ }
           }
           if (post.monthPostId) {
             usedMonthPostRecords.push({ id: post.monthPostId, year: currentYear })
@@ -2513,6 +2518,13 @@ function App() {
     && !cityClaimPending && !showCityPicker && !(cityChoices && pendingRankUps > 0 && !autoClaimOn)
   const otherPopupOpen = otherPopupOpenBase || showFeatureUnlock
   const popupOpen = otherPopupOpen || (showEventModal && !!activeEvent)
+  // The big popups that wait for a click (and mostly bring their own fanfare) fade the ambient music right out while
+  // they're up, and it fades back in a moment after they close (utils/ambient.js). Quick toasts only dip it (sound.js).
+  const ambientHeld = !!dailyLoginData || (showOfflineModal && !!offlineData) || !!activeDelay
+    || revealedUpgradeQueue.length > 0 || devRevealQueue.length > 0 || !!claimedCity || !!claimAllCities || !!claimAllDevs || !!paBonus
+    || (pendingRankUps > 0 && !autoClaimOn) || (!!cityChoices && pendingRankUps > 0) || showCityPicker || milestoneQueue.length > 0 || devMilestoneQueue.length > 0
+    || showSecretCityModal || showFeatureUnlock || (showEventModal && !!activeEvent)
+  useEffect(() => { setAmbientHeld(ambientHeld) }, [ambientHeld])
   // Mirrored into a ref so the tick's event-firing checks (a stale closure set up once by startTick, same
   // reason every other thing it reads is a ref) see this render's up-to-date value instead of whatever
   // otherPopupOpen happened to be when that closure was created. Without this, an event could still fire (and
@@ -2582,12 +2594,16 @@ function App() {
   if (blockedByOtherTab) {
     return (
       <div style={{ position: 'fixed', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#111', padding: '24px', boxSizing: 'border-box' }}>
-        <div style={{ background: 'rgb(255, 239, 224)', border: '2px solid black', borderRadius: '12px', padding: '32px 24px', maxWidth: '380px', textAlign: 'center', fontFamily: 'Inter, sans-serif' }}>
-          <h2 style={{ fontFamily: 'Courier New, monospace', color: 'var(--ui-accent-on-light, var(--ui-accent, #f5a623))', margin: '0 0 12px' }}>Open in another tab</h2>
-          <p style={{ color: '#555', fontSize: '0.9rem', lineHeight: 1.6, margin: '0 0 20px' }}>
+        {/* The shared popup frame (components/PopupKit.css) */}
+        <div className="pk-panel" style={{ width: '380px' }} role="dialog" aria-label="Open in another tab">
+          <img src={monitorIcon} alt="" className="notenoughrep-icon" />
+          <p className="pk-tag">Already playing</p>
+          <h2 className="pk-title">Open in another tab</h2>
+          <p className="pk-sub">
             Hyperloop Empire is already running in another tab. Only one tab can play at a time, so your progress isn&#39;t overwritten.
           </p>
-          <button className="closeButton" onClick={() => {
+          <div className="pk-actions">
+          <button className="pk-btn" onClick={() => {
             // Ask the active tab to save and step aside; take over anyway if it doesn't answer.
             localStorage.setItem(TAKEOVER_REQUEST_KEY, tabId);
             const started = Date.now();
@@ -2601,6 +2617,7 @@ function App() {
           }}>
             Play here instead
           </button>
+          </div>
         </div>
       </div>
     );
@@ -3217,7 +3234,7 @@ function App() {
           delay={activeDelay}
           economyManager={economyManager}
           balance={balance}
-          onCompensate={(cost) => { if (progressionManager.balance < cost) return; unlockAchievement('sorry'); achievements.addCounter('delaysCompensated'); progressionManager.addCash(-cost); localStorage.removeItem('hyperloop_pending_delay'); setActiveDelay(null); triggerSave(); hyperLinkTriggerRef.current = { type: activeDelay?.kind === 'arrival' ? 'arrivalDelayCompensated' : 'delayCompensated', data: { delayedCity: activeDelay?.name } }; fireOfficialHyperLinkPost({ type: 'officialDelayCompensated', data: { delayedCity: activeDelay?.name, loopCode: delayLoopCode(activeDelay) } }); }}
+          onCompensate={(cost) => { if (progressionManager.balance < cost) { playNotEnoughFundsSound(); return; } unlockAchievement('sorry'); achievements.addCounter('delaysCompensated'); progressionManager.addCash(-cost); localStorage.removeItem('hyperloop_pending_delay'); setActiveDelay(null); triggerSave(); hyperLinkTriggerRef.current = { type: activeDelay?.kind === 'arrival' ? 'arrivalDelayCompensated' : 'delayCompensated', data: { delayedCity: activeDelay?.name } }; fireOfficialHyperLinkPost({ type: 'officialDelayCompensated', data: { delayedCity: activeDelay?.name, loopCode: delayLoopCode(activeDelay) } }); }}
           onDismiss={(repCost) => { unlockAchievement('toughLuck'); achievements.addCounter('delaysRefused'); progressionManager.addReputation(-repCost); setReputation(shownReputation()); localStorage.removeItem('hyperloop_pending_delay'); setActiveDelay(null); triggerSave(); hyperLinkTriggerRef.current = { type: activeDelay?.kind === 'arrival' ? 'arrivalDelayNotCompensated' : 'delayNotCompensated', data: { delayedCity: activeDelay?.name, terminalName } }; fireOfficialHyperLinkPost({ type: 'officialDelay', data: { delayedCity: activeDelay?.name, loopCode: delayLoopCode(activeDelay) } }); }}
         />
       )}
@@ -3286,7 +3303,7 @@ function App() {
             rerollCost={rerollCost}
             rerollDiscount={hasFreeReroll ? 0 : economyManager.getUpgradeSum('rerollRepDiscount')}
             onReroll={canReroll ? () => {
-              if (progressionManager.reputation < rerollCost) { setShowNotEnoughRep(true); return; }
+              if (progressionManager.reputation < rerollCost) { playNotEnoughFundsSound(); setShowNotEnoughRep(true); return; }
               progressionManager.addReputation(-rerollCost);
               setReputation(shownReputation());
               setHasFreeReroll(false);
@@ -3558,26 +3575,22 @@ function App() {
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           padding: '24px', boxSizing: 'border-box'
         }}>
-          <div style={{
-            background: 'rgb(255, 239, 224)', border: '2px solid black',
-            borderRadius: '12px', padding: '32px 24px', maxWidth: '340px',
-            textAlign: 'center', fontFamily: 'Inter, sans-serif',
-            boxShadow: '0 8px 32px rgba(0,0,0,0.4)'
-          }}>
-            <img src={monitorIcon} alt="monitor" style={{ width: '48px', height: '48px', marginBottom: '12px', border: 'none', borderRadius: '0' }} />
-            <h2 style={{ fontFamily: 'Courier New, monospace', color: 'var(--ui-accent-on-light, var(--ui-accent, #f5a623))', margin: '0 0 12px' }}>
-              Desktop Recommended
-            </h2>
-            <p style={{ color: '#555', fontSize: '0.9rem', lineHeight: 1.6, margin: '0 0 20px' }}>
+          <div className="pk-panel" style={{ width: '340px' }} role="dialog" aria-label="Desktop recommended">
+            <img src={monitorIcon} alt="" className="notenoughrep-icon" />
+            <p className="pk-tag">Small screen</p>
+            <h2 className="pk-title">Desktop recommended</h2>
+            <p className="pk-sub">
               Hyperloop Empire is designed for desktop browsers. On smaller screens some features may not display correctly.
             </p>
-            <button
-              className="closeButton"
-              onMouseEnter={() => playHoverSound()}
-              onClick={() => { playClickSound2(); setShowMobileWarning(false); }}
-            >
-              Continue anyway
-            </button>
+            <div className="pk-actions">
+              <button
+                className="pk-btn"
+                onMouseEnter={() => playHoverSound()}
+                onClick={() => { playClickSound2(); setShowMobileWarning(false); }}
+              >
+                Continue anyway
+              </button>
+            </div>
           </div>
         </div>
       )}
