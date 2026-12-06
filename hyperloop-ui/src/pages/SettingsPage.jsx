@@ -1,4 +1,5 @@
 import '../components/PopupKit.css'
+import { reduceMotion, setReduceMotion } from '../utils/reduceMotion.js'
 import MaskIcon from '../components/MaskIcon.jsx'
 import caretIcon from '../assets/misc/caret.png'
 import { useState, useRef, useEffect } from 'react'
@@ -333,6 +334,13 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
         else if (result === 'unsupported') setNotifyMessage('This browser does not support notifications.')
     }
 
+    // Reduce Motion: starts out matching the computer's own setting, until one is picked here (utils/reduceMotion.js)
+    const [reduceMotionOn, setReduceMotionOn] = useState(() => reduceMotion())
+    const handleReduceMotionToggle = (on) => {
+        setReduceMotion(on)
+        setReduceMotionOn(on)
+    }
+
     const handleSplitFlapToggle = (enabled) => {
         setSplitFlap(enabled)
         localStorage.setItem('splitFlap', enabled)
@@ -434,7 +442,7 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                         <span className="settings-label-desc">The name displayed in the top banner.</span>
                     </div>
                     <div className="settings-name-input-row">
-                        <input
+                        <input data-typing-sound
                             className="settings-name-input"
                             type="text"
                             value={nameInput}
@@ -453,7 +461,7 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                         <span className="settings-label-desc">What emails and greetings call you. Left empty, emails call you Manager.</span>
                     </div>
                     <div className="settings-name-input-row">
-                        <input
+                        <input data-typing-sound
                             className="settings-name-input"
                             type="text"
                             value={playerNameInput}
@@ -670,6 +678,16 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                         <OptionBtn active={!splitFlap} onClick={() => handleSplitFlapToggle(false)}>Off</OptionBtn>
                     </div>
                 </div>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
+                        <span className="settings-label-title">Reduce Motion</span>
+                        <span className="settings-label-desc">Stops pulsing and sliding animations, flip tiles and numbers rolling up. Starts out matching your computer's own setting.</span>
+                    </div>
+                    <div className="settings-options">
+                        <OptionBtn active={reduceMotionOn} onClick={() => handleReduceMotionToggle(true)}>On</OptionBtn>
+                        <OptionBtn active={!reduceMotionOn} onClick={() => handleReduceMotionToggle(false)}>Off</OptionBtn>
+                    </div>
+                </div>
                 {fullscreenSupported() && (
                     <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                         <div className="settings-label">
@@ -736,7 +754,7 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                         <span className="settings-label-desc">An optional line under your name when you sign a reply, such as "Head of Vibes".</span>
                     </div>
                     <div className="settings-name-input-row">
-                        <input
+                        <input data-typing-sound
                             className="settings-name-input"
                             type="text"
                             value={jobTitleInput}
@@ -757,7 +775,7 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                         <span className="settings-label-desc">How your replies end, above your name, such as "Best regards" or "Thanks".</span>
                     </div>
                     <div className="settings-name-input-row">
-                        <input
+                        <input data-typing-sound
                             className="settings-name-input"
                             type="text"
                             value={signOffInput}
@@ -782,7 +800,7 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                         <span className="settings-label-desc">The name on your Manager account's posts. Leave empty to use {defaultUsername()}.</span>
                     </div>
                     <div className="settings-name-input-row">
-                        <input
+                        <input data-typing-sound
                             className="settings-name-input"
                             type="text"
                             value={hlUsernameInput}
@@ -804,7 +822,7 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                     </div>
                     <div className="settings-name-input-row">
                         <span className="settings-handle-at">@</span>
-                        <input
+                        <input data-typing-sound
                             className="settings-name-input"
                             type="text"
                             value={hlHandleInput}

@@ -26,6 +26,11 @@ import newEmailSound from '../assets/sounds/newEmail.mp3'
 import requestDoneSound from '../assets/sounds/requestDone.mp3'
 import requestFailedSound from '../assets/sounds/requestFailed.mp3'
 import keyboardSound from '../assets/sounds/keyboard.mp3'
+// Single key presses, cut from keyboard.mp3, for typing a name or a post (see playTypingKey)
+import typingKey1 from '../assets/sounds/typing1.mp3'
+import typingKey2 from '../assets/sounds/typing2.mp3'
+import typingKey3 from '../assets/sounds/typing3.mp3'
+import typingKey4 from '../assets/sounds/typing4.mp3'
 import splitFlapLong from '../assets/sounds/splitFlapLong.wav'
 import splitFlapShort from '../assets/sounds/splitFlapShort.wav'
 import bigMomentSound from '../assets/sounds/bigMoment.mp3'
@@ -76,6 +81,7 @@ export const SOUND_CATEGORIES = [
     { key: 'requestDone', label: 'Request Fulfilled Notification' },
     { key: 'requestFailed', label: 'Request Failed Notification' },
     { key: 'emailTyping', label: 'Email Reply Typing' },
+    { key: 'typing', label: 'Typing' },
     { key: 'departureBoard', label: 'Terminal Board Flaps' },
     { key: 'event', label: 'Event Notification' },
     { key: 'dailyBonus', label: 'Daily Bonus Notification' },
@@ -307,7 +313,15 @@ export function stopPreviewSound() {
 // generic click/hover, so an equipped board theme's own sounds (if it sets any) are heard there and nowhere else.
 export function playBoardClickSound()           { play(getEquippedItem('boardTheme')?.clickSource ?? click_sound_2, 'departureBoard') }
 export function playBoardHoverSound()           { playHover(getEquippedItem('boardTheme')?.hoverSound ?? hoverSound) }
-export function playConstructionSound()         { play(constructionSound, 'construction') }
+// The construction sound is over ten seconds long, and every Connect or Build click asks for it: connecting a run of cities
+// one after another used to start a fresh copy each time, all playing on top of each other - louder and harsher with
+// every click. Now there is only ever one: a click while it is still playing just lets that one carry on.
+let constructionAudio = null
+export function playConstructionSound() {
+    if (constructionAudio && !constructionAudio.paused && !constructionAudio.ended) return constructionAudio
+    constructionAudio = play(constructionSound, 'construction')
+    return constructionAudio
+}
 // The non-VIP sound for a Farewell/Greeting popup opening.
 export function playLeavingSound()              { play(leavingSound, 'farewellGreeting') }
 // The generic "confirmed" click heard across most of the game's confirm buttons (upgrades, purchases, skipping
@@ -382,6 +396,40 @@ export function playNewEmailSound() { play(newEmailSound, 'newEmail') }
 export function playRequestDoneSound() { play(requestDoneSound, 'requestDone') }
 // The "Request failed!" toast (an email request missed)
 export function playRequestFailedSound() { play(requestFailedSound, 'requestFailed') }
+// A key press while typing a name, a profile or a Hyper-Link post: one short click, picked from four so it doesn't sound
+// like a machine. Only in the boxes marked data-typing-sound - naming and writing, not the search boxes, where typing is
+// quick and constant and the clicks would wear thin. Softer than the other sounds (TYPING_VOLUME), with its own Typing slider.
+const TYPING_KEYS = [typingKey1, typingKey2, typingKey3, typingKey4]
+const TYPING_VOLUME = 0.6
+const TYPING_MIN_GAP_MS = 30
+const typingPool = []
+let typingNext = 0, typingLastAt = 0
+function playTypingKey(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return
+    const el = e.target
+    const printable = e.key.length === 1
+    if (!printable && e.key !== 'Backspace' && e.key !== 'Delete') return
+    // A full box takes no more letters, so it makes no typing sound either
+    if (printable && el.maxLength > 0 && el.value.length >= el.maxLength && el.selectionStart === el.selectionEnd) return
+    if (!canPlay() || !entered) return
+    const volume = categoryMultiplier('typing') * TYPING_VOLUME
+    if (volume <= 0) return
+    const now = performance.now()
+    if (now - typingLastAt < TYPING_MIN_GAP_MS) return
+    typingLastAt = now
+    // A few shared players, used in turn, rather than a new one for every key
+    if (typingPool.length === 0) TYPING_KEYS.forEach(src => { const a = new Audio(src); a.preload = 'auto'; typingPool.push(a) })
+    const audio = typingPool[typingNext]
+    typingNext = (typingNext + 1) % typingPool.length
+    audio.volume = Math.min(1, volume)
+    audio.playbackRate = 0.95 + Math.random() * 0.1
+    audio.currentTime = 0
+    audio.play().catch(() => {})
+}
+if (typeof document !== 'undefined') {
+    document.addEventListener('keydown', (e) => { if (e.target?.closest?.('[data-typing-sound]')) playTypingKey(e) }, true)
+}
+
 // Keyboard clicking for the length of a typed reply: the clip loops until the caller stops it. Returns a stop function (or a
 // no-op when nothing plays). `stop()` fades out quickly so it ends with the text; `stop(true)` cuts at once (leaving the screen).
 export function startTypingSound() {

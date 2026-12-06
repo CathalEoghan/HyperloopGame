@@ -112,10 +112,9 @@
     50% { box-shadow: 0 0 6px 3px rgba(214, 48, 49, 0.55); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .city-image-wrapper-maxed::after { animation: none; display: none; }
-    .city-image-wrapper.city-image-wrapper-off { animation: none; box-shadow: 0 0 5px 2px rgba(214, 48, 49, 0.45); }
-}
+/* Reduce Motion (the game's setting, which follows the computer's until one is picked) */
+html.reduce-motion .city-image-wrapper-maxed::after { animation: none; display: none; }
+html.reduce-motion .city-image-wrapper.city-image-wrapper-off { animation: none; box-shadow: 0 0 5px 2px rgba(214, 48, 49, 0.45); }
 
 .city-image {
     width: 100%;

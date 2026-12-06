@@ -48,9 +48,8 @@ input, textarea, [contenteditable="true"], .selectable {
 :where(.modal-overlay, .achievements-overlay, .citypicker-overlay, .citychoice-overlay, .firstloop-overlay, .sched-overlay, .delay-overlay, .rb-overlay, .farewell-overlay, .prestige-modal-overlay, .pageintro-overlay, .shop-overlay, .emails-overlay) > :where(*) {
     animation: ui-modal-in 0.25s ease;
 }
-@media (prefers-reduced-motion: reduce) {
-    :where(.modal-overlay, .achievements-overlay, .citypicker-overlay, .citychoice-overlay, .firstloop-overlay, .sched-overlay, .delay-overlay, .rb-overlay, .farewell-overlay, .prestige-modal-overlay, .pageintro-overlay, .shop-overlay, .emails-overlay) > :where(*) { animation: none; }
-}
+/* Reduce Motion (the game's setting, which follows the computer's until one is picked) */
+html.reduce-motion :where(.modal-overlay, .achievements-overlay, .citypicker-overlay, .citychoice-overlay, .firstloop-overlay, .sched-overlay, .delay-overlay, .rb-overlay, .farewell-overlay, .prestige-modal-overlay, .pageintro-overlay, .shop-overlay, .emails-overlay) > :where(*) { animation: none; }
 
 /* Stepping into the game: the plain black the Loading or Construction screen fades its contents down to, which then
    fades away to show the terminal (enterFade in App.jsx removes it once the fade is done - keep the two lengths equal) */

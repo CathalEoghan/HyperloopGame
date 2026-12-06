@@ -147,11 +147,11 @@ function SignaturePanel({ onDone }) {
             </div>
             {uploadError && <span className="emails-signature-hint emails-signature-error">That picture couldn't be used. Try a JPG or PNG image.</span>}
             <label className="emails-signature-label" htmlFor="emails-sign-off">Sign-Off</label>
-            <input id="emails-sign-off" className="emails-signature-input" type="text" value={signOff} maxLength={SIGN_OFF_MAX_LENGTH} placeholder={DEFAULT_SIGN_OFF}
+            <input data-typing-sound id="emails-sign-off" className="emails-signature-input" type="text" value={signOff} maxLength={SIGN_OFF_MAX_LENGTH} placeholder={DEFAULT_SIGN_OFF}
                 onChange={e => setSignOff(e.target.value)} onKeyDown={enter} />
             <span className="emails-signature-hint">"Best regards", "Thanks" or anything you like. The comma is added for you.</span>
             <label className="emails-signature-label" htmlFor="emails-job-title">Job Title</label>
-            <input id="emails-job-title" className="emails-signature-input" type="text" value={jobTitle} maxLength={JOB_TITLE_MAX_LENGTH} placeholder="None"
+            <input data-typing-sound id="emails-job-title" className="emails-signature-input" type="text" value={jobTitle} maxLength={JOB_TITLE_MAX_LENGTH} placeholder="None"
                 onChange={e => setJobTitle(e.target.value)} onKeyDown={enter} />
             <span className="emails-signature-hint">An optional line under your name, in italics. Leave empty for none.</span>
             <div className="emails-signature-preview" aria-label="Preview">

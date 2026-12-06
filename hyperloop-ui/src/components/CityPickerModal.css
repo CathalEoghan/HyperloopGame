@@ -91,7 +91,7 @@
 .citypicker-row-on:hover { background: #fff; }
 .citypicker-check { width: 20px; height: 20px; border: none; margin-left: 2px; flex-shrink: 0; animation: citypicker-check-in 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.4); }
 @keyframes citypicker-check-in { from { transform: scale(0); } to { transform: scale(1); } }
-@media (prefers-reduced-motion: reduce) { .citypicker-check { animation: none; } }
+html.reduce-motion .citypicker-check { animation: none; }
 
 .citypicker-flag { width: 24px; height: 16px; object-fit: cover; border-radius: 2px; flex-shrink: 0; box-shadow: 0 0 0 1px #000; }
 .citypicker-name { font-weight: 700; }

@@ -32,7 +32,7 @@ import DevelopmentRevealModal from "./components/DevelopmentRevealModal"
 import FarewellModal from "./components/FarewellModal"
 import VideoMessageToast from "./components/VideoMessageToast"
 import NotEnoughRepModal from "./components/NotEnoughRepModal"
-import { NOT_ENOUGH_REP_EVENT } from './utils/notEnoughRep.js'
+import { NOT_ENOUGH_REP_EVENT, refuseForReputation } from './utils/notEnoughRep.js'
 import ShopModal from "./components/ShopModal"
 import { readCosmetics, writeCosmetics, applyCosmetics, isOwned, withPurchase, withEquipped, bundlePieces, isBundleOwned, bundlePrice } from "./utils/cosmetics.js"
 import UpgradeRevealModal from "./components/UpgradeRevealModal"
@@ -3303,7 +3303,7 @@ function App() {
             rerollCost={rerollCost}
             rerollDiscount={hasFreeReroll ? 0 : economyManager.getUpgradeSum('rerollRepDiscount')}
             onReroll={canReroll ? () => {
-              if (progressionManager.reputation < rerollCost) { playNotEnoughFundsSound(); setShowNotEnoughRep(true); return; }
+              if (progressionManager.reputation < rerollCost) { refuseForReputation(); return; }
               progressionManager.addReputation(-rerollCost);
               setReputation(shownReputation());
               setHasFreeReroll(false);

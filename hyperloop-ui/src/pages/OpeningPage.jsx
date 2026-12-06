@@ -103,7 +103,7 @@ function OpeningPage({ constructionManager, setPickedCity, setTerminalName, runS
                     <div className="opening-divider" />
                     <p className="opening-label">Name your terminal</p>
                     <div className="opening-input-row">
-    <input
+    <input data-typing-sound
         className="opening-input"
         value={localName}
         onChange={(e) => setLocalName(e.target.value)}
@@ -150,7 +150,7 @@ function OpeningPage({ constructionManager, setPickedCity, setTerminalName, runS
                         ))}
                     </div>
                     <div className="opening-input-row">
-                        <input
+                        <input data-typing-sound
                             className="opening-input"
                             value={playerName}
                             onChange={(e) => setPlayerName(e.target.value)}

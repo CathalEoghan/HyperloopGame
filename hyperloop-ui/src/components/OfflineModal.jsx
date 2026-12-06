@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { refuseForReputation } from '../utils/notEnoughRep.js'
+import { reduceMotion } from '../utils/reduceMotion.js'
 import helloIcon from '../assets/misc/hello.png'
 import cashIcon from '../assets/misc/cash.png'
 import reputationIcon from '../assets/misc/reputation.png'
@@ -89,24 +90,6 @@ function OfflineModal({ offlineSeconds, awaySeconds, offlineIncome, arrived = 0,
                     </span>
                 </div>
                 {/* Double it (optional) above Collect (the main button), as on the daily bonus */}
-<<<<<<< HEAD
-                {!doubled && (
-                    <button
-                        className={`offline-double-btn${canDouble ? '' : ' offline-double-btn-locked'}`}
-                        aria-disabled={!canDouble}
-                        onMouseEnter={() => { if (canDouble) playHoverSound() }}
-                        onClick={() => {
-                            if (!canDouble) { refuseForReputation(reputation < DOUBLE_COST); return }
-                            playClickSound2()
-                            onSpendRep(DOUBLE_COST)
-                            setDoubled(true)
-                        }}
-                    >
-                        {/* The reward first, then what it costs, so the figure can't be read as the price */}
-                        {canDouble
-                            ? <span>{bonusWord} to <AbbreviatedNumber value={Math.floor(offlineIncome * bonusFactor)} exact={false} /> for {trophy}{DOUBLE_COST} Reputation</span>
-                            : <span>{bonusWord} to <AbbreviatedNumber value={Math.floor(offlineIncome * bonusFactor)} exact={false} />: needs {trophy}{DOUBLE_COST} (you have {reputation})</span>}
-=======
                 <div className="pk-actions">
                     {!doubled && (
                         <button
@@ -114,7 +97,7 @@ function OfflineModal({ offlineSeconds, awaySeconds, offlineIncome, arrived = 0,
                             aria-disabled={!canDouble}
                             onMouseEnter={() => { if (canDouble) playHoverSound() }}
                             onClick={() => {
-                                if (!canDouble) { playNotEnoughFundsSound(); return }
+                                if (!canDouble) { refuseForReputation(reputation < DOUBLE_COST); return }
                                 playClickSound2()
                                 onSpendRep(DOUBLE_COST)
                                 setDoubled(true)
@@ -128,7 +111,6 @@ function OfflineModal({ offlineSeconds, awaySeconds, offlineIncome, arrived = 0,
                     )}
                     <button className="pk-btn offline-collect" onMouseEnter={() => playHoverSound()} onClick={collect}>
                         Collect
->>>>>>> 6a988a9240ad9cc7ef34db28d01e54a76c947fa4
                     </button>
                 </div>
             </div>
@@ -143,6 +125,8 @@ function useCountUp(target, duration = 900) {
     const shownRef = useRef(0)
     useEffect(() => {
         fromRef.current = shownRef.current
+        // Reduce Motion: straight to the amount, no counting up (returned as it is, below)
+        if (reduceMotion()) { shownRef.current = target; return }
         const start = performance.now()
         let frame
         const step = (now) => {
@@ -156,7 +140,7 @@ function useCountUp(target, duration = 900) {
         frame = requestAnimationFrame(step)
         return () => cancelAnimationFrame(frame)
     }, [target, duration])
-    return shown
+    return reduceMotion() ? target : shown
 }
 
 export default OfflineModal

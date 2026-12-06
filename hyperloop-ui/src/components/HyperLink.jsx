@@ -1,9 +1,6 @@
-<<<<<<< HEAD
-import { useState, useEffect, useRef, Fragment } from 'react'
-=======
 import ArrowIcon from './ArrowIcon.jsx'
-import { useState, useEffect, useRef } from 'react'
->>>>>>> 6a988a9240ad9cc7ef34db28d01e54a76c947fa4
+import { useState, useEffect, useRef, Fragment } from 'react'
+import { scrollBehavior } from '../utils/reduceMotion.js'
 import { formatClock } from '../utils/units.js'
 import './HyperLink.css'
 import phoneIcon from '../assets/misc/phone.png'
@@ -115,12 +112,12 @@ function ProfilePanel({ manager, terminalName, onDone }) {
             </div>
             {uploadError && <div className="hyperlink-compose-wait">That picture couldn't be used. Try a JPG or PNG image.</div>}
             <label className="hyperlink-profile-label" htmlFor="hl-profile-name">Username</label>
-            <input id="hl-profile-name" className="hyperlink-profile-input" type="text" value={nameInput} maxLength={USERNAME_MAX_LENGTH}
+            <input data-typing-sound id="hl-profile-name" className="hyperlink-profile-input" type="text" value={nameInput} maxLength={USERNAME_MAX_LENGTH}
                 placeholder={defaultUsername()} onChange={e => setNameInput(e.target.value)} onKeyDown={enter} />
             <label className="hyperlink-profile-label" htmlFor="hl-profile-handle">User handle</label>
             <div className="hyperlink-profile-handle">
                 <span>@</span>
-                <input id="hl-profile-handle" className="hyperlink-profile-input" type="text" value={handleInput} maxLength={HANDLE_MAX_LENGTH}
+                <input data-typing-sound id="hl-profile-handle" className="hyperlink-profile-input" type="text" value={handleInput} maxLength={HANDLE_MAX_LENGTH}
                     placeholder={defaultHandle(terminalName)} onChange={e => setHandleInput(cleanHandle(e.target.value))} onKeyDown={enter} />
             </div>
             <div className="hyperlink-compose-foot">
@@ -179,7 +176,7 @@ function HyperLinkModal({ feed, onClose, terminalName, onLikeReward, muted = fal
         onPost(cleanDraft)
         setDraft('')
         setComposing(false)
-        feedRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
+        feedRef.current?.scrollTo({ top: 0, behavior: scrollBehavior() })
     }
     useEscapeToClose(() => { playClickSound2(); if (composing) setComposing(false); else if (editingProfile) setEditingProfile(false); else onClose() })
     const now = new Date()
@@ -226,7 +223,7 @@ function HyperLinkModal({ feed, onClose, terminalName, onLikeReward, muted = fal
 
     const showNewPosts = () => {
         playClickSound2()
-        feedRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
+        feedRef.current?.scrollTo({ top: 0, behavior: scrollBehavior() })
     }
 
     // A like is permanent: it can't be taken back, so a later reward for likes can't be farmed by
@@ -309,7 +306,7 @@ function HyperLinkModal({ feed, onClose, terminalName, onLikeReward, muted = fal
                                     <div className="hyperlink-handle">@{manager.handle}</div>
                                 </div>
                             </div>
-                            <textarea
+                            <textarea data-typing-sound
                                 className="hyperlink-compose-text"
                                 value={draft}
                                 maxLength={POST_MAX_LENGTH}
@@ -335,7 +332,7 @@ function HyperLinkModal({ feed, onClose, terminalName, onLikeReward, muted = fal
                             className="hyperlink-fab"
                             onMouseEnter={e => { playHoverSound(); tip.enter(e, 'compose') }}
                             onMouseLeave={tip.leave}
-                            onClick={() => { playClickSound2(); tip.leave(); setWaitMs(postCooldownLeft()); setEditingProfile(false); setComposing(true); feedRef.current?.scrollTo({ top: 0, behavior: 'smooth' }) }}
+                            onClick={() => { playClickSound2(); tip.leave(); setWaitMs(postCooldownLeft()); setEditingProfile(false); setComposing(true); feedRef.current?.scrollTo({ top: 0, behavior: scrollBehavior() }) }}
                             aria-label="New post"
                         ><img src={plusIcon} alt="" draggable={false} />{tip.show('compose', 'New post')}</button>
                     )}

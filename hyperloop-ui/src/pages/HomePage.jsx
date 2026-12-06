@@ -1,4 +1,5 @@
 import ConnectCityModal from '../components/ConnectCityModal.jsx'
+import { scrollBehavior } from '../utils/reduceMotion.js'
 import MaskIcon from '../components/MaskIcon.jsx'
 import caretIcon from '../assets/misc/caret.png'
 import ArrowIcon from '../components/ArrowIcon.jsx'
@@ -214,6 +215,10 @@ function getSunWorldPosition() {
     return latLngToVector3(sunLat, sunLng, 10)
 }
 
+// The Connections view's flag filter, in the order the button cycles through them, and what the button says for each
+const GLOBE_CITY_FILTERS = ['all', 'owned', 'available']
+const GLOBE_CITY_FILTER_LABELS = { all: 'All cities', owned: 'Owned only', available: 'Available to connect' }
+
 function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disabled, economyManager, balance, constructionManager, terminalName, onConnectCity, onSave, onUpgradeCityLine, active = true, onGlobeReady }) {
     const tip = useHoverTip()   // the game's own tooltips, in place of the browser's plain ones
     const mountRef = useRef(null)
@@ -239,8 +244,15 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
     const cloudsApplyRef = useRef(null)
     const textureLoaderRef = useRef(null)
     const [hoveredCity, setHoveredCity] = useState(null)
+    // Which flags the Connections view shows: every city ('all'), only the connected ones ('owned'), or only the ones that
+    // could be connected right now ('available': unlocked, not connected, not being built). The button cycles through them.
+    // A choice saved before 'available' existed (globeShowOwned 'false' = Owned only) carries over.
     const [showOwned, setShowOwned] = useState(() => {
-        try { return localStorage.getItem('globeShowOwned') !== 'false' } catch { return true }
+        try {
+            const saved = localStorage.getItem('globeCityFilter')
+            if (GLOBE_CITY_FILTERS.includes(saved)) return saved
+            return localStorage.getItem('globeShowOwned') === 'false' ? 'owned' : 'all'
+        } catch { return 'all' }
     })
     // True when the browser can't run WebGL (switched off, hardware acceleration disabled, or a blocked graphics driver):
     // the globe is skipped and the rest of the game carries on, instead of the whole game crashing to its error screen
@@ -342,7 +354,7 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
             if (showing) return
             // The arc nearest the cursor, centred in the list (measured on screen: offsetTop counts from the whole panel)
             const box = rows[0].getBoundingClientRect()
-            list.scrollTo({ top: list.scrollTop + (box.top - view.top) - list.clientHeight / 2 + box.height / 2, behavior: 'smooth' })
+            list.scrollTo({ top: list.scrollTop + (box.top - view.top) - list.clientHeight / 2 + box.height / 2, behavior: scrollBehavior() })
         }, 250)
         return () => clearTimeout(timer)
     }, [hoveredLoopIds])
@@ -1076,7 +1088,9 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                 // Active Loops shows only the cities with a loop running (and home); Connections can hide unowned ones
                 const shown = loopsView
                     ? loopCities.has(sprite.userData.city.name)
-                    : showOwnedRef.current || sprite.userData.isPurchased
+                    : showOwnedRef.current === 'owned' ? sprite.userData.isPurchased
+                    : showOwnedRef.current === 'available' ? sprite.userData.isUnlocked && !sprite.userData.isPurchased && !sprite.userData.city.underConstruction
+                    : true
                 sprite.visible = facingCamera && shown
                 const glowHex = litCities.get(sprite.userData.city.name)
                 const lit = sprite.visible && glowHex !== undefined
@@ -1262,7 +1276,7 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                 <div className="globe-controls-row">
                 {/* Always laid out, so the switch doesn't move when the view changes; hidden in Active Loops, where it has no effect */}
                 <button
-                        className={`globe-toggle-btn ${showOwned ? 'globe-toggle-active' : ''}`}
+                        className={`globe-toggle-btn ${showOwned === 'all' ? 'globe-toggle-active' : ''}`}
                         style={globeView === 'connections' ? undefined : { visibility: 'hidden' }}
                         tabIndex={globeView === 'connections' ? 0 : -1}
                         aria-hidden={globeView !== 'connections'}
@@ -1270,14 +1284,15 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                         onClick={() => {
                             playClickSound2()
                             setShowOwned(prev => {
-                                showOwnedRef.current = !prev
-                                try { localStorage.setItem('globeShowOwned', String(!prev)) } catch { /* storage blocked, ignore */ }
-                                return !prev
+                                const next = GLOBE_CITY_FILTERS[(GLOBE_CITY_FILTERS.indexOf(prev) + 1) % GLOBE_CITY_FILTERS.length]
+                                showOwnedRef.current = next
+                                try { localStorage.setItem('globeCityFilter', next) } catch { /* storage blocked, ignore */ }
+                                return next
                             })
                         }}
                     >
                         <span className="globe-toggle-eye" style={{ '--eye-icon': `url(${openEyeIcon})` }} aria-hidden="true" />
-                        {showOwned ? 'All cities' : 'Owned only'}
+                        {GLOBE_CITY_FILTER_LABELS[showOwned]}
                     </button>
                 <div className="globe-view-switch" role="tablist" aria-label="Globe view">
                     <button
@@ -1402,34 +1417,6 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                 const info = pm.getCityLineUpgradeCostInfo(selectedGlobeCity)
                 if (!info) return null
                 return (
-<<<<<<< HEAD
-                    <div className="modal-overlay" onClick={() => setShowLineUpgradeModal(false)}>
-                        <div className="modal" onClick={e => e.stopPropagation()}>
-                            <h3>Upgrade the line to {selectedGlobeCity.name}</h3>
-                            <p>to <strong>Level {info.nextLevel}</strong> for a <strong>+{info.boostPct}% income boost</strong>!</p>
-                            <p style={{ fontSize: '0.82rem', color: '#888', margin: '4px 0 12px' }}>
-                                Cumulative total after this upgrade: <strong style={{ color: '#333' }}>+{info.totalPct}%</strong>
-                                {info.nextLevel === 10 && <> <img src={fireworksIcon} alt="" style={{ width: '14px', height: '14px', verticalAlign: 'middle', border: 'none' }} /> Maximum reached!</>}
-                            </p>
-                            <p>Cost: <strong><span style={{ display: 'inline-flex', alignItems: 'center', gap: '2px' }}><span className="cost-cash-icon-wrap"><img src={cashIcon} alt="£" className="cash-icon" style={{ border: 'none' }} /></span>{info.cashCost.toLocaleString('en-GB', { maximumFractionDigits: 0 })}</span></strong>{info.repCost > 0 && <> + <strong><span style={{ display: 'inline-flex', alignItems: 'center', gap: '2px' }}><img src={reputationIcon} alt="rep" className="rep-icon" style={{ border: 'none' }} />{info.repCost}
-                                {/* Good Standing's half-price Reputation - already baked into info.repCost above, but
-                                    flagged the same way the cash discount is, so it isn't invisible here either. Kept
-                                    inside the same inline-flex row and bolded like the rest of the cost. */}
-                                {PrestigeManager.owns('goodStanding') && <span style={{ color: 'var(--ui-accent-on-light, var(--ui-accent, #f5a623))', fontSize: '0.78rem', fontWeight: 'bold', marginLeft: '2px' }}>(-50%)</span>}</span></strong></>}</p>
-                            {!canAfford && <p style={{ color: '#c0392b', fontSize: '0.8rem' }}>Not enough funds or reputation.</p>}
-                            <div style={{ display: 'flex', gap: '8px', justifyContent: 'center', marginTop: '12px' }}>
-                                <button className="closeButton" style={{ opacity: canAfford ? 1 : 0.5 }} aria-disabled={!canAfford} onMouseEnter={() => { if (canAfford) playHoverSound() }} onClick={() => {
-                                    if (!canAfford || !onUpgradeCityLine?.(selectedGlobeCity)) { refuseForReputation(pm.reputation < info.repCost); return }
-                                    info.nextLevel === 10 ? playBigMomentSound() : playFarewellAcceptSound()
-                                    setShowLineUpgradeModal(false)
-                                }}>
-                                    Upgrade
-                                </button>
-                                <button className="closeButton" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setShowLineUpgradeModal(false) }}>Cancel</button>
-                            </div>
-                        </div>
-                    </div>
-=======
                     <LevelUpModal
                         tag="Upgrade line"
                         title={`Line to ${selectedGlobeCity.name}`}
@@ -1441,12 +1428,11 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                         onUpgrade={() => {
                         // The real balance, not the on-screen one, which can be up to a second old (bug #170)
                         const canAfford = pm.balance >= info.cashCost && pm.reputation >= info.repCost
-                        if (!canAfford || !onUpgradeCityLine?.(selectedGlobeCity)) { playNotEnoughFundsSound(); return }
+                        if (!canAfford || !onUpgradeCityLine?.(selectedGlobeCity)) { refuseForReputation(pm.reputation < info.repCost); return }
                         info.nextLevel === 10 ? playBigMomentSound() : playFarewellAcceptSound()
                         setShowLineUpgradeModal(false)
                         }}
                     />
->>>>>>> 6a988a9240ad9cc7ef34db28d01e54a76c947fa4
                 )
             })()}
             {scheduleCity && createPortal(
@@ -1465,82 +1451,6 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                 </div>
             )}
             {selectedUnlockedCity && !purchasedCities.some(c => c.name === selectedUnlockedCity.name) && (
-<<<<<<< HEAD
-                <div className="modal-overlay" onClick={() => setSelectedUnlockedCity(null)}>
-                    <div className="modal" onClick={e => e.stopPropagation()}>
-                        {constructionManager?.progressionManager?.citiesUnderConstruction?.some(c => c.name === selectedUnlockedCity.name) ? (
-                            <>
-                                <img src={flagSrc(countryFlags[selectedUnlockedCity.country])} alt={selectedUnlockedCity.country} />
-                                <h3>{selectedUnlockedCity.name}</h3>
-                                <hr />
-                                <p>Under construction!</p>
-                                {(() => {
-                                    const uc = constructionManager.progressionManager.citiesUnderConstruction.find(c => c.name === selectedUnlockedCity.name)
-                                    return uc ? <p><strong>{formatTime(constructionManager.timeManager.getTimeRemaining(uc.finishTime))}</strong> remaining</p> : null
-                                })()}
-                                {(() => {
-                                    // The same "Build instantly" as the Cities page, so the globe's popup offers it too
-                                    const uc = constructionManager.progressionManager.citiesUnderConstruction.find(c => c.name === selectedUnlockedCity.name)
-                                    const skipCost = constructionManager.calculateSkipCost(uc)
-                                    if (skipCost <= 0) return null
-                                    const canSkip = constructionManager.progressionManager.reputation >= skipCost
-                                    return (
-                                        <button className="constructionButton" onMouseEnter={() => { if (canSkip) playHoverSound() }} style={{ opacity: canSkip ? 1 : 0.5 }} aria-disabled={!canSkip} onClick={() => {
-                                            if (!constructionManager.skipConstruction(uc)) { refuseForReputation(constructionManager.progressionManager.reputation < constructionManager.calculateSkipCost(uc)); return }
-                                            playClickSound2(); playFarewellAcceptSound(); onConnectCity?.(); setSelectedUnlockedCity(null)
-                                        }}>
-                                            <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '2px' }}>
-                                                Build instantly (<img src={reputationIcon} alt="rep" className="rep-icon" style={{ width: '14px', height: '14px', verticalAlign: 'middle', border: 'none' }} />{skipCost})
-                                            </span>
-                                        </button>
-                                    )
-                                })()}
-                                <button className="closeButton" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setSelectedUnlockedCity(null) }}>Close</button>
-                            </>
-                        ) : (
-                            <>
-                                <img src={flagSrc(countryFlags[selectedUnlockedCity.country])} alt={selectedUnlockedCity.country} />
-                                <h3>Connect {selectedUnlockedCity.name}?</h3>
-                                <hr />
-                                <p><strong>Country</strong>: {selectedUnlockedCity.country}</p>
-                                <p><strong>Population</strong>: {selectedUnlockedCity.population.toLocaleString('en-GB', { maximumFractionDigits: 0 })}</p>
-                                {constructionManager && (() => {
-                                    const cost = constructionManager.calculateTierConnectionCost(selectedUnlockedCity)
-                                    const canAfford = balance >= cost
-                                    return (
-                                        <>
-                                            <button
-                                                className="constructionButton"
-                                                style={!canAfford ? { opacity: 0.5 } : {}}
-                                                aria-disabled={!canAfford}
-                                                onMouseEnter={() => { if (canAfford) playHoverSound() }}
-                                                onClick={() => {
-                                                    // The balance shown on screen refreshes once a second, so check the real one (bug #122).
-                                                    // Can't afford it: only the cannot-afford sound, not a click as well.
-                                                    if (!canAfford || constructionManager.progressionManager.balance < cost) { playNotEnoughFundsSound(); return }
-                                                    playClickSound2()
-                                                    constructionManager.startStationConstruction(selectedUnlockedCity)
-                                                    if (constructionManager.progressionManager.citiesUnderConstruction.includes(selectedUnlockedCity)) {
-                                                        playConstructionSound()
-                                                        onConnectCity?.()
-                                                    }
-                                                    setSelectedUnlockedCity(null)
-                                                }}
-                                            >
-                                                <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '2px' }}>
-                                                    Connect (<img src={cashIcon} alt="£" style={{ width: '14px', height: '14px', verticalAlign: 'middle', border: 'none', borderRadius: '0' }} />{cost.toLocaleString('en-GB', { maximumFractionDigits: 0 })})
-                                                </span>
-                                                {!canAfford && <span style={{ fontSize: '0.75rem', color: '#c00', fontWeight: 'normal' }}>Not enough funds</span>}
-                                            </button>
-                                        </>
-                                    )
-                                })()}
-                                <button className="closeButton" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setSelectedUnlockedCity(null) }}>Close</button>
-                            </>
-                        )}
-                    </div>
-                </div>
-=======
                 constructionManager?.progressionManager?.citiesUnderConstruction?.some(c => c.name === selectedUnlockedCity.name) ? (
                     // Being connected: the same popup as the Cities page (components/UnderConstructionModal.jsx)
                     (() => {
@@ -1560,7 +1470,7 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                                 onClose={() => setSelectedUnlockedCity(null)}
                                 onSkip={() => {
                                     // The real Reputation, not the figure on screen, which can be a second old (bug #170)
-                                    if (!constructionManager.skipConstruction(uc)) { playNotEnoughFundsSound(); return }
+                                    if (!constructionManager.skipConstruction(uc)) { refuseForReputation(constructionManager.progressionManager.reputation < constructionManager.calculateSkipCost(uc)); return }
                                     playClickSound2(); playFarewellAcceptSound(); onConnectCity?.(); setSelectedUnlockedCity(null)
                                 }}
                             />
@@ -1587,7 +1497,6 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                         }}
                     />
                 ) : null
->>>>>>> 6a988a9240ad9cc7ef34db28d01e54a76c947fa4
             )}
             {hoveredCity && (
                 <div className="city-hover-panel">

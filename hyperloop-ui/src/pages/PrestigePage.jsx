@@ -1,4 +1,5 @@
 import ArrowIcon from '../components/ArrowIcon.jsx'
+import { scrollBehavior } from '../utils/reduceMotion.js'
 import { formatCompact } from '../utils/formatCompact.js'
 import { useState, useRef, useLayoutEffect, useEffect } from 'react'
 import { PrestigeManager, PRESTIGE_MIN_RANK, RANKS_PER_PRESTIGE_POINT, CASH_PER_PRESTIGE_POINT } from 'Managers/PrestigeManager/PrestigeManager.js'
@@ -108,7 +109,7 @@ function PrestigePage({ rank = 1, hasEarlyRetirement = false, runStats = null, o
 
     const popRef = useRef(null)
     // Bring the buy popover into view when an upgrade is picked near the bottom of the list
-    useEffect(() => { popRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }, [selectedId])
+    useEffect(() => { popRef.current?.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() }) }, [selectedId])
     const totalOwned = prestige.owned.length
 
     // Early Retirement: the way to prestige

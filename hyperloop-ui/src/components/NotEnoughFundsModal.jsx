@@ -9,7 +9,8 @@ import constructionIcon from '../assets/misc/construction.png'
 
 // "Not enough funds!" when a city can't be connected or a development built: how much more is needed (the cost and
 // what the player has, at the moment they clicked), then a few quick ways to earn it. Same frame as the other
-// popups (PopupKit.css). `action` finishes "...to {action}": 'connect this city' / 'build this development'.
+// popups (PopupKit.css). `action` finishes "...to {action}": 'connect this city', or 'build Bakery' / 'launch October
+// Ticket Deals' (the development's own name). No colon after it, as a name can have one of its own ("Advertising Campaign: Ireland").
 export default function NotEnoughFundsModal({ cost = 0, balance = 0, action, onClose }) {
     const short = Math.max(0, Math.ceil(cost - balance))
     const close = () => { playClickSound2(); onClose() }
@@ -20,7 +21,7 @@ export default function NotEnoughFundsModal({ cost = 0, balance = 0, action, onC
                 <h2 className="pk-title">Not enough funds!</h2>
                 {short > 0 ? (
                     <>
-                        <p className="pk-sub">You need this much more to {action}:</p>
+                        <p className="pk-sub">You need this much more to {action}</p>
                         <div className="pk-pills">
                             <span className="pk-pill"><img src={cashIcon} alt="£" /><AbbreviatedNumber value={short} /></span>
                         </div>

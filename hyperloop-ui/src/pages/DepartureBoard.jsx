@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from "react"
 import { refuseForReputation } from '../utils/notEnoughRep.js'
+import { reduceMotion } from '../utils/reduceMotion.js'
 import { createPortal } from 'react-dom'
 import BoostTooltip from '../components/BoostTooltip.jsx'
 import './DepartureBoard.css'
@@ -134,7 +135,8 @@ function DepartureBoard({ purchasedCities, homeCity, terminalName, purchasedUpgr
     )
     const closeIntro = () => { localStorage.setItem('hyperloop_board_intro_seen', 'true'); setShowIntro(false) }
 
-    const splitFlapEnabled = () => localStorage.getItem('splitFlap') !== 'false'
+    // Off with Reduce Motion as well as with its own setting
+    const splitFlapEnabled = () => localStorage.getItem('splitFlap') !== 'false' && !reduceMotion()
     const homeName = homeCity?.name
 
     const chooseTab = (next) => {

@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useLayoutEffect } from 'react'
+import { reduceMotion } from '../utils/reduceMotion.js'
 import { formatClock } from '../utils/units.js'
 import departureBoardImg from '../assets/misc/DepartureBoard.jpg'
 import './TopBanner.css'
@@ -214,7 +215,8 @@ function TopBanner({ terminalName, balance, rank, activeTab, onSelect, reputatio
         const to = balance
         const diff = to - from
         if (Math.abs(diff) < 1) return
-        const duration = Math.abs(diff) < 100 ? 0 : Math.max(250, Math.min(Math.abs(diff) / 10000 * 300, 400))
+        // Reduce Motion: the number jumps to its new value instead of rolling up
+        const duration = Math.abs(diff) < 100 || reduceMotion() ? 0 : Math.max(250, Math.min(Math.abs(diff) / 10000 * 300, 400))
         if (duration === 0) { setDisplayBalance(Math.floor(to)); return }
         balanceStartRef.current = null
         const animate = (timestamp) => {
@@ -239,7 +241,7 @@ function TopBanner({ terminalName, balance, rank, activeTab, onSelect, reputatio
         const to = reputation
         const diff = to - from
         if (Math.abs(diff) < 1) return
-        const duration = Math.abs(diff) < 5 ? 0 : Math.min(Math.abs(diff) * 30, 500)
+        const duration = Math.abs(diff) < 5 || reduceMotion() ? 0 : Math.min(Math.abs(diff) * 30, 500)
         if (duration === 0) { setDisplayReputation(Math.floor(to)); return }
         repStartRef.current = null
         const animate = (timestamp) => {
@@ -263,7 +265,7 @@ function TopBanner({ terminalName, balance, rank, activeTab, onSelect, reputatio
         if (!autoWork || !autoWorkTick || document.hidden) return
         const btn = btnRef.current
         if (!btn) return
-        if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+        if (!reduceMotion()) {
             btn.animate(
                 [
                     { boxShadow: '0 0 0 0 color-mix(in srgb, var(--ui-accent, #f5a623) 70%, transparent)', transform: 'scale(1.04)' },
@@ -347,9 +349,11 @@ function TopBanner({ terminalName, balance, rank, activeTab, onSelect, reputatio
                     </div>
                 )}
             </div>
+            {/* The divider after the terminal name comes with whichever of Shop and Emails is unlocked first: Emails can
+                arrive before the Shop, and used to sit right up against the name without one */}
+            {(onOpenShop || onOpenEmails) && <div className="work-divider" />}
             {onOpenShop && (
                 <>
-                    <div className="work-divider" />
                     <button className="ShopButton" onClick={() => { playClickSound2(); onOpenShop() }} onMouseEnter={() => playHoverSound()} aria-label="Open the Shop">
                         <img src={shoppingIcon} alt="" className="ShopButtonIcon" />
                         <span>Shop</span>
@@ -369,14 +373,9 @@ function TopBanner({ terminalName, balance, rank, activeTab, onSelect, reputatio
             </div>
            <button ref={btnRef} className={`work-banner-btn${autoWork ? ' work-banner-auto' : ''}${workEventTone ? ` work-event-${workEventTone}` : ''}`} onClick={handleWork} onKeyDown={e => { if (e.repeat) e.preventDefault() }} onMouseEnter={() => playHoverSound()}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: '2px' }}>
-<<<<<<< HEAD
-                    {/* "~" in front when a tap varies (it reads "about"), "+" when every tap pays the same */}
-                    Work ({workRange?.low !== workRange?.high ? '~' : '+'}<img src={cashIcon} alt="£" style={{ width: '14px', height: '14px', verticalAlign: 'middle', border: 'none', borderRadius: '0' }} />{formatWorkAmount(((workRange?.low || 0) + (workRange?.high || 0)) / 2)})
-=======
                     {/* "~" (about) goes in front of the amount, as in "~£415", when a click can earn a range rather than one figure.
                         No "+": the word Work already says it's earned (the float that pops up on each click keeps its +) */}
                     Work ({workRange?.low !== workRange?.high ? '~' : ''}<img src={cashIcon} alt="£" style={{ width: '14px', height: '14px', verticalAlign: 'middle', border: 'none', borderRadius: '0' }} />{formatWorkAmount(((workRange?.low || 0) + (workRange?.high || 0)) / 2)})
->>>>>>> 6a988a9240ad9cc7ef34db28d01e54a76c947fa4
                 </span>
             </button>
             <div className="work-divider" />

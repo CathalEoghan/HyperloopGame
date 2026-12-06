@@ -8,11 +8,8 @@ import rightArrow from '../assets/misc/rightArrow.png'
 import AbbreviatedNumber from './AbbreviatedNumber.jsx'
 import './EventModal.css'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
-<<<<<<< HEAD
 import { PRESTIGE_VALUES } from 'Managers/PrestigeManager/prestigeUpgrades.js'
-=======
 import { PrestigeManager } from 'Managers/PrestigeManager/PrestigeManager.js'
->>>>>>> 6a988a9240ad9cc7ef34db28d01e54a76c947fa4
 
 function EventModal({ event, onContinue, terminalName }) {
     // Escape = Continue: an event popup is only a notice, the event carries on either way
@@ -59,13 +56,9 @@ function EventModal({ event, onContinue, terminalName }) {
     // In place of the plain green ▲ / red ▼ triangle, used both in the small type label and the effect box below it
     const trendIconEl = <img src={isPositive ? increaseIcon : decreaseIcon} alt="" className="event-trend-icon" />
 
-<<<<<<< HEAD
-=======
-    const times = (m) => `${Math.round(m * 10) / 10}×`
     // "for 2m 17s" rather than "for 137s" once it's over a minute
     const forTime = (sec) => sec < 60 ? `${sec}s` : `${Math.floor(sec / 60)}m ${String(sec % 60).padStart(2, '0')}s`
 
->>>>>>> 6a988a9240ad9cc7ef34db28d01e54a76c947fa4
     const getEffectText = () => {
         if (event.effectType === 'instantCash') return <>{cashIconEl}{Number.isFinite(event.instantCashAmount) && <AbbreviatedNumber value={event.instantCashAmount} />} added to your balance</>
         // The loss is capped at the balance, so with an empty treasury there is nothing to take
@@ -89,11 +82,7 @@ function EventModal({ event, onContinue, terminalName }) {
                 <p className="event-type-label">{trendIconEl} {isPositive ? 'POSITIVE EVENT' : 'NEGATIVE EVENT'}</p>
                 <h2 className="event-title">{event.title}</h2>
                 <p className="event-description">{description}</p>
-<<<<<<< HEAD
-                {event.celebrityHint && <p className="event-hint">Keep an eye on the Terminal Board…</p>}
-=======
                 {event.celebrityHint && <p className="event-hint">Keep an eye on the Terminal Board...</p>}
->>>>>>> 6a988a9240ad9cc7ef34db28d01e54a76c947fa4
                 {/* The effects as matching rows - the event's own, then any Reputation it brings or takes (a positive event's
                     bonus from Improved Accessibility Services / News Column; a negative passive event's loss, which Legal
                     Loopholes stops) - so the Reputation isn't only a sound. */}

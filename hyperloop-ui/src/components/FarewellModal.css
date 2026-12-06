@@ -141,11 +141,10 @@
     to { width: 100%; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .farewell-sending-dot, .farewell-sending-ellipsis span, .farewell-sending-bar-fill { animation: none; }
-    .farewell-sending-dot, .farewell-sending-ellipsis span { opacity: 1; }
-    .farewell-sending-bar-fill { width: 100%; }
-}
+/* Reduce Motion (the game's setting, which follows the computer's until one is picked) */
+html.reduce-motion .farewell-sending-dot, html.reduce-motion .farewell-sending-ellipsis span, html.reduce-motion .farewell-sending-bar-fill { animation: none; }
+html.reduce-motion .farewell-sending-dot, html.reduce-motion .farewell-sending-ellipsis span { opacity: 1; }
+html.reduce-motion .farewell-sending-bar-fill { width: 100%; }
 
 .farewell-timer {
     font-size: 3rem;

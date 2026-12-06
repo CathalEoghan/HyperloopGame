@@ -60,9 +60,8 @@ font-size: 1rem;
     animation: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .work-banner-btn, .work-banner-btn.work-event-boost, .work-banner-btn.work-event-penalty { animation: none; }
-}
+/* Reduce Motion (the game's setting, which follows the computer's until one is picked) */
+html.reduce-motion .work-banner-btn, html.reduce-motion .work-banner-btn.work-event-boost, html.reduce-motion .work-banner-btn.work-event-penalty { animation: none; }
 
 @keyframes work-pulse-boost {
     0%   { box-shadow: 0 0 0 0 rgba(39, 174, 96, 0.85), 0 0 0 0 rgba(39, 174, 96, 0); transform: scale(1); }
@@ -163,10 +162,9 @@ font-size: 1rem;
 
 .MysterySpot:hover .MysterySpotLabel { background: var(--ui-accent, #f5a623); color: var(--ui-accent-contrast, #222222); letter-spacing: 2.5px; }
 
-@media (prefers-reduced-motion: reduce) {
-    .MysterySpot::before, .MysterySpotLabel { transition: none; }
-    .MysterySpot:hover::before { transform: none; }
-}
+/* Reduce Motion (the game's setting, which follows the computer's until one is picked) */
+html.reduce-motion .MysterySpot::before, html.reduce-motion .MysterySpotLabel { transition: none; }
+html.reduce-motion .MysterySpot:hover::before { transform: none; }
 
 .MysterySpotLabel {
     position: absolute;
@@ -438,6 +436,9 @@ font-size: 1rem;
 /* Above the XP bar under the banner (z-index 10), which used to cover the lower half of it */
 .EmailsBubble { position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); background: #111; color: #fff; font-size: 0.8rem; font-weight: 700; padding: 5px 12px; border-radius: 12px; white-space: nowrap; z-index: 20; pointer-events: none; }
 @media (max-width: 1400px) { .EmailsButtonWrap { margin: 0 8px 0 -4px; } .EmailsBadge { top: -5px; right: -3px; } }
+/* Emails on its own (unlocked before the Shop): straight after the divider, so it takes the Shop button's spacing from it */
+.work-divider + .EmailsButtonWrap { margin-left: 16px; }
+@media (max-width: 1400px) { .work-divider + .EmailsButtonWrap { margin-left: 8px; } }
 
 /* On a very narrow window there is no room for three labelled buttons: Shop and Emails keep their icons and lose the text (they keep their aria-labels) */
 @media (max-width: 1100px) {

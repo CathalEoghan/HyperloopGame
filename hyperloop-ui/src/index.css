@@ -1,1 +1,33 @@
 
+
+/* ---- Reduce Motion (Settings, or the computer's own setting until one is picked: see utils/reduceMotion.js) ----
+   Every animation finishes at once, so looping pulses and glows stop and popups appear without sliding or bouncing.
+   Delays are kept, so something timed to disappear (a toast) still stays up for as long as it did. Transitions are left
+   alone: they are the short colour fades and hover feedback that show what can be clicked. */
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+}
+/* The ticker carries the terminal's announcements, so it keeps moving - at half speed */
+html.reduce-motion .ticker-inner {
+    animation-duration: 120s !important;
+    animation-iteration-count: infinite !important;
+}
+/* Numbers that float up ("+£1.2k" from Work, a like's Reputation, a claimed reward): shown where they appear and faded
+   out, rather than rising, so they can still be read */
+html.reduce-motion .work-float,
+html.reduce-motion .hyperlink-like-animation,
+html.reduce-motion .hyperlink-like-rep-animation,
+html.reduce-motion [style*="stat-float-up"],
+html.reduce-motion [style*="progress-float-up"] {
+    animation-name: reduce-motion-fade-out !important;
+    animation-duration: 1.2s !important;
+    animation-timing-function: ease-in !important;
+}
+@keyframes reduce-motion-fade-out {
+    0%, 55% { opacity: 1; }
+    100% { opacity: 0; }
+}

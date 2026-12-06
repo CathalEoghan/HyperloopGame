@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { refuseForReputation } from '../utils/notEnoughRep.js'
 import { playClickSound2, playHoverSound, playDailyLoginSound, playWorkClickSound } from '../utils/sound.js'
+import { reduceMotion } from '../utils/reduceMotion.js'
 import { getPlayerName } from '../utils/emailEngine.js'
 import reputationIcon from '../assets/misc/reputation.png'
 import cashIcon from '../assets/misc/cash.png'
@@ -39,6 +40,8 @@ function useCountUp(target, ms = 700) {
     const [shown, setShown] = useState(0)
     const fromRef = useRef(0)
     useEffect(() => {
+        // Reduce Motion: straight to the amount, no counting up (returned as it is, below)
+        if (reduceMotion()) { fromRef.current = target; return }
         const from = fromRef.current, start = performance.now()
         let frame
         const step = (t) => {
@@ -52,7 +55,7 @@ function useCountUp(target, ms = 700) {
         frame = requestAnimationFrame(step)
         return () => cancelAnimationFrame(frame)
     }, [target, ms])
-    return shown
+    return reduceMotion() ? target : shown
 }
 
 // repSources: the names of the owned upgrades that pay the daily Reputation (bug #154)

@@ -7,7 +7,9 @@
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    --globe-bar-h: 40px;
+    /* 41px with its 3px gold line leaves 38px, so the 30px-high Connections / Active Loops controls sit exactly 4px from
+       the XP bar above and 4px from the gold line below (at 40px the 7px left over could only split 3 and 4) */
+    --globe-bar-h: 41px;
 }
 
 /* Compact top bar */
@@ -190,7 +192,7 @@
 /* ---- Top right: Connections | Active Loops, with the owned-only toggle or the loops panel under it ---- */
 .globe-right-controls {
     position: absolute;
-    top: 2.5px;
+    top: 4px;
     right: 16px;
     /* Clear of the trophy button (fixed 110px up from the bottom of the screen, under this column) and the ticker */
     bottom: calc(168px + var(--phone-btn-size, 78px) - 78px);

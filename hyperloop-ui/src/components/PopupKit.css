@@ -187,7 +187,8 @@
     animation: levelupNext 1.4s ease-in-out infinite;
 }
 @keyframes levelupNext { 50% { background: var(--ui-accent, #f5a623); } }
-@media (prefers-reduced-motion: reduce) { .levelup-pips span.next { animation: none; } }
+html.reduce-motion .levelup-pips span.next { animation: none; }
+
 .levelup-total { margin: -2px 0 0; display: inline-flex; align-items: center; gap: 5px; font-size: 0.82rem; color: #777; }
 .levelup-total strong { color: #333; }
 .levelup-total img { width: 15px; height: 15px; border: none; margin: 0; }

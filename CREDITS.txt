@@ -931,6 +931,7 @@ rankUpSound.mp3 - Sound by ALEXIS_GAMING_CAM via Pixabay (Pixabay Content Licens
 developmentMilestone.mp3 - Sound by SoundReality via Pixabay (Pixabay Content License)
 newEmail.mp3 - Sound by Universfield (Pixabay Content License)
 keyboard.mp3 - Sound by DRAGON_STUDIO (Pixabay Content License)
+typing1.mp3, typing2.mp3, typing3.mp3, typing4.mp3 - Single key presses cut from keyboard.mp3 above (Sound by DRAGON_STUDIO, Pixabay Content License)
 requestDone.mp3 - Sound by Universfield (Pixabay Content License)
 requestFailed.mp3 - Sound by Universfield (Pixabay Content License)
 hyperLinkPostUpdate.mp3 - Sound by Universfield (Pixabay Content License)

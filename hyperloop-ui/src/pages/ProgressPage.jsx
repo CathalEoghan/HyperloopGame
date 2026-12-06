@@ -526,16 +526,9 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
             },
             { label: 'Daily Login Rep Bonus', value: sum('dailyLoginRep') > 0 ? `+${sum('dailyLoginRep')} Reputation a day` : '—' },
             { label: 'Delay Compensation Cut', value: sum('delayCompensationReduction') > 0 ? `-${Math.round(sum('delayCompensationReduction') * 100)}%` : '—' },
-<<<<<<< HEAD
             { label: 'Delay Rep Cost Reduction', value: sum('delayRepCostReduction') > 0 ? `-${sum('delayRepCostReduction')} Reputation` : '—' },
-            { label: 'Dev Build Discount', value: sum('developmentDiscount') > 0 ? `-${Math.round(sum('developmentDiscount') * 100)}%` : '—' },
-            { label: 'Dev Continent Connections', value: sum('devContinentBoost') > 0 ? `+${Math.round(sum('devContinentBoost') * uniqueContinents * 100)}% (${uniqueContinents} continents)` : '—' },
-            { label: 'Dev Upgrade Discount', value: sum('developmentUpgradeDiscount') > 0 ? `-${Math.round(sum('developmentUpgradeDiscount') * 100)}%` : '—' },
-=======
-            { label: 'Delay Rep Cost Reduction', value: sum('delayRepCostReduction') > 0 ? `-${sum('delayRepCostReduction')} rep` : '—' },
             { label: 'Development Build Discount', value: sum('developmentDiscount') > 0 ? `-${Math.round(sum('developmentDiscount') * 100)}%` : '—' },
             { label: 'Development Continent Connections', value: sum('devContinentBoost') > 0 ? `+${Math.round(sum('devContinentBoost') * uniqueContinents * 100)}% (${uniqueContinents} continents)` : '—' },
->>>>>>> 6a988a9240ad9cc7ef34db28d01e54a76c947fa4
             // Legal Loopholes - already baked into getRenameRepCost() wherever a development is renamed, but
             // otherwise invisible: this is the only place that says so.
             { label: 'Development Rename Discount', value: PrestigeManager.owns('legalLoopholes') ? '-50%' : '—' },
@@ -560,19 +553,14 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
             // Cult of Celebrity: a like pays Reputation
             { label: 'Hyper-Link Like Reward', value: PrestigeManager.owns('cultOfCelebrity') ? '+1 rep per post liked' : '—' },
             { label: 'Food Category Bonus', value: economyManager.getCategoryBoost('Food') > 0 ? `+${Math.round(economyManager.getCategoryBoost('Food') * 100)}%` : '—' },
-<<<<<<< HEAD
-            { label: 'Free Rep on Rank Up', value: sum('freeRepOnRankUp') > 0 ? `+${sum('freeRepOnRankUp')} Reputation` : '—' },
-            { label: 'Free Re-roll on Rank Up', value: has('freeRerollOnRankUp') ? 'Active' : '—' },
-=======
             // Free Wi-Fi: a liked post may set off a positive event
             { label: 'Free Wi-Fi Event Chance', value: has('likePositiveEventChance') ? `${Math.round(sum('likePositiveEventChance') * 100)}% per post liked` : '—' },
-            { label: 'Free Rep on Rank Up', value: sum('freeRepOnRankUp') > 0 ? `+${sum('freeRepOnRankUp')} rep` : '—' },
+            { label: 'Free Rep on Rank Up', value: sum('freeRepOnRankUp') > 0 ? `+${sum('freeRepOnRankUp')} Reputation` : '—' },
             { label: 'Free Re-roll on Rank Up', value: has('freeRerollOnRankUp') ? 'Active' : '—' },
             // Livestream Everything (and Streaming Mastery): Reputation for every so many Work clicks
-            { label: 'Livestream Reputation', value: (() => { const l = livestreamSettings(id => PrestigeManager.owns(id)); return l ? `+${l.rep} rep every ${l.every} Work clicks` : '—' })() },
+            { label: 'Livestream Reputation', value: (() => { const l = livestreamSettings(id => PrestigeManager.owns(id)); return l ? `+${l.rep} Reputation every ${l.every} Work clicks` : '—' })() },
             // Delivery Drones: the lowest the footfall that scales development income can drop to
             { label: 'Footfall Floor', value: PrestigeManager.owns('deliveryDrones') ? `${economyManager.getDevelopmentBusyFloor()}% (Delivery Drones)` : '—' },
->>>>>>> 6a988a9240ad9cc7ef34db28d01e54a76c947fa4
             { label: 'Infrastructure Count Boost', value: sum('infrastructureDevBoost') > 0 ? `+${Math.round(sum('infrastructureDevBoost') * infraCount * 100)}% (${infraCount} items)` : '—' },
             { label: 'Local Country Bonus', value: economyManager.getLocalCountryBoost() > 0 ? `+${Math.round(economyManager.getLocalCountryBoost() * 100)}%` : '—' },
             // Expanded Family Rooms: Reputation on top of each rank milestone's reward

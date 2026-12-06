@@ -233,10 +233,13 @@ const SETTINGS_KEYS = [
     'globeQuality',
     'globeView',
     'globeShowOwned',
+    'globeCityFilter',
     'globeLoopsPanelOpen',
     'distanceUnit',
     'timeFormat',
     'splitFlap',
+    // Reduce Motion: 'on' / 'off'; absent while it follows the computer's own setting
+    'reduceMotion',
     'hyperloop_notifications',
     'terminalBoardTab',
     'hyperloop_shop_last_category',

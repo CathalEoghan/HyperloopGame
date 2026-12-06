@@ -422,11 +422,11 @@
     border-top-color: #222;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .shop-item-shake { animation: none; }
-    /* Keep the glow (it's just a colour, not motion) but drop the lift itself. */
+/* Reduce Motion (the game's setting, which follows the computer's until one is picked) */
+html.reduce-motion .shop-item-shake { animation: none; }
+html.reduce-motion /* Keep the glow (it's just a colour, not motion) but drop the lift itself. */
     .shop-item:hover { transform: none; }
-}
+
 
 /* ── Click-to-enlarge preview lightbox ─────────────────────────────────────────────────────────────────────── */
 .shop-lightbox-overlay {
