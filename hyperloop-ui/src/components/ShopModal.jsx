@@ -1,11 +1,12 @@
 import MaskIcon from './MaskIcon.jsx'
 import playIcon from '../assets/misc/play.png'
 import stopIcon from '../assets/misc/stop.png'
+import openEyeIcon from '../assets/misc/open-eye.png'
 import { useState, useEffect } from 'react'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 import { createPortal } from 'react-dom'
 import { SHOP_CATEGORIES, SHOP_ITEMS, SHOP_BUNDLES, TIERS, fullVarsFor, THEME_PICS, FEATURED_THEME_ID, FEATURED_TAGLINE } from '../data/shopCatalog.js'
-import { isOwned, isBundleOwned, isBundleEquipped, bundlePieces, bundlePrice, bundleOriginalPrice, getEquippedItem, readableAccentVars } from '../utils/cosmetics.js'
+import { isOwned, isBundleOwned, isBundleEquipped, bundlePieces, bundlePrice, getEquippedItem, readableAccentVars } from '../utils/cosmetics.js'
 import { playClickSound2, playHoverSound, playPreviewSound, playWorkPreviewSound, stopPreviewSound } from '../utils/sound.js'
 import { refuseForReputation } from '../utils/notEnoughRep.js'
 import reputationIcon from '../assets/misc/reputation.png'
@@ -101,10 +102,27 @@ function themedCardStyle(id) {
     }
 }
 
-// Full names for a bundle's pieces (shown as a hover tooltip on its chip) and a short initial for the chip
-// itself - five lines of plain text per bundle card didn't scale, so a compact row of badges takes their place.
+// Category names for a bundle's pieces, shown in the hover tooltip on each piece's icon (the icon is the same one
+// that category has in the sidebar), together with that piece's own name.
 const PIECE_LABELS = { generalTheme: 'General theme', boardTheme: 'Board theme', hyperLinkTheme: 'Hyper-Link theme', workSound: 'Work sound', openingAudio: 'Opening audio', cursorTheme: 'Cursor' }
-const PIECE_CHIPS = { generalTheme: 'Gen', boardTheme: 'Brd', hyperLinkTheme: 'HL', workSound: 'Wrk', openingAudio: 'Opn', cursorTheme: 'Cur' }
+// The small tag on a bundle's photo. Only shown when it says something: the Featured theme gets "Featured", a
+// Supporter's Set bundle "Supporter", and Classic "Free". Every other bundle is an ordinary Reputation bundle, so
+// a tag on each one ("Special") told the player nothing.
+function bundleTag(bundle) {
+    if (bundle.id === FEATURED_THEME_ID) return { kind: 'featured', label: 'Featured' }
+    if (bundle.tier === 'premium') return { kind: 'premium', label: 'Supporter' }
+    if (bundle.id === 'default') return { kind: 'free', label: 'Free' }
+    return null
+}
+
+// A bundle card's border and hover glow in its theme's accent colour. The photo itself goes in the card's banner
+// (not faded into the whole card's background, as on the single-item cards).
+function bundleCardStyle(id) {
+    if (id === 'default') return { borderColor: '#f5a623' }
+    const accent = SHOP_ITEMS.generalTheme.find(i => i.id === id)?.vars?.['--ui-accent']
+    return accent ? { borderColor: accent, '--card-glow-color': accent } : {}
+}
+
 const BUNDLES_TAB = { id: 'bundles', name: 'Bundles', blurb: 'One item from every category, under a single theme - buy the pieces you don’t have yet for 20% off their combined price.' }
 
 // How many more Reputation points are needed to afford something, for the "Need N more" note next to a Buy
@@ -134,9 +152,14 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
     const [shaking, setShaking] = useState(null)
     const [search, setSearch] = useState('')
     const [viewMode, setViewMode] = useState('shop') // 'shop' (everything) or 'owned' (collection only)
-    const [lightbox, setLightbox] = useState(null) // { categoryId, item } for the enlarged preview, or null
+    const [lightbox, setLightbox] = useState(null) // { categoryId, item } for the enlarged preview, { bundle } for a whole bundle's, or null
+    // Which card's non-Work-sound Preview is currently audible (its shakeKey) - toggles that one button to a
+    // Stop state, and is cleared automatically when the clip ends on its own, not just when Stop is clicked.
+    const [previewingKey, setPreviewingKey] = useState(null)
     // Escape closes the enlarged preview first if one is open, and only then the Shop itself
-    useEscapeToClose(() => { if (lightbox) { setLightbox(null) } else { playClickSound2(); onClose() } })
+    // A bundle's preview can be playing one of its sounds, which stops with it
+    const closeLightbox = () => { if (lightbox?.bundle) { stopPreviewSound(); setPreviewingKey(null) } setLightbox(null) }
+    useEscapeToClose(() => { if (lightbox) { closeLightbox() } else { playClickSound2(); onClose() } })
     // Hover tooltip for a bundle piece chip - { text, left, top } in viewport coordinates, or null. Rendered
     // through a portal to document.body so it can't be clipped by the scrollable shop-content column it sits in
     // (that column's overflow-y:auto forces overflow-x to clip too, which cut off the tooltip for edge-column chips).
@@ -145,9 +168,6 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
         const r = e.currentTarget.getBoundingClientRect()
         setChipTooltip({ text, left: Math.min(Math.max(r.left + r.width / 2, 70), window.innerWidth - 70), top: r.top })
     }
-    // Which card's non-Work-sound Preview is currently audible (its shakeKey) - toggles that one button to a
-    // Stop state, and is cleared automatically when the clip ends on its own, not just when Stop is clicked.
-    const [previewingKey, setPreviewingKey] = useState(null)
     // Whatever Preview sound is playing shouldn't keep going once the Shop is gone, however it closed
     // (the Close button, clicking outside, or switching tabs away from Home).
     useEffect(() => () => stopPreviewSound(), [])
@@ -212,8 +232,9 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
     // underneath rather than being cut off (playWorkPreviewSound in sound.js). Everything else toggles: clicking
     // Preview again, or clicking it on another card, stops the clip; letting it finish on its own does too, via the
     // Audio's 'ended' event.
-    const handlePreviewClick = (item, key) => {
-        if (categoryId === 'workSound') { playWorkPreviewSound(item.srcs || item.src); return }
+    const handlePreviewClick = (item, key) => handleSoundPreview(categoryId, item, key)
+    const handleSoundPreview = (soundCategory, item, key) => {
+        if (soundCategory === 'workSound') { playWorkPreviewSound(item.srcs || item.src); return }
         if (previewingKey === key) { stopPreviewSound(); setPreviewingKey(null); return }
         const audio = playPreviewSound(item.srcs || item.src)
         if (!audio) return
@@ -258,7 +279,7 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
                                 </button>
                             )}
                             {equipped ? (
-                                <span className="shop-equipped">Equipped</span>
+                                <span className="shop-equipped"><img src={checkIcon} alt="" />Equipped</span>
                             ) : owned ? (
                                 <button className="shop-btn" onClick={() => { playClickSound2(); onEquip(categoryId, item) }}>Equip</button>
                             ) : (
@@ -326,24 +347,31 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
                                 {visibleBundles.length === 0 && <p className="shop-empty">No bundles match.</p>}
                                 <div className="shop-grid shop-bundle-grid">
                                     {visibleBundles.map(bundle => {
-                                        const owned = isBundleOwned(cosmetics, bundle)
+                                        const pieces = bundlePieces(bundle)
+                                        const ownedPieces = pieces.filter(pc => isOwned(cosmetics, pc.category, pc.id)).length
+                                        const owned = ownedPieces === pieces.length
                                         const equipped = owned && isBundleEquipped(cosmetics, bundle)
                                         const locked = bundle.tier === 'premium' && !owned
                                         const price = bundlePrice(cosmetics, bundle)
-                                        const originalPrice = bundleOriginalPrice(cosmetics, bundle)
+                                        // What the whole set costs to someone who owns none of it. Only shown (crossed out) once
+                                        // some pieces are owned, as that's the only time the price differs from what's expected
+                                        const fullPrice = Math.round(pieces.reduce((sum, pc) => sum + (pc.item.cost || 0), 0) * 0.8)
                                         const need = shortfall(reputation, price)
+                                        const tag = bundleTag(bundle)
+                                        const pic = THEME_PICS[bundle.id]
                                         return (
-                                            <div key={bundle.id} className={`shop-item shop-bundle-card${equipped ? ' shop-item-equipped' : ''}${locked ? ' shop-item-locked' : ''}${shaking === bundle.id ? ' shop-item-shake' : ''}`} style={themedCardStyle(bundle.id)} onMouseEnter={() => playHoverSound()}>
-                                                <div className="shop-item-name">
-                                                    {bundle.name}
-                                                    <span className={`shop-bundle-badge shop-bundle-badge-${bundle.tier}`}>{{ premium: 'Premium', standard: 'Standard' }[bundle.tier] || 'Special'}</span>
-                                                    {locked && <img src={padlockIcon} alt="" className="shop-item-lock" />}
+                                            <div key={bundle.id} className={`shop-item shop-bundle-card${equipped ? ' shop-item-equipped' : ''}${locked ? ' shop-item-locked' : ''}${shaking === bundle.id ? ' shop-item-shake' : ''}`} style={bundleCardStyle(bundle.id)} onMouseEnter={() => playHoverSound()}>
+                                                <div className={`shop-bundle-banner${pic ? '' : ' shop-bundle-banner-plain'}`} style={pic ? { backgroundImage: `url(${pic})` } : undefined}>
+                                                    {tag && <span className={`shop-bundle-tag shop-bundle-tag-${tag.kind}`}>{tag.label}</span>}
                                                 </div>
-                                                <div className="shop-item-desc">{bundle.blurb}</div>
-                                                <div className="shop-bundle-pieces">
-                                                    {bundlePieces(bundle).map(({ category: pc, id }) => {
+                                                <div className="shop-bundle-head">
+                                                    <span className="shop-item-name">{bundle.name}{locked && <img src={padlockIcon} alt="" className="shop-item-lock" />}</span>
+                                                    {ownedPieces > 0 && !owned && <span className="shop-bundle-progress">{ownedPieces} of {pieces.length} owned</span>}
+                                                </div>
+                                                <div className="shop-bundle-pieces" aria-label={pieces.map(pc => `${PIECE_LABELS[pc.category]}: ${pc.item.name}${isOwned(cosmetics, pc.category, pc.id) ? ' (owned)' : ''}`).join(', ')}>
+                                                    {pieces.map(({ category: pc, id, item: pieceItem }) => {
                                                         const pieceOwned = isOwned(cosmetics, pc, id)
-                                                        const tooltipText = `${PIECE_LABELS[pc]}${pieceOwned ? ' (owned)' : ' (not owned)'}`
+                                                        const tooltipText = `${PIECE_LABELS[pc]}: ${pieceItem.name}${pieceOwned ? ' (owned)' : ''}`
                                                         return (
                                                             <span
                                                                 key={pc}
@@ -351,17 +379,20 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
                                                                 onMouseEnter={(e) => showChipTooltip(e, tooltipText)}
                                                                 onMouseLeave={() => setChipTooltip(null)}
                                                             >
+                                                                <img src={NAV_ICONS[pc]} alt="" className="shop-bundle-chip-icon" />
                                                                 {pieceOwned && <img src={checkIcon} alt="" className="shop-bundle-chip-check" />}
-                                                                {PIECE_CHIPS[pc]}
                                                             </span>
                                                         )
                                                     })}
                                                 </div>
                                                 <div className="shop-item-actions">
+                                                    <button className="shop-btn shop-btn-ghost" onClick={() => { playClickSound2(); setLightbox({ bundle }) }}>
+                                                        <MaskIcon src={openEyeIcon} size="1em" style={{ marginRight: '5px' }} />Preview
+                                                    </button>
                                                     {locked ? (
                                                         <span className="shop-locked-note">Coming with the Supporter's Set</span>
                                                     ) : equipped ? (
-                                                        <span className="shop-equipped">Equipped</span>
+                                                        <span className="shop-equipped"><img src={checkIcon} alt="" />Equipped</span>
                                                     ) : owned ? (
                                                         <button className="shop-btn" onClick={() => { playClickSound2(); onEquipBundle(bundle) }}>Equip all</button>
                                                     ) : (
@@ -370,9 +401,8 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
                                                                 <span className="shop-need-more">Need <strong>{need}</strong> more</span>
                                                             )}
                                                             <button className={`shop-btn shop-btn-buy${reputation < price ? ' shop-btn-poor' : ''}`} aria-disabled={reputation < price} onClick={() => handleBundleBuy(bundle)}>
-                                                                {originalPrice > price && <span className="shop-bundle-original-price">{originalPrice}</span>}
+                                                                {fullPrice > price && <span className="shop-bundle-original-price">{fullPrice}</span>}
                                                                 <img src={reputationIcon} alt="" /> {price}
-                                                                {originalPrice > price && <span className="shop-bundle-discount-tag">-20%</span>}
                                                             </button>
                                                         </>
                                                     )}
@@ -413,7 +443,35 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
                 </div>
             </div>
         </div>
-        {lightbox && (
+        {lightbox?.bundle && (
+            <div className="shop-lightbox-overlay" onClick={closeLightbox}>
+                <div className="shop-lightbox shop-lightbox-bundle" onClick={e => e.stopPropagation()} role="dialog" aria-label={`${lightbox.bundle.name} bundle preview`}>
+                    <button className="shop-lightbox-close" onClick={closeLightbox} aria-label="Close preview"><img src={closeIcon} alt="" className="modal-close-icon modal-close-icon-dark" /></button>
+                    <div className="shop-lightbox-name">{lightbox.bundle.name} bundle</div>
+                    <div className="shop-bundle-preview-grid">
+                        {bundlePieces(lightbox.bundle).filter(pc => pc.item.vars).map(pc => (
+                            <div key={pc.category} className="shop-bundle-preview-cell">
+                                <div className="shop-bundle-preview-label"><img src={NAV_ICONS[pc.category]} alt="" />{PIECE_LABELS[pc.category]}</div>
+                                <ThemePreview categoryId={pc.category} item={pc.item} />
+                            </div>
+                        ))}
+                    </div>
+                    <div className="shop-bundle-preview-sounds">
+                        {bundlePieces(lightbox.bundle).filter(pc => pc.item.src || pc.item.srcs).map(pc => {
+                            const key = `bundle-${lightbox.bundle.id}-${pc.category}`
+                            return (
+                                <button key={pc.category} className="shop-btn shop-btn-ghost" onMouseEnter={() => playHoverSound()} onClick={() => handleSoundPreview(pc.category, pc.item, key)}>
+                                    {pc.category !== 'workSound' && previewingKey === key
+                                        ? <><MaskIcon src={stopIcon} size="0.95em" style={{ marginRight: '4px', verticalAlign: '-0.17em' }} />Stop</>
+                                        : <><MaskIcon src={playIcon} size="0.8em" style={{ marginRight: '5px' }} />{PIECE_LABELS[pc.category]}</>}
+                                </button>
+                            )
+                        })}
+                    </div>
+                </div>
+            </div>
+        )}
+        {lightbox && !lightbox.bundle && (
             <div className="shop-lightbox-overlay" onClick={() => setLightbox(null)}>
                 <div className="shop-lightbox" onClick={e => e.stopPropagation()} role="dialog" aria-label={`${lightbox.item.name} preview`}>
                     <button className="shop-lightbox-close" onClick={() => setLightbox(null)} aria-label="Close preview"><img src={closeIcon} alt="" className="modal-close-icon modal-close-icon-dark" /></button>
