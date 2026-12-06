@@ -389,7 +389,7 @@ function TopBanner({ terminalName, balance, rank, activeTab, onSelect, reputatio
                 <div className="balance" style={{ color: balanceColor, transition: 'color 0.3s ease', position: 'relative' }}>
                     <img src={cashIcon} alt="balance" /> {formatCounter(displayBalance)}
                     {balanceFloat && (
-                        <span key={balanceFloat.id} style={{
+                        <span key={balanceFloat.id} className="balance-float" style={{
                             position: 'absolute', left: 10, top: 5, width: 'calc(100% - 10px)',
                             color: balanceFloat.dir === 'down' ? '#e74c3c' : '#888',
                             animation: 'stat-float-up 0.6s ease-out forwards',

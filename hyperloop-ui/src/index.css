@@ -16,16 +16,30 @@ html.reduce-motion .ticker-inner {
     animation-duration: 120s !important;
     animation-iteration-count: infinite !important;
 }
-/* Numbers that float up ("+£1.2k" from Work, a like's Reputation, a claimed reward): shown where they appear and faded
-   out, rather than rising, so they can still be read */
-html.reduce-motion .work-float,
+/* A like's heart and Reputation over the post: shown where they appear and faded out, rather than rising */
 html.reduce-motion .hyperlink-like-animation,
-html.reduce-motion .hyperlink-like-rep-animation,
-html.reduce-motion [style*="stat-float-up"],
-html.reduce-motion [style*="progress-float-up"] {
+html.reduce-motion .hyperlink-like-rep-animation {
     animation-name: reduce-motion-fade-out !important;
     animation-duration: 1.2s !important;
     animation-timing-function: ease-in !important;
+}
+/* A claimed reward's amount on the Progress page starts on the Claim button: it appears straight away where it would have
+   floated up to (just above the button, so it doesn't cover it) and fades there */
+html.reduce-motion [style*="progress-float-up"] {
+    animation-name: reduce-motion-lifted-fade !important;
+    animation-duration: 1.5s !important;
+    animation-timing-function: ease-in !important;
+}
+@keyframes reduce-motion-lifted-fade {
+    0%, 60% { opacity: 1; transform: translateX(-50%) translateY(-60px); }
+    100% { opacity: 0; transform: translateX(-50%) translateY(-60px); }
+}
+/* Two floats that start right on top of something and only make sense moving away from it: the cash box's old value
+   drifting up out of the box, and Work's "+£" bubble rising off the button. Without the drift they would just sit over the
+   number and the button's label, so they're left out - the cash box and the Work button already show the amounts */
+html.reduce-motion .balance-float,
+html.reduce-motion .work-float {
+    display: none !important;
 }
 @keyframes reduce-motion-fade-out {
     0%, 55% { opacity: 1; }
