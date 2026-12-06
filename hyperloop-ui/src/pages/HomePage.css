@@ -32,13 +32,16 @@
     margin: 0;
 }
 
+/* The main readout of the strip above the globe, so a little bigger than the hint over it, with the number brightest */
 .globe-cities {
     color: var(--ui-accent-readable, var(--ui-accent, #f5a623));
     font-family: 'Inter', sans-serif;
-    font-size: 0.75rem;
+    font-size: 0.95rem;
+    font-weight: 600;
     margin: 1px 0 0;
     letter-spacing: 0.2px;
 }
+.globe-cities strong { color: #fff; font-weight: 800; }
 
 /* Globe fills remaining space */
 .globe-container {

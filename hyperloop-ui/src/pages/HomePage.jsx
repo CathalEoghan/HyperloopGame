@@ -1311,7 +1311,7 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
         <div className={`home-page${disabled ? ' home-page-disabled' : ''}`} style={{ pointerEvents: disabled ? 'none' : 'auto', display: active ? undefined : 'none' }}>
             <div className="globe-top-info">
                 {showGlobeHint && <p className="globe-hint">Drag to rotate & scroll to zoom</p>}
-                <p className="globe-cities">{purchasedCitiesCount} {purchasedCitiesCount === 1 ? 'city' : 'cities'} connected</p>
+                <p className="globe-cities"><strong>{purchasedCitiesCount}</strong> {purchasedCitiesCount === 1 ? 'city' : 'cities'} connected</p>
             </div>
             <div className="globe-right-controls" ref={rightControlsRef}>
                 <div className="globe-controls-row">
