@@ -3225,7 +3225,7 @@ function App() {
           delay={activeDelay}
           economyManager={economyManager}
           balance={balance}
-          onCompensate={(cost) => { if (progressionManager.balance < cost) return; unlockAchievement('sorry'); achievements.addCounter('delaysCompensated'); progressionManager.addCash(-cost); localStorage.removeItem('hyperloop_pending_delay'); setActiveDelay(null); triggerSave(); hyperLinkTriggerRef.current = { type: activeDelay?.kind === 'arrival' ? 'arrivalDelayCompensated' : 'delayCompensated', data: { delayedCity: activeDelay?.name } }; fireOfficialHyperLinkPost({ type: 'officialDelayCompensated', data: { delayedCity: activeDelay?.name, loopCode: delayLoopCode(activeDelay) } }); }}
+          onCompensate={(cost) => { if (progressionManager.balance < cost) { playNotEnoughFundsSound(); return; } unlockAchievement('sorry'); achievements.addCounter('delaysCompensated'); progressionManager.addCash(-cost); localStorage.removeItem('hyperloop_pending_delay'); setActiveDelay(null); triggerSave(); hyperLinkTriggerRef.current = { type: activeDelay?.kind === 'arrival' ? 'arrivalDelayCompensated' : 'delayCompensated', data: { delayedCity: activeDelay?.name } }; fireOfficialHyperLinkPost({ type: 'officialDelayCompensated', data: { delayedCity: activeDelay?.name, loopCode: delayLoopCode(activeDelay) } }); }}
           onDismiss={(repCost) => { unlockAchievement('toughLuck'); achievements.addCounter('delaysRefused'); progressionManager.addReputation(-repCost); setReputation(shownReputation()); localStorage.removeItem('hyperloop_pending_delay'); setActiveDelay(null); triggerSave(); hyperLinkTriggerRef.current = { type: activeDelay?.kind === 'arrival' ? 'arrivalDelayNotCompensated' : 'delayNotCompensated', data: { delayedCity: activeDelay?.name, terminalName } }; fireOfficialHyperLinkPost({ type: 'officialDelay', data: { delayedCity: activeDelay?.name, loopCode: delayLoopCode(activeDelay) } }); }}
         />
       )}
@@ -3294,7 +3294,7 @@ function App() {
             rerollCost={rerollCost}
             rerollDiscount={hasFreeReroll ? 0 : economyManager.getUpgradeSum('rerollRepDiscount')}
             onReroll={canReroll ? () => {
-              if (progressionManager.reputation < rerollCost) { setShowNotEnoughRep(true); return; }
+              if (progressionManager.reputation < rerollCost) { playNotEnoughFundsSound(); setShowNotEnoughRep(true); return; }
               progressionManager.addReputation(-rerollCost);
               setReputation(shownReputation());
               setHasFreeReroll(false);
