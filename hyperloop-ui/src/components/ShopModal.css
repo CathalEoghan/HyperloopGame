@@ -370,7 +370,7 @@
 .shop-bundle-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
 .shop-bundle-card { gap: 8px; padding: 0 0 10px; overflow: hidden; }
 .shop-bundle-card > :not(.shop-bundle-banner) { margin-left: 10px; margin-right: 10px; }
-/* The theme's photo, clear, across the top of the card. Classic has no photo, so it gets a band of its gold. */
+/* The theme's photo, clear, across the top of the card (a band of gold for any bundle without one) */
 .shop-bundle-banner {
     position: relative;
     height: 74px;

@@ -2,6 +2,7 @@ import MaskIcon from './MaskIcon.jsx'
 import playIcon from '../assets/misc/play.png'
 import stopIcon from '../assets/misc/stop.png'
 import openEyeIcon from '../assets/misc/open-eye.png'
+import departureBoardImg from '../assets/misc/DepartureBoard.jpg'
 import { useState, useEffect } from 'react'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 import { createPortal } from 'react-dom'
@@ -115,7 +116,7 @@ function bundleTag(bundle) {
     return null
 }
 
-// A bundle card's border and hover glow in its theme's accent colour. The photo itself goes in the card's banner
+// A bundle card's border and hover glow in its theme's accent colour. The theme's photo goes in the card's banner
 // (not faded into the whole card's background, as on the single-item cards).
 function bundleCardStyle(id) {
     if (id === 'default') return { borderColor: '#f5a623' }
@@ -358,7 +359,8 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
                                         const fullPrice = Math.round(pieces.reduce((sum, pc) => sum + (pc.item.cost || 0), 0) * 0.8)
                                         const need = shortfall(reputation, price)
                                         const tag = bundleTag(bundle)
-                                        const pic = THEME_PICS[bundle.id]
+                                        // Each banner is the photo that theme puts behind the Terminal Board, so Classic's is the board's own hyperloop photo
+                                        const pic = bundle.id === 'default' ? departureBoardImg : THEME_PICS[bundle.id]
                                         return (
                                             <div key={bundle.id} className={`shop-item shop-bundle-card${equipped ? ' shop-item-equipped' : ''}${locked ? ' shop-item-locked' : ''}${shaking === bundle.id ? ' shop-item-shake' : ''}`} style={bundleCardStyle(bundle.id)} onMouseEnter={() => playHoverSound()}>
                                                 <div className={`shop-bundle-banner${pic ? '' : ' shop-bundle-banner-plain'}`} style={pic ? { backgroundImage: `url(${pic})` } : undefined}>
