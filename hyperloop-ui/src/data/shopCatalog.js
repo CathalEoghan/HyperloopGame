@@ -481,25 +481,25 @@ export const SHOP_ITEMS = {
     hyperLinkTheme: [
         hyperLinkTheme('default', 'Classic Hyper-Link', 0, {}, 'The classic amber Hyper-Link.'),
         // PLACEHOLDER
-        hyperLinkTheme('ocean', 'Ocean Hyper-Link', 40, { accent: '#3b82f6', accentDark: '#2563eb' }, 'Part of the Ocean bundle.'),
+        hyperLinkTheme('ocean', 'Ocean Hyper-Link', 40, { accent: '#3b82f6', accentDark: '#2563eb' }, 'Bright blue to deep blue. Part of the Ocean bundle.'),
 
         // ── Bundle template pieces (see "ADDING A BUNDLE" above)
-        hyperLinkTheme('kitty', 'Kitty Hyper-Link', 40, { accent: '#ff8fab', accentDark: '#e85d87' }, 'Part of the Kitty bundle.'),
-        hyperLinkTheme('fairy', 'Fairy Hyper-Link', 40, { accent: '#b794f6', accentDark: '#9061d9' }, 'Part of the Fairy bundle.'),
-        hyperLinkTheme('poltergeist', 'Poltergeist Hyper-Link', 40, { accent: '#7cff6b', accentDark: '#4fc43f' }, 'Part of the Poltergeist bundle.'),
-        hyperLinkTheme('playroom', 'Playroom Hyper-Link', 40, { accent: '#ff6b6b', accentDark: '#e85252' }, 'Part of the Playroom bundle.'),
-        hyperLinkTheme('starlight', 'Starlight Hyper-Link', 40, { accent: '#c4b5fd', accentDark: '#7c6fd1' }, 'Part of the Starlight bundle.'),
-        hyperLinkTheme('buccaneer', 'Buccaneer Hyper-Link', 40, { accent: '#c9972a', accentDark: '#a87a1c' }, 'Part of the Buccaneer bundle.'),
-        hyperLinkTheme('princess', 'Princess Hyper-Link', 40, { accent: '#f0a8d0', accentDark: '#d4af37' }, 'Part of the Princess bundle.'),
-        hyperLinkTheme('jazz', 'Jazz Hyper-Link', 40, { accent: '#b8860b', accentDark: '#8b0000' }, 'Part of the Jazz bundle.'),
-        hyperLinkTheme('duck', 'Duck Hyper-Link', 40, { accent: '#f9f500', accentDark: '#e0a800' }, 'Part of the Duck bundle.'),
-        hyperLinkTheme('woof', 'Woof Hyper-Link', 40, { accent: '#4a7fc9', accentDark: '#2e5a99' }, 'Part of the Woof bundle.'),
-        hyperLinkTheme('rockstar', 'Rockstar Hyper-Link', 40, { accent: '#e3122a', accentDark: '#a10d1e' }, 'Part of the Rockstar bundle.'),
-        hyperLinkTheme('western', 'Western Hyper-Link', 40, { accent: '#a0522d', accentDark: '#7a3c1e' }, 'Part of the Western bundle.'),
-        hyperLinkTheme('paradise', 'Paradise Hyper-Link', 40, { accent: '#ff5c8a', accentDark: '#e53f70' }, 'Part of the Paradise bundle.'),
-        hyperLinkTheme('wartime', 'Wartime Hyper-Link', 40, { accent: '#9aab6e', accentDark: '#4b5320' }, 'Part of the Wartime bundle.'),
-        hyperLinkTheme('gingerbread', 'Gingerbread Hyper-Link', 40, { accent: '#6b3410', accentDark: '#7a1414' }, 'Part of the Gingerbread bundle.'),
-        hyperLinkTheme('dystopia', 'Dystopia Hyper-Link', 40, { accent: '#ff2fd1', accentDark: '#4b2e83' }, 'Part of the Dystopia bundle.'),
+        hyperLinkTheme('kitty', 'Kitty Hyper-Link', 40, { accent: '#ff8fab', accentDark: '#e85d87' }, 'Candy pink. Part of the Kitty bundle.'),
+        hyperLinkTheme('fairy', 'Fairy Hyper-Link', 40, { accent: '#b794f6', accentDark: '#9061d9' }, 'Soft lavender. Part of the Fairy bundle.'),
+        hyperLinkTheme('poltergeist', 'Poltergeist Hyper-Link', 40, { accent: '#7cff6b', accentDark: '#4fc43f' }, 'Ghoulish green. Part of the Poltergeist bundle.'),
+        hyperLinkTheme('playroom', 'Playroom Hyper-Link', 40, { accent: '#ff6b6b', accentDark: '#e85252' }, 'Crayon red. Part of the Playroom bundle.'),
+        hyperLinkTheme('starlight', 'Starlight Hyper-Link', 40, { accent: '#c4b5fd', accentDark: '#7c6fd1' }, 'Lilac fading to twilight violet. Part of the Starlight bundle.'),
+        hyperLinkTheme('buccaneer', 'Buccaneer Hyper-Link', 40, { accent: '#c9972a', accentDark: '#a87a1c' }, 'Old gold. Part of the Buccaneer bundle.'),
+        hyperLinkTheme('princess', 'Princess Hyper-Link', 40, { accent: '#f0a8d0', accentDark: '#d4af37' }, 'Rose pink fading to gold. Part of the Princess bundle.'),
+        hyperLinkTheme('jazz', 'Jazz Hyper-Link', 40, { accent: '#b8860b', accentDark: '#8b0000' }, 'Goldenrod fading to burgundy. Part of the Jazz bundle.'),
+        hyperLinkTheme('duck', 'Duck Hyper-Link', 40, { accent: '#f9f500', accentDark: '#e0a800' }, 'Sunny yellow. Part of the Duck bundle.'),
+        hyperLinkTheme('woof', 'Woof Hyper-Link', 40, { accent: '#4a7fc9', accentDark: '#2e5a99' }, 'Denim blue. Part of the Woof bundle.'),
+        hyperLinkTheme('rockstar', 'Rockstar Hyper-Link', 40, { accent: '#e3122a', accentDark: '#a10d1e' }, 'Electric red. Part of the Rockstar bundle.'),
+        hyperLinkTheme('western', 'Western Hyper-Link', 40, { accent: '#a0522d', accentDark: '#7a3c1e' }, 'Saddle brown. Part of the Western bundle.'),
+        hyperLinkTheme('paradise', 'Paradise Hyper-Link', 40, { accent: '#ff5c8a', accentDark: '#e53f70' }, 'Hibiscus pink. Part of the Paradise bundle.'),
+        hyperLinkTheme('wartime', 'Wartime Hyper-Link', 40, { accent: '#9aab6e', accentDark: '#4b5320' }, 'Khaki fading to olive drab. Part of the Wartime bundle.'),
+        hyperLinkTheme('gingerbread', 'Gingerbread Hyper-Link', 40, { accent: '#6b3410', accentDark: '#7a1414' }, 'Gingerbread brown fading to holly red. Part of the Gingerbread bundle.'),
+        hyperLinkTheme('dystopia', 'Dystopia Hyper-Link', 40, { accent: '#ff2fd1', accentDark: '#4b2e83' }, 'Neon pink fading to deep violet. Part of the Dystopia bundle.'),
     ],
 
     generalTheme: [
@@ -599,29 +599,29 @@ export const SHOP_ITEMS = {
         cursorTheme('default', 'Classic cursor', 0, {}, 'The original gold hand and arrow.'),
 
         // PLACEHOLDER - 'standard' tier: a recolour of the same shapes
-        cursorTheme('ocean', 'Ocean cursor', 20, recolorCursor({ a: '#99d6ff', b: '#3b82f6', stroke: '#0d1b2e', fill: '#4fc3f7', hilite: '#eaf6ff' }), 'Part of the Ocean bundle.'),
+        cursorTheme('ocean', 'Ocean cursor', 20, recolorCursor({ a: '#99d6ff', b: '#3b82f6', stroke: '#0d1b2e', fill: '#4fc3f7', hilite: '#eaf6ff' }), 'Sky and ocean blue. Part of the Ocean bundle.'),
 
         // ── Bundle template pieces (see "ADDING A BUNDLE" above) - built with recolorCursor(), so each one is a
         // real working recolour already. Give any of them a genuinely new shape later if you want that bundle's
         // cursor to feel more special.
-        cursorTheme('kitty', 'Kitty cursor', 20, recolorCursor({ a: '#ffd6e8', b: '#ff8fab', stroke: '#5a1a2e', fill: '#ff8fab', hilite: '#fff0f5' }), 'Part of the Kitty bundle.'),
-        cursorTheme('fairy', 'Fairy cursor', 20, recolorCursor({ a: '#e9d8ff', b: '#b794f6', stroke: '#2e1a4d', fill: '#b794f6', hilite: '#f5f0ff' }), 'Part of the Fairy bundle.'),
-        cursorTheme('poltergeist', 'Poltergeist cursor', 20, recolorCursor({ a: '#d4ffd0', b: '#5fdb5a', stroke: '#0d140d', fill: '#5fdb5a', hilite: '#eafff0' }), 'Part of the Poltergeist bundle.'),
-        cursorTheme('playroom', 'Playroom cursor', 20, recolorCursor({ a: '#fff3b0', b: '#ff6b6b', stroke: '#3a2a05', fill: '#ff6b6b', hilite: '#fffdf0' }), 'Part of the Playroom bundle.'),
-        cursorTheme('starlight', 'Starlight cursor', 20, recolorCursor({ a: '#c4b5fd', b: '#39ffc9', stroke: '#05050f', fill: '#8b7cf6', hilite: '#eafff8' }), 'Part of the Starlight bundle.'),
-        cursorTheme('buccaneer', 'Buccaneer cursor', 20, recolorCursor({ a: '#ffe6a8', b: '#c9972a', stroke: '#2e1c05', fill: '#c9972a', hilite: '#fff6e0' }), 'Part of the Buccaneer bundle.'),
-        cursorTheme('princess', 'Princess cursor', 20, recolorCursor({ a: '#ffe3f0', b: '#f0a8d0', stroke: '#3a0d22', fill: '#f0a8d0', hilite: '#fff5fb' }), 'Part of the Princess bundle.'),
-        cursorTheme('jazz', 'Jazz cursor', 20, recolorCursor({ a: '#f0d890', b: '#b8860b', stroke: '#1a0c0c', fill: '#b8860b', hilite: '#fff6dc' }), 'Part of the Jazz bundle.'),
-        cursorTheme('duck', 'Duck cursor', 20, recolorCursor({ a: '#fff3c4', b: '#f9f500', stroke: '#1a1506', fill: '#f9f500', hilite: '#fffdf0' }), 'Part of the Duck bundle.'),
-        cursorTheme('woof', 'Woof cursor', 20, recolorCursor({ a: '#cfe0f7', b: '#4a7fc9', stroke: '#0d1a2e', fill: '#4a7fc9', hilite: '#f0f6ff' }), 'Part of the Woof bundle.'),
-        cursorTheme('rockstar', 'Rockstar cursor', 20, recolorCursor({ a: '#4a4a4a', b: '#e3122a', stroke: '#0a0a0a', fill: '#e3122a', hilite: '#f2f2f2' }), 'Part of the Rockstar bundle.'),
-        cursorTheme('western', 'Western cursor', 20, recolorCursor({ a: '#e8c79a', b: '#a0522d', stroke: '#2a1a0e', fill: '#a0522d', hilite: '#fff6e8' }), 'Part of the Western bundle.'),
-        cursorTheme('paradise', 'Paradise cursor', 20, recolorCursor({ a: '#9df0e6', b: '#00bfa5', stroke: '#07262a', fill: '#00bfa5', hilite: '#f0fffd' }), 'Part of the Paradise bundle.'),
+        cursorTheme('kitty', 'Kitty cursor', 20, recolorCursor({ a: '#ffd6e8', b: '#ff8fab', stroke: '#5a1a2e', fill: '#ff8fab', hilite: '#fff0f5' }), 'Candy pink. Part of the Kitty bundle.'),
+        cursorTheme('fairy', 'Fairy cursor', 20, recolorCursor({ a: '#e9d8ff', b: '#b794f6', stroke: '#2e1a4d', fill: '#b794f6', hilite: '#f5f0ff' }), 'Lavender and lilac. Part of the Fairy bundle.'),
+        cursorTheme('poltergeist', 'Poltergeist cursor', 20, recolorCursor({ a: '#d4ffd0', b: '#5fdb5a', stroke: '#0d140d', fill: '#5fdb5a', hilite: '#eafff0' }), 'Ghostly green. Part of the Poltergeist bundle.'),
+        cursorTheme('playroom', 'Playroom cursor', 20, recolorCursor({ a: '#fff3b0', b: '#ff6b6b', stroke: '#3a2a05', fill: '#ff6b6b', hilite: '#fffdf0' }), 'Crayon yellow and red. Part of the Playroom bundle.'),
+        cursorTheme('starlight', 'Starlight cursor', 20, recolorCursor({ a: '#c4b5fd', b: '#39ffc9', stroke: '#05050f', fill: '#8b7cf6', hilite: '#eafff8' }), 'Lilac with a mint glow. Part of the Starlight bundle.'),
+        cursorTheme('buccaneer', 'Buccaneer cursor', 20, recolorCursor({ a: '#ffe6a8', b: '#c9972a', stroke: '#2e1c05', fill: '#c9972a', hilite: '#fff6e0' }), 'Old gold. Part of the Buccaneer bundle.'),
+        cursorTheme('princess', 'Princess cursor', 20, recolorCursor({ a: '#ffe3f0', b: '#f0a8d0', stroke: '#3a0d22', fill: '#f0a8d0', hilite: '#fff5fb' }), 'Blush pink. Part of the Princess bundle.'),
+        cursorTheme('jazz', 'Jazz cursor', 20, recolorCursor({ a: '#f0d890', b: '#b8860b', stroke: '#1a0c0c', fill: '#b8860b', hilite: '#fff6dc' }), 'Smoky goldenrod. Part of the Jazz bundle.'),
+        cursorTheme('duck', 'Duck cursor', 20, recolorCursor({ a: '#fff3c4', b: '#f9f500', stroke: '#1a1506', fill: '#f9f500', hilite: '#fffdf0' }), 'Sunny yellow. Part of the Duck bundle.'),
+        cursorTheme('woof', 'Woof cursor', 20, recolorCursor({ a: '#cfe0f7', b: '#4a7fc9', stroke: '#0d1a2e', fill: '#4a7fc9', hilite: '#f0f6ff' }), 'Denim blue. Part of the Woof bundle.'),
+        cursorTheme('rockstar', 'Rockstar cursor', 20, recolorCursor({ a: '#4a4a4a', b: '#e3122a', stroke: '#0a0a0a', fill: '#e3122a', hilite: '#f2f2f2' }), 'Charcoal and electric red. Part of the Rockstar bundle.'),
+        cursorTheme('western', 'Western cursor', 20, recolorCursor({ a: '#e8c79a', b: '#a0522d', stroke: '#2a1a0e', fill: '#a0522d', hilite: '#fff6e8' }), 'Saddle brown and sand. Part of the Western bundle.'),
+        cursorTheme('paradise', 'Paradise cursor', 20, recolorCursor({ a: '#9df0e6', b: '#00bfa5', stroke: '#07262a', fill: '#00bfa5', hilite: '#f0fffd' }), 'Tropical teal. Part of the Paradise bundle.'),
 
-        cursorTheme('wartime', 'Wartime cursor', 20, recolorCursor({ a: '#9aab6e', b: '#4b5320', stroke: '#14160a', fill: '#4b5320', hilite: '#eef0e0' }), 'Part of the Wartime bundle.'),
+        cursorTheme('wartime', 'Wartime cursor', 20, recolorCursor({ a: '#9aab6e', b: '#4b5320', stroke: '#14160a', fill: '#4b5320', hilite: '#eef0e0' }), 'Khaki and olive drab. Part of the Wartime bundle.'),
         // A lighter, baked-biscuit brown than the theme's own #6b3410, so the hand stands out over Gingerbread's brown buttons
-        cursorTheme('gingerbread', 'Gingerbread cursor', 20, recolorCursor({ a: '#f0c891', b: '#b5713a', stroke: '#3d1a06', fill: '#b5713a', hilite: '#fff0dc' }), 'Part of the Gingerbread bundle.'),
-        cursorTheme('dystopia', 'Dystopia cursor', 20, recolorCursor({ a: '#b06ee0', b: '#4b2e83', stroke: '#0a0612', fill: '#3a3a42', hilite: '#ff2fd1' }), 'Part of the Dystopia bundle.'),
+        cursorTheme('gingerbread', 'Gingerbread cursor', 20, recolorCursor({ a: '#f0c891', b: '#b5713a', stroke: '#3d1a06', fill: '#b5713a', hilite: '#fff0dc' }), 'Gingerbread brown. Part of the Gingerbread bundle.'),
+        cursorTheme('dystopia', 'Dystopia cursor', 20, recolorCursor({ a: '#b06ee0', b: '#4b2e83', stroke: '#0a0612', fill: '#3a3a42', hilite: '#ff2fd1' }), 'Gunmetal with a neon-pink edge. Part of the Dystopia bundle.'),
     ],
 }
 

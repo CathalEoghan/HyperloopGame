@@ -167,7 +167,7 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
     // A card's bundle link: opens the Bundles tab with the search and Owned filter cleared, so that bundle is sure to be
     // there, then scrolls to its card and flashes it (see the effect below)
     const [focusBundleId, setFocusBundleId] = useState(null)
-    const showBundle = (id) => { setSearch(''); setViewMode('shop'); setCategoryId('bundles'); setFocusBundleId(id) }
+    const showBundle = (id) => { setSearch(''); setViewMode('shop'); changeCategory('bundles'); setFocusBundleId(id) }
     useEffect(() => {
         if (!focusBundleId || categoryId !== 'bundles') return
         document.querySelector(`[data-bundle-id="${focusBundleId}"]`)?.scrollIntoView({ block: 'center', behavior: scrollBehavior() })
@@ -185,9 +185,27 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
     // Whatever Preview sound is playing shouldn't keep going once the Shop is gone, however it closed
     // (the Close button, clicking outside, or switching tabs away from Home).
     useEffect(() => () => stopPreviewSound(), [])
-    // Switching tabs mid-preview would otherwise leave a stale "Stop" button showing on whichever card in the
-    // new tab happens to share that id, so a tab change always stops the clip and resets the toggle too.
-    useEffect(() => { stopPreviewSound(); setPreviewingKey(null) }, [categoryId])
+    // The Work sound card whose sample is playing right now, as { key, audio } so an older sample ending doesn't clear a
+    // newer one (Work sound previews have no Stop state, see handlePreviewClick, so this only drives the card's look)
+    const [workSounding, setWorkSounding] = useState(null)
+    const workSoundingKey = workSounding?.key
+    // Switching tabs mid-preview would otherwise leave a stale "Stop" button (or playing look) on whichever card in the
+    // new tab happens to share that id, so a tab change always stops the clip and resets them too.
+    const changeCategory = (id) => { stopPreviewSound(); setPreviewingKey(null); setWorkSounding(null); setCategoryId(id) }
+    // How long each Opening audio is ("0:12"), read from the files' own details when that tab is opened
+    const [durations, setDurations] = useState({})
+    useEffect(() => {
+        if (categoryId !== 'openingAudio') return
+        const loaders = (SHOP_ITEMS.openingAudio || []).filter(item => item.src && durations[item.id] == null).map(item => {
+            const audio = new Audio()
+            audio.preload = 'metadata'
+            const done = () => { if (Number.isFinite(audio.duration)) setDurations(d => ({ ...d, [item.id]: audio.duration })) }
+            audio.addEventListener('loadedmetadata', done, { once: true })
+            audio.src = item.src
+            return () => { audio.removeEventListener('loadedmetadata', done); audio.src = '' }
+        })
+        return () => loaders.forEach(stop => stop())
+    }, [categoryId]) // eslint-disable-line react-hooks/exhaustive-deps -- durations only skips files already read
     const isBundlesTab = categoryId === 'bundles'
     const category = isBundlesTab ? BUNDLES_TAB : SHOP_CATEGORIES.find(c => c.id === categoryId)
     const items = SHOP_ITEMS[categoryId] || []
@@ -252,7 +270,14 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
     // Audio's 'ended' event.
     const handlePreviewClick = (item, key) => handleSoundPreview(categoryId, item, key)
     const handleSoundPreview = (soundCategory, item, key) => {
-        if (soundCategory === 'workSound') { playWorkPreviewSound(item.srcs || item.src); return }
+        if (soundCategory === 'workSound') {
+            const audio = playWorkPreviewSound(item.srcs || item.src)
+            if (!audio) return
+            // Marks the card as playing until this sample ends (or a newer one takes over)
+            setWorkSounding({ key, audio })
+            audio.addEventListener('ended', () => setWorkSounding(prev => (prev?.audio === audio ? null : prev)), { once: true })
+            return
+        }
         if (previewingKey === key) { stopPreviewSound(); setPreviewingKey(null); return }
         const audio = playPreviewSound(item.srcs || item.src)
         if (!audio) return
@@ -304,13 +329,19 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
         const owned = isOwned(cosmetics, categoryId, item.id)
         const equipped = owned && equippedId === item.id
         const shakeKey = featured ? `featured-${item.id}` : item.id
+        const sounding = previewingKey === shakeKey || workSoundingKey === shakeKey
+        const duration = categoryId === 'openingAudio' ? durations[item.id] : null
         const pic = themePic(item.id)
         const bundle = bundleFor(categoryId, item.id)
         const description = bundle ? withoutBundleNote(item.description) : item.description
         return (
-            <div key={shakeKey} className={`shop-item${equipped ? ' shop-item-equipped' : ''}${locked ? ' shop-item-locked' : ''}${featured ? ' shop-item-featured' : ''}${shaking === shakeKey ? ' shop-item-shake' : ''}`} style={cardStyle(item.id)} onMouseEnter={() => playHoverSound()}>
+            <div key={shakeKey} className={`shop-item${equipped ? ' shop-item-equipped' : ''}${locked ? ' shop-item-locked' : ''}${featured ? ' shop-item-featured' : ''}${shaking === shakeKey ? ' shop-item-shake' : ''}${sounding ? ' shop-item-sounding' : ''}`} style={cardStyle(item.id)} onMouseEnter={() => playHoverSound()}>
                 {pic && <div className="shop-item-banner" style={{ backgroundImage: `url(${pic})` }} />}
-                <div className="shop-item-name">{item.name}{locked && <img src={padlockIcon} alt="" className="shop-item-lock" />}</div>
+                <div className="shop-item-name">
+                    {item.name}{locked && <img src={padlockIcon} alt="" className="shop-item-lock" />}
+                    {sounding && <span className="shop-playing-bars" aria-label="Playing"><i /><i /><i /></span>}
+                    {duration != null && <span className="shop-item-duration">{Math.floor(duration / 60)}:{String(Math.round(duration % 60)).padStart(2, '0')}</span>}
+                </div>
                 {item.vars && (
                     <button type="button" className="shop-preview-trigger" onClick={() => setLightbox({ categoryId, item })} aria-label={`Enlarge ${item.name} preview`}>
                         <ThemePreview categoryId={categoryId} item={item} />
@@ -371,7 +402,7 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
                             const subtitle = navSubtitle(c.id)
                             return (
                                 <button key={c.id} className={`shop-nav-item${c.id === categoryId ? ' shop-nav-item-active' : ''}`}
-                                    onClick={() => { if (c.id !== categoryId) { playClickSound2(); setCategoryId(c.id) } }}
+                                    onClick={() => { if (c.id !== categoryId) { playClickSound2(); changeCategory(c.id) } }}
                                     onMouseEnter={() => playHoverSound()}>
                                     <span className="shop-nav-item-icon-box"><img src={NAV_ICONS[c.id]} alt="" /></span>
                                     <span className="shop-nav-item-text">
