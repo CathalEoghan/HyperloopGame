@@ -18,7 +18,7 @@ export const DEVELOPMENT_MILESTONES = {
     ],
     Shopping: [
         { count: 1, reputation: 5, text: 'Your first shop has opened its doors. Passengers can finally pick up a souvenir!' },
-        { count: 5, reputation: 10, text: 'Five shops make a proper shopping street. Passengers are browsing between loops, and the tills are busy!' },
+        { count: 5, reputation: 10, text: 'Five shops make a proper shopping concourse. Passengers are browsing between loops, and the tills are busy!' },
         { count: 10, reputation: 20, text: 'Ten shops, and the terminal now has a real high street feel. People are leaving with more bags than they arrived with.' },
         { count: 25, reputation: 50, text: 'Twenty-five shops! Passengers are planning their whole shopping trip around your terminal.' },
         { count: 50, reputation: 100, text: 'Fifty shops. The terminal is now globally renowned for its world-class shopping experience.' },
