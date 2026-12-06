@@ -504,13 +504,18 @@
     position: absolute;
     top: -6px;
     right: -6px;
-    background: var(--ui-accent, #e74c3c);
-    color: var(--ui-accent-fill-text, #fff);
-    font-size: 0.65rem;
-    font-weight: 700;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
+    /* Unread posts / new achievements: the same red with white text as the Emails badge, in every theme. It used to take the
+       theme's accent with that accent's own text colour - but Classic sets no accent, so it fell back to this red while
+       keeping the dark text meant for Classic's orange (dark on red, hard to read) */
+    background: #e74c3c;
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 800;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 4px;
+    box-sizing: border-box;
+    border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;

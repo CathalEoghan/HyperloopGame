@@ -743,7 +743,8 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                                         {economyManager.getUpgradeSum('developmentDiscount') > 0 && <span className="cg-discount">(-{Math.round(economyManager.getUpgradeSum('developmentDiscount') * 100)}%)</span>}
                                     </span>
                                 )}
-                                <BoostTooltip anchor={showDevelopAllTip} lines={developAllLines} />
+                                {/* The button lifts 1px on hover (not while disabled): place the tooltip where it ends up, so it doesn't shift once the lift finishes */}
+                                <BoostTooltip anchor={showDevelopAllTip} lines={developAllLines} liftTo={developAllPlan.toBuy.length > 0 ? 1 : 0} />
                             </button>
                             <button className="cg-bulk cg-bulk-secondary" aria-disabled={developAllExcludingUpgradesPlan.toBuy.length === 0}
                                 onMouseEnter={(e) => { if (developAllExcludingUpgradesPlan.toBuy.length !== 0) playHoverSound(); setShowDevelopAllExclTip(e.currentTarget) }}
@@ -753,7 +754,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                                 {developAllExcludingUpgradesPlan.toBuy.length > 0 && (
                                     <span className="bulk-buy-cost">(<img src={cashIcon} alt="£" /><AbbreviatedNumber value={developAllExcludingUpgradesPlan.totalCash} exact={false} />)</span>
                                 )}
-                                <BoostTooltip anchor={showDevelopAllExclTip} lines={developAllExcludingUpgradesLines} />
+                                <BoostTooltip anchor={showDevelopAllExclTip} lines={developAllExcludingUpgradesLines} liftTo={developAllExcludingUpgradesPlan.toBuy.length > 0 ? 1 : 0} />
                             </button>
                         </div>
                         <div className="cg-grid">{(showAllReady ? sortedAvailable : sortedAvailable.slice(0, gridColumns * 2)).map(d => renderDevCard(d, true))}</div>

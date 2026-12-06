@@ -502,7 +502,8 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                                 onClick={connectAllAffordable}>
                                 Connect all affordable
                                 {connectAllPlan.toBuy.length > 0 && <span className="bulk-buy-cost">(<img src={cashIcon} alt="£" /><AbbreviatedNumber value={connectAllPlan.totalCash} exact={false} />)</span>}
-                                <BoostTooltip anchor={showBulkBuyTip} lines={connectAllLines} />
+                                {/* The button lifts 1px on hover: place the tooltip where it ends up, so it doesn't shift once the lift finishes */}
+                                <BoostTooltip anchor={showBulkBuyTip} lines={connectAllLines} liftTo={connectAllPlan.toBuy.length > 0 ? 1 : 0} />
                             </button>
                         </div>
                         <div className="cg-grid">{(showAllReady ? filteredAvailable : filteredAvailable.slice(0, gridColumns * 2)).map(city => renderCityCard(city, true))}</div>
