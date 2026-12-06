@@ -566,12 +566,12 @@ export const SHOP_ITEMS = {
             barBg: 'rgb(20, 18, 20)', barText: '#f2f2f2', barTextMuted: '#bdbdbd', accent: '#e3122a',
             tickerBg: '#000000', tickerText: '#e3122a',
             departureArc: '#e3122a', arrivalArc: '#c0c0c0',
-        }, 'Black and electric red, chrome highlights. Part of the Rockstar bundle.'),
+        }, 'Black and electric red. Part of the Rockstar bundle.'),
         generalTheme('western', 'Western', 75, {
             barBg: 'rgb(244, 231, 206)', accent: '#a0522d',
             tickerBg: '#2a1a0e', tickerText: '#d9a566',
             departureArc: '#a0522d', arrivalArc: '#6b8e23',
-        }, 'Sun-baked tan and saddle brown, sagebrush green. Part of the Western bundle.'),
+        }, 'Sun-baked tan and saddle brown. Part of the Western bundle.'),
         generalTheme('paradise', 'Paradise', 75, {
             barBg: 'rgb(224, 248, 245)', accent: '#00bfa5',
             tickerBg: '#07262a', tickerText: '#ff5c8a',
@@ -592,7 +592,7 @@ export const SHOP_ITEMS = {
             barBg: 'rgb(10, 6, 18)', barText: '#e8d9ff', barTextMuted: '#b06ee0', accent: '#ff2fd1',
             tickerBg: '#000000', tickerText: '#ff2fd1',
             departureArc: '#ff2fd1', arrivalArc: '#b06ee0',
-        }, 'Deep violet and cool grey, with a neon glow. Part of the Dystopia bundle.'),
+        }, 'Deep violet and cool grey. Part of the Dystopia bundle.'),
     ],
 
     cursorTheme: [
@@ -621,7 +621,7 @@ export const SHOP_ITEMS = {
         cursorTheme('wartime', 'Wartime cursor', 20, recolorCursor({ a: '#9aab6e', b: '#4b5320', stroke: '#14160a', fill: '#4b5320', hilite: '#eef0e0' }), 'Khaki and olive drab. Part of the Wartime bundle.'),
         // A lighter, baked-biscuit brown than the theme's own #6b3410, so the hand stands out over Gingerbread's brown buttons
         cursorTheme('gingerbread', 'Gingerbread cursor', 20, recolorCursor({ a: '#f0c891', b: '#b5713a', stroke: '#3d1a06', fill: '#b5713a', hilite: '#fff0dc' }), 'Gingerbread brown. Part of the Gingerbread bundle.'),
-        cursorTheme('dystopia', 'Dystopia cursor', 20, recolorCursor({ a: '#b06ee0', b: '#4b2e83', stroke: '#0a0612', fill: '#3a3a42', hilite: '#ff2fd1' }), 'Gunmetal with a neon-pink edge. Part of the Dystopia bundle.'),
+        cursorTheme('dystopia', 'Dystopia cursor', 20, recolorCursor({ a: '#b06ee0', b: '#4b2e83', stroke: '#0a0612', fill: '#3a3a42', hilite: '#ff2fd1' }), 'Gunmetal with a neon edge. Part of the Dystopia bundle.'),
     ],
 }
 
