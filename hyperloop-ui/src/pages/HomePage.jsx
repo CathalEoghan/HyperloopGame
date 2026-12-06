@@ -491,17 +491,40 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
             nightUrl = 'https://unpkg.com/three-globe/example/img/earth-night.jpg'
         }
 
+        // The globe only says it's ready (which lets the Loading screen show "Ready") once everything it draws is prepared,
+        // not just downloaded. On a first load (nothing cached yet), a high-quality globe used to do its heaviest work on
+        // the first frames after the player clicked in - a black screen for several seconds:
+        //   - the two pictures (16384x8192 each at 16K) are decoded and sent to the graphics card: image.decode() decodes
+        //     them in the background, and initTexture uploads them here
+        //   - every shader (globe, clouds, flags, glow...) is compiled the first time it's drawn - on Windows that is
+        //     slow until the browser has cached it, which is why later loads were fine. compileAsync compiles them all
+        //     now, in the background where the browser can; objects that are hidden right now (flags facing away, the
+        //     clouds if they're off) are shown just for this so theirs are included too
+        // All of it happens behind the Loading screen, which holds "Ready" until it's done.
         let loadedCount = 0
+        // True while everything is shown for compiling: no frames are drawn then, so the hidden flags and clouds never
+        // flash up (it only matters if the globe is ever rebuilt in view, after the graphics card resets)
+        let warming = false
         const onTextureLoad = () => {
             loadedCount++
-            if (loadedCount === 2) {
+            if (loadedCount < 2) return
+            const decode = img => (img && typeof img.decode === 'function' ? img.decode().catch(() => {}) : Promise.resolve())
+            Promise.all([decode(dayTexture.image), decode(nightTexture.image)]).then(() => {
+                if (disposed) return
+                try { renderer.initTexture(dayTexture); renderer.initTexture(nightTexture) } catch { /* drawn on the first frame instead */ }
+                const shown = []
+                warming = true
+                scene.traverse(o => { if (!o.visible) { o.visible = true; shown.push(o) } })
+                let compiled
+                try { compiled = renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve(renderer.compile(scene, camera)) }
+                catch { compiled = Promise.resolve() }
+                return Promise.resolve(compiled).catch(() => {}).finally(() => { shown.forEach(o => { o.visible = false }); warming = false })
+            }).then(() => {
+                if (disposed) return
                 setGlobeReady(true)
-                // Lets the Loading screen (now built behind, not after, it - see App.jsx) know the globe itself is
-                // done, not just its own image preload, so "Ready" doesn't appear until there's truly nothing left
-                // to build. The GPU upload on the very next animation frame is sub-16ms, well inside the Loading
-                // screen's own minimum-visible buffer, so there's no need to wait on that frame specifically too.
+                // Lets the Loading screen (built behind, not after, it - see App.jsx) know the globe itself is done
                 onGlobeReady?.()
-            }
+            })
         }
 
         const dayTexture = textureLoader.load(dayUrl, onTextureLoad)
@@ -1062,7 +1085,7 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
             // function call and a return) so it's instantly ready to resume, with nothing to reload, the moment
             // this tab is active again - that's the whole point of keeping this page mounted instead of rebuilding
             // the globe from scratch on every visit.
-            if (!activeRef.current) return
+            if (!activeRef.current || warming) return
             easeCamera()
             if (cloudMesh.visible) {
                 cloudMesh.rotation.y = performance.now() / 1000 * 0.0004
