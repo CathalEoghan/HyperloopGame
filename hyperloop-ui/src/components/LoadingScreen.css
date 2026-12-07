@@ -107,3 +107,10 @@
     color: #ddd;
     line-height: 1.4;
 }
+
+/* A short window: tighter spacing (with the smaller logo in Splash.css), so the tip fits without scrolling */
+@media (max-height: 700px) {
+    .loading-screen { padding: 16px 0; }
+    .loading-content { gap: 16px; }
+    .loading-tip { margin-top: 12px; }
+}

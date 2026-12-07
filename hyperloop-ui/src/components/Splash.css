@@ -127,3 +127,12 @@ html.reduce-motion .splash-enter { animation: none; }
     opacity: 0.6;
 }
 @media (hover: none) { .splash-kbd { display: none; } }
+
+/* A short window (a small laptop, 640-700px tall): a smaller logo and tighter spacing, so the Loading and Construction
+   screens fit without scrolling the tip off the bottom (their own spacing: LoadingScreen.css, ConstructionScreen.css) */
+@media (max-height: 700px) {
+    .splash-globe { width: 92px; height: 92px; }
+    .splash-wordmark-small .splash-globe { width: 60px; height: 60px; }
+    .splash-wordmark { gap: 8px; }
+    .splash-panel { padding: 20px 26px 22px; }
+}

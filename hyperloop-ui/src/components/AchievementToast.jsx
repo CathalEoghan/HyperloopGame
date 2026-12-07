@@ -32,7 +32,8 @@ function AchievementToast({ queue, onShift, onView }) {
                 <span className="achievement-toast-title">{current.title}</span>
                 {current.subtitle && <span className="achievement-toast-sub">{current.subtitle}</span>}
             </div>
-            {current.id && onView && (
+            {/* Only on a real achievement: other announcements borrow an achievement's id just for its picture (a request fulfilled) */}
+            {current.achievement && current.id && onView && (
                 <button type="button" className="achievement-toast-view" onClick={() => onView(current.id)}>View</button>
             )}
         </div>

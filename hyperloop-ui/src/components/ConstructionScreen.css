@@ -181,3 +181,10 @@ html.reduce-motion .construction-step-now .construction-step-mark { animation: n
     color: #ddd;
     line-height: 1.4;
 }
+/* A short window: tighter spacing (with the smaller logo in Splash.css), so the tip fits without scrolling */
+@media (max-height: 700px) {
+    .construction-screen { padding: 16px 0; }
+    .construction-main { gap: 16px; }
+    .construction-steps { margin: 12px 0; gap: 7px; }
+    .construction-tip { margin-top: 12px; }
+}
