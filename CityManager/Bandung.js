@@ -10,6 +10,6 @@ export const Bandung = new City(
     "Indonesia",
     "Asia",
     3,
-    "Bandung sits inside a massive prehistoric volcanic crater called the Bandung Basin.",
+    "Bandung sits in a vast basin that was once a prehistoric lake, formed when an eruption of the ancient Mount Sunda volcano dammed the Citarum River.",
     true
 );

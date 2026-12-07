@@ -10,6 +10,6 @@ export const Montréal = new City(
     "Canada",
     "North America",
     2,
-    "Montréal city bylaws strictly dictate that no building can be taller than the illuminated cross atop Mount Royal (232 meters above sea level).",
+    "Montréal's planning rules say no building can be taller than the summit of Mount Royal (232.5 metres above sea level), keeping the mountain the highest point of the city's skyline.",
     false
 );

@@ -10,6 +10,6 @@ export const Shanghai = new City(
     "China",
     "Asia",
     3,
-    "The Shanghai skyline is quite literally a nightly performance. Synchronized light and LED displays light up over 40,000 buildings across the city every single evening.",
+    "Every evening the historic buildings of the Bund and the skyscrapers of Lujiazui across the Huangpu River light up together, making Shanghai's waterfront one of the most famous night skylines in the world.",
     false
 );

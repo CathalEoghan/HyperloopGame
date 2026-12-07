@@ -10,6 +10,6 @@ export const Baghdad = new City(
     "Iraq",
     "Asia",
     2,
-    "Merchants in Baghdad created the suftaja, a paper document that worked exactly like a modern bank cheque, allowing traders to deposit money in Baghdad and draw it out in Morocco.",
+    "Merchants in Baghdad used the suftaja, a paper bill of exchange that let a trader deposit money in one city and collect it in another far away - a forerunner of the modern bank cheque.",
     false
 );

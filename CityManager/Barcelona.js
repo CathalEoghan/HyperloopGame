@@ -10,6 +10,6 @@ export const Barcelona = new City(
     "Spain",
     "Europe",
     2,
-    "Most of Barcelona’s gorgeous sandy beaches are completely man-made, created using sand imported from Egypt. The beachfront didn't exist for sunbathers until the coastline was entirely revitalized to host the 1992 Summer Olympics.",
+    "Most of Barcelona's sandy beaches are man-made. Until the late 1980s the seafront was lined with factories and railway tracks; the city cleared them and brought in sand to create its beaches for the 1992 Summer Olympics.",
     false
 );

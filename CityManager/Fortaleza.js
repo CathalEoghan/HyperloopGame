@@ -10,6 +10,6 @@ export const Fortaleza = new City(
     "Brazil",
     "South America",
     2,
-    "Fortaleza residents are nicknamed Alencarinos, named after the famous Brazilian author José de Alencar, who was born in the state of Ceará.",
+    "Fortaleza's Beach Park is home to Insano, a 41-metre water slide that was once the tallest in the world, with riders reaching speeds of around 100 km/h.",
     true
 );

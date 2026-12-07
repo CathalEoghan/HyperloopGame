@@ -10,6 +10,6 @@ export const PortVila = new City(
     "Vanuatu",
     "Oceania",
     1,
-    "Port Vila is home to the world's only official and fully operational Underwater Post Office, located just 3 meters (10 feet) beneath the surface off Hideaway Island.",
+    "Port Vila is home to one of the world's only underwater post offices, located about 3 meters (10 feet) beneath the surface off Hideaway Island, where snorkellers post waterproof postcards.",
     true
 );

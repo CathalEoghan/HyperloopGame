@@ -11,7 +11,7 @@ export const NewDelhi = new City(
     "India",
     "Asia",
     3,
-    "The Red Fort in Delhi was originally white. Constructed from limestone, it was painted red by the British to protect it when the natural stone began to deteriorate.",
+    "Delhi's Red Fort takes its name from its massive red sandstone walls. Emperor Shah Jahan, who built it in the 1640s, adorned it in red and white, his favourite colours.",
     false
 );
 

@@ -10,6 +10,6 @@ export const Dakar = new City(
     "Senegal",
     "Africa",
     2,
-    "Dakar sits on the westernmost point of mainland Africa, making it the last place on the continent to experience the sunset.",
+    "Dakar sits on the Cap-Vert peninsula, the westernmost point of mainland Africa, making it the closest capital on the African mainland to the Americas.",
     false
 );

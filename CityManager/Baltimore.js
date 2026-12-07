@@ -10,6 +10,6 @@ export const Baltimore = new City(
     "United States of America",
     "North America",
     2,
-    "Baltimore is the birthplace of the Ouija board, which was invented and patented in the city in 1890 by businessman Elijah Bond.",
+    "Baltimore is the birthplace of the Ouija board: local businessman Elijah Bond filed the patent in 1890, and it was granted in 1891.",
     false
 );

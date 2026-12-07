@@ -10,6 +10,6 @@ export const Genoa = new City(
     "Italy",
     "Europe",
     1,
-    "Genoa is the birthplace of the word and fabric for blue jeans, which comes from the French translation (bleu de Gênes) of the sturdy cotton corduroy trousers worn by Genoese sailors.",
+    "Genoa gave its name to jeans: the sturdy cotton cloth worn by Genoese sailors was called 'jean' after the city, and its blue version 'bleu de Gênes' - Gênes being Genoa in French.",
     false
     );

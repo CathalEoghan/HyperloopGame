@@ -10,6 +10,6 @@ export const Tangier = new City(
     "Morocco",
     "Africa",
     2,
-    "Tangier was formally known as Colonia Julia Tingi ('The Julian Colony of Tingis') following its elevation to colony status during the Roman Empire.",
+    "Tangier was formerly known as Colonia Julia Tingi ('The Julian Colony of Tingis') following its elevation to colony status during the Roman Empire.",
     false
 );

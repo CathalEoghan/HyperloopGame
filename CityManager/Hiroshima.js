@@ -10,6 +10,6 @@ export const Hiroshima = new City(
     "Japan",
     "Asia",
     2,
-    "The atomic bombing of Hiroshima on August 6, 1945, created 'hiroshimaite' - a strange, never-before-seen glassy material containing a completely new metal alloy formed from vaporized buildings, soil, and water.",
+    "The atomic bombing of Hiroshima on August 6, 1945, created 'hiroshimaite' - glassy grains of fallout debris found in the beach sand of Hiroshima Bay, some containing a metal alloy with a never-before-seen crystal structure.",
     false
 );

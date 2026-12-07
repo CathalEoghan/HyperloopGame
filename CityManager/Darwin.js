@@ -10,6 +10,6 @@ export const Darwin = new City(
     "Australia",
     "Oceania",
     1,
-    "Darwin's stunning natural harbor is actually five times larger than the famous harbor in Sydney.",
+    "Darwin's natural harbour is much larger than Sydney's famous harbour, and its tides are some of the biggest in Australia, rising and falling by up to 8 metres.",
     true
 );

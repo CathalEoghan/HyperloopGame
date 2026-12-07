@@ -10,6 +10,6 @@ export const Ibadan = new City(
     "Nigeria",
     "Africa",
     2,
-    "Ibadan is home to Africa's first television station (WNTV, launched in 1959) and Nigeria's first skyscraper, the Cocoa House built in 1965.",
+    "Ibadan is home to Africa's first television station (WNTV, launched in 1959) and West Africa's first skyscraper, the Cocoa House, completed in 1965.",
     false
 );

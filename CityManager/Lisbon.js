@@ -10,6 +10,6 @@ export const Lisbon = new City(
     "Portugal",
     "Europe",
     2,
-    "Lisbon holds the Guinness World Record for the slowest church construction in history. Work on the Santa Engrácia Church (now the National Pantheon) started in 1682, but the dome wasn't officially completed until 1966 - a construction period spanning almost 300 years.",
+    "Lisbon's Santa Engrácia Church took so long to build - work began in 1682, and its dome wasn't finished until 1966 - that 'obras de Santa Engrácia' (Santa Engrácia works) became a Portuguese expression for a job that never ends.",
     false
 );

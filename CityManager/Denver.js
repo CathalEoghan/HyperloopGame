@@ -10,6 +10,6 @@ export const Denver = new City(
     "United States of America",
     "North America",
     2,
-    "Police at Denver's Union Station enforced a strict 'no kissing' rule on train platforms in 1902 because lingering farewells delayed the departures.",
+    "Denver is nicknamed the 'Mile High City' because it sits about one mile (1,609 m) above sea level - a height marked on the steps of the Colorado State Capitol.",
     false
 );
