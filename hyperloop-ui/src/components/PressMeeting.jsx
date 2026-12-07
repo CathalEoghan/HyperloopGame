@@ -6,7 +6,7 @@ import cityThumbnails from '../data/cityThumbnails.js'
 import countryFlags from '../data/countryFlags.js'
 import { cityZoomPicture } from '../data/cityZoom.js'
 import {
-    QUESTION_REP, QUESTION_SECONDS, PICTURE_QUESTION_SECONDS, MAP_SECONDS, MAP_CLOSE_KM, MAP_NEAR_KM, MAP_REP_CLOSE, MAP_REP_NEAR, MAX_REP,
+    QUESTION_REP, QUESTION_SECONDS, PICTURE_QUESTION_SECONDS, MAP_SECONDS, MAP_BANDS, MAP_REP_BEST, MAX_REP,
     quizCities, makeMeeting, startingView, distanceKm, mapReputation, reactionFor, countryName, loadMeeting, saveMeeting, meetingStarted,
 } from '../utils/pressMeeting.js'
 import {
@@ -124,7 +124,7 @@ function Intro({ live, onStart, onLeave }) {
             <p className="pm-intro-sub">Running a worldwide network means knowing the world. Show the press you do.</p>
             <ul className="pm-intro-rules">
                 <li><b>4 quick questions</b><span>{QUESTION_SECONDS} seconds each, {PICTURE_QUESTION_SECONDS} with a picture · +{QUESTION_REP} <img src={reputationIcon} alt="Reputation" /> for each right answer</span></li>
-                <li><b>A bonus map question</b><span>{MAP_SECONDS} seconds to find a city · up to +{MAP_REP_CLOSE} <img src={reputationIcon} alt="Reputation" /></span></li>
+                <li><b>A bonus map question</b><span>{MAP_SECONDS} seconds to find a city · up to +{MAP_REP_BEST} <img src={reputationIcon} alt="Reputation" /></span></li>
             </ul>
             <p className="pm-intro-max">Up to <b>{MAX_REP}</b> <img src={reputationIcon} alt="Reputation" /> to win today</p>
             <button className="daily-login-collect pm-next" onMouseEnter={() => playHoverSound()} onClick={start}>
@@ -525,19 +525,19 @@ function PictureZoom({ src, zoomSrc, timer, title, onClose }) {
     )
 }
 
-// How the map question pays: within 50 km, within 500 km, or further. Before the pin is dropped, all three; after it, the
-// one it landed in lit up (`km`: how far off it was, or null for no pin at all, which counts as further).
+// How the map question pays (MAP_BANDS: within 50, 100, 500 and 1,000 km, or further). Before the pin is dropped, all of
+// them; after it, the one it landed in lit up (`km`: how far off it was, or null for no pin at all, which counts as further).
 function MapBands({ km }) {
     const after = km !== undefined
-    const band = !after ? null : km != null && km <= MAP_CLOSE_KM ? 'close' : km != null && km <= MAP_NEAR_KM ? 'near' : 'far'
-    const chip = (key, label, rep) => (
-        <span className={`pm-chip${band === key ? ` pm-chip-hit pm-chip-hit-${key}` : after ? ' pm-chip-dim' : ''}`}>{label} <b>{rep}</b></span>
+    const hit = !after ? -1 : km == null ? MAP_BANDS.length : MAP_BANDS.findIndex(([within]) => km <= within)
+    const landed = hit === -1 && after ? MAP_BANDS.length : hit
+    const chip = (i, label, rep) => (
+        <span key={i} className={`pm-chip${landed === i ? ` pm-chip-hit pm-chip-hit-${i < MAP_BANDS.length ? 'close' : 'far'}` : after ? ' pm-chip-dim' : ''}`}>{label} <b>{rep}</b></span>
     )
     return (
         <span className="pm-chips">
-            {chip('close', `Within ${MAP_CLOSE_KM} km`, `+${MAP_REP_CLOSE}`)}
-            {chip('near', `Within ${MAP_NEAR_KM.toLocaleString()} km`, `+${MAP_REP_NEAR}`)}
-            {chip('far', 'Further', '0')}
+            {MAP_BANDS.map(([within, rep], i) => chip(i, `${within.toLocaleString()} km`, `+${rep}`))}
+            {chip(MAP_BANDS.length, 'Further', '0')}
         </span>
     )
 }

@@ -1,21 +1,20 @@
 // The daily press conference: an optional geography quiz in the Daily Bonus popup. Four questions (5 Reputation each for
 // a right answer, 10 seconds each, or 15 for a photo or flag), each a different kind picked from the seven below, then
-// "Find <city> on the map!" on a globe against a 30-second clock (10 Reputation within 50 km, 5 within 500 km). Any
-// question can be skipped, for nothing.
+// "Find <city> on the map!" on a globe against a 30-second clock (30 Reputation within 50 km, 20 within 100 km, 10 within
+// 500 km, 5 within 1,000 km). Any question can be skipped, for nothing.
 //
 // The questions are made from the cities' own data (country, continent, coordinates, photo, flag), so there are thousands
 // of them and none have to be written by hand. Plain data in and out, so it can be tested without the game. `random` is Math.random
 // unless a test passes its own.
 
 export const QUESTION_REP = 5
-export const MAP_REP_CLOSE = 10
-export const MAP_REP_NEAR = 5
-export const MAP_CLOSE_KM = 50
-export const MAP_NEAR_KM = 500
+// The map question's pay: [within this many km, this much Reputation], closest first; anything further is 0
+export const MAP_BANDS = [[50, 30], [100, 20], [500, 10], [1000, 5]]
+export const MAP_REP_BEST = MAP_BANDS[0][1]
 export const MAP_SECONDS = 30
 export const QUESTION_SECONDS = 10           // each of the first four questions...
 export const PICTURE_QUESTION_SECONDS = 15   //   ...but a photo or flag one, which takes longer to look at (and zoom in on)
-export const MAX_REP = QUESTION_REP * 4 + MAP_REP_CLOSE
+export const MAX_REP = QUESTION_REP * 4 + MAP_REP_BEST   // 50
 
 // Saved while a meeting is under way, so a reload carries on where it was (and can't be used to try a question again).
 // Cleared when the Daily Bonus is collected.
@@ -237,15 +236,16 @@ export function distanceKm(a, b) {
     return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(h)))
 }
 
-export const mapReputation = (km) => (km == null ? 0 : km <= MAP_CLOSE_KM ? MAP_REP_CLOSE : km <= MAP_NEAR_KM ? MAP_REP_NEAR : 0)
+export const mapReputation = (km) => (km == null ? 0 : MAP_BANDS.find(([within]) => km <= within)?.[1] ?? 0)
 
 // What the journalists made of it, by Reputation earned out of 30
 // How the journalists took it, for the summary: their face (one of overjoyed, happy, pleased, meh, unhappy, the pictures in
-// assets/misc) and what they made of it. A perfect score is overjoyed; 20-25 happy; 10-15 pleased; 5 meh; nothing unhappy.
+// assets/misc) and what they made of it. Out of 50: a perfect score is overjoyed; 35-45 happy; 15-30 pleased; 5-10 meh;
+// nothing unhappy.
 export function reactionFor(rep) {
     if (rep >= MAX_REP) return { face: 'overjoyed', verdict: 'Wow, the journalists were really impressed with your quick geography knowledge!' }
-    if (rep >= 20) return { face: 'happy', verdict: 'Good job! The journalists are impressed.' }
-    if (rep >= 10) return { face: 'pleased', verdict: 'Not bad at all. The journalists seem fairly pleased.' }
+    if (rep >= 35) return { face: 'happy', verdict: 'Good job! The journalists are impressed.' }
+    if (rep >= 15) return { face: 'pleased', verdict: 'Not bad at all. The journalists seem fairly pleased.' }
     if (rep > 0) return { face: 'meh', verdict: "You did alright. The journalists aren't particularly impressed." }
     return { face: 'unhappy', verdict: 'Ouch. Your lack of basic geography is showing. Some of the journalists were even sniggering...' }
 }
