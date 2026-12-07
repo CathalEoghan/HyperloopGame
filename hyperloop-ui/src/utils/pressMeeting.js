@@ -1,9 +1,9 @@
-// The daily press meeting: an optional geography quiz in the Daily Bonus popup. Four questions about the game's cities
-// (5 Reputation each for a right answer), then "Find <city> on the map!" on a globe against a 30-second clock (10
+// The daily press meeting: an optional geography quiz in the Daily Bonus popup. Four questions (5 Reputation each for a
+// right answer), each a different kind picked from the seven below, then "Find <city> on the map!" on a globe against a 30-second clock (10
 // Reputation within 50 km, 5 within 500 km). Any question can be skipped, for nothing.
 //
-// The questions are made from the cities' own data (country, continent, coordinates), so there are thousands of them and
-// none have to be written by hand. Plain data in and out, so it can be tested without the game. `random` is Math.random
+// The questions are made from the cities' own data (country, continent, coordinates, photo, flag), so there are thousands
+// of them and none have to be written by hand. Plain data in and out, so it can be tested without the game. `random` is Math.random
 // unless a test passes its own.
 
 export const QUESTION_REP = 5
@@ -25,11 +25,26 @@ const NO_COUNTRY_QUESTION = new Set(['Ireland'])
 // Too close to the equator for a hemisphere question to be fair (Quito, Singapore, Nairobi...)
 const EQUATOR_BAND = 5
 
-// The cities a meeting can ask about: every city with a place on the map, apart from the secret one
-export function quizCities(cities, coordinates) {
+// Places that aren't countries, so "What country is represented by this flag?" doesn't ask about them
+const NOT_COUNTRIES = new Set(['Hong Kong', 'Macau', 'Puerto Rico', 'Greenland'])
+// Flags that are easily mixed up (Indonesia and Monaco, Chad and Romania, Ireland and Côte d'Ivoire...): no two from the
+// same group are ever options in the same flag question
+const FLAG_LOOKALIKES = [
+    ['id', 'mc', 'pl'], ['td', 'ro'], ['ie', 'ci', 'it', 'in', 'ne'], ['nl', 'lu', 'py', 'hr'], ['ru', 'sk', 'si', 'rs'],
+    ['au', 'nz', 'fj'], ['no', 'is', 'dk', 'se', 'fi'], ['sn', 'ml', 'gn', 'cm'], ['ec', 'co', 've'], ['jo', 'sd', 'kw', 'ae'],
+    ['eg', 'iq', 'ye'], ['my', 'us', 'lr'], ['gh', 'bo', 'lt'], ['hu', 'bg'], ['lv', 'at'], ['qa', 'bh'],
+]
+const lookalikeGroup = (code) => FLAG_LOOKALIKES.findIndex(g => g.includes(code))
+
+// The cities a meeting can ask about: every city with a place on the map, apart from the secret one. `photos` and `flags`
+// (city name -> picture, country -> flag code) say which cities have a photo and which countries a flag.
+export function quizCities(cities, coordinates, { photos = {}, flags = {} } = {}) {
     return cities
         .filter(c => c.continent !== 'Antarctica' && coordinates[c.name])
-        .map(c => ({ name: c.name, country: c.country, continent: c.continent, fact: c.fact, ...coordinates[c.name] }))
+        .map(c => ({
+            name: c.name, country: c.country, continent: c.continent, fact: c.fact, ...coordinates[c.name],
+            photo: !!photos[c.name], flag: flags[c.country] || null,
+        }))
 }
 
 // A country as it reads after "in": "the United States", "the Philippines", "the Netherlands", "Brazil"
@@ -38,6 +53,8 @@ export function countryName(country) {
     if (country === 'United States of America') return 'the United States'
     return THE_COUNTRIES.test(country) ? `the ${country.replace(/^The /, '')}` : country
 }
+// A country as an answer on its own: "United States", "Netherlands", "Brazil"
+export const countryLabel = (country) => (country === 'United States of America' ? 'United States' : country.replace(/^The /, ''))
 
 const pick = (list, random) => list[Math.floor(random() * list.length)]
 function shuffle(list, random) {
@@ -91,20 +108,69 @@ const QUESTION_MAKERS = {
     },
     // "Which of these cities is in India?" Never a city named after its country (Mexico City in Mexico, Singapore...)
     country(cities, random, used) {
-        const fair = cities.filter(c => !NO_COUNTRY_QUESTION.has(c.country) && !c.name.toLowerCase().includes(c.country.toLowerCase()) && !used.has(c.name))
+        const fair = cities.filter(c => !NO_COUNTRY_QUESTION.has(c.country) && !namedAfterCountry(c) && !used.has(c.name) && !used.has(countryKey(c.country)))
         const answer = pick(fair, random)
         const wrong = pickSome(cities.filter(c => c.country !== answer.country), 3, random, used)
-        return choiceQuestion('choice', `Which of these cities is in ${countryName(answer.country)}?`, answer, wrong, random)
+        return { ...choiceQuestion('choice', `Which of these cities is in ${countryName(answer.country)}?`, answer, wrong, random), country: answer.country }
+    },
+    // "Which of these cities isn't in Germany?" Three cities in the country and one from elsewhere on the same continent, so
+    // only countries with at least three cities in the game
+    notInCountry(cities, random, used) {
+        const byCountry = {}
+        for (const c of cities) {
+            if (!used.has(c.name) && !namedAfterCountry(c)) (byCountry[c.country] ||= []).push(c)
+        }
+        const countries = Object.keys(byCountry).filter(k => byCountry[k].length >= 3 && !NO_COUNTRY_QUESTION.has(k) && !used.has(countryKey(k)))
+        const country = pick(countries, random)
+        const inside = pickSome(byCountry[country], 3, random)
+        const continent = inside[0].continent
+        const elsewhere = cities.filter(c => c.country !== country && !used.has(c.name) && !namedAfterCountry(c))
+        const answer = pick(elsewhere.filter(c => c.continent === continent).length ? elsewhere.filter(c => c.continent === continent) : elsewhere, random)
+        return { ...choiceQuestion('choice', `Which of these cities isn't in ${countryName(country)}?`, answer, inside, random), country }
+    },
+    // "What city is pictured?" with the city's photo, and three cities from other countries
+    photo(cities, random, used) {
+        const answer = pick(cities.filter(c => c.photo && !used.has(c.name)), random)
+        const wrong = pickSome(cities.filter(c => c.country !== answer.country), 3, random, used)
+        return { ...choiceQuestion('choice', 'What city is pictured?', answer, wrong, random), kind: 'photo' }
+    },
+    // "What country is represented by this flag?" with four countries to choose from, none with a look-alike flag
+    flag(cities, random, used) {
+        const flags = {}
+        for (const c of cities) if (c.flag && !NOT_COUNTRIES.has(c.country)) flags[c.country] = c.flag
+        const country = pick(Object.keys(flags).filter(k => !used.has(countryKey(k))), random)
+        const groups = new Set([lookalikeGroup(flags[country])].filter(g => g >= 0))
+        const wrong = []
+        for (const other of shuffle(Object.keys(flags), random)) {
+            if (wrong.length === 3) break
+            const g = lookalikeGroup(flags[other])
+            if (other === country || groups.has(g)) continue
+            if (g >= 0) groups.add(g)
+            wrong.push(other)
+        }
+        return {
+            kind: 'flag',
+            text: 'What country is represented by this flag?',
+            flag: flags[country],
+            country,
+            options: shuffle([country, ...wrong], random).map(countryLabel),
+            answer: countryLabel(country),
+        }
     },
 }
+// Remembers a country already asked about, so one question doesn't give away another's answer
+const countryKey = (country) => `country:${country}`
+const namedAfterCountry = (c) => c.name.toLowerCase().includes(c.country.toLowerCase())
 
-// A whole meeting: one question of each kind in a random order, then the map question. No city comes up twice.
+// A whole meeting: four questions of different kinds in a random order, then the map question. No city comes up twice,
+// and no country is asked about twice.
 export function makeMeeting(cities, random = Math.random) {
     const used = new Set()
-    const questions = shuffle(Object.keys(QUESTION_MAKERS), random).map(key => {
+    const questions = shuffle(Object.keys(QUESTION_MAKERS), random).slice(0, 4).map(key => {
         const q = QUESTION_MAKERS[key](cities, random, used)
         q.options.forEach(name => used.add(name))
-        used.add(q.city)
+        if (q.city) used.add(q.city)
+        if (q.country) used.add(countryKey(q.country))
         return q
     })
     const target = pick(cities.filter(c => !used.has(c.name)), random)

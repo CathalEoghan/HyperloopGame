@@ -2,6 +2,10 @@
 // two widths the game uses (40 for lists and the globe, 80 for the larger flags on the Progress page). The flags are
 // therefore part of the game's script and show with no extra downloads. They are drawn from the open-source flag-icons
 // set (MIT licence). Only needed again if countryFlags.js gains a new country.
+//
+// It also writes a large copy of each flag (320 wide) as its own file in src/assets/flags-large/, for the press meeting's
+// "What country is represented by this flag?". Those are only downloaded when one is shown, so they cost the game's
+// script nothing.
 // Run from hyperloop-ui/:   npm install --no-save flag-icons   then   node generate-flags.cjs
 const sharp = require('sharp')
 const fs = require('fs')
@@ -10,6 +14,8 @@ const path = require('path')
 const codes = [...new Set([...fs.readFileSync('./src/data/countryFlags.js', 'utf8').matchAll(/:\s*["']([a-z0-9-]+)["']/g)].map(m => m[1]))].sort()
 const flagDir = path.join('node_modules', 'flag-icons', 'flags', '4x3')
 const WIDTHS = [40, 80]
+const LARGE_WIDTH = 320
+const largeDir = path.join('src', 'assets', 'flags-large')
 
 // Every flag in the set is a plain rectangle, filled edge to edge with colour - except Nepal ("np"), the one
 // country whose real flag isn't a rectangle (two stacked pennants). flag-icons still ships it inside the same
@@ -33,6 +39,10 @@ async function main() {
             const png = await pipeline.resize(w).png({ palette: true, compressionLevel: 9 }).toBuffer()
             out[w][code] = `data:image/png;base64,${png.toString('base64')}`
         }
+        let large = sharp(svg, { density: 600 })
+        if (code === 'np') large = large.flatten({ background: '#ffffff' })
+        fs.mkdirSync(largeDir, { recursive: true })
+        await large.resize(LARGE_WIDTH).png({ palette: true, quality: 90, compressionLevel: 9 }).toFile(path.join(largeDir, `${code}.png`))
     }
     const lines = ['// Made by generate-flags.cjs. Do not edit by hand.', 'export const FLAG_IMAGES = {']
     for (const w of WIDTHS) {

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { allCities } from '../../../CityManager/CityRegistry.js'
 import cityCoordinates from '../data/cityCoordinates.js'
+import cityThumbnails from '../data/cityThumbnails.js'
+import countryFlags from '../data/countryFlags.js'
 import {
     QUESTION_REP, MAP_SECONDS, MAP_CLOSE_KM, MAP_NEAR_KM, MAX_REP,
     quizCities, makeMeeting, startingView, distanceKm, mapReputation, verdict, countryName, loadMeeting, saveMeeting,
@@ -12,15 +14,26 @@ import reputationIcon from '../assets/misc/reputation.png'
 
 const formatKm = (km) => `${Math.round(km).toLocaleString()} km`
 
+// The large flags for "What country is represented by this flag?", each its own file, downloaded only when it shows
+const LARGE_FLAGS = Object.fromEntries(Object.entries(import.meta.glob('../assets/flags-large/*.png', { eager: true, import: 'default' }))
+    .map(([path, url]) => [path.split('/').pop().replace('.png', ''), url]))
+
+// "Lima, Cusco and Arequipa", or the first three "and more"
+function listCities(names) {
+    if (names.length === 1) return names[0]
+    if (names.length <= 3) return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
+    return `${names.slice(0, 3).join(', ')} and more`
+}
+
 // The daily press meeting, in the Daily Bonus popup (see utils/pressMeeting.js). The meeting is saved after every answer,
 // so a reload carries on where it was. onEarnRep adds Reputation as each answer is given; onDone goes back to the bonus.
 export default function PressMeeting({ onEarnRep, onDone }) {
-    const cities = useMemo(() => quizCities(allCities, cityCoordinates), [])
+    const cities = useMemo(() => quizCities(allCities, cityCoordinates, { photos: cityThumbnails, flags: countryFlags }), [])
     const byName = useMemo(() => Object.fromEntries(cities.map(c => [c.name, c])), [cities])
     const [meeting, setMeeting] = useState(() => {
         const saved = loadMeeting()
         // A saved meeting carries on, unless one of its cities has since gone from the game
-        if (saved?.questions?.length === 5 && saved.questions.every(q => byName[q.city])) return saved
+        if (saved?.questions?.length === 5 && saved.questions.every(q => !q.city || byName[q.city]) && saved.questions.every(q => q.kind !== 'flag' || LARGE_FLAGS[q.flag])) return saved
         const fresh = makeMeeting(cities)
         saveMeeting(fresh)
         return fresh
@@ -72,14 +85,22 @@ export default function PressMeeting({ onEarnRep, onDone }) {
         answers[showing] = { choice: null, correct: false, rep: 0, skipped: true }
         update({ ...meeting, answers, reviewing: showing })
     }
-    // Where the city in question really is, said after the answer
-    const fact = city ? `${city.name} is in ${countryName(city.country)}, in ${city.continent}, in the ${city.lat >= 0 ? 'Northern' : 'Southern'} Hemisphere.` : ''
+    // Where the city in question really is, said after the answer (for a flag, the country's cities in the game)
+    let fact = ''
+    if (question.kind === 'flag') {
+        const home = cities.filter(c => c.country === question.country).map(c => c.name)
+        fact = `This is the flag of ${countryName(question.country)}${home.length ? `, home to ${listCities(home)}` : ''}.`
+    } else if (city) {
+        fact = `${city.name} is in ${countryName(city.country)}, in ${city.continent}, in the ${city.lat >= 0 ? 'Northern' : 'Southern'} Hemisphere.`
+    }
 
     return (
         <div className="pm">
             <p className="daily-login-heading">DAILY PRESS MEETING</p>
             <p className="pm-progress">Question {showing + 1} of 5</p>
             <h2 className="pm-question">{question.text}</h2>
+            {question.kind === 'photo' && <img className="pm-photo" src={cityThumbnails[question.city]} alt="" />}
+            {question.kind === 'flag' && <img className="pm-flag" src={LARGE_FLAGS[question.flag]} alt="" />}
             <div className={`pm-options${question.options.length === 2 ? ' pm-options-two' : ''}`}>
                 {question.options.map(option => {
                     const state = !answer ? '' : option === question.answer ? ' pm-option-right' : option === answer.choice ? ' pm-option-wrong' : ' pm-option-faded'
