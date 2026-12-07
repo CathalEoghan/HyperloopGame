@@ -1076,6 +1076,9 @@ topInfluencer.png - <a href="https://www.flaticon.com/free-icons/post" title="po
 mostFollowed.png - <a href="https://www.flaticon.com/free-icons/post" title="post icons">Post icons created by Magnific - Flaticon</a>
 bombed.png - <a href="https://www.flaticon.com/free-icons/bomb" title="bomb icons">Bomb icons created by Magnific - Flaticon</a>
 fiveMinutesOfFame.png - <a href="https://www.flaticon.com/free-icons/viral" title="viral icons">Viral icons created by Magnific - Flaticon</a>
+pressChampion.png - <a href="https://www.flaticon.com/free-icons/public-speaking" title="public speaking icons">Public speaking icons created by Iconjam - Flaticon</a>
+topOfTheClass.png - <a href="https://www.flaticon.com/free-icons/apple" title="apple icons">Apple icons created by Magnific - Flaticon</a>
+pressureCooker.png - <a href="https://www.flaticon.com/free-icons/household" title="household icons">Household icons created by Sumitsaengtong - Flaticon</a>
 
 MISC ICONS
 
