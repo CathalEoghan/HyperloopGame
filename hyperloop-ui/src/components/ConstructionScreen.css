@@ -1,6 +1,6 @@
 .construction-screen {
     min-height: 100vh;
-    background-color: #1c1c1c;
+    background-color: #07080c;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -16,12 +16,15 @@
    sibling below it, not absolutely positioned) has taken its share - so the tip never overlaps
    the "Click anywhere to enter" line that appears once construction finishes (bug #185). */
 .construction-main {
+    position: relative;
+    z-index: 1;
+    padding: 0 16px;
     flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 36px;
+    gap: 26px;
 }
 
 /* Clicked: everything on the screen fades away and the grey deepens to the same plain black App's .enter-fade starts
@@ -40,79 +43,90 @@
     cursor: var(--cursor-pointer, pointer);
 }
 
-.construction-logo {
-    display: flex;
-    justify-content: center;
+/* The panel: the city on the left, what's happening on the right */
+.construction-panel {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 32px;
+    align-items: center;
+    width: min(820px, calc(100vw - 32px));
 }
-
-.construction-logo img {
-    width: 190px;
-    height: 190px;
-    filter: drop-shadow(0 0 20px color-mix(in srgb, var(--ui-accent, #f5a623) 70%, transparent));
-    animation: construction-logo-pulse 2s ease-in-out infinite;
-}
-
-@keyframes construction-logo-pulse {
-    0%, 100% { filter: drop-shadow(0 0 14px color-mix(in srgb, var(--ui-accent, #f5a623) 50%, transparent)); }
-    50%       { filter: drop-shadow(0 0 26px color-mix(in srgb, var(--ui-accent, #f5a623) 90%, transparent)); }
-}
-
+.construction-city { margin: 0; }
 .construction-city-img {
-    width: 260px;
-    height: 260px;
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
     object-fit: cover;
-    border-radius: 20px;
-    border: 3px solid #444;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    border-radius: 14px;
+    border: 2px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     animation: construction-pulse 2s ease-in-out infinite;
     transition: box-shadow 0.5s ease, border-color 0.5s ease;
 }
-
 .construction-city-img.construction-img-ready {
     border-color: var(--ui-accent, #f5a623);
     animation: construction-pulse-gold 1.5s ease-in-out infinite;
 }
-
+html.reduce-motion .construction-city-img { animation: none; }
 @keyframes construction-pulse {
-    0%, 100% { box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
+    0%, 100% { box-shadow: 0 8px 24px rgba(0,0,0,0.45); }
     50%       { box-shadow: 0 8px 32px color-mix(in srgb, var(--ui-accent, #f5a623) 40%, transparent); }
 }
-
 @keyframes construction-pulse-gold {
     0%, 100% { box-shadow: 0 8px 24px color-mix(in srgb, var(--ui-accent, #f5a623) 40%, transparent); }
     50%       { box-shadow: 0 12px 40px color-mix(in srgb, var(--ui-accent, #f5a623) 90%, transparent); }
 }
+.construction-caption { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 0.95rem; font-weight: 700; color: #f0f0f0; }
+.construction-flag { width: 22px; height: 15px; object-fit: cover; border-radius: 2px; }
+.construction-fact { margin: 8px 0 0; font-size: 0.82rem; line-height: 1.5; color: #b9bcc5; }
+.construction-fact b { color: var(--ui-accent-readable, var(--ui-accent, #f5a623)); font-weight: 800; }
 
-.construction-text {
-    text-align: center;
-}
-
+.construction-side { text-align: left; }
 .construction-title {
-    font-size: 2.2rem;
+    font-size: 1.7rem;
     font-weight: 900;
-    margin: 0 0 10px;
-    color: #f0f0f0;
+    margin: 0 0 6px;
+    color: #f4f4f4;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
 }
-
 .construction-subtitle {
-    font-size: 1.1rem;
-    color: #888;
+    font-size: 1rem;
+    color: #b4b8c2;
     margin: 0;
 }
 
-.construction-enter {
-    font-family: 'Courier New', monospace;
-    font-size: 0.95rem;
-    color: var(--ui-accent-readable, var(--ui-accent, #f5a623));
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    margin: 16px 0 0;
-    animation: construction-blink 1.2s ease-in-out infinite;
+/* The steps of the build, ticked off as the bar passes them */
+.construction-steps { list-style: none; margin: 18px 0 18px; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+.construction-steps li { display: flex; align-items: center; gap: 10px; font-size: 0.95rem; color: #6f7480; transition: color 0.3s; }
+.construction-step-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid #4a4e58;
+    box-sizing: border-box;
+    font-size: 0.7rem;
+    font-weight: 900;
+    color: #111;
+    flex-shrink: 0;
 }
+.construction-steps li.construction-step-done { color: #d6d9df; }
+.construction-step-done .construction-step-mark { border-color: #5cbf4a; background: #5cbf4a; }
+.construction-steps li.construction-step-now { color: #fff; font-weight: 700; }
+.construction-step-now .construction-step-mark { border-color: var(--ui-accent, #f5a623); border-top-color: transparent; animation: construction-spin 0.9s linear infinite; }
+@keyframes construction-spin { to { transform: rotate(360deg); } }
+html.reduce-motion .construction-step-now .construction-step-mark { animation: none; border-top-color: var(--ui-accent, #f5a623); }
+.construction-side .splash-enter { margin-top: 18px; }
 
-@keyframes construction-blink {
-    0%, 100% { opacity: 1; }
-    50%       { opacity: 0.3; }
+/* A narrow window: the city above, the steps below */
+@media (max-width: 760px) {
+    .construction-panel { grid-template-columns: 1fr; gap: 20px; }
+    .construction-city { max-width: 320px; margin: 0 auto; }
+    .construction-side { text-align: center; }
+    .construction-steps { align-items: center; }
 }
 
 .construction-dots span {
@@ -130,14 +144,17 @@
 }
 
 .construction-tip {
+    position: relative;
+    z-index: 1;
     display: inline-flex;
     align-items: center;
     gap: 14px;
-    background: rgba(10, 10, 10, 0.9);
+    background: rgba(14, 15, 20, 0.85);
     border: 1px solid var(--ui-accent, #f5a623);
     border-radius: 56px;
     padding: 12px 28px 12px 16px;
-    max-width: 680px;
+    max-width: min(680px, calc(100vw - 32px));
+    box-sizing: border-box;
     margin-top: 24px;
     flex-shrink: 0;
     transition: opacity 0.5s ease;

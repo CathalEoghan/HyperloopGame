@@ -2653,6 +2653,7 @@ function App() {
   if (pickedCity !== null && !constructionReady) {
     return <ConstructionScreen
       city={pickedCity}
+      terminalName={terminalName}
       isComplete={progressionManager.purchasedCities.length > 0}
       onEnter={() => {
         playOpeningAudio()
@@ -2804,6 +2805,13 @@ function App() {
       {isLoading && (
         <LoadingScreen
           globeReady={globeBuilt}
+          welcome={{
+            terminalName,
+            managerName: emailEngine.getPlayerName(),
+            city: progressionManager.purchasedCities[0]?.name,
+            country: progressionManager.purchasedCities[0]?.country,
+            rank: rankManager.rank,
+          }}
           onComplete={() => {
             hasEnteredRef.current = true;
             // Restart the "quiet period" before random events can fire from the moment the player actually

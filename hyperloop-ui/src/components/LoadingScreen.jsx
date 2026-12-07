@@ -27,7 +27,9 @@ import { playOpeningAudio, warmOpeningAudio, setEntered } from '../utils/sound.j
 import { preloadImages, preloadInBackground } from '../utils/imageCache.js'
 import { MALE_PFPS, FEMALE_PFPS } from '../assets/hyperLinkAssets.js'
 import developmentRevealThumbnails from '../data/developmentRevealThumbnails.js'
-import officialLogo from '../assets/misc/officialLogo.png'
+import { SplashBackdrop, Wordmark, SplashProgress, EnterButton } from './Splash.jsx'
+import { flagSrc } from '../utils/flagSrc.js'
+import countryFlags from '../data/countryFlags.js'
 import { VERSION_LOG } from '../utils/versionLog.js'
 import { THEME_PICS, THEME_PICS_BOARD } from '../data/shopCatalog.js'
 import './LoadingScreen.css'
@@ -38,6 +40,10 @@ import { withCashIcon } from '../utils/cashText.js'
 // broken image shouldn't be able to hang the whole screen), not just that a fixed clock ran out.
 const MIN_VISIBLE_MS = 500   // avoids a jarring instant flash past the status text when everything's already cached
 const SAFETY_TIMEOUT_MS = 8000   // a genuinely bad connection shouldn't be able to strand the player here forever
+// The bar's share for downloading the globe's pictures; the rest is the globe being built from them, which can't be
+// measured, so the bar eases towards GLOBE_CREEP_TO meanwhile and jumps to the end once it's done
+const IMAGES_SHARE = 60
+const GLOBE_CREEP_TO = 95
 
 const SOUNDS = [
     click_sound_2, click_sound_3, rankUpSound, leavingSound,
@@ -46,10 +52,12 @@ const SOUNDS = [
 ]
 
 
-function LoadingScreen({ onComplete, globeReady = true }) {
+// welcome: { terminalName, managerName, city, country, rank } for the "Welcome back" panel (left out when unknown)
+function LoadingScreen({ onComplete, globeReady = true, welcome = null }) {
     const [progress, setProgress] = useState(0)
     const [fading, setFading] = useState(false)
     const [statusText, setStatusText] = useState('Loading terminal systems...')
+    const [buildingGlobe, setBuildingGlobe] = useState(false)
     const [ready, setReady] = useState(false)
     const [tipIndex, setTipIndex] = useState(() => Math.floor(Math.random() * TIPS.length))
     const [tipVisible, setTipVisible] = useState(true)
@@ -108,7 +116,7 @@ function LoadingScreen({ onComplete, globeReady = true }) {
             if (!imagesDoneRef.current || !globeReadyRef.current) return
             done.current = true
             setProgress(100)
-            setStatusText('Ready.')
+            setStatusText('Your terminal is ready')
             setReady(true)
         }
         markReadyRef.current = markReady
@@ -131,11 +139,12 @@ function LoadingScreen({ onComplete, globeReady = true }) {
             lastPct = pctWhole
             // Capped below 100 until the globe (tracked separately) is also done, so the bar doesn't sit at a
             // false 100% while still waiting on it.
-            setProgress(Math.min(pct * 100, globeReadyRef.current ? 100 : 99))
-            setStatusText(`Loading globe textures... (${loaded}/${total})`)
+            setProgress(pct * IMAGES_SHARE)
+            setStatusText(`Loading the globe... (${loaded}/${total})`)
         }).then(() => {
             if (cancelled) return
             imagesDoneRef.current = true
+            if (!done.current && !globeReadyRef.current) { setStatusText('Building the globe...'); setBuildingGlobe(true) }
             if (!slowConnection) startBackground()
             // A near-instant load (everything already cached from last time) would otherwise skip straight past
             // the status text - hold for a small minimum so it reads as "finished", not as the screen glitching.
@@ -162,6 +171,13 @@ function LoadingScreen({ onComplete, globeReady = true }) {
         globeReadyRef.current = globeReady
         if (globeReady) markReadyRef.current()
     }, [globeReady])
+
+    // While the globe is being built: the bar keeps moving, more slowly the nearer it gets, so it never looks stuck
+    useEffect(() => {
+        if (!buildingGlobe || ready) return
+        const id = setInterval(() => setProgress(p => Math.max(p, IMAGES_SHARE) + (GLOBE_CREEP_TO - Math.max(p, IMAGES_SHARE)) * 0.08), 200)
+        return () => clearInterval(id)
+    }, [buildingGlobe, ready])
 
     useEffect(() => {
         let fadeTimer = null
@@ -208,16 +224,26 @@ function LoadingScreen({ onComplete, globeReady = true }) {
             className={`loading-screen ${fading ? 'loading-fading' : ''} ${ready ? 'loading-clickable' : ''}`}
             onClick={handleEnter}
         >
+            <SplashBackdrop />
             <div className="loading-content">
-                <img src={officialLogo} alt="Hyperloop Empire" className="loading-logo" />
-                <p className="loading-tagline">The world's first hyperloop network</p>
-                <div className="loading-bar-track">
-                    <div className="loading-bar-fill" style={{ width: `${progress}%` }} />
+                <Wordmark tagline="The world's first hyperloop network" />
+                <div className="splash-panel loading-panel">
+                    {welcome?.terminalName && (
+                        <>
+                            <p className="loading-welcome">Welcome back{welcome.managerName ? `, ${welcome.managerName.split(' ')[0]}` : ''}</p>
+                            <h1 className="loading-terminal">{welcome.terminalName}</h1>
+                            {welcome.city && (
+                                <p className="loading-meta">
+                                    {countryFlags[welcome.country] && <img className="loading-flag" src={flagSrc(countryFlags[welcome.country])} alt="" />}
+                                    {welcome.city}{welcome.country ? `, ${welcome.country}` : ''}
+                                    {welcome.rank ? <><span className="loading-dot">·</span>Rank {welcome.rank}</> : null}
+                                </p>
+                            )}
+                        </>
+                    )}
+                    <SplashProgress progress={progress} status={statusText} done={ready} />
+                    {ready && <EnterButton />}
                 </div>
-                <p className="loading-status">{statusText}</p>
-                {ready && (
-                    <p className="loading-enter">Click anywhere to enter</p>
-                )}
             </div>
             <div className={`loading-tip ${tipVisible ? 'tip-visible' : 'tip-hidden'}`}>
                 <span className="loading-tip-label">TIP</span>

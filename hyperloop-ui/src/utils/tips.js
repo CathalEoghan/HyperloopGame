@@ -1,6 +1,7 @@
 // The rotating tips, shared by the tips bar, the loading screen and the construction screen, so all three say the same
 // thing. Keep them in line with the Guide (components/GuideModal.jsx): when a mechanic changes, change both.
-// `early: true` marks the beginner tips the construction screen (a brand-new terminal) rotates through.
+// `early: true` marks the beginner tips the construction screen (a brand-new terminal) rotates through: ones that make
+// sense before the first city is even connected.
 const ALL_TIPS = [
     { early: true, text: "Connect more cities to increase your daily income." },
     { early: true, text: "Rank up to unlock new cities to connect." },
@@ -9,7 +10,7 @@ const ALL_TIPS = [
     { early: true, text: "Re-roll your city choices for Reputation if none of them suit you." },
     { early: true, text: "When a departure or arrival is announced, give a personal farewell or greeting to earn Reputation." },
     { early: true, text: "Upgrade your developments up to 10 times for up to a 450% income boost." },
-    { early: true, text: "By default, disconnecting a city costs half the connection fee and 20 Reputation." },
+    { text: "By default, disconnecting a city costs half the connection fee and 20 Reputation." },
     { early: true, text: "Your terminal earns income while you're away, capped at 48 hours by default - certain upgrades extend that." },
     { text: "Prestige upgrades are permanent: every one you buy applies to all of your future runs." },
     { early: true, text: "Tier 2 and 3 cities earn significantly more than Tier 1 cities, but cost more to connect and take longer to build." },
@@ -24,7 +25,7 @@ const ALL_TIPS = [
     { text: "Reach Rank 50 and buy Early Retirement (50 Reputation) to be able to retire: your run resets, but Prestige Points, upgrades and achievements carry forward." },
     { text: "Unlocked features like Hyper-Link and VIP passengers stay unlocked even after retiring." },
     { text: "Retiring pays 1 Prestige Point for every 50 ranks you reached, plus 1 for every £500M of cash earned that run." },
-    { early: true, text: "With the Personal Favours Prestige upgrade, you can use any city in the world as your terminal's home city." },
+    { text: "With the Personal Favours Prestige upgrade, you can use any city in the world as your terminal's home city." },
     { text: "Farewell windows open 5 minutes before each departure - extend them with upgrades to give yourself more time." },
     { text: "From Rank 3, check Hyper-Link, the phone icon on the home screen, to see what passengers are saying about your terminal. Passenger posts and random events only start once you have a loop scheduled for departure." },
     { text: "From Rank 10, post on Hyper-Link from your manager account once every 10 minutes - the more attention a post gets, the more Reputation it earns, and one that bombs costs some." },

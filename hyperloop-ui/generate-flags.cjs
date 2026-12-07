@@ -4,7 +4,7 @@
 // set (MIT licence). Only needed again if countryFlags.js gains a new country.
 //
 // It also writes a large copy of each flag (640 wide, so it stays sharp when zoomed in on) as its own file in
-// src/assets/flags-large/, for the press conference's "Whose flag is this?". Those are only
+// src/assets/flags-large/, for the press conference's "What country is represented by this flag?". Those are only
 // downloaded when one is shown, so they cost the game's script nothing.
 // Run from hyperloop-ui/:   npm install --no-save flag-icons   then   node generate-flags.cjs
 const sharp = require('sharp')
