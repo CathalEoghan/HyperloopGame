@@ -1156,6 +1156,7 @@ bareTick.png - <a href="https://www.flaticon.com/free-icons/tick" title="tick ic
 caret.png - <a href="https://www.flaticon.com/free-icons/triangle" title="triangle icons">Triangle icons created by GOFOX - Flaticon</a>
 play.png - <a href="https://www.flaticon.com/free-icons/play" title="play icons">Play icons created by Magnific - Flaticon</a>
 stop.png - <a href="https://www.flaticon.com/free-icons/stop-button" title="stop button icons">Stop button icons created by Pixel perfect - Flaticon</a>
+flame.png - <a href="https://www.flaticon.com/free-icons/flame" title="flame icons">Flame icons created by mnauliady - Flaticon</a>
 
 WORK CLICK SOUNDS
 poltergeist1.mp3, poltergeist2.mp3, poltergeist3.mp3 - Universfield (Pixabay Content License)
