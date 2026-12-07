@@ -381,7 +381,9 @@ html.reduce-motion .board-tab-dot { animation: none; }
 /* The right-hand side: the clock beside CLOSE, and the quiet Clear timetable link under them */
 .board-side { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; flex-shrink: 0; }
 .board-side-top { display: flex; align-items: center; gap: 12px; }
-.board-clock .flap-char { width: 16px; height: 26px; font-size: 0.95rem; }
+/* The same height as CLOSE beside it, and laid out as a block, so no text baseline gap pushes the tiles up */
+.board-clock, .board-clock .flap-text { display: flex; align-items: center; }
+.board-clock .flap-char { width: 16px; height: 24px; font-size: 0.9rem; }
 .board-clear-link {
     background: none;
     border: none;
