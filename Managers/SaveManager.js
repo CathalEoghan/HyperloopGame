@@ -126,6 +126,8 @@ const AUX_KEYS = [
     'hyperloop_last_login',
     'hyperloop_last_farewell_date',
     'hyperloop_pending_daily',
+    // Today's press meeting in the Daily Bonus, while it's under way or before the bonus is collected
+    'hyperloop_press_meeting',
     'hyperloop_pending_offline',
     // Prestige Points and bought Prestige upgrades
     'hyperloop_prestige',
@@ -448,6 +450,8 @@ const AUX_SHAPES = {
     hyperloop_livestream_clicks: v => Number.isFinite(v) && v >= 0,
     hyperloop_prestige: v => v !== null && typeof v === 'object' && !Array.isArray(v) && Number.isFinite(v.points) && Array.isArray(v.owned),
     hyperloop_pending_daily: v => v !== null && typeof v === 'object' && Number.isFinite(v.cashBonus) && Number.isFinite(v.repBonus),
+    hyperloop_press_meeting: v => isObj(v) && Array.isArray(v.questions) && v.questions.length === 5 && Array.isArray(v.answers)
+        && v.questions.every(q => isObj(q) && typeof q.text === 'string' && typeof q.city === 'string'),
     hyperloop_pending_offline: v => v !== null && typeof v === 'object' && Number.isFinite(v.offlineSeconds) && Number.isFinite(v.offlineIncome),
     hyperloop_hyperlink_feed: listOf(p => isObj(p) && typeof p.id === 'string' && typeof p.text === 'string' && Number.isFinite(p.timestamp)),
     hyperloop_hyperlink_used_month_posts: listOf(e => isObj(e) && typeof e.id === 'string' && Number.isFinite(e.year)),

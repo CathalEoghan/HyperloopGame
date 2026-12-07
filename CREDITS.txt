@@ -1239,3 +1239,6 @@ music1 - Music by <a href="https://pixabay.com/users/velariomusic-54515099/?utm_
 music2 - Music by <a href="https://pixabay.com/users/sub_clair-55456531/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=634887">Sub_Clair</a> from <a href="https://pixabay.com//?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=634887">Pixabay</a>
 music3 - Music by <a href="https://pixabay.com/users/sub_clair-55456531/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=592195">Sub_Clair</a> from <a href="https://pixabay.com//?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=592195">Pixabay</a>
 music4 - Music by <a href="https://pixabay.com/users/sub_clair-55456531/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=626015">Sub_Clair</a> from <a href="https://pixabay.com/music//?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=626015">Pixabay</a>
+
+NIGHT SKY
+stars_milky_way.jpg (the star map behind the Home globe) - Stars and Milky Way texture by Solar System Scope (https://www.solarsystemscope.com/textures/), based on NASA imagery, CC BY 4.0
