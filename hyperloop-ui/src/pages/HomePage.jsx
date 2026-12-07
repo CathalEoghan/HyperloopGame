@@ -1,5 +1,5 @@
 import ConnectCityModal from '../components/ConnectCityModal.jsx'
-import { scrollBehavior } from '../utils/reduceMotion.js'
+import { reduceMotion, scrollBehavior } from '../utils/reduceMotion.js'
 import MaskIcon from '../components/MaskIcon.jsx'
 import caretIcon from '../assets/misc/caret.png'
 import ArrowIcon from '../components/ArrowIcon.jsx'
@@ -20,6 +20,8 @@ import { allCities } from '../../../CityManager/CityRegistry.js'
 import { PrestigeManager } from 'Managers/PrestigeManager/PrestigeManager.js'
 import openEyeIcon from '../assets/misc/open-eye.png'
 import cityIcon from '../assets/misc/city.png'
+// The night sky behind the globe: Solar System Scope's star map (CC BY 4.0, based on NASA data; see CREDITS.txt)
+import starMapUrl from '../assets/misc/stars_milky_way.jpg'
 import globeIcon from '../assets/misc/globe.png'
 import './HomePage.css'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
@@ -260,6 +262,7 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
     // picked up fresh - now that it stays mounted, nothing re-reads the setting unless something tells it to.
     const globeMaterialRef = useRef(null)
     const cloudsApplyRef = useRef(null)
+    const skyApplyRef = useRef(null)
     const textureLoaderRef = useRef(null)
     const [hoveredCity, setHoveredCity] = useState(null)
     // Which flags the Connections view shows: every city ('all'), only the connected ones ('owned'), or only the ones that
@@ -701,10 +704,60 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
             globeMaterial.uniforms.sunDirection.value.copy(getSunWorldPosition().normalize())
         }, 60000)
 
+        // Space behind the globe. On the 8K and 16K globes it is a real star map with the Milky Way, on a big sphere around
+        // the scene seen from the inside: the camera orbits the globe, so dragging the globe turns the sky with it. On
+        // the 2K globe (picked for weaker computers) it stays as these plain dots, which are also what shows while the
+        // star map loads.
         const starPositions = makeStarPositions()
         const starGeo = new THREE.BufferGeometry()
         starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3))
-        scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.05 })))
+        const starPoints = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.05 }))
+        scene.add(starPoints)
+        const skyMaterial = new THREE.MeshBasicMaterial({ side: THREE.BackSide, depthWrite: false, transparent: true, opacity: 0 })
+        skyMaterial.color.setScalar(1.4)   // a little brighter than the picture itself, so the Milky Way shows on most screens
+        const sky = new THREE.Mesh(new THREE.SphereGeometry(60, 64, 32), skyMaterial)
+        // The middle of the star map (the bright core of the Milky Way) faces +X. It is turned to sit just beside the globe
+        // as the camera first sees it (looking at the home city), clear of the globe's edge, with the band tipped
+        // diagonally across the view rather than flat.
+        const skyCore = camera.position.clone().normalize().negate().applyAxisAngle(camera.up, THREE.MathUtils.degToRad(34))
+        sky.quaternion
+            .setFromUnitVectors(new THREE.Vector3(1, 0, 0), skyCore)
+            .premultiply(new THREE.Quaternion().setFromAxisAngle(skyCore, THREE.MathUtils.degToRad(-32)))
+        sky.renderOrder = -1
+        sky.visible = false
+        scene.add(sky)
+        let skyFadeStart = null
+        let skyLoading = false
+        let skyDisposed = false   // set when the globe closes, so a star map that loads afterwards is let go
+        const applySky = () => {
+            if (getGlobeQuality() === '2k') {
+                sky.visible = false
+                starPoints.visible = true
+                return
+            }
+            if (skyMaterial.map) {
+                sky.visible = true
+                starPoints.visible = skyMaterial.opacity < 1
+                return
+            }
+            if (skyLoading) return
+            skyLoading = true
+            textureLoader.load(starMapUrl, texture => {
+                skyLoading = false
+                if (skyDisposed) { texture.dispose(); return }
+                texture.colorSpace = THREE.SRGBColorSpace
+                texture.anisotropy = maxAnisotropy
+                // Seen from inside the sphere the picture would be mirrored; this turns it the right way round
+                texture.wrapS = THREE.RepeatWrapping
+                texture.repeat.x = -1
+                skyMaterial.map = texture
+                skyMaterial.needsUpdate = true
+                skyFadeStart = performance.now()
+                applySky()
+            }, undefined, () => { skyLoading = false })   // not loaded: the dots stay
+        }
+        skyApplyRef.current = applySky
+        applySky()
 
         const sprites = []
         // Set when the globe closes, so a flag that finishes loading afterwards isn't attached to the disposed scene
@@ -1108,6 +1161,17 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
             // the globe from scratch on every visit.
             if (!activeRef.current || warming) return
             easeCamera()
+            // The star map fades in over the dots once it has loaded (straight in with Reduce Motion), then the dots go
+            if (skyFadeStart !== null) {
+                const t = reduceMotion() ? 1 : Math.min(1, (performance.now() - skyFadeStart) / 900)
+                skyMaterial.opacity = t
+                if (t >= 1) {
+                    skyFadeStart = null
+                    skyMaterial.transparent = false
+                    skyMaterial.needsUpdate = true
+                    starPoints.visible = !sky.visible
+                }
+            }
             if (cloudMesh.visible) {
                 cloudMesh.rotation.y = performance.now() / 1000 * 0.0004
                 // Fully faded out once zoomed in close (the camera sits 1.25 from the centre at the closest), so the
@@ -1191,6 +1255,12 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
 
         return () => {
             cancelAnimationFrame(animFrameId)
+            skyDisposed = true
+            skyApplyRef.current = null
+            skyMaterial.map?.dispose()
+            skyMaterial.dispose()
+            sky.geometry.dispose()
+            starGeo.dispose()
             clearInterval(sunInterval)
             clearTimeout(cloudStartTimer)
             clearInterval(cloudRefreshTimer)
@@ -1262,6 +1332,7 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
             material.uniforms.nightTexture.value = newNightTexture
             oldDayTexture.dispose()
             oldNightTexture.dispose()
+            skyApplyRef.current?.()   // the star map on 8K and 16K, the plain dots on 2K
         }
         window.addEventListener('globeQualityChange', onQualityChange)
         return () => window.removeEventListener('globeQualityChange', onQualityChange)
