@@ -10,6 +10,6 @@ export const Wrocław = new City(
     "Poland",
     "Europe",
     2,
-    "Wrocław is home to over 600 tiny bronze gnome sculptures hidden across the streets, alleys, and building corners.",
+    "Wrocław is home to over 1,000 tiny bronze dwarf statues hidden across its streets, alleys, and building corners.",
     false
 );
