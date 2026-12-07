@@ -1,0 +1,33 @@
+// Settings that change how the game behaves
+import { test, expect, enterGame, seedSave, openTab, readSave, INTROS_SEEN } from './helpers.js'
+
+test('Reduce Motion turns on, and stays on after a reload', async ({ page }) => {
+    await seedSave(page, {}, INTROS_SEEN)
+    await enterGame(page)
+    await openTab(page, 'Settings')
+
+    await page.locator('.settings-row', { hasText: 'Reduce Motion' }).getByRole('button', { name: 'On' }).click()
+    await expect(page.locator('html')).toHaveClass(/reduce-motion/)
+
+    await enterGame(page)
+    await expect(page.locator('html')).toHaveClass(/reduce-motion/)
+})
+
+test('Delete Save asks first, then starts a new game', async ({ page }) => {
+    await seedSave(page, {}, INTROS_SEEN)
+    await enterGame(page)
+    expect(await readSave(page)).not.toBeNull()
+    await openTab(page, 'Settings')
+
+    const row = page.locator('.settings-row', { hasText: 'Delete Save' })
+    await row.getByRole('button', { name: 'Delete' }).click()
+    await row.getByRole('button', { name: 'Cancel' }).click()
+    await expect(row.getByRole('button', { name: 'Delete' })).toBeVisible()
+
+    await row.getByRole('button', { name: 'Delete' }).click()
+    await row.getByRole('button', { name: 'Confirm Delete' }).click()
+
+    // Back to the opening screens, asking for a terminal name
+    await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible()
+    expect(await readSave(page)).toBeNull()
+})

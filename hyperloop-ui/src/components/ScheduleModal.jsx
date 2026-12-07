@@ -228,7 +228,10 @@ export default function ScheduleModal({ purchasedCities, terminalName, onChange 
     const remove = entry => {
         playClickSound2()
         removeSlot(entry.name, purchasedCities)
-        if (editing === entry.name) resetForm()
+        // The form starts over when it was moving this city, and also when it had nothing to offer (every city was on the
+        // timetable, so it was hidden with no loop number): otherwise the city just taken off came back into a form with
+        // an empty Loop No. and Add to timetable greyed out
+        if (editing === entry.name || !formVisible || loopNumber === null) resetForm()
         setNotice(`${entry.name} is off the timetable.`)
         refresh()
     }

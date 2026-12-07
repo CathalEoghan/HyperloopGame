@@ -521,6 +521,12 @@
         top: calc(var(--globe-bar-h) + 6px);
     }
 }
+/* Narrower still, the two ends can't share a row: the chips stay just below the bar and the switch goes under them */
+@media (max-width: 760px) {
+    .globe-right-controls {
+        top: calc(var(--globe-bar-h) + 44px);
+    }
+}
 
 /* "412 passengers onboard" under a loop's progress bar */
 .loop-pax {
