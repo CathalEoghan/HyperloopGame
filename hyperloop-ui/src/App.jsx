@@ -213,11 +213,12 @@ const watchForPopups = (onChange) => {
 };
 // Wraps the page behind the popups without adding a box of its own, so layout stays exactly as it was
 const BEHIND_POPUPS_STYLE = { display: 'contents' };
-// Stepping into the game (see enterFade below): how long the screen rests at black before fading up, the longest it
-// waits there for a new terminal's globe to finish building, and how long the fade up takes (as .enter-fade-out in App.css)
-const ENTER_FADE_HOLD_MS = 150;
-const ENTER_FADE_MAX_WAIT_MS = 3000;
-const ENTER_FADE_MS = 1000;
+// Stepping into the game (see enterFade below): the longest it waits at black for a new terminal's globe to finish
+// building before fading up anyway (the globe shows "Loading globe..." itself after that) - the delay on
+// .enter-fade-wait in App.css, keep the two equal - and a backstop for removing the black in case the fade's own end is
+// never reported (the fade itself is 1s, plus a 0.15s rest on .enter-fade-out)
+const ENTER_FADE_MAX_WAIT_MS = 1200;
+const ENTER_FADE_BACKSTOP_MS = 2500;
 // A Celebrity Sighting marks one departure in the next few hours as the celebrity's: it is always a VIP (see the tick)
 const CELEBRITY_DEPARTURE_KEY = 'hyperloop_celebrity_departure';
 const stillOpen = dep => !dep.expiresAt || Date.now() < dep.expiresAt + 60000;
@@ -470,20 +471,26 @@ function App() {
   const [globeBuilt, setGlobeBuilt] = useState(false);
   // Stepping into the game is a fade out and a fade in, not one sudden swap: the Loading screen (or a new terminal's
   // Construction screen) fades its own contents away to plain black when clicked, then hands over to this black
-  // screen, which fades away to show the terminal. 'black' while it waits for the globe behind it - a new terminal's
-  // globe only starts building once the Construction screen is clicked through, so it isn't seen popping in - then
-  // 'fading', then null once it's gone.
+  // screen, which fades away to show the terminal. 'black' while a new terminal's globe builds behind it (it only starts
+  // once the Construction screen is clicked through, so it isn't seen popping in), for a moment at most; then
+  // 'fading', then null once the fade has ended. The Loading screen goes straight to 'fading': its "Ready" already
+  // waited for the globe, and if that took too long (a first load after an update), the globe's own "Loading globe..."
+  // says what's happening better than a black screen does.
+  // Both the wait and the fade are CSS animations (App.css), not timers: building the globe keeps the page's script busy
+  // for a while, and timers behind that work used to keep the screen black for seconds longer than meant.
   const [enterFade, setEnterFade] = useState(null);
+  const enterBlackSince = useRef(0);
+  const onGlobeBuilt = () => {
+    setGlobeBuilt(true);
+    // Built while the black waits: fade up now. Not once the wait has run out, as its own fade is then under way and
+    // starting the fade again would jump back to black.
+    setEnterFade(f => (f === 'black' && performance.now() - enterBlackSince.current < ENTER_FADE_MAX_WAIT_MS - 100 ? 'fading' : f));
+  };
   useEffect(() => {
-    if (enterFade === 'black') {
-      const t = setTimeout(() => setEnterFade('fading'), globeBuilt ? ENTER_FADE_HOLD_MS : ENTER_FADE_MAX_WAIT_MS);
-      return () => clearTimeout(t);
-    }
-    if (enterFade === 'fading') {
-      const t = setTimeout(() => setEnterFade(null), ENTER_FADE_MS);
-      return () => clearTimeout(t);
-    }
-  }, [enterFade, globeBuilt]);
+    if (!enterFade) return;
+    const t = setTimeout(() => setEnterFade(null), ENTER_FADE_BACKSTOP_MS + (enterFade === 'black' ? ENTER_FADE_MAX_WAIT_MS : 0));
+    return () => clearTimeout(t);
+  }, [enterFade]);
   const [constructionReady, setConstructionReady] = useState(false);
   const [showOfflineModal, setShowOfflineModal] = useState(!!offlineData);
   const [terminalName, setTerminalName] = useState(() => savedData?.terminalName || runStart?.terminalName || 'Hyperloop Empire');
@@ -2660,6 +2667,7 @@ function App() {
       onEnter={() => {
         playOpeningAudio()
         setConstructionReady(true)
+        enterBlackSince.current = performance.now()
         setEnterFade('black')
         setShowOnboarding(!runStart)
         hasEnteredRef.current = true;
@@ -2800,7 +2808,7 @@ function App() {
         onConnectCity={triggerSave}
         onSave={triggerSave}
         onUpgradeCityLine={upgradeCityLine}
-        onGlobeReady={() => setGlobeBuilt(true)}
+        onGlobeReady={onGlobeBuilt}
         onOpenCities={() => setActiveTab('Cities')}
       />
       </div>
@@ -2821,13 +2829,14 @@ function App() {
             // the Loading screen (same reasoning as the Construction screen's onEnter, further up).
             gameStartTime.current = Date.now();
             setIsLoading(false);
-            setEnterFade('black');
+            setEnterFade('fading');
           }}
         />
       )}
       {/* The black that stepping into the game fades up from (see enterFade above). Above everything, popups included,
           and it only takes clicks while fully black. */}
-      {enterFade && <div className={`enter-fade${enterFade === 'fading' ? ' enter-fade-out' : ''}`} aria-hidden="true" />}
+      {enterFade && <div className={`enter-fade${enterFade === 'fading' ? ' enter-fade-out' : ' enter-fade-wait'}`} aria-hidden="true"
+        onAnimationEnd={(e) => { if (e.target === e.currentTarget) setEnterFade(null); }} />}
       <div className="behind-popups" style={BEHIND_POPUPS_STYLE} inert={popupCoversApp}>
       {activeTab === "Cities" && (
         <CitiesPage

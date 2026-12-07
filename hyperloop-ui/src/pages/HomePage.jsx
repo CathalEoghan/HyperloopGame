@@ -41,6 +41,8 @@ import { useHoverTip } from '../components/useHoverTip.jsx'
 // Every route is white; the ones being pointed at (on the globe or in the list) light up: gold for a departure, blue for an arrival
 const ARROW_COUNT = 5
 const LOOP_WHITE = 0xffffff
+// The longest the globe waits for its star map before saying it is ready (the plain dots show until it arrives)
+const SKY_WAIT_MS = 4000
 // The route colours come from the equipped general theme in the Shop: gold for departures and blue for arrivals by default
 // (the same blue as the arrival bar and the arrival rows in the list)
 let arcColors = getArcColors()
@@ -534,7 +536,11 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
             loadedCount++
             if (loadedCount < 2) return
             const decode = img => (img && typeof img.decode === 'function' ? img.decode().catch(() => {}) : Promise.resolve())
-            Promise.all([decode(dayTexture.image), decode(nightTexture.image)]).then(() => {
+            // The star map too (8K and 16K globes): its shader is compiled below with the picture in place, rather than
+            // again on the frame it first shows - which used to land in the fade into the game when it loaded late.
+            // A star map that takes too long isn't waited for: the dots show until it arrives.
+            const skyOrTimeout = Promise.race([skyReady, new Promise(resolve => setTimeout(resolve, SKY_WAIT_MS))])
+            Promise.all([decode(dayTexture.image), decode(nightTexture.image), skyOrTimeout]).then(() => {
                 if (disposed) return
                 try { renderer.initTexture(dayTexture); renderer.initTexture(nightTexture) } catch { /* drawn on the first frame instead */ }
                 const shown = []
@@ -729,6 +735,8 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
         scene.add(sky)
         let skyFadeStart = null
         let skyLoading = false
+        // Settles once the star map is ready to draw (or failed, or isn't used): the globe's readiness waits for it above
+        let skyReady = Promise.resolve()
         let skyDisposed = false   // set when the globe closes, so a star map that loads afterwards is let go
         const applySky = () => {
             if (getGlobeQuality() === '2k') {
@@ -743,19 +751,29 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
             }
             if (skyLoading) return
             skyLoading = true
-            textureLoader.load(starMapUrl, texture => {
-                skyLoading = false
-                if (skyDisposed) { texture.dispose(); return }
-                texture.colorSpace = THREE.SRGBColorSpace
-                texture.anisotropy = maxAnisotropy
-                // Seen from inside the sphere the picture would be mirrored; this turns it the right way round
-                texture.wrapS = THREE.RepeatWrapping
-                texture.repeat.x = -1
-                skyMaterial.map = texture
-                skyMaterial.needsUpdate = true
-                skyFadeStart = performance.now()
-                applySky()
-            }, undefined, () => { skyLoading = false })   // not loaded: the dots stay
+            skyReady = new Promise(resolve => {
+                textureLoader.load(starMapUrl, texture => {
+                    // An 8192x4096 picture: decoded in the background and sent to the graphics card here, not on the
+                    // first frame that draws it (a stall of up to a second or more on a slower computer)
+                    const img = texture.image
+                    const decoded = img && typeof img.decode === 'function' ? img.decode().catch(() => {}) : Promise.resolve()
+                    decoded.then(() => {
+                        skyLoading = false
+                        if (skyDisposed) { texture.dispose(); resolve(); return }
+                        texture.colorSpace = THREE.SRGBColorSpace
+                        texture.anisotropy = maxAnisotropy
+                        // Seen from inside the sphere the picture would be mirrored; this turns it the right way round
+                        texture.wrapS = THREE.RepeatWrapping
+                        texture.repeat.x = -1
+                        try { renderer.initTexture(texture) } catch { /* sent on the first frame instead */ }
+                        skyMaterial.map = texture
+                        skyMaterial.needsUpdate = true
+                        skyFadeStart = performance.now()
+                        applySky()
+                        resolve()
+                    })
+                }, undefined, () => { skyLoading = false; resolve() })   // not loaded: the dots stay
+            })
         }
         skyApplyRef.current = applySky
         applySky()

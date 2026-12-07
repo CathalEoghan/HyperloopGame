@@ -52,16 +52,24 @@ input, textarea, [contenteditable="true"], .selectable {
 html.reduce-motion :where(.modal-overlay, .achievements-overlay, .citypicker-overlay, .citychoice-overlay, .firstloop-overlay, .sched-overlay, .delay-overlay, .rb-overlay, .farewell-overlay, .prestige-modal-overlay, .pageintro-overlay, .shop-overlay, .emails-overlay) > :where(*) { animation: none; }
 
 /* Stepping into the game: the plain black the Loading or Construction screen fades its contents down to, which then
-   fades away to show the terminal (enterFade in App.jsx removes it once the fade is done - keep the two lengths equal) */
+   rests a moment and fades away to show the terminal (enterFade in App.jsx removes it once the fade has ended). The rest
+   is the animation's own delay, and the fade runs on the compositor (will-change), so neither waits on the page's
+   script: the first frames of the game can be busy, and a timer behind them used to keep the screen black for longer */
 .enter-fade {
     position: fixed;
     inset: 0;
     z-index: 99999;
     background: #0a0a0a;
+    will-change: opacity;
 }
 .enter-fade-out {
-    animation: enter-fade-out 1s ease forwards;
+    animation: enter-fade-out 1s ease 0.15s forwards;
     pointer-events: none;
+}
+/* Waiting for a new terminal's globe: fades up by itself after 1.2s (ENTER_FADE_MAX_WAIT_MS in App.jsx), unless the globe
+   is ready sooner and .enter-fade-out takes over */
+.enter-fade-wait {
+    animation: enter-fade-out 1s ease 1.2s forwards;
 }
 @keyframes enter-fade-out {
     from { opacity: 1; }
