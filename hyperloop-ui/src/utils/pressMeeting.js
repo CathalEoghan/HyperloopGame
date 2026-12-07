@@ -247,7 +247,7 @@ export function reactionFor(rep) {
     if (rep >= 20) return { face: 'happy', verdict: 'Good job! The journalists are impressed.' }
     if (rep >= 10) return { face: 'pleased', verdict: 'Not bad at all. The journalists seem fairly pleased.' }
     if (rep > 0) return { face: 'meh', verdict: "You did alright. The journalists aren't particularly impressed." }
-    return { face: 'unhappy', verdict: "Ouch. Your lack of basic geography skills isn't helping your reputation. Some of the journalists were even sniggering in the crowd!" }
+    return { face: 'unhappy', verdict: 'Ouch. Your lack of basic geography is showing. Some of the journalists were even sniggering...' }
 }
 
 // Whether the player has started the press conference (pressed Start on its intro), as opposed to only having opened it.
