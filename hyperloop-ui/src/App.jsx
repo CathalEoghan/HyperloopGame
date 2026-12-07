@@ -314,6 +314,8 @@ function App() {
   const quizOnRef = useRef(false);
   const heldDuringQuiz = useRef({ achievementBubble: false, hyperlink: false, email: false });
   const [achievementsOpen, setAchievementsOpen] = useState(false);
+  // The achievement to open the page on, from the "View" on its unlock popup
+  const [achievementsFocus, setAchievementsFocus] = useState(null);
   const [unseenAchievements, setUnseenAchievements] = useState(() => achievements.unseenCount);
   // 0 = no bubble; each new announcement gets a new number, so the bubble restarts
   const [achievementBubble, setAchievementBubble] = useState(0);
@@ -3087,7 +3089,11 @@ function App() {
         />
       )}
       </div>
-      {!quizOn && <AchievementToast queue={achievementQueue} onShift={() => setAchievementQueue(q => q.slice(1))} />}
+      {!quizOn && <AchievementToast queue={achievementQueue} onShift={() => setAchievementQueue(q => q.slice(1))} onView={(id) => {
+        setAchievementQueue(q => q.slice(1));
+        setAchievementsFocus(id);
+        setAchievementsOpen(true);
+      }} />}
       <div className="behind-popups" style={BEHIND_POPUPS_STYLE} inert={popupCoversApp}>
       <TickerBar terminalName={terminalName} purchasedCities={progressionManager.purchasedCities} />
       <BottomNav activeTab={activeTab} showPrestige={featureOn('prestige')} onSelect={(tab) => {
@@ -3507,7 +3513,7 @@ function App() {
           unseen={unseenAchievements}
           showBubble={achievementBubble > 0}
           bubbleKey={achievementBubble}
-          onClick={() => setAchievementsOpen(true)}
+          onClick={() => { setAchievementsFocus(null); setAchievementsOpen(true); }}
         />
       )}
 
@@ -3515,7 +3521,10 @@ function App() {
         <AchievementsModal
           achievementManager={achievements}
           purchasedUpgrades={progressionManager.purchasedUpgrades}
+          getContext={() => achievements.buildContext(progressionManager, rankManager)}
+          focusId={achievementsFocus}
           onSeen={markAchievementSeen}
+          onSeenAll={() => { achievements.markAllSeen(); setUnseenAchievements(achievements.unseenCount); }}
           onClose={() => setAchievementsOpen(false)}
         />
       )}

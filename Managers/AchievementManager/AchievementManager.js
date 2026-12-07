@@ -9,6 +9,8 @@ export const ACHIEVEMENTS_KEY = 'hyperloop_achievements'
 export const COUNTERS_KEY = 'hyperloop_achievement_counters'
 // Achievements earned but not yet looked at (the red dot on the Achievements page)
 export const UNSEEN_KEY = 'hyperloop_achievements_unseen'
+// When each achievement was earned ({ id: timestamp }). Only kept from when this was added: older ones have no date.
+export const DATES_KEY = 'hyperloop_achievement_dates'
 
 const REGULAR_CITIES = allCities.filter(c => c.continent !== 'Antarctica')
 const REGULAR_CONTINENTS = new Set(REGULAR_CITIES.map(c => c.continent)).size
@@ -25,6 +27,7 @@ export class AchievementManager {
         this.unlocked = new Set()
         this.counters = {}
         this.unseen = new Set()
+        this.dates = {}
         this.load()
     }
 
@@ -47,6 +50,12 @@ export class AchievementManager {
                 Object.entries(c).forEach(([k, v]) => { if (Number.isFinite(v) && v >= 0) this.counters[k] = Math.floor(v) })
             }
         } catch { /* nothing saved yet */ }
+        try {
+            const d = JSON.parse(localStorage.getItem(DATES_KEY))
+            if (d && typeof d === 'object' && !Array.isArray(d)) {
+                Object.entries(d).forEach(([id, at]) => { if (this.unlocked.has(id) && Number.isFinite(at)) this.dates[id] = at })
+            }
+        } catch { /* nothing saved yet */ }
         if (needsMoreDiverse) { this.unseen.add('moreDiverse'); this.save() }
     }
 
@@ -55,6 +64,7 @@ export class AchievementManager {
             localStorage.setItem(ACHIEVEMENTS_KEY, JSON.stringify([...this.unlocked]))
             localStorage.setItem(COUNTERS_KEY, JSON.stringify(this.counters))
             localStorage.setItem(UNSEEN_KEY, JSON.stringify([...this.unseen]))
+            localStorage.setItem(DATES_KEY, JSON.stringify(this.dates))
         } catch { /* storage full */ }
     }
 
@@ -63,6 +73,9 @@ export class AchievementManager {
     get count() { return this.unlocked.size }
 
     isUnseen(id) { return this.unseen.has(id) }
+
+    // When it was earned (a timestamp), or null for one earned before dates were kept
+    unlockedAt(id) { return this.dates[id] ?? null }
 
     get unseenCount() { return this.unseen.size }
 
@@ -73,11 +86,21 @@ export class AchievementManager {
         return true
     }
 
+    // Every new achievement looked at at once. Returns how many there were.
+    markAllSeen() {
+        const n = this.unseen.size
+        if (!n) return 0
+        this.unseen.clear()
+        this.save()
+        return n
+    }
+
     // Unlocks one achievement. Returns true if it is new.
     unlock(id) {
         if (!ACHIEVEMENT_IDS.has(id) || this.unlocked.has(id)) return false
         this.unlocked.add(id)
         this.unseen.add(id)
+        this.dates[id] = Date.now()
         this.save()
         return true
     }
@@ -193,7 +216,7 @@ export class AchievementManager {
         const ctx = this.buildContext(progressionManager, rankManager, extra)
         const fresh = []
         ACHIEVEMENTS.forEach(a => {
-            if (a.check && !this.unlocked.has(a.id) && a.check(ctx)) { this.unlocked.add(a.id); this.unseen.add(a.id); fresh.push(a.id) }
+            if (a.check && !this.unlocked.has(a.id) && a.check(ctx)) { this.unlocked.add(a.id); this.unseen.add(a.id); this.dates[a.id] = Date.now(); fresh.push(a.id) }
         })
         if (fresh.length) this.save()
         return fresh

@@ -48,3 +48,21 @@
     border-radius: 8px;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
 }
+
+/* Opens the Achievements page on this one. The toast itself lets clicks through; this button doesn't. */
+.achievement-toast-view {
+    flex-shrink: 0;
+    margin-left: 4px;
+    padding: 5px 12px;
+    border: 1px solid var(--ui-accent, #f5a623);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ui-accent-readable, var(--ui-accent, #f5a623));
+    font-family: 'Inter', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 800;
+    pointer-events: auto;
+    cursor: var(--cursor-pointer, pointer);
+    transition: background 0.15s, color 0.15s;
+}
+.achievement-toast-view:hover { background: var(--ui-accent, #f5a623); color: var(--ui-accent-contrast, #111); }

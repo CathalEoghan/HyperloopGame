@@ -7,8 +7,11 @@
 
 import { PrestigeManager } from '../PrestigeManager/PrestigeManager.js'
 
-const atLeast = (key, n) => ctx => ctx[key] >= n
-const built = (cat, n) => ctx => (ctx.categories[cat] || 0) >= n
+// A check that's a count reaching a target also says how far along it is (`progress`: what's counted, how to read it
+// from the game, and the target), for the bar on its card
+const counting = (key, value, target, check) => Object.assign(check, { progress: { key, value, target } })
+const atLeast = (key, n) => counting(key, ctx => ctx[key] || 0, n, ctx => ctx[key] >= n)
+const built = (cat, n) => counting('builds', ctx => ctx.categories[cat] || 0, n, ctx => (ctx.categories[cat] || 0) >= n)
 // Cities connected, and developments or upgrades built, at the same time (all of the names given)
 const connected = (...names) => ctx => names.every(n => ctx.cityNames.includes(n))
 const developed = (...names) => ctx => names.every(n => ctx.builtNames.includes(n))

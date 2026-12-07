@@ -7,7 +7,8 @@ import './AchievementToast.css'
 const SHOW_MS = 4500
 
 // Shows the first announcement in the queue for a few seconds, then asks for the next. Never blocks a click.
-function AchievementToast({ queue, onShift }) {
+// onView(id): an achievement's "View" was clicked, to open the Achievements page on it
+function AchievementToast({ queue, onShift, onView }) {
     const current = queue[0]
     useEffect(() => {
         if (!current) return
@@ -31,6 +32,9 @@ function AchievementToast({ queue, onShift }) {
                 <span className="achievement-toast-title">{current.title}</span>
                 {current.subtitle && <span className="achievement-toast-sub">{current.subtitle}</span>}
             </div>
+            {current.id && onView && (
+                <button type="button" className="achievement-toast-view" onClick={() => onView(current.id)}>View</button>
+            )}
         </div>
     )
 }
