@@ -40,7 +40,9 @@
    at the right end */
 .globe-left-controls {
     position: absolute;
-    top: 4px;
+    /* Centred in the dark bar as the eye sees it: the black line under the XP bar above reads as part of the gap, so
+       3px of navy above (plus that 2px line) matches the 5px below, down to the gold line */
+    top: 3px;
     left: 16px;
     z-index: 10;
     display: flex;
@@ -55,7 +57,7 @@
     color: var(--ui-accent-readable, var(--ui-accent, #f5a623));
     border: 1px solid var(--ui-accent-readable, var(--ui-accent, #f5a623));
     border-radius: 6px;
-    /* the same height as the Connections / Active Loops switch at the other end (its count badge makes it 30px) */
+    /* the same height as the Connections / Active Loops switch at the other end */
     height: 30px;
     box-sizing: border-box;
     padding: 0 12px;
@@ -221,7 +223,7 @@
 /* ---- Top right: Connections | Active Loops, with the owned-only toggle or the loops panel under it ---- */
 .globe-right-controls {
     position: absolute;
-    top: 4px;
+    top: 3px;   /* level with the chips at the left end (see .globe-left-controls) */
     right: 16px;
     /* Clear of the trophy button (fixed 110px up from the bottom of the screen, under this column) and the ticker */
     bottom: calc(168px + var(--phone-btn-size, 78px) - 78px);
@@ -246,6 +248,9 @@
 .globe-controls-row {
     display: flex;
     align-items: stretch;
+    /* The same height as the chips at the other end, with or without the Active Loops count badge */
+    height: 30px;
+    box-sizing: border-box;
     gap: 8px;
     flex-shrink: 0;
     max-width: 100%;
