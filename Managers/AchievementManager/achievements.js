@@ -8,28 +8,34 @@
 import { PrestigeManager } from '../PrestigeManager/PrestigeManager.js'
 
 // A check that's a count reaching a target also says how far along it is (`progress`: what's counted, how to read it
-// from the game, and the target), for the bar on its card
-const counting = (key, value, target, check) => Object.assign(check, { progress: { key, value, target } })
+// from the game, and the target - a number, or read from the game too - and optionally how to write the two), for the
+// bar on its card
+const counting = (key, value, target, check, format) => Object.assign(check, { progress: { key, value, target, ...(format ? { format } : {}) } })
 const atLeast = (key, n) => counting(key, ctx => ctx[key] || 0, n, ctx => ctx[key] >= n)
 const built = (cat, n) => counting('builds', ctx => ctx.categories[cat] || 0, n, ctx => (ctx.categories[cat] || 0) >= n)
+// A check made of several parts that must all be true at once ("have Pub developed and London connected"): its progress
+// is how many of the parts are true right now
+const allOf = (...parts) => counting('parts', ctx => parts.filter(part => part(ctx)).length, parts.length, ctx => parts.every(part => part(ctx)))
+const hasCity = (name) => ctx => ctx.cityNames.includes(name)
+const hasBuilt = (name) => ctx => ctx.builtNames.includes(name)
 // Cities connected, and developments or upgrades built, at the same time (all of the names given)
-const connected = (...names) => ctx => names.every(n => ctx.cityNames.includes(n))
-const developed = (...names) => ctx => names.every(n => ctx.builtNames.includes(n))
-const developedAndConnected = (dev, city) => ctx => ctx.builtNames.includes(dev) && ctx.cityNames.includes(city)
+const connected = (...names) => allOf(...names.map(hasCity))
+const developed = (...names) => allOf(...names.map(hasBuilt))
+const developedAndConnected = (dev, city) => allOf(hasBuilt(dev), hasCity(city))
 // A development built with a given city as the home city (the first city of the run - only reachable outside the six starters
 // with Personal Favours)
-const developedWithHome = (dev, home) => ctx => ctx.homeCity === home && ctx.builtNames.includes(dev)
+const developedWithHome = (dev, home) => allOf(ctx => ctx.homeCity === home, hasBuilt(dev))
 // One city connected, and one or more developments/upgrades built, together at the same time
-const connectedWithDeveloped = (city, ...devs) => ctx => ctx.cityNames.includes(city) && devs.every(n => ctx.builtNames.includes(n))
+const connectedWithDeveloped = (city, ...devs) => allOf(hasCity(city), ...devs.map(hasBuilt))
 // A city connected together with owning a Prestige upgrade - Prestige upgrades are permanent once bought
 // (they're not in ctx.builtNames, which is only developments and regular upgrades), so this unlocks the
 // first time the city is connected on or after buying it.
-const connectedWithPrestige = (city, prestigeId) => ctx => ctx.cityNames.includes(city) && PrestigeManager.owns(prestigeId)
+const connectedWithPrestige = (city, prestigeId) => allOf(hasCity(city), () => PrestigeManager.owns(prestigeId))
 // A development/upgrade built together with owning a Prestige upgrade - same reasoning as connectedWithPrestige
-const developedWithPrestige = (dev, prestigeId) => ctx => ctx.builtNames.includes(dev) && PrestigeManager.owns(prestigeId)
+const developedWithPrestige = (dev, prestigeId) => allOf(hasBuilt(dev), () => PrestigeManager.owns(prestigeId))
 // A development/upgrade built together with having a general theme purchased from the Shop (owned, not
 // necessarily equipped - ctx.ownedThemes is every generalTheme id the player owns, see buildContext)
-const developedWithTheme = (dev, themeId) => ctx => ctx.builtNames.includes(dev) && ctx.ownedThemes.includes(themeId)
+const developedWithTheme = (dev, themeId) => allOf(hasBuilt(dev), ctx => ctx.ownedThemes.includes(themeId))
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 // A loop line's length is in km here, whatever the player's Distance setting
 const LONG_LOOP_KM = 10000
@@ -47,13 +53,13 @@ export const ACHIEVEMENTS = [
     { id: 'firstSteps', group: 'Cities', name: 'First Steps', description: 'Connect your first city after your home city.', check: atLeast('cities', 2) },
     { id: 'connected', group: 'Cities', name: 'Connected', description: 'Connect 10 cities.', check: atLeast('cities', 10) },
     { id: 'wellConnected', group: 'Cities', name: 'Well-Connected', description: 'Connect 100 cities.', check: atLeast('cities', 100) },
-    { id: 'trulyGlobal', group: 'Cities', name: 'Truly Global', description: 'Connect every city.', check: ctx => ctx.regularTotal > 0 && ctx.regularConnected >= ctx.regularTotal },
+    { id: 'trulyGlobal', group: 'Cities', name: 'Truly Global', description: 'Connect every city.', check: counting('cities', ctx => ctx.regularConnected, ctx => ctx.regularTotal, ctx => ctx.regularTotal > 0 && ctx.regularConnected >= ctx.regularTotal) },
     { id: 'topSecret', group: 'Cities', name: 'Top Secret', description: 'Connect the last city.', check: ctx => ctx.secretConnected },
     { id: 'diverse', group: 'Cities', name: 'Diverse', description: 'Connect to 10 unique countries.', check: atLeast('countries', 10) },
     { id: 'moreDiverse', group: 'Cities', name: 'More Diverse', description: 'Connect to 50 unique countries.', check: atLeast('countries', 50) },
     // (Earned at 50 countries before More Diverse existed: those players keep it, and get More Diverse too)
     { id: 'evenMoreDiverse', group: 'Cities', name: 'Even More Diverse', description: 'Connect to 100 unique countries.', check: atLeast('countries', 100) },
-    { id: 'continentalSpan', group: 'Cities', name: 'Continental Span', description: 'Connect a city on every continent in one run (excluding Antarctica).', check: ctx => ctx.continentsTotal > 0 && ctx.continents >= ctx.continentsTotal },
+    { id: 'continentalSpan', group: 'Cities', name: 'Continental Span', description: 'Connect a city on every continent in one run (excluding Antarctica).', check: counting('continents', ctx => ctx.continents, ctx => ctx.continentsTotal, ctx => ctx.continentsTotal > 0 && ctx.continents >= ctx.continentsTotal) },
     { id: 'bestCityInTheWorld', group: 'Cities', name: 'Best City in the World', description: 'Connect Belfast to your network.', check: ctx => ctx.cityNames.includes('Belfast') },
     { id: 'noConnectionForYou', group: 'Cities', name: 'No Connection for You!', description: 'Disconnect a city.' },
     // No check: an event achievement, unlocked in App.jsx's onDisconnect when the city's country is France
@@ -70,7 +76,7 @@ export const ACHIEVEMENTS = [
     { id: 'upgraded', group: 'Developments', name: 'Upgraded', description: 'Upgrade a city or development for the first time.', check: atLeast('citiesAndDevUpgrades', 1) },
     { id: 'renovator', group: 'Developments', name: 'Renovator', description: 'Upgrade cities or developments 10 times.', check: atLeast('citiesAndDevUpgrades', 10) },
     { id: 'starArchitect', group: 'Developments', name: 'Star Architect', description: 'Upgrade cities or developments 50 times.', check: atLeast('citiesAndDevUpgrades', 50) },
-    { id: 'universalBrand', group: 'Developments', name: 'Universal Brand', description: 'Develop the advertising campaign for every country.', check: ctx => ctx.adCampaignsTotal > 0 && ctx.adCampaignsOwned >= ctx.adCampaignsTotal },
+    { id: 'universalBrand', group: 'Developments', name: 'Universal Brand', description: 'Develop the advertising campaign for every country.', check: counting('adCampaigns', ctx => ctx.adCampaignsOwned, ctx => ctx.adCampaignsTotal, ctx => ctx.adCampaignsTotal > 0 && ctx.adCampaignsOwned >= ctx.adCampaignsTotal) },
     { id: 'allYearRound', group: 'Developments', name: 'All-Year Round', description: 'Develop the ticket deals for every month.', check: developed(...MONTHS.map(m => `${m} Ticket Deals`)) },
     { id: 'bigSpender', group: 'Developments', name: 'Big Spender', description: 'Construct 10 Shopping-category developments.', check: built('Shopping', 10) },
     { id: 'funTimes', group: 'Developments', name: 'Fun Times', description: 'Construct 10 Recreation-category developments.', check: built('Recreation', 10) },
@@ -150,7 +156,7 @@ export const ACHIEVEMENTS = [
     { id: 'workaholic', group: 'Work', name: 'Workaholic', description: 'Press the Work button 10,000 times.', check: atLeast('work', 10000) },
     { id: 'yourPoorHand', group: 'Work', name: 'Your Poor Hand', description: 'Click 100,000 times.', check: atLeast('work', 100000) },
     // This run's manual Work clicks (it starts again with every run), so a player who has clicked before can still earn it
-    { id: 'couchPotato', group: 'Work', name: 'Couch Potato', description: 'Get to Rank 100 in a run without clicking the Work button.', check: ctx => ctx.rank >= 100 && ctx.runWork === 0 },
+    { id: 'couchPotato', group: 'Work', name: 'Couch Potato', description: 'Get to Rank 100 in a run without clicking the Work button.', check: counting('rank', ctx => (ctx.runWork === 0 ? ctx.rank : 0), 100, ctx => ctx.rank >= 100 && ctx.runWork === 0, (v, t) => (v > 0 ? `Rank ${v} / ${t}, no Work yet` : 'Work pressed this run')) },
 
     // Ranks
     { id: 'makingProgress', group: 'Ranks', name: 'Making Progress', description: 'Reach Rank 10.', check: atLeast('rank', 10) },
@@ -162,7 +168,7 @@ export const ACHIEVEMENTS = [
     // Prestige
     { id: 'prestigious', group: 'Prestige', name: 'Prestigious', description: 'Earn a Prestige Point.', check: ctx => ctx.prestigeEarned },
     { id: 'absurdGains', group: 'Prestige', name: 'Absurd Gains', description: 'Unlock 10 Prestige upgrades.', check: atLeast('prestigeOwned', 10) },
-    { id: 'bestOfTheBest', group: 'Prestige', name: 'Best of the Best', description: 'Unlock every Prestige upgrade.', check: ctx => ctx.prestigeOwned >= ctx.prestigeTotal },
+    { id: 'bestOfTheBest', group: 'Prestige', name: 'Best of the Best', description: 'Unlock every Prestige upgrade.', check: counting('prestigeOwned', ctx => ctx.prestigeOwned, ctx => ctx.prestigeTotal, ctx => ctx.prestigeOwned >= ctx.prestigeTotal) },
     { id: 'happyRetirement', group: 'Prestige', name: 'Happy Retirement!', description: 'Retire for the first time.' },
 
     // Passengers and time
@@ -170,7 +176,7 @@ export const ACHIEVEMENTS = [
     { id: 'crowded', group: 'Passengers', name: 'Crowded', description: 'Have 100,000 passengers go through your terminal.', check: atLeast('passengers', 100000) },
     { id: 'jamPacked', group: 'Passengers', name: 'Jam-Packed', description: 'Have 1 million passengers go through your terminal.', check: atLeast('passengers', 1e6) },
     { id: 'littleCity', group: 'Passengers', name: 'Little City', description: 'Have 10 million passengers go through your terminal.', check: atLeast('passengers', 1e7) },
-    { id: 'areWeThereYet', group: 'Loops', name: 'Are We There Yet?', get description() { return `Have an active loop line longer than ${loopDistance(LONG_LOOP_KM)}.` }, check: ctx => ctx.longestLoopKm > LONG_LOOP_KM },
+    { id: 'areWeThereYet', group: 'Loops', name: 'Are We There Yet?', get description() { return `Have an active loop line longer than ${loopDistance(LONG_LOOP_KM)}.` }, check: counting('longestLoopKm', ctx => ctx.longestLoopKm, LONG_LOOP_KM, ctx => ctx.longestLoopKm > LONG_LOOP_KM, (v, t) => `Longest now: ${loopDistance(Math.round(v))} / ${loopDistance(t)}`) },
     { id: 'justTakeTheBus', group: 'Loops', name: 'Just Take the Bus', get description() { return `Have an active loop line shorter than ${loopDistance(SHORT_LOOP_KM)}.` }, check: ctx => ctx.shortestLoopKm !== null && ctx.shortestLoopKm < SHORT_LOOP_KM },
     { id: 'beepBoop', group: 'Loops', name: 'Beep Boop', description: 'Automate a loop schedule.' },
     { id: 'wellAlwaysHaveParis', group: 'Loops', name: "We'll Always Have Paris", description: 'Give a farewell to a loop going to Paris from Casablanca.' },
@@ -208,8 +214,8 @@ export const ACHIEVEMENTS = [
     { id: 'tokyoStool', group: 'Combinations', name: 'Tokyo Stool', description: 'Have Improved Restroom Facilities developed and Tokyo connected at any one time.', check: developedAndConnected('Improved Restroom Facilities', 'Tokyo') },
     { id: 'costaDelNuuk', group: 'Combinations', name: 'Costa del Nuuk', description: 'With Nuuk as your home city, develop Beach-Themed Bar.', check: developedWithHome('Beach-Themed Bar', 'Nuuk') },
     { id: 'czechMate', group: 'Combinations', name: 'Czech Mate', description: 'With Prague as your home city, develop Chess Club.', check: developedWithHome('Chess Club', 'Prague') },
-    { id: 'nomNomNomsk', group: 'Combinations', name: 'Nom Nom Nomsk', description: 'With Omsk as your home city, fully upgrade a Food development to Level 10.', check: ctx => ctx.homeCity === 'Omsk' && ctx.maxedFood },
-    { id: 'coolForCuts', group: 'Combinations', name: 'Cool for Cuts', description: 'Have Barber Shop or Hair Salon developed and the Kitty general theme purchased at any one time.', check: ctx => ctx.ownedThemes.includes('kitty') && (ctx.builtNames.includes('Barber Shop') || ctx.builtNames.includes('Hair Salon')) },
+    { id: 'nomNomNomsk', group: 'Combinations', name: 'Nom Nom Nomsk', description: 'With Omsk as your home city, fully upgrade a Food development to Level 10.', check: allOf(ctx => ctx.homeCity === 'Omsk', ctx => ctx.maxedFood) },
+    { id: 'coolForCuts', group: 'Combinations', name: 'Cool for Cuts', description: 'Have Barber Shop or Hair Salon developed and the Kitty general theme purchased at any one time.', check: allOf(ctx => ctx.builtNames.includes('Barber Shop') || ctx.builtNames.includes('Hair Salon'), ctx => ctx.ownedThemes.includes('kitty')) },
     { id: '343GuiltyBark', group: 'Combinations', name: '343 Guilty Bark', description: 'Have Gaming Arcade developed and the Woof general theme purchased at any one time.', check: developedWithTheme('Gaming Arcade', 'woof') },
     // No check: event achievements, unlocked in App.jsx the moment a build starts (see startedBuildAchievements below)
     { id: 'priorities', group: 'Combinations', name: 'Priorities', description: 'Build a Dance Studio while a Security Incident event is active.' },
@@ -219,7 +225,7 @@ export const ACHIEVEMENTS = [
     { id: 'hungerGames', group: 'Combinations', name: 'Hunger Games', description: 'With no Food developments constructed, build a Gaming Arcade.' },
     // Everything built (ctx.builds, which leaves out what the rank milestones hand over) is the Outdoor Garden or an Enterprise
     // development, and there are at least 10 of those
-    { id: 'lotusOperandi', group: 'Combinations', name: 'Lotus Operandi', description: 'Have an Outdoor Garden developed and 10 Enterprise-category developments launched, with no other developments constructed.', check: ctx => ctx.builtNames.includes('Outdoor Garden') && (ctx.categories.Enterprise || 0) >= 10 && ctx.builds === 1 + (ctx.categories.Enterprise || 0) },
+    { id: 'lotusOperandi', group: 'Combinations', name: 'Lotus Operandi', description: 'Have an Outdoor Garden developed and 10 Enterprise-category developments launched, with no other developments constructed.', check: allOf(ctx => ctx.builtNames.includes('Outdoor Garden'), ctx => (ctx.categories.Enterprise || 0) >= 10, ctx => ctx.builds === (ctx.builtNames.includes('Outdoor Garden') ? 1 : 0) + (ctx.categories.Enterprise || 0)) },
     // Advanced Engineering is a Prestige upgrade, not a development - it's permanent once bought, so this
     // unlocks the first time Gothenburg is connected on or after buying it (see connectedWithPrestige above).
     { id: 'maceToTheFace', group: 'Combinations', name: 'Mace to the Face', description: 'Have Gothenburg connected and the Advanced Engineering Prestige upgrade unlocked at any one time.', check: connectedWithPrestige('Gothenburg', 'advancedEngineering') },

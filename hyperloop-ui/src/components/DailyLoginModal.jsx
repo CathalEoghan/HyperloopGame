@@ -65,8 +65,8 @@ function useCountUp(target, ms = 700) {
 // repSources: the names of the owned upgrades that pay the daily Reputation (bug #154)
 // onEarnRep: Reputation won at the press conference, added as each answer is given; onFinishMeeting(earned): the
 // press conference is over (counted for the achievements); onQuizChange(on): it has started or stopped, so the game can
-// hold its notifications until it's over
-function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRep, onEarnRep, onFinishMeeting, onQuizChange, repSources = [], interestBoosted = false, basis = null }) {
+// hold its notifications until it's over; live: the player is in the game, past the Loading screen (the quiz's clocks wait for it)
+function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRep, onEarnRep, onFinishMeeting, onQuizChange, live = true, repSources = [], interestBoosted = false, basis = null }) {
     // The press conference (components/PressMeeting.jsx): 'bonus' is this popup's own page, 'meeting' the quiz. A meeting already
     // under way (saved, e.g. before a reload) carries on straight away; one that is over shows what it earned.
     const [view, setView] = useState(() => { const m = loadMeeting(); return m && !m.done ? 'meeting' : 'bonus' })
@@ -88,12 +88,14 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
     // Enter collects, unless a button has focus (then Enter already does that button's own job)
     const collectRef = useRef(null)
     useEffect(() => { collectRef.current = collect })
+    // Not while the press conference is on, nor while this waits behind the Loading screen: the Enter that leaves that screen
+    // used to collect the bonus too, before the player had even seen it
     useEffect(() => {
-        if (view !== 'bonus') return   // not while the press conference is on
-        const onKey = (e) => { if (e.key === 'Enter' && !(e.target instanceof HTMLElement && e.target.closest('button'))) collectRef.current() }
+        if (view !== 'bonus' || !live) return
+        const onKey = (e) => { if (e.key === 'Enter' && !e.repeat && !(e.target instanceof HTMLElement && e.target.closest('button'))) collectRef.current() }
         window.addEventListener('keydown', onKey)
         return () => window.removeEventListener('keydown', onKey)
-    }, [view])
+    }, [view, live])
 
     // While the press conference is on: its own music instead of the soundtrack, and the game told, so its notifications wait
     const onQuizChangeRef = useRef(onQuizChange)
@@ -112,6 +114,7 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
                 <div className="daily-login-modal daily-login-modal-meeting">
                     <PressMeeting
                         onEarnRep={onEarnRep}
+                        live={live}
                         onDone={(earned) => { setMeetingRep(earned); setView('bonus'); onFinishMeeting?.(earned) }}
                     />
                 </div>

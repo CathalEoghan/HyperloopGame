@@ -29,7 +29,7 @@ function welcomeTitle() {
 }
 
 // ranksFor(amount): how many ranks collecting that much cash would gain (offline earnings count towards XP)
-function OfflineModal({ offlineSeconds, awaySeconds, offlineIncome, arrived = 0, departed = 0, passengers = 0, onCollect, reputation, onSpendRep, bonusFactor = 2, ranksFor = () => 0 }) {
+function OfflineModal({ live = true, offlineSeconds, awaySeconds, offlineIncome, arrived = 0, departed = 0, passengers = 0, onCollect, reputation, onSpendRep, bonusFactor = 2, ranksFor = () => 0 }) {
     const [doubled, setDoubled] = useState(false)
     const canDouble = reputation >= DOUBLE_COST && !doubled
     const displayIncome = doubled ? Math.floor(offlineIncome * bonusFactor) : Math.floor(offlineIncome)
@@ -40,11 +40,14 @@ function OfflineModal({ offlineSeconds, awaySeconds, offlineIncome, arrived = 0,
     // Enter collects, unless a button has focus (then Enter already does that button's own job)
     const collectRef = useRef(null)
     useEffect(() => { collectRef.current = collect })
+    // Not while this waits behind the Loading screen (live false): the Enter that leaves that screen used to collect it too,
+    // before the player had seen it or had the chance to double it
     useEffect(() => {
-        const onKey = (e) => { if (e.key === 'Enter' && !(e.target instanceof HTMLElement && e.target.closest('button'))) collectRef.current() }
+        if (!live) return
+        const onKey = (e) => { if (e.key === 'Enter' && !e.repeat && !(e.target instanceof HTMLElement && e.target.closest('button'))) collectRef.current() }
         window.addEventListener('keydown', onKey)
         return () => window.removeEventListener('keydown', onKey)
-    }, [])
+    }, [live])
 
     // offlineSeconds is the time that's paid for, which stops at the offline cap; awaySeconds is how long the player
     // was really gone (older saved payouts don't have it, and then the paid-for time is all there is)

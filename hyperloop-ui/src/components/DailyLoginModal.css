@@ -163,7 +163,7 @@
     color: #4a8f3c;
 }
 
-.daily-login-modal-meeting { width: 460px; max-width: calc(100vw - 32px); box-sizing: border-box; }
+.daily-login-modal-meeting { position: relative; width: 460px; max-width: calc(100vw - 32px); box-sizing: border-box; }
 /* The map question needs room for the globe */
 .daily-login-modal-meeting:has(.pm-map) { width: min(920px, calc(100vw - 32px)); padding: 22px 24px; }
 
@@ -171,15 +171,72 @@
 .pm-progress { margin: 0 0 6px; font-size: 0.75rem; font-weight: 700; color: #888; letter-spacing: 0.4px; }
 .pm-question { margin: 0 0 18px; font-size: 1.25rem; font-weight: 900; color: #111; line-height: 1.3; }
 
-/* While the press conference is on, the game behind goes almost black */
-.App > .modal-overlay.pm-overlay { background: rgba(0, 0, 0, 0.9); transition: background 0.4s ease; }
+/* While the press conference is on, the game behind goes almost black. The popup's top edge stays put from question to
+   question (only its bottom moves as answers and pictures come and go), rather than the whole popup re-centring each time. */
+.App > .modal-overlay.pm-overlay {
+    background: rgba(0, 0, 0, 0.9);
+    transition: background 0.4s ease;
+    align-items: flex-start;
+    padding: min(12vh, 110px) 16px 24px;
+    box-sizing: border-box;
+    overflow-y: auto;
+}
+/* The map question is the tallest: nearer the top, so it fits */
+.App > .modal-overlay.pm-overlay:has(.pm-map) { padding-top: max(16px, min(5vh, 48px)); }
 
-/* "Question 2 of 5" on the left, the 10-second clock on the right */
-.pm-head-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 2px 0 8px; min-height: 34px; }
+/* The strip along the top: five segments for the questions and "Question 2 of 5" on the left, the Reputation won so far
+   and the clock on the right */
+.pm-head-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 12px; min-height: 36px; }
+.pm-progress-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
 .pm-head-row .pm-progress { margin: 0; }
+.pm-dots { display: flex; gap: 5px; }
+.pm-dot { width: 24px; height: 8px; border-radius: 4px; background: #e8d9c8; box-sizing: border-box; transition: background 0.2s; }
+.pm-dot-bonus { width: 34px; }
+.pm-dot-current { background: #fff; box-shadow: inset 0 0 0 2px var(--ui-accent-on-light, var(--ui-accent, #f5a623)); }
+.pm-dot-right { background: #4a8f3c; }
+.pm-dot-wrong { background: #c0392b; }
+.pm-dot-skipped { background: #b3a99e; }
+.pm-head-right { display: flex; align-items: center; gap: 12px; }
+.pm-sofar { display: inline-flex; align-items: center; gap: 3px; font-size: 0.95rem; font-weight: 800; color: #4a8f3c; font-variant-numeric: tabular-nums; }
+.pm-sofar img { width: 16px; height: 16px; object-fit: contain; border: none; }
+.pm-sofar-none { color: #9a9087; }
 .pm-timer.pm-timer-small { min-width: 62px; padding: 3px 10px; font-size: 1.15rem; border-radius: 8px; }
+/* Answered: the clock stays where it stopped, greyed */
+.pm-timer.pm-timer-stopped { color: #8a8178; background: #f4ece3; border-color: #c9bcae; }
+.pm-timer.pm-timer-stopped.pm-timer-low { color: #c0392b; border-color: #e0a59c; }
 
-/* "What city is pictured?" and "What country is represented by this flag?": the picture is a button that opens it large */
+/* The time left as a bar along the popup's top edge */
+.pm-timebar { position: absolute; top: 0; left: 0; right: 0; height: 6px; border-radius: 10px 10px 0 0; overflow: hidden; background: rgba(0, 0, 0, 0.07); }
+.pm-timebar-fill { height: 100%; background: var(--ui-accent, #f5a623); transform-origin: left center; transition: transform 0.1s linear, background 0.3s; }
+.pm-timebar-low .pm-timebar-fill { background: #c0392b; }
+.pm-timebar-stopped .pm-timebar-fill { background: #c9bcae; }
+.pm-timebar-stopped.pm-timebar-low .pm-timebar-fill { background: #e0a59c; }
+html.reduce-motion .pm-timebar-fill { transition: none; }
+
+/* Keyboard hints (1 to 4, T/F, S, Z, Enter). Left off on touch screens, which have no keys to press. */
+.pm-kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    margin-left: 6px;
+    padding: 0 4px;
+    box-sizing: border-box;
+    border: 1px solid currentColor;
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.64rem;
+    font-weight: 800;
+    line-height: 1;
+    text-decoration: none;
+    vertical-align: 1px;
+    opacity: 0.5;
+}
+@media (hover: none) { .pm-kbd { display: none; } }
+
+/* "What city is pictured?" and "Whose flag is this?": the picture is a button that opens it large */
 .pm-picture {
     position: relative;
     display: block;
@@ -297,7 +354,8 @@ html.reduce-motion .pm-zoom { animation: none; }
 
 .pm-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .pm-option {
-    padding: 12px 10px;
+    position: relative;
+    padding: 12px 30px;
     border: 2px solid #222;
     border-radius: 10px;
     background: #fff;
@@ -314,9 +372,20 @@ html.reduce-motion .pm-zoom { animation: none; }
 .pm-option-right { background: #4a8f3c; border-color: #2f6427; color: #fff; box-shadow: 0 2px 0 #2f6427; }
 .pm-option-wrong { background: #c0392b; border-color: #8e2a20; color: #fff; box-shadow: 0 2px 0 #8e2a20; }
 .pm-option-faded { opacity: 0.45; }
+/* The option's key, in its left edge so the name stays centred */
+.pm-option .pm-kbd { position: absolute; left: 10px; top: 50%; margin: 0; transform: translateY(-50%); }
 
 .pm-result { margin: 16px 0 4px; font-size: 1rem; font-weight: 800; color: #c0392b; }
 .pm-result-right { color: #4a8f3c; }
+/* How the answer went, in a panel tinted green, red or grey */
+.pm-feedback { margin: 14px 0 0; padding: 10px 12px; border: 1.5px solid #efc0b9; border-radius: 10px; background: #fbeae6; }
+.pm-feedback .pm-result { margin: 0 0 3px; }
+.pm-feedback-right { border-color: #b9dcb0; background: #eaf5e5; }
+.pm-feedback-right .pm-result { color: #3d7a31; }
+.pm-feedback-skipped { border-color: #d9cfc4; background: #f3eee8; }
+.pm-feedback-skipped .pm-result { color: #555; }
+.pm-next { margin-top: 14px; }
+.pm-next .pm-kbd { opacity: 0.6; }
 .pm-rep { display: inline-flex; align-items: center; gap: 3px; color: #4a8f3c; }
 .pm-rep-after { margin-left: 8px; }
 .pm-rep img { width: 16px; height: 16px; object-fit: contain; border: none; }
@@ -340,9 +409,8 @@ html.reduce-motion .pm-zoom { animation: none; }
 
 /* The map question */
 .pm-map { text-align: left; }
-.pm-map-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
-.pm-map-head .pm-question { margin: 0; }
 .pm-map-heading { justify-content: flex-start; }
+.pm-map .pm-question { margin: 0 0 12px; }
 .pm-timer {
     flex-shrink: 0;
     min-width: 76px;
@@ -374,9 +442,13 @@ html.reduce-motion .pm-zoom { animation: none; }
     display: flex; align-items: center; justify-content: center;
     color: #ccc; font-size: 0.9rem;
 }
+.pm-globe-failed { z-index: 1; padding: 24px; background: #0a0a1a; text-align: center; line-height: 1.5; color: #eee; }
 .pm-map-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 12px; flex-wrap: wrap; }
-.pm-map-foot .pm-result { margin: 0; }
-.pm-hint { margin: 0; flex: 1; min-width: 220px; font-size: 0.8rem; color: #666; line-height: 1.45; }
+.pm-map-foot .pm-feedback { flex: 1; min-width: 240px; margin: 0; }
+.pm-hint { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 220px; font-size: 0.8rem; font-weight: 600; color: #666; line-height: 1.45; }
+.pm-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pm-chip { padding: 2px 9px; border: 1.5px solid #ddcfbf; border-radius: 999px; background: #fff; font-size: 0.75rem; color: #555; }
+.pm-chip b { color: #4a8f3c; }
 .pm-map-buttons { display: flex; align-items: center; gap: 12px; }
 .pm-map-buttons .pm-skip { margin: 0; }
 .pm-map-confirm, .pm-map-next { width: auto; margin: 0; padding: 10px 22px; }
@@ -392,6 +464,19 @@ html.reduce-motion .pm-zoom { animation: none; }
 /* The end of the meeting */
 .pm-summary-total { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 6px 0 0; }
 .pm-summary-total img { width: 28px; height: 28px; object-fit: contain; border: none; }
-.pm-summary-total span { font-family: 'Courier New', monospace; font-size: 2rem; font-weight: bold; color: var(--ui-accent-on-light, var(--ui-accent, #f5a623)); }
+.pm-summary-total span { font-family: 'Courier New', monospace; font-size: clamp(1.45rem, 6.5vw, 2rem); white-space: nowrap; font-weight: bold; color: var(--ui-accent-on-light, var(--ui-accent, #f5a623)); }
 .pm-summary-of { margin: 2px 0 14px; font-size: 0.78rem; color: #888; }
 .pm-verdict { margin: 0 0 6px; font-size: 0.98rem; font-weight: 600; color: #222; line-height: 1.5; }
+/* How each question went */
+.pm-breakdown { list-style: none; margin: 14px 0 4px; padding: 0; text-align: left; border: 1.5px solid #e2d3c2; border-radius: 10px; background: #fffaf4; overflow: hidden; }
+.pm-breakdown-row { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 10px; padding: 8px 12px; }
+.pm-breakdown-row + .pm-breakdown-row { border-top: 1px solid #efe3d6; }
+.pm-breakdown-mark { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; color: #fff; font-size: 0.72rem; font-weight: 900; background: #c0392b; }
+.pm-breakdown-right .pm-breakdown-mark { background: #4a8f3c; }
+.pm-breakdown-skipped .pm-breakdown-mark { background: #b3a99e; }
+.pm-breakdown-text { display: flex; flex-direction: column; min-width: 0; }
+.pm-breakdown-q { font-size: 0.74rem; color: #7a7067; line-height: 1.3; }
+.pm-breakdown-a { font-size: 0.84rem; color: #333; line-height: 1.35; }
+.pm-breakdown-a b { color: #111; }
+.pm-breakdown-rep { font-size: 0.85rem; font-weight: 800; color: #a59b91; font-variant-numeric: tabular-nums; }
+.pm-breakdown-right .pm-breakdown-rep { color: #4a8f3c; }

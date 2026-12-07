@@ -27,8 +27,26 @@ const TRANSCONTINENTAL = new Set(['Russia', 'Turkey', 'Kazakhstan', 'Georgia', '
 const NO_COUNTRY_QUESTION = new Set(['Ireland'])
 // Too close to the equator for a hemisphere question to be fair (Quito, Singapore, Nairobi...)
 const EQUATOR_BAND = 5
+// Places the game lists as their own country that are part of, or claimed by, another one: "Which of these cities is in
+// China?" with Hong Kong as a wrong answer would be a trick question, so they never meet in a country question
+const RELATED_COUNTRIES = [
+    ['China', 'Hong Kong', 'Macau', 'Taiwan'],
+    ['United States of America', 'Puerto Rico'],
+    ['Denmark', 'Greenland'],
+]
+const related = (a, b) => a === b || RELATED_COUNTRIES.some(group => group.includes(a) && group.includes(b))
+// City names shared with another well-known city abroad (Perth in Scotland, Valencia in Venezuela, Hyderabad in Pakistan...):
+// "Find Perth on the map!" names the country too, so a pin in the other one isn't marked wrong
+const NAMESAKES = new Set(['Birmingham', 'Perth', 'Valencia', 'Córdoba', 'León', 'Santiago', 'Kingston', 'Newcastle', 'Halifax',
+    'Cartagena', 'Alexandria', 'Naples', 'Tripoli', 'Hyderabad', 'Georgetown', 'George Town', 'San Jose', 'San José'])
+// ...and names shared with another big city in the same country (Portland, Oregon and Portland, Maine), which naming the
+// country doesn't settle: these are never the map question
+const NOT_FOR_THE_MAP = new Set(['Portland', 'Charleston'])
+// "San Jose" and "San José", "Georgetown" and "George Town": never two options that read the same
+const sameName = (a, b) => normalName(a) === normalName(b)
+const normalName = (name) => name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/gi, '').toLowerCase()
 
-// Places that aren't countries, so "What country is represented by this flag?" doesn't ask about them
+// Places that aren't countries, so "Whose flag is this?" doesn't ask about them
 const NOT_COUNTRIES = new Set(['Hong Kong', 'Macau', 'Puerto Rico', 'Greenland'])
 // Flags that are easily mixed up (Indonesia and Monaco, Chad and Romania, Ireland and Côte d'Ivoire...): no two from the
 // same group are ever options in the same flag question
@@ -68,9 +86,16 @@ function shuffle(list, random) {
     }
     return out
 }
-// `count` different cities from `pool`, none of them in `avoid`
-function pickSome(pool, count, random, avoid = new Set()) {
-    return shuffle(pool.filter(c => !avoid.has(c.name)), random).slice(0, count)
+// `count` different cities from `pool`, none of them in `avoid`, and no two whose names read the same (nor the same as any
+// of `alongside`, the question's other options)
+function pickSome(pool, count, random, avoid = new Set(), alongside = []) {
+    const out = []
+    for (const c of shuffle(pool.filter(c => !avoid.has(c.name)), random)) {
+        if (out.length === count) break
+        if ([...alongside, ...out].some(o => sameName(o.name, c.name))) continue
+        out.push(c)
+    }
+    return out
 }
 const hemisphere = (c) => (c.lat >= 0 ? 'Northern' : 'Southern')
 
@@ -98,7 +123,7 @@ const QUESTION_MAKERS = {
         const fair = cities.filter(c => !TRANSCONTINENTAL.has(c.country) && !(c.country === 'United States of America' && c.continent !== 'North America'))
         const continent = pick([...new Set(fair.filter(c => !used.has(c.name)).map(c => c.continent))], random)
         const answer = pick(fair.filter(c => c.continent === continent && !used.has(c.name)), random)
-        const wrong = pickSome(fair.filter(c => c.continent !== continent), 3, random, used)
+        const wrong = pickSome(fair.filter(c => c.continent !== continent), 3, random, used, [answer])
         return choiceQuestion('choice', `Which of these cities is in ${continent}?`, answer, wrong, random)
     },
     // "Which of these cities is in the Northern Hemisphere?"
@@ -106,14 +131,14 @@ const QUESTION_MAKERS = {
         const fair = cities.filter(c => Math.abs(c.lat) >= EQUATOR_BAND)
         const side = random() < 0.5 ? 'Northern' : 'Southern'
         const answer = pick(fair.filter(c => hemisphere(c) === side && !used.has(c.name)), random)
-        const wrong = pickSome(fair.filter(c => hemisphere(c) !== side), 3, random, used)
+        const wrong = pickSome(fair.filter(c => hemisphere(c) !== side), 3, random, used, [answer])
         return choiceQuestion('choice', `Which of these cities is in the ${side} Hemisphere?`, answer, wrong, random)
     },
     // "Which of these cities is in India?" Never a city named after its country (Mexico City in Mexico, Singapore...)
     country(cities, random, used) {
         const fair = cities.filter(c => !NO_COUNTRY_QUESTION.has(c.country) && !namedAfterCountry(c) && !used.has(c.name) && !used.has(countryKey(c.country)))
         const answer = pick(fair, random)
-        const wrong = pickSome(cities.filter(c => c.country !== answer.country), 3, random, used)
+        const wrong = pickSome(cities.filter(c => !related(c.country, answer.country)), 3, random, used, [answer])
         return { ...choiceQuestion('choice', `Which of these cities is in ${countryName(answer.country)}?`, answer, wrong, random), country: answer.country }
     },
     // "Which of these cities isn't in Germany?" Three cities in the country and one from elsewhere on the same continent, so
@@ -124,20 +149,21 @@ const QUESTION_MAKERS = {
             if (!used.has(c.name) && !namedAfterCountry(c)) (byCountry[c.country] ||= []).push(c)
         }
         const countries = Object.keys(byCountry).filter(k => byCountry[k].length >= 3 && !NO_COUNTRY_QUESTION.has(k) && !used.has(countryKey(k)))
+        if (!countries.length) return null
         const country = pick(countries, random)
         const inside = pickSome(byCountry[country], 3, random)
         const continent = inside[0].continent
-        const elsewhere = cities.filter(c => c.country !== country && !used.has(c.name) && !namedAfterCountry(c))
+        const elsewhere = cities.filter(c => !related(c.country, country) && !used.has(c.name) && !namedAfterCountry(c) && !inside.some(i => sameName(i.name, c.name)))
         const answer = pick(elsewhere.filter(c => c.continent === continent).length ? elsewhere.filter(c => c.continent === continent) : elsewhere, random)
         return { ...choiceQuestion('choice', `Which of these cities isn't in ${countryName(country)}?`, answer, inside, random), country }
     },
     // "What city is pictured?" with the city's photo, and three cities from other countries
     photo(cities, random, used) {
         const answer = pick(cities.filter(c => c.photo && !used.has(c.name)), random)
-        const wrong = pickSome(cities.filter(c => c.country !== answer.country), 3, random, used)
+        const wrong = pickSome(cities.filter(c => c.country !== answer.country), 3, random, used, [answer])
         return { ...choiceQuestion('choice', 'What city is pictured?', answer, wrong, random), kind: 'photo' }
     },
-    // "What country is represented by this flag?" with four countries to choose from, none with a look-alike flag
+    // "Whose flag is this?" with four countries to choose from, none with a look-alike flag
     flag(cities, random, used) {
         const flags = {}
         for (const c of cities) if (c.flag && !NOT_COUNTRIES.has(c.country)) flags[c.country] = c.flag
@@ -153,7 +179,7 @@ const QUESTION_MAKERS = {
         }
         return {
             kind: 'flag',
-            text: 'What country is represented by this flag?',
+            text: 'Whose flag is this?',
             flag: flags[country],
             country,
             options: shuffle([country, ...wrong], random).map(countryLabel),
@@ -169,17 +195,23 @@ const namedAfterCountry = (c) => c.name.toLowerCase().includes(c.country.toLower
 // and no country is asked about twice.
 export function makeMeeting(cities, random = Math.random) {
     const used = new Set()
-    const questions = shuffle(Object.keys(QUESTION_MAKERS), random).slice(0, 4).map(key => {
+    const questions = []
+    // A kind that can't make a fair question from what's left (none in this game, but a short city list could) is passed over
+    for (const key of shuffle(Object.keys(QUESTION_MAKERS), random)) {
+        if (questions.length === 4) break
         const q = QUESTION_MAKERS[key](cities, random, used)
+        if (!q || q.options.length < 2 || !q.options.includes(q.answer)) continue
         q.options.forEach(name => used.add(name))
         if (q.city) used.add(q.city)
         if (q.country) used.add(countryKey(q.country))
-        return q
-    })
-    const target = pick(cities.filter(c => !used.has(c.name)), random)
-    questions.push({ kind: 'map', text: `Find ${target.name} on the map!`, city: target.name, start: startingView(target, random) })
+        questions.push(q)
+    }
+    const target = pick(cities.filter(c => !used.has(c.name) && !NOT_FOR_THE_MAP.has(c.name)), random)
+    questions.push({ kind: 'map', text: mapQuestionText(target), city: target.name, start: startingView(target, random) })
     return { questions, answers: [] }
 }
+// "Find Miami on the map!", or "Find Perth, Australia on the map!" when another well-known Perth is elsewhere
+export const mapQuestionText = (city) => `Find ${city.name}${NAMESAKES.has(city.name) ? `, ${countryLabel(city.country)}` : ''} on the map!`
 
 // Where the map question's globe starts: zoomed out, centred 20 to 30 degrees away from the city in a random direction, so
 // the city is somewhere on the side of the Earth in view but the player still has to find it

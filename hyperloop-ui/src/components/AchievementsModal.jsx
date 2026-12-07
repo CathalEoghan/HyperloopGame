@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 import { useHoverTip } from './useHoverTip.jsx'
 import './AchievementsModal.css'
@@ -45,8 +45,9 @@ const GROUPS = [...new Set(ACHIEVEMENTS.map(a => a.group).filter(Boolean))]
 const GROUP_LABEL = { Combinations: 'Combos', 'Press conferences': 'Press' }
 
 // How a count reads on a card: "37 / 100", "12.5 million / 1 billion", "3.2 / 24 hours"
-function progressText(a, value) {
-    const { key, target } = a.check.progress
+function progressText(a, value, target) {
+    const { key, format } = a.check.progress
+    if (format) return format(value, target)
     if (key === 'playtime') return `${(value / 3600).toFixed(value < 36000 ? 1 : 0)} / ${target / 3600} hours`
     const fmt = (n) => formatCompact(Math.floor(n), 1e6)
     return `${fmt(value)} / ${fmt(target)}`
@@ -71,9 +72,12 @@ export default function AchievementsModal({ achievementManager, purchasedUpgrade
 
     // How far along a locked counting achievement is, 0 to 1 (null when it isn't a count, or is a yes/no one)
     const progressOf = (a) => {
-        if (!ctx || !a.check?.progress || achievementManager.has(a.id) || a.check.progress.target < 2) return null
-        const value = Math.max(0, Number(a.check.progress.value(ctx)) || 0)
-        return { value, share: Math.min(1, value / a.check.progress.target) }
+        if (!ctx || !a.check?.progress || achievementManager.has(a.id)) return null
+        const { value: read, target: goal } = a.check.progress
+        const target = typeof goal === 'function' ? Number(goal(ctx)) || 0 : goal
+        if (target < 2) return null
+        const value = Math.max(0, Number(read(ctx)) || 0)
+        return { value, target, share: Math.min(1, value / target) }
     }
 
     const done = (a) => achievementManager.has(a.id)
@@ -100,10 +104,21 @@ export default function AchievementsModal({ achievementManager, purchasedUpgrade
 
     // Opening from an unlock popup's "View": every achievement showing (whatever was picked last time), and that one in
     // view. (New ones otherwise have their own row at the top.)
-    const focusRef = useRef(null)
     const firstUnseenId = focusId
-    useEffect(() => { if (focusId && status !== 'all') setStatus('all') }, [])   // eslint-disable-line react-hooks/exhaustive-deps
-    useEffect(() => { focusRef.current?.scrollIntoView({ block: 'center' }) }, [status])
+    // (A "View" while the page is already open moves to that one too.) Reset as the new one arrives, during render, so the
+    // card is on the page by the time it's scrolled to.
+    const [shownFocus, setShownFocus] = useState(null)
+    if (focusId !== shownFocus) {
+        setShownFocus(focusId)
+        if (focusId) {
+            if (status !== 'all') setStatus('all')
+            if (group !== 'all') setGroup('all')
+            if (search) setSearch('')
+        }
+    }
+    // Scrolled to as its card arrives on the page (a new "View" makes a new callback, so it scrolls again), and not every time
+    // the player then changes the filters
+    const focusRef = useCallback((el) => { if (el && focusId) el.scrollIntoView({ block: 'center' }) }, [focusId])
 
     // What the achievements are worth, once the Anniversary Sales / Trophy Cabinet upgrades that use them are owned
     const bonuses = []
@@ -144,7 +159,7 @@ export default function AchievementsModal({ achievementManager, purchasedUpgrade
                     {progress && (
                         <span className="achievement-progress">
                             <span className="achievement-progress-bar"><span style={{ width: `${progress.share * 100}%` }} /></span>
-                            <span className="achievement-progress-text">{progressText(a, progress.value)}</span>
+                            <span className="achievement-progress-text">{progressText(a, progress.value, progress.target)}</span>
                         </span>
                     )}
                     {isDone && <span className="achievement-unlocked-tag">✓ Unlocked{at ? ` · ${dateText(at)}` : ''}</span>}

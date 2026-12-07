@@ -6,7 +6,7 @@ import cityThumbnails from '../data/cityThumbnails.js'
 import countryFlags from '../data/countryFlags.js'
 import { cityZoomPicture } from '../data/cityZoom.js'
 import {
-    QUESTION_REP, QUESTION_SECONDS, PICTURE_QUESTION_SECONDS, MAP_SECONDS, MAP_CLOSE_KM, MAP_NEAR_KM, MAX_REP,
+    QUESTION_REP, QUESTION_SECONDS, PICTURE_QUESTION_SECONDS, MAP_SECONDS, MAP_CLOSE_KM, MAP_NEAR_KM, MAP_REP_CLOSE, MAP_REP_NEAR, MAX_REP,
     quizCities, makeMeeting, startingView, distanceKm, mapReputation, verdict, countryName, loadMeeting, saveMeeting,
 } from '../utils/pressMeeting.js'
 import {
@@ -18,7 +18,7 @@ import reputationIcon from '../assets/misc/reputation.png'
 
 const formatKm = (km) => `${Math.round(km).toLocaleString()} km`
 
-// The large flags for "What country is represented by this flag?", each its own file, downloaded only when it shows
+// The large flags for "Whose flag is this?", each its own file, downloaded only when it shows
 const LARGE_FLAGS = Object.fromEntries(Object.entries(import.meta.glob('../assets/flags-large/*.png', { eager: true, import: 'default' }))
     .map(([path, url]) => [path.split('/').pop().replace('.png', ''), url]))
 
@@ -55,7 +55,9 @@ function listCities(names) {
 
 // The daily press conference, in the Daily Bonus popup (see utils/pressMeeting.js). The meeting is saved after every answer,
 // so a reload carries on where it was. onEarnRep adds Reputation as each answer is given; onDone goes back to the bonus.
-export default function PressMeeting({ onEarnRep, onDone }) {
+// live: the player is in the game (not still on the Loading screen, behind which this can already be showing after a reload),
+// so a question's clock doesn't start, nor its ticking play, until they can see it
+export default function PressMeeting({ onEarnRep, onDone, live = true }) {
     const cities = useMemo(() => quizCities(allCities, cityCoordinates, { photos: cityThumbnails, flags: countryFlags }), [])
     const byName = useMemo(() => Object.fromEntries(cities.map(c => [c.name, c])), [cities])
     const [meeting, setMeeting] = useState(() => {
@@ -70,60 +72,132 @@ export default function PressMeeting({ onEarnRep, onDone }) {
 
     // The question on screen: the first unanswered one, or the last answered one while its result shows
     const showing = meeting.reviewing ?? (meeting.answers.length >= 5 ? 5 : meeting.answers.length)
-    const earned = meeting.answers.reduce((sum, a) => sum + (a?.rep || 0), 0)
 
-    if (showing >= 5) {
-        return (
-            <div className="pm pm-summary">
-                <p className="daily-login-heading">DAILY PRESS CONFERENCE</p>
-                <div className="pm-summary-total">
-                    <img src={reputationIcon} alt="" />
-                    <span>+{earned} Reputation</span>
-                </div>
-                <p className="pm-summary-of">out of {MAX_REP}</p>
-                <p className="pm-verdict">{verdict(earned)}</p>
-                <button className="daily-login-collect" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); update({ ...meeting, done: true }); onDone(earned) }}>
-                    Back to your bonus
-                </button>
-            </div>
-        )
-    }
+    if (showing >= 5) return <Summary meeting={meeting} live={live} onBack={(earned) => { playClickSound2(); update({ ...meeting, done: true }); onDone(earned) }} />
 
     const question = meeting.questions[showing]
     const answer = meeting.answers[showing]
     const next = () => { playClickSound2(); update({ ...meeting, reviewing: undefined }) }
 
     if (question.kind === 'map') {
-        return <MapQuestion key={showing} question={question} answer={answer} target={byName[question.city]} meeting={meeting} update={update} onEarnRep={onEarnRep} onNext={next} />
+        return <MapQuestion key={showing} question={question} answer={answer} target={byName[question.city]} meeting={meeting} update={update} onEarnRep={onEarnRep} onNext={next} live={live} />
     }
 
-    return <ChoiceQuestion key={showing} index={showing} question={question} answer={answer} city={byName[question.city]} cities={cities} meeting={meeting} update={update} onEarnRep={onEarnRep} onNext={next} />
+    return <ChoiceQuestion key={showing} index={showing} question={question} answer={answer} city={byName[question.city]} cities={cities} meeting={meeting} update={update} onEarnRep={onEarnRep} onNext={next} live={live} />
 }
+
+const earnedSoFar = (meeting) => meeting.answers.reduce((sum, a) => sum + (a?.rep || 0), 0)
+
+// The strip along the top of every question: five segments for the five questions (green for Reputation won, red for a
+// wrong answer or running out of time, grey for a skip, outlined for the one on screen), what's been won so far, and the
+// clock (stopped where it was once the question is answered)
+function QuizHead({ meeting, index, clock }) {
+    const earned = earnedSoFar(meeting)
+    return (
+        <div className="pm-head-row">
+            <div className="pm-progress-wrap">
+                <div className="pm-dots" aria-hidden="true">
+                    {meeting.questions.map((q, i) => {
+                        const a = meeting.answers[i]
+                        const state = a ? (a.rep > 0 ? ' pm-dot-right' : a.skipped ? ' pm-dot-skipped' : ' pm-dot-wrong') : i === index ? ' pm-dot-current' : ''
+                        return <span key={i} className={`pm-dot${q.kind === 'map' ? ' pm-dot-bonus' : ''}${state}`} />
+                    })}
+                </div>
+                <span className="pm-progress">{index === 4 ? 'Bonus question' : `Question ${index + 1} of 5`}</span>
+            </div>
+            <div className="pm-head-right">
+                <span className={`pm-sofar${earned > 0 ? '' : ' pm-sofar-none'}`} title="Reputation won so far">
+                    +{earned} <img src={reputationIcon} alt="Reputation so far" />
+                </span>
+                {clock}
+            </div>
+        </div>
+    )
+}
+
+// The clock as a number, and as a bar along the top edge of the popup that drains as time runs out. Both turn red near the
+// end (`lowMs`), and both stop where they were once the question is answered.
+function Clock({ msLeft, seconds, lowMs, stoppedAt }) {
+    const stopped = stoppedAt !== undefined
+    const left = stopped ? stoppedAt : msLeft
+    const low = left != null && left <= lowMs
+    return (
+        <div className={`pm-timer pm-timer-small${low ? ' pm-timer-low' : ''}${stopped ? ' pm-timer-stopped' : ''}`}>
+            {stopped && stoppedAt == null ? '–:––' : clockText(left, seconds)}
+        </div>
+    )
+}
+function TimeBar({ msLeft, seconds, lowMs, stoppedAt }) {
+    const stopped = stoppedAt !== undefined
+    const left = stopped ? (stoppedAt ?? 0) : msLeft
+    const share = left == null ? 1 : Math.max(0, Math.min(1, left / (seconds * 1000)))
+    return (
+        <div className={`pm-timebar${left != null && left <= lowMs ? ' pm-timebar-low' : ''}${stopped ? ' pm-timebar-stopped' : ''}`} aria-hidden="true">
+            <div className="pm-timebar-fill" style={{ transform: `scaleX(${share})` }} />
+        </div>
+    )
+}
+
+// The keyboard: keys for a question's options ("1" to "4", or "T" and "F" for true or false; "1" and "2" work there too),
+// and the keys from `extra` ({ key: action }). Not while typing somewhere, and a held key doesn't repeat. Enter is left to a
+// focused button, which already clicks itself. Not while `live` is false: the quiz can be waiting behind the Loading screen
+// after a reload, and the Enter that leaves that screen mustn't also answer a question or close the summary.
+function useQuizKeys(handler, live = true) {
+    const ref = useRef(handler)
+    const liveRef = useRef(live)
+    useEffect(() => { ref.current = handler; liveRef.current = live })
+    useEffect(() => {
+        const onKey = (e) => {
+            if (!liveRef.current || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
+            if (e.target instanceof HTMLElement && e.target.closest('input, textarea, [contenteditable="true"]')) return
+            if (e.key === 'Enter' && e.target instanceof HTMLElement && e.target.closest('button')) return
+            if (ref.current(e.key.length === 1 ? e.key.toLowerCase() : e.key)) e.preventDefault()
+        }
+        window.addEventListener('keydown', onKey)
+        return () => window.removeEventListener('keydown', onKey)
+    }, [])
+}
+// The key shown on each option: 1 to 4, or T and F
+const optionKeys = (options) => (options.length === 2 && options[0] === 'True' ? ['t', 'f'] : options.map((_, i) => String(i + 1)))
+const Kbd = ({ children }) => <kbd className="pm-kbd" aria-hidden="true">{children}</kbd>
 
 // One of the four questions: pick an answer (or skip) within 10 seconds (15 for a photo or flag). The clock starts when the
 // question shows, or once its picture has loaded.
-function ChoiceQuestion({ index, question, answer, city, cities, meeting, update, onEarnRep, onNext }) {
+function ChoiceQuestion({ index, question, answer, city, cities, meeting, update, onEarnRep, onNext, live }) {
     const hasPicture = question.kind === 'photo' || question.kind === 'flag'
     const startedAt = meeting.clock?.index === index ? meeting.clock.at : null
-    const startClock = () => { if (!startedAt && !answer) update({ ...meeting, clock: { index, at: Date.now() } }) }
-    useEffect(() => { if (!hasPicture) startClock() }, [])   // eslint-disable-line react-hooks/exhaustive-deps
+    // The clock starts once the question can be seen: the player is in the game and, for a photo or flag, it has loaded
+    const [pictureShown, setPictureShown] = useState(!hasPicture)
+    useEffect(() => {
+        if (live && pictureShown && !startedAt && !answer) update({ ...meeting, clock: { index, at: Date.now() } })
+    }, [live, pictureShown])   // eslint-disable-line react-hooks/exhaustive-deps
     const seconds = hasPicture ? PICTURE_QUESTION_SECONDS : QUESTION_SECONDS
     const msLeft = useTimeLeft(startedAt, seconds, !answer)
-    useClockTicking(!answer, msLeft)
+    useClockTicking(!answer && live, msLeft)
 
+    // The picture opened large: while the question was on ('before', closed again by an answer) or after ('after')
+    const [zoomFor, setZoomFor] = useState(null)
+    const zoomOpen = zoomFor === 'after' || (zoomFor === 'before' && !answer)
+    const setZoom = (on) => { if (on) playClickSound2(); setZoomFor(on ? (answer ? 'after' : 'before') : null) }
+
+    // Answered already: a second key or click in the same moment (before the screen has caught up) mustn't count again,
+    // which would pay the Reputation twice
+    const settledRef = useRef(!!answer)
     const settle = (result) => {
+        settledRef.current = true
         const answers = [...meeting.answers]
-        answers[index] = result
+        answers[index] = { ...result, msLeft: result.timedOut ? 0 : msLeft }
         update({ ...meeting, answers, reviewing: index })
     }
     const choose = (option) => {
-        if (answer) return
+        if (answer || settledRef.current) return
         const correct = option === question.answer
         const rep = correct ? QUESTION_REP : 0
         if (correct) { playRequestDoneSound(); onEarnRep(rep) } else playRequestFailedSound()
         settle({ choice: option, correct, rep })
     }
     const skip = () => {
+        if (answer || settledRef.current) return
         playClickSound2()
         settle({ choice: null, correct: false, rep: 0, skipped: true })
     }
@@ -131,10 +205,24 @@ function ChoiceQuestion({ index, question, answer, city, cities, meeting, update
     const settleRef = useRef(settle)
     useEffect(() => { settleRef.current = settle })
     useEffect(() => {
-        if (answer || msLeft !== 0) return
+        if (answer || settledRef.current || msLeft !== 0) return
         playRequestFailedSound()
         settleRef.current({ choice: null, correct: false, rep: 0, timedOut: true })
     }, [msLeft, answer])
+
+    const keys = optionKeys(question.options)
+    useQuizKeys((key) => {
+        if (key === 'z' && hasPicture) { setZoom(!zoomOpen); return true }
+        if (answer) {
+            if (key === 'Enter') { onNext(); return true }
+            return false
+        }
+        const i = keys.indexOf(key)
+        const n = keys[0] === 't' ? ['1', '2'].indexOf(key) : -1
+        if (i >= 0 || n >= 0) { choose(question.options[i >= 0 ? i : n]); return true }
+        if (key === 's') { skip(); return true }
+        return false
+    }, live)
 
     // Where the city in question really is, said after the answer (for a flag, the country's cities in the game)
     let fact = ''
@@ -144,24 +232,24 @@ function ChoiceQuestion({ index, question, answer, city, cities, meeting, update
     } else if (city) {
         fact = `${city.name} is in ${countryName(city.country)}, in ${city.continent}, in the ${city.lat >= 0 ? 'Northern' : 'Southern'} Hemisphere.`
     }
-    const timer = <div className={`pm-timer pm-timer-small${msLeft != null && msLeft <= 3000 ? ' pm-timer-low' : ''}`}>{clockText(msLeft, seconds)}</div>
+    const timing = { msLeft, seconds, lowMs: 3000, stoppedAt: answer ? (answer.msLeft ?? null) : undefined }
+    const clock = <Clock {...timing} />
+    const tone = !answer ? '' : answer.correct ? 'right' : answer.skipped ? 'skipped' : 'wrong'
 
     return (
         <div className="pm">
+            <TimeBar {...timing} />
             <p className="daily-login-heading">DAILY PRESS CONFERENCE</p>
-            <div className="pm-head-row">
-                <p className="pm-progress">Question {index + 1} of 5</p>
-                {!answer && timer}
-            </div>
+            <QuizHead meeting={meeting} index={index} clock={clock} />
             <h2 className="pm-question">{question.text}</h2>
             {question.kind === 'photo' && (
-                <ZoomablePicture className="pm-photo" src={cityThumbnails[question.city]} zoomSrc={cityZoomPicture(question.city)} onLoad={startClock} timer={!answer && timer} title={question.text} />
+                <ZoomablePicture className="pm-photo" src={cityThumbnails[question.city]} zoomSrc={cityZoomPicture(question.city)} onLoad={() => setPictureShown(true)} clock={!answer && clock} title={question.text} open={zoomOpen} onOpen={() => setZoom(true)} onClose={() => setZoom(false)} />
             )}
             {question.kind === 'flag' && (
-                <ZoomablePicture className="pm-flag" src={LARGE_FLAGS[question.flag]} zoomSrc={LARGE_FLAGS[question.flag]} onLoad={startClock} timer={!answer && timer} title={question.text} />
+                <ZoomablePicture className="pm-flag" src={LARGE_FLAGS[question.flag]} zoomSrc={LARGE_FLAGS[question.flag]} onLoad={() => setPictureShown(true)} clock={!answer && clock} title={question.text} open={zoomOpen} onOpen={() => setZoom(true)} onClose={() => setZoom(false)} />
             )}
             <div className={`pm-options${question.options.length === 2 ? ' pm-options-two' : ''}`}>
-                {question.options.map(option => {
+                {question.options.map((option, i) => {
                     const state = !answer ? '' : option === question.answer ? ' pm-option-right' : option === answer.choice ? ' pm-option-wrong' : ' pm-option-faded'
                     return (
                         <button
@@ -171,6 +259,7 @@ function ChoiceQuestion({ index, question, answer, city, cities, meeting, update
                             onMouseEnter={() => { if (!answer) playHoverSound() }}
                             onClick={() => choose(option)}
                         >
+                            {!answer && <Kbd>{keys[i].toUpperCase()}</Kbd>}
                             {option}
                         </button>
                     )
@@ -178,51 +267,95 @@ function ChoiceQuestion({ index, question, answer, city, cities, meeting, update
             </div>
             {answer ? (
                 <>
-                    <p className={`pm-result${answer.correct ? ' pm-result-right' : ''}`}>
-                        {answer.correct ? <>Correct! <span className="pm-rep pm-rep-after">+{QUESTION_REP} <img src={reputationIcon} alt="Reputation" /></span></>
-                            : answer.skipped ? 'Skipped.'
-                            : answer.timedOut ? `Out of time: the answer is ${question.answer}.`
-                            : `Not quite: the answer is ${question.answer}.`}
-                    </p>
-                    <p className="pm-fact">{fact}</p>
-                    <button className="daily-login-collect" onMouseEnter={() => playHoverSound()} onClick={onNext}>
-                        {index === 3 ? 'Bonus question' : 'Next question'}
+                    <div className={`pm-feedback pm-feedback-${tone}`}>
+                        <p className="pm-result">
+                            {answer.correct ? <>Correct! <span className="pm-rep pm-rep-after">+{QUESTION_REP} <img src={reputationIcon} alt="Reputation" /></span></>
+                                : answer.skipped ? `Skipped: the answer is ${question.answer}.`
+                                : answer.timedOut ? `Out of time: the answer is ${question.answer}.`
+                                : `Not quite: the answer is ${question.answer}.`}
+                        </p>
+                        <p className="pm-fact">{fact}</p>
+                    </div>
+                    <button className="daily-login-collect pm-next" onMouseEnter={() => playHoverSound()} onClick={onNext}>
+                        {index === 3 ? 'Bonus question' : 'Next question'} <Kbd>Enter</Kbd>
                     </button>
                 </>
             ) : (
-                <button className="pm-skip" onMouseEnter={() => playHoverSound()} onClick={skip}>Skip this question</button>
+                <button className="pm-skip" onMouseEnter={() => playHoverSound()} onClick={skip}>Skip this question <Kbd>S</Kbd></button>
             )}
         </div>
     )
 }
 
-// A question's picture (a city's photo or a flag). Clicking it opens it large over the whole screen, where the wheel, a
-// pinch or a double-click zooms in and dragging looks around; the clock keeps running (shown there too). `zoomSrc` is a
-// sharper copy, swapped in once it has loaded.
-function ZoomablePicture({ className, src, zoomSrc, onLoad, timer, title }) {
-    // Opened while the question was on ('before') or after it was answered ('after'). One opened before closes by itself
-    // when the question is answered or runs out, so the result shows.
-    const [openFor, setOpenFor] = useState(null)
-    const answered = !timer
-    const open = openFor === 'after' || (openFor === 'before' && !answered)
-    const setOpen = (on) => setOpenFor(on ? (answered ? 'after' : 'before') : null)
+// A question's picture (a city's photo or a flag). Clicking it (or Z) opens it large over the whole screen, where the
+// wheel, a pinch or a double-click zooms in and dragging looks around; the clock keeps running (shown there too).
+// `zoomSrc` is a sharper copy, swapped in once it has loaded.
+function ZoomablePicture({ className, src, zoomSrc, onLoad, clock, title, open, onOpen, onClose }) {
     return (
         <>
             <button
                 type="button"
                 className={`pm-picture ${className}-frame`}
                 onMouseEnter={() => playHoverSound()}
-                onClick={() => { playClickSound2(); setOpen(true) }}
+                onClick={onOpen}
                 aria-label="Zoom in on the picture"
             >
                 <img className={className} src={src} alt="" onLoad={onLoad} onError={onLoad} draggable={false} />
                 <span className="pm-picture-zoom" aria-hidden="true">
                     <svg viewBox="0 0 24 24" width="14" height="14"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="2.4" /><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
-                    Zoom
+                    Zoom <Kbd>Z</Kbd>
                 </span>
             </button>
-            {open && createPortal(<PictureZoom src={src} zoomSrc={zoomSrc} timer={timer} title={title} onClose={() => setOpen(false)} />, document.body)}
+            {open && createPortal(<PictureZoom src={src} zoomSrc={zoomSrc} timer={clock} title={title} onClose={onClose} />, document.body)}
         </>
+    )
+}
+
+// The end: the total, what the journalists made of it, and how each question went
+function Summary({ meeting, onBack, live }) {
+    const earned = earnedSoFar(meeting)
+    // Once only: a double click (or Enter as well as a click) mustn't count the press conference twice for the achievements
+    const leftRef = useRef(false)
+    const back = () => { if (leftRef.current) return; leftRef.current = true; onBack(earned) }
+    useQuizKeys((key) => { if (key === 'Enter') { back(); return true } return false }, live)
+    return (
+        <div className="pm pm-summary">
+            <p className="daily-login-heading">DAILY PRESS CONFERENCE</p>
+            <div className="pm-summary-total">
+                <img src={reputationIcon} alt="" />
+                <span>+{earned} Reputation</span>
+            </div>
+            <p className="pm-summary-of">out of {MAX_REP}</p>
+            <p className="pm-verdict">{verdict(earned)}</p>
+            <ol className="pm-breakdown">
+                {meeting.questions.map((q, i) => {
+                    const a = meeting.answers[i] || {}
+                    const tone = a.rep > 0 ? 'right' : a.skipped ? 'skipped' : 'wrong'
+                    let detail
+                    if (q.kind === 'map') {
+                        detail = a.skipped ? 'Skipped' : a.km == null ? 'Out of time, no pin' : `${formatKm(a.km)} away`
+                    } else {
+                        const said = a.skipped ? 'Skipped' : a.timedOut ? 'Out of time' : a.correct ? null : `You said ${a.choice}`
+                        detail = <>{said && <>{said} · </>}<b>{q.answer}</b></>
+                    }
+                    return (
+                        <li key={i} className={`pm-breakdown-row pm-breakdown-${tone}`}>
+                            <span className="pm-breakdown-mark" aria-label={tone === 'right' ? 'Right' : tone === 'skipped' ? 'Skipped' : 'Wrong'}>
+                                {tone === 'right' ? '✓' : tone === 'skipped' ? '–' : '✗'}
+                            </span>
+                            <span className="pm-breakdown-text">
+                                <span className="pm-breakdown-q">{q.text}</span>
+                                <span className="pm-breakdown-a">{detail}</span>
+                            </span>
+                            <span className="pm-breakdown-rep">{a.rep > 0 ? `+${a.rep}` : '0'}</span>
+                        </li>
+                    )
+                })}
+            </ol>
+            <button className="daily-login-collect pm-next" onMouseEnter={() => playHoverSound()} onClick={back}>
+                Back to your bonus <Kbd>Enter</Kbd>
+            </button>
+        </div>
     )
 }
 
@@ -337,26 +470,39 @@ function PictureZoom({ src, zoomSrc, timer, title, onClose }) {
 }
 
 // "Find <city> on the map!": drop a pin within 30 seconds, then see how close it was
-function MapQuestion({ question, answer, target, meeting, update, onEarnRep, onNext }) {
+function MapQuestion({ question, answer, target, meeting, update, onEarnRep, onNext, live }) {
     const [guess, setGuess] = useState(null)
     const startedAt = meeting.mapStartedAt
     const msLeft = useTimeLeft(startedAt, MAP_SECONDS, !answer)
-    useClockTicking(!answer, msLeft)
+    useClockTicking(!answer && live, msLeft)
     const start = useMemo(() => question.start || startingView(target), [question, target])
 
-    // The clock starts once the globe has its picture, not while it loads
-    const onReady = () => {
-        if (!meeting.mapStartedAt) update({ ...meeting, mapStartedAt: Date.now() })
-    }
+    // The clock starts once the globe has its picture and the player is in the game, not while either is still loading.
+    // If the globe can't be drawn at all (no WebGL, or the picture won't load), there's no clock: the question can only be skipped.
+    const [globe, setGlobe] = useState('loading')   // 'loading', 'ready' or 'failed'
+    useEffect(() => {
+        if (live && globe === 'ready' && !meeting.mapStartedAt && !answer) update({ ...meeting, mapStartedAt: Date.now() })
+    }, [live, globe])   // eslint-disable-line react-hooks/exhaustive-deps
+    // As with the other questions, only the first answer counts, however quickly a second one follows
+    const finishedRef = useRef(!!answer)
     const finish = (pin, skipped = false) => {
-        if (answer) return
+        if (answer || finishedRef.current) return
+        finishedRef.current = true
         const km = pin ? distanceKm(pin, target) : null
         const rep = skipped ? 0 : mapReputation(km)
         if (rep > 0) { playRequestDoneSound(); onEarnRep(rep) } else if (!skipped) playRequestFailedSound()
         const answers = [...meeting.answers]
-        answers[4] = { guess: pin, km, rep, skipped, timedOut: !skipped && !pin }
+        answers[4] = { guess: pin, km, rep, skipped, timedOut: !skipped && !pin, msLeft: msLeft ?? null }
         update({ ...meeting, answers, reviewing: 4 })
     }
+    const confirm = () => { if (guess && !answer) { playClickSound2(); finish(guess) } }
+    const skip = () => { if (!answer) { playClickSound2(); finish(null, true) } }
+    // Enter drops nothing: it confirms the pin (or, after, goes on); S skips
+    useQuizKeys((key) => {
+        if (key === 'Enter') { if (answer) onNext(); else confirm(); return true }
+        if (key === 's' && !answer) { skip(); return true }
+        return false
+    }, live)
     // Out of time: the pin where it is counts, or no answer
     const finishRef = useRef(finish)
     useEffect(() => { finishRef.current = finish })
@@ -374,37 +520,44 @@ function MapQuestion({ question, answer, target, meeting, update, onEarnRep, onN
             : `${formatKm(answer.km)} away${answer.rep > 0 ? '' : ': no Reputation this time'}`
     }
 
+    const timing = { msLeft, seconds: MAP_SECONDS, lowMs: 10000, stoppedAt: answer ? (answer.msLeft ?? null) : undefined }
+
     return (
         <div className="pm pm-map">
-            <div className="pm-map-head">
-                <div>
-                    <p className="daily-login-heading pm-map-heading">DAILY PRESS CONFERENCE · BONUS QUESTION</p>
-                    <h2 className="pm-question">{question.text}</h2>
-                </div>
-                {!answer && <div className={`pm-timer${msLeft != null && msLeft <= 10000 ? ' pm-timer-low' : ''}`}>{clockText(msLeft, MAP_SECONDS)}</div>}
-            </div>
-            <MapQuizGlobe start={start} guess={answer ? answer.guess : guess} reveal={reveal} onGuess={setGuess} onReady={onReady} disabled={!!answer} />
+            <TimeBar {...timing} />
+            <p className="daily-login-heading pm-map-heading">DAILY PRESS CONFERENCE</p>
+            <QuizHead meeting={meeting} index={4} clock={<Clock {...timing} />} />
+            <h2 className="pm-question">{question.text}</h2>
+            <MapQuizGlobe start={start} guess={answer ? answer.guess : guess} reveal={reveal} onGuess={setGuess} onReady={() => setGlobe('ready')} onFail={() => setGlobe('failed')} disabled={!!answer} />
             {answer ? (
                 <div className="pm-map-foot">
-                    <p className={`pm-result${answer.rep > 0 ? ' pm-result-right' : ''}`}>
-                        {result}
-                        {answer.rep > 0 && <span className="pm-rep pm-rep-after">+{answer.rep} <img src={reputationIcon} alt="Reputation" /></span>}
-                    </p>
-                    <p className="pm-fact"><span className="pm-key pm-key-green" /> {target.name} <span className="pm-key pm-key-red" /> your pin</p>
-                    <button className="daily-login-collect pm-map-next" onMouseEnter={() => playHoverSound()} onClick={onNext}>See how you did</button>
+                    <div className={`pm-feedback pm-feedback-${answer.rep > 0 ? 'right' : answer.skipped ? 'skipped' : 'wrong'}`}>
+                        <p className="pm-result">
+                            {result}
+                            {answer.rep > 0 && <span className="pm-rep pm-rep-after">+{answer.rep} <img src={reputationIcon} alt="Reputation" /></span>}
+                        </p>
+                        <p className="pm-fact"><span className="pm-key pm-key-green" /> {target.name} <span className="pm-key pm-key-red" /> your pin</p>
+                    </div>
+                    <button className="daily-login-collect pm-map-next" onMouseEnter={() => playHoverSound()} onClick={onNext}>See how you did <Kbd>Enter</Kbd></button>
                 </div>
             ) : (
                 <div className="pm-map-foot">
-                    <p className="pm-hint">Drag to turn the globe, scroll to zoom, and click to drop your pin. Within {MAP_CLOSE_KM} km earns 10 Reputation, within {MAP_NEAR_KM} km earns 5.</p>
+                    <div className="pm-hint">
+                        <span>Drag to turn · Scroll to zoom · Click to drop your pin</span>
+                        <span className="pm-chips">
+                            <span className="pm-chip">Within {MAP_CLOSE_KM} km <b>+{MAP_REP_CLOSE}</b></span>
+                            <span className="pm-chip">Within {MAP_NEAR_KM} km <b>+{MAP_REP_NEAR}</b></span>
+                        </span>
+                    </div>
                     <div className="pm-map-buttons">
-                        <button className="pm-skip" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); finish(null, true) }}>Skip</button>
+                        <button className="pm-skip" onMouseEnter={() => playHoverSound()} onClick={skip}>Skip <Kbd>S</Kbd></button>
                         <button
                             className={`daily-login-collect pm-map-confirm${guess ? '' : ' pm-map-confirm-off'}`}
                             disabled={!guess}
                             onMouseEnter={() => { if (guess) playHoverSound() }}
-                            onClick={() => { playClickSound2(); finish(guess) }}
+                            onClick={confirm}
                         >
-                            Confirm pin
+                            Confirm pin <Kbd>Enter</Kbd>
                         </button>
                     </div>
                 </div>

@@ -34,18 +34,28 @@ function dayMapUrl() {
 const MIN_DIST = 1.12
 const MAX_DIST = 3.2
 
-export default function MapQuizGlobe({ start, guess, reveal, onGuess, onReady, disabled = false }) {
+// onFail: the globe can't be drawn here (no WebGL, or its picture won't load)
+export default function MapQuizGlobe({ start, guess, reveal, onGuess, onReady, onFail, disabled = false }) {
     const mountRef = useRef(null)
     const apiRef = useRef(null)
-    const [ready, setReady] = useState(false)
+    const [state, setState] = useState('loading')   // 'loading', 'ready' or 'failed'
     const onGuessRef = useRef(onGuess)
     const onReadyRef = useRef(onReady)
+    const onFailRef = useRef(onFail)
     const disabledRef = useRef(disabled)
-    useEffect(() => { onGuessRef.current = onGuess; onReadyRef.current = onReady; disabledRef.current = disabled })
+    useEffect(() => { onGuessRef.current = onGuess; onReadyRef.current = onReady; onFailRef.current = onFail; disabledRef.current = disabled })
 
     useEffect(() => {
         const mount = mountRef.current
-        const renderer = new THREE.WebGLRenderer({ antialias: true })
+        let renderer
+        try {
+            renderer = new THREE.WebGLRenderer({ antialias: true })
+        } catch {
+            // No WebGL (switched off, or a very old graphics driver): nothing to draw on
+            setState('failed')   // eslint-disable-line react-hooks/set-state-in-effect
+            onFailRef.current?.()
+            return undefined
+        }
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
         mount.appendChild(renderer.domElement)
         const scene = new THREE.Scene()
@@ -65,8 +75,12 @@ export default function MapQuizGlobe({ start, guess, reveal, onGuess, onReady, d
             texture.anisotropy = renderer.capabilities.getMaxAnisotropy()
             globeMaterial.map = texture
             globeMaterial.needsUpdate = true
-            setReady(true)
+            setState('ready')
             onReadyRef.current?.()
+        }, undefined, () => {
+            if (disposed) return
+            setState('failed')
+            onFailRef.current?.()
         })
 
         // The camera looks at the centre of the globe from above (lat, lng), `dist` from the centre (the globe is 1 across)
@@ -238,7 +252,8 @@ export default function MapQuizGlobe({ start, guess, reveal, onGuess, onReady, d
 
     return (
         <div className="pm-globe" ref={mountRef}>
-            {!ready && <div className="pm-globe-loading">Loading the map…</div>}
+            {state === 'loading' && <div className="pm-globe-loading">Loading the map…</div>}
+            {state === 'failed' && <div className="pm-globe-loading pm-globe-failed">The map couldn't be shown on this device, so this question can only be skipped.</div>}
         </div>
     )
 }

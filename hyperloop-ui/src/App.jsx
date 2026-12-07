@@ -3169,6 +3169,7 @@ function App() {
             setReputation(shownReputation());
             triggerSave();
           }}
+          live={!isLoading}
           onQuizChange={(on) => {
             if (on === quizOnRef.current) return;
             quizOnRef.current = on;
@@ -3256,6 +3257,7 @@ function App() {
 
       {!dailyLoginData && showOfflineModal && offlineData && (
         <OfflineModal
+          live={!isLoading}
           offlineSeconds={offlineData.offlineSeconds}
           awaySeconds={offlineData.awaySeconds}
           offlineIncome={offlineData.offlineIncome}
