@@ -16,6 +16,7 @@ import HomePage from "./pages/HomePage"
 import ProgressPage from './pages/ProgressPage.jsx'
 import DepartureBoard from "./pages/DepartureBoard"
 import EventTint from './components/EventTint.jsx'
+import { clearMeeting } from './utils/pressMeeting.js'
 import FirstLoopModal from './components/FirstLoopModal.jsx'
 import FeatureUnlockModal from './components/FeatureUnlockModal.jsx'
 import { isFeatureUnlocked, takeNewlyUnlocked } from './utils/featureUnlocks.js'
@@ -3141,7 +3142,13 @@ function App() {
           basis={dailyLoginData.basis ?? null}
           reputation={reputation}
           onSpendRep={(amount) => { dailyDoubleRep.current = amount; }}
+          onEarnRep={(amount) => {
+            progressionManager.addReputation(amount);
+            setReputation(shownReputation());
+            triggerSave();
+          }}
           onCollect={(finalBonus) => {
+            clearMeeting(); // the next Daily Bonus gets a new press meeting
             progressionManager.addReputation(-dailyDoubleRep.current);
             dailyDoubleRep.current = 0;
             setReputation(shownReputation()); // so the next popup does not offer a double the player can no longer afford (bug #122)

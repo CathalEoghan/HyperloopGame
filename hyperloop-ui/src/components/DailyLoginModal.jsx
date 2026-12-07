@@ -6,6 +6,9 @@ import { getPlayerName } from '../utils/emailEngine.js'
 import reputationIcon from '../assets/misc/reputation.png'
 import cashIcon from '../assets/misc/cash.png'
 import AbbreviatedNumber from './AbbreviatedNumber.jsx'
+import PressMeeting from './PressMeeting.jsx'
+import { loadMeeting } from '../utils/pressMeeting.js'
+import micIcon from '../assets/misc/comment.png'
 import './DailyLoginModal.css'
 
 const DOUBLE_COST = 20
@@ -59,7 +62,12 @@ function useCountUp(target, ms = 700) {
 }
 
 // repSources: the names of the owned upgrades that pay the daily Reputation (bug #154)
-function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRep, repSources = [], interestBoosted = false, basis = null }) {
+// onEarnRep: Reputation won at the press meeting, added as each answer is given
+function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRep, onEarnRep, repSources = [], interestBoosted = false, basis = null }) {
+    // The press meeting (components/PressMeeting.jsx): 'bonus' is this popup's own page, 'meeting' the quiz. A meeting already
+    // under way (saved, e.g. before a reload) carries on straight away; one that is over shows what it earned.
+    const [view, setView] = useState(() => { const m = loadMeeting(); return m && !m.done ? 'meeting' : 'bonus' })
+    const [meetingRep, setMeetingRep] = useState(() => { const m = loadMeeting(); return m?.done ? m.answers.reduce((sum, a) => sum + (a?.rep || 0), 0) : null })
     const [doubled, setDoubled] = useState(false)
     const canDouble = reputation >= DOUBLE_COST && !doubled
     const displayBonus = doubled ? cashBonus * 2 : cashBonus
@@ -78,10 +86,24 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
     const collectRef = useRef(null)
     useEffect(() => { collectRef.current = collect })
     useEffect(() => {
+        if (view !== 'bonus') return   // not while the press meeting is on
         const onKey = (e) => { if (e.key === 'Enter' && !(e.target instanceof HTMLElement && e.target.closest('button'))) collectRef.current() }
         window.addEventListener('keydown', onKey)
         return () => window.removeEventListener('keydown', onKey)
-    }, [])
+    }, [view])
+
+    if (view === 'meeting') {
+        return (
+            <div className="modal-overlay">
+                <div className="daily-login-modal daily-login-modal-meeting">
+                    <PressMeeting
+                        onEarnRep={onEarnRep}
+                        onDone={(earned) => { setMeetingRep(earned); setView('bonus') }}
+                    />
+                </div>
+            </div>
+        )
+    }
 
     // What the headline figure is made of, so the multipliers read as a breakdown rather than as part of the number
     const multipliers = [interestBoosted && '10 (Better Interest Rates)', doubled && '2 (Double bonus)'].filter(Boolean)
@@ -135,6 +157,20 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
                             ? <span>Double to <AbbreviatedNumber value={cashBonus * 2} exact={false} /> for {trophy}{DOUBLE_COST} Reputation</span>
                             : <span>Double to <AbbreviatedNumber value={cashBonus * 2} exact={false} />: needs {trophy}{DOUBLE_COST} (you have {reputation})</span>}
                     </button>
+                )}
+                {meetingRep === null ? (
+                    <button
+                        className="daily-login-double daily-login-meeting"
+                        onMouseEnter={() => playHoverSound()}
+                        onClick={() => { playClickSound2(); setView('meeting') }}
+                    >
+                        <img src={micIcon} alt="" className="daily-login-meeting-icon" />
+                        Attend daily press meeting for bonus Reputation!
+                    </button>
+                ) : (
+                    <p className="daily-login-meeting-done">
+                        Press meeting: +{meetingRep} {trophy}Reputation
+                    </p>
                 )}
                 <button className="daily-login-collect" onMouseEnter={() => playHoverSound()} onClick={collect}>
                     Collect
