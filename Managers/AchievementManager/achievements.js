@@ -118,6 +118,11 @@ export const ACHIEVEMENTS = [
     { id: 'welcomeBack', group: 'Daily bonus', name: 'Welcome Back', description: 'Collect your daily bonus for the first time.', check: atLeast('dailyBonus', 1) },
     { id: 'frequentLooper', group: 'Daily bonus', name: 'Frequent Looper', description: 'Collect your daily bonus 7 times.', check: atLeast('dailyBonus', 7) },
 
+    // Press conferences (the geography quiz in the Daily Bonus), counted in App.jsx when one is finished
+    { id: 'pressureCooker', group: 'Press conferences', name: 'Pressure Cooker', description: 'Survive a daily press conference.', check: atLeast('pressConferences', 1) },
+    { id: 'pressChampion', group: 'Press conferences', name: 'Press Champion', description: 'Complete 10 daily press conferences.', check: atLeast('pressConferences', 10) },
+    { id: 'topOfTheClass', group: 'Press conferences', name: 'Top of the Class', description: 'Earn a perfect score in a daily press conference.', check: atLeast('perfectPressConferences', 1) },
+
     // Delays
     { id: 'sorry', group: 'Delays', name: 'Sorry!', description: 'Compensate a delayed loop.' },
     { id: 'toughLuck', group: 'Delays', name: 'Tough Luck', description: 'Refuse to compensate a delayed loop.' },

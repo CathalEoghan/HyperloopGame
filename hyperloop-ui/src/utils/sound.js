@@ -34,6 +34,7 @@ import typingKey4 from '../assets/sounds/typing4.mp3'
 import splitFlapLong from '../assets/sounds/splitFlapLong.wav'
 import splitFlapShort from '../assets/sounds/splitFlapShort.wav'
 import bigMomentSound from '../assets/sounds/bigMoment.mp3'
+import clockTickingSound from '../assets/sounds/clockTicking.mp3'
 import { getEquippedItem } from './cosmetics.js'
 import { startAmbient, duckAmbient } from './ambient.js'
 
@@ -63,7 +64,7 @@ let entered = true
 export function setEntered(value) {
     entered = value
     // The ambient soundtrack starts its countdown once the player is in (utils/ambient.js)
-    if (value) startAmbient(() => (canPlay() ? categoryMultiplier('ambient') : 0))
+    if (value) startAmbient(() => (canPlay() ? categoryMultiplier('ambient') : 0), () => (canPlay() ? categoryMultiplier('quizMusic') : 0))
 }
 
 // Every distinct sound in the game belongs to one of these categories, each with its own volume slider and mute
@@ -73,6 +74,7 @@ export const SOUND_CATEGORIES = [
     { key: 'master', label: 'Master Sound' },
     { key: 'opening', label: 'Opening Audio' },
     { key: 'ambient', label: 'Ambient Music' },
+    { key: 'quizMusic', label: 'Press Conference Music' },
     { key: 'workClicks', label: 'Work Clicks' },
     { key: 'hover', label: 'Hover Sound Effect' },
     { key: 'hyperlink', label: 'Hyper-Link Notification' },
@@ -85,6 +87,7 @@ export const SOUND_CATEGORIES = [
     { key: 'departureBoard', label: 'Terminal Board Flaps' },
     { key: 'event', label: 'Event Notification' },
     { key: 'dailyBonus', label: 'Daily Bonus Notification' },
+    { key: 'quizClock', label: 'Press Conference Ticking Clock' },
     { key: 'rankUp', label: 'Rank-Up Notification' },
     { key: 'developmentMilestone', label: 'Development Milestone Notification' },
     { key: 'reputation', label: 'Reputation Awarded' },
@@ -463,4 +466,30 @@ export function playDepartureBoardSound() {
     audio.volume = volume
     audio.play().catch(() => {})
     return audio
+}
+
+// The ticking clock for the press conference's last few seconds. `secondsLeft` lines it up with the timer: the clip is
+// as long as the ticking is meant to last, so it starts that far in when there's less time left than that (a reload in
+// the middle of the last seconds). Returns the audio, for stopClockTicking.
+export const CLOCK_TICKING_SECONDS = 7.7
+let clockAudio = null
+export function playClockTicking(secondsLeft = CLOCK_TICKING_SECONDS) {
+    stopClockTicking()
+    if (!canPlay() || !entered) return
+    const volume = categoryMultiplier('quizClock')
+    if (volume <= 0) return
+    const audio = new Audio(clockTickingSound)
+    audio.volume = volume
+    const skip = CLOCK_TICKING_SECONDS - secondsLeft
+    if (skip > 0.2) audio.addEventListener('loadedmetadata', () => { audio.currentTime = Math.min(skip, audio.duration || skip) }, { once: true })
+    audio.play().catch(() => {})
+    trackPlaying(audio, 'quizClock')
+    clockAudio = audio
+}
+// Stops it at once: the question was answered, skipped or ran out
+export function stopClockTicking() {
+    if (!clockAudio) return
+    clockAudio.pause()
+    playingSounds.delete(clockAudio)
+    clockAudio = null
 }

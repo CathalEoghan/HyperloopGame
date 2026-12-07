@@ -149,6 +149,9 @@ export class AchievementManager {
             retirements: PrestigeManager.getHistory().length,
             reputation: progressionManager.reputation,
             dailyBonus: this.counter('dailyBonus'),
+            // Daily press conferences finished (every question answered or skipped), and those with all 30 Reputation
+            pressConferences: this.counter('pressConferences'),
+            perfectPressConferences: this.counter('perfectPressConferences'),
             // Email requests fulfilled, ever (counted in App.jsx when a request is met in time)
             emailsFulfilled: this.counter('emailsFulfilled'),
             devUpgrades: this.counter('devUpgrades'),

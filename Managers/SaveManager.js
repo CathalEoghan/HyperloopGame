@@ -126,7 +126,7 @@ const AUX_KEYS = [
     'hyperloop_last_login',
     'hyperloop_last_farewell_date',
     'hyperloop_pending_daily',
-    // Today's press meeting in the Daily Bonus, while it's under way or before the bonus is collected
+    // Today's press conference in the Daily Bonus, while it's under way or before the bonus is collected
     'hyperloop_press_meeting',
     'hyperloop_pending_offline',
     // Prestige Points and bought Prestige upgrades

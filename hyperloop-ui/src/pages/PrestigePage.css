@@ -417,8 +417,10 @@
 
 .prestige-tree {
     overflow-x: auto;
-    padding-bottom: 170px; /* room for the buy popover under the last row */
+    padding-bottom: 24px;
 }
+/* Room for the buy popover when a card in the bottom row is picked */
+.prestige-tree-pop-room { padding-bottom: 170px; }
 
 .prestige-layer-wrap {
     width: fit-content;
@@ -483,6 +485,7 @@
     border-radius: 12px;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 18px color-mix(in srgb, var(--ui-accent, #f5a623) 30%, transparent);
     animation: prestige-pop-in 0.14s ease-out;
+    scroll-margin: 16px;   /* scrolled fully into view, with a gap, even while it is still sliding into place */
 }
 
 .prestige-pop::before {

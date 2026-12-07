@@ -1,6 +1,7 @@
-// The daily press meeting: an optional geography quiz in the Daily Bonus popup. Four questions (5 Reputation each for a
-// right answer), each a different kind picked from the seven below, then "Find <city> on the map!" on a globe against a 30-second clock (10
-// Reputation within 50 km, 5 within 500 km). Any question can be skipped, for nothing.
+// The daily press conference: an optional geography quiz in the Daily Bonus popup. Four questions (5 Reputation each for
+// a right answer, 10 seconds each), each a different kind picked from the seven below, then "Find <city> on the map!" on
+// a globe against a 30-second clock (10 Reputation within 50 km, 5 within 500 km). Any question can be skipped, for
+// nothing.
 //
 // The questions are made from the cities' own data (country, continent, coordinates, photo, flag), so there are thousands
 // of them and none have to be written by hand. Plain data in and out, so it can be tested without the game. `random` is Math.random
@@ -12,6 +13,7 @@ export const MAP_REP_NEAR = 5
 export const MAP_CLOSE_KM = 50
 export const MAP_NEAR_KM = 500
 export const MAP_SECONDS = 30
+export const QUESTION_SECONDS = 10   // each of the first four questions
 export const MAX_REP = QUESTION_REP * 4 + MAP_REP_CLOSE
 
 // Saved while a meeting is under way, so a reload carries on where it was (and can't be used to try a question again).

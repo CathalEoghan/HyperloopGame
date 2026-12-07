@@ -7,6 +7,10 @@
 //     down while the popup is open (it never stops: a sudden stop is jarring) and back up after it closes
 //     (setAmbientHeld, from App.jsx)
 // Its own volume slider and mute are the "Ambient Music" sound category in Settings (under Master, like the rest).
+//
+// During the daily press conference (setQuizMusic) the soundtrack fades out and pauses where it is, and the quiz's own
+// track loops instead (its slider is "Press Conference Music"). Afterwards the quiz track fades away and the soundtrack
+// carries on from where it paused; a gap between tracks doesn't count down while the quiz is on.
 // It carries on in a background tab, like the game's other sounds. Muting it (or turning the sound off) stops it, and
 // turning it back on starts the countdown again rather than playing straight away.
 // Each track starts at its full volume: the files fade themselves in and out (over their first and last 5-12 seconds).
@@ -18,6 +22,7 @@ import music1 from '../assets/ambient-music/music1.mp3'
 import music2 from '../assets/ambient-music/music2.mp3'
 import music3 from '../assets/ambient-music/music3.mp3'
 import music4 from '../assets/ambient-music/music4.mp3'
+import quizMusic from '../assets/ambient-music/quizMusic.mp3'
 
 // ---- The numbers to tweak ----
 const FIRST_GAP_MS = 5 * 60 * 1000                 // silence after entering the game, before the first track
@@ -31,12 +36,20 @@ const HOLD_FADE_MS = 1200                          //   ...easing down over this
 const RELEASE_FADE_MS = 2500                       // and once it closes, easing back up over this long
 const DUCK_FADE_MS = 250                           // how fast a duck dips
 const DUCK_RECOVER_MS = 900                        //   and how fast it comes back
+const QUIZ_LEVEL = 0.55                            // the quiz music's own loudness (before its slider)
+const QUIZ_FADE_IN_MS = 1200                       // the quiz music easing in,
+const QUIZ_FADE_OUT_MS = 1500                      //   and out once the quiz is over
+const QUIZ_HUSH_MS = 800                           // the soundtrack fading away as the quiz starts
 
 const TRACKS = [music1, music2, music3, music4]
 const TICK_MS = 100
 
 let started = false
 let volumeOf = () => 0                             // sound.js hands over its "how loud may Ambient Music be" check
+let quizVolumeOf = () => 0                         //   and the same for the quiz music
+let quizOn = false
+let quizAudio = null
+let quizLevel = 0                                  // the quiz music's fade, 0..1
 let audio = null
 let trackIndex = Math.floor(Math.random() * TRACKS.length)
 let gapLeft = FIRST_GAP_MS
@@ -70,16 +83,34 @@ function startTrack(allowed) {
 
 // Where the duck/hold multiplier is heading right now, and how fast it moves there (ms for a full 0 → 1 swing)
 function levelTarget(now) {
+    if (quizOn) return [0, QUIZ_HUSH_MS]
     // A notification while a big popup is open dips from the popup's lower level, not from full
     if (now < duckUntil) return [Math.min(DUCK_LEVEL, held ? HELD_LEVEL * DUCK_LEVEL : 1), DUCK_FADE_MS]
     if (held) return [HELD_LEVEL, HOLD_FADE_MS]
     return [1, heldReleasedAt ? RELEASE_FADE_MS : DUCK_RECOVER_MS]
 }
 
+// The quiz music: started when the quiz starts, faded in, looped, and faded out and dropped once it's over
+function tickQuiz(dt) {
+    const allowed = quizVolumeOf()
+    if (quizOn && allowed > 0 && !quizAudio) {
+        quizAudio = new Audio(quizMusic)
+        quizAudio.loop = true
+        quizAudio.volume = 0
+        quizLevel = 0
+        quizAudio.play().catch(() => { /* not allowed to play yet: tried again next tick */ quizAudio = null })
+    }
+    if (!quizAudio) return
+    quizLevel = quizOn ? Math.min(1, quizLevel + dt / QUIZ_FADE_IN_MS) : Math.max(0, quizLevel - dt / QUIZ_FADE_OUT_MS)
+    if (!quizOn && quizLevel <= 0) { quizAudio.pause(); quizAudio.src = ''; quizAudio = null; return }
+    quizAudio.volume = Math.max(0, Math.min(1, allowed * QUIZ_LEVEL * quizLevel))
+}
+
 function tick() {
     const now = performance.now()
     const dt = lastTick ? now - lastTick : TICK_MS
     lastTick = now
+    tickQuiz(dt)
     const allowed = volumeOf()
 
     // Off or muted: stop, and start the countdown over for when it's turned back on
@@ -89,7 +120,9 @@ function tick() {
         return
     }
     if (!audio) {
-        // Waiting out the gap (in a background tab too: the browser slows this timer there, but dt keeps the count right)
+        // Waiting out the gap (in a background tab too: the browser slows this timer there, but dt keeps the count right).
+        // Not while the quiz is on: the soundtrack waits for it.
+        if (quizOn) return
         gapLeft -= dt
         if (gapLeft <= 0) startTrack(allowed)
         return
@@ -100,12 +133,16 @@ function tick() {
     level = level < target ? Math.min(target, level + step) : Math.max(target, level - step)
     if (level >= 1 && heldReleasedAt) heldReleasedAt = 0
     audio.volume = musicVolume(allowed)
+    // Paused once it has faded away for the quiz, and carried on from there afterwards
+    if (quizOn && level <= 0 && !audio.paused) audio.pause()
+    else if (!quizOn && audio.paused) audio.play().catch(() => {})
 }
 
 // Called once the player is in the game (sound.js, when it's told the player has entered). `getVolume` is sound.js's
 // own Master × Ambient Music check, so a slider moved in Settings is picked up on the next tick.
-export function startAmbient(getVolume) {
+export function startAmbient(getVolume, getQuizVolume = () => 0) {
     volumeOf = getVolume
+    quizVolumeOf = getQuizVolume
     if (started) return
     started = true
     setInterval(tick, TICK_MS)
@@ -121,4 +158,11 @@ export function setAmbientHeld(isHeld) {
     if (isHeld === held) return
     held = isHeld
     if (!isHeld) heldReleasedAt = performance.now()
+}
+
+// The daily press conference has started (true) or finished (false): its own music instead of the soundtrack
+export function setQuizMusic(on) {
+    quizOn = !!on
+    if (on) heldReleasedAt = 0
+    else if (audio) heldReleasedAt = performance.now()   // the soundtrack eases back in, like after a big popup
 }

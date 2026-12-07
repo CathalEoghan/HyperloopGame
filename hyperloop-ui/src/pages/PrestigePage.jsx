@@ -111,6 +111,11 @@ function PrestigePage({ rank = 1, hasEarlyRetirement = false, runStats = null, o
     // Bring the buy popover into view when an upgrade is picked near the bottom of the list
     useEffect(() => { popRef.current?.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() }) }, [selectedId])
     const totalOwned = prestige.owned.length
+    // The buy popover opens under its card, so the bottom row of the tree needs room under it - but only while one of
+    // its cards is picked; the rest of the time the page ends just under the last card
+    const lastLayerUpgrades = prestige.layerUpgrades(PRESTIGE_LAYERS[PRESTIGE_LAYERS.length - 1].layer)
+    const bottomRow = chunk(lastLayerUpgrades, lastLayerUpgrades.length === 7 ? 4 : CARDS_PER_ROW).at(-1) || []
+    const popNeedsRoom = bottomRow.some(u => u.id === selectedId)
 
     // Early Retirement: the way to prestige
     const [confirming, setConfirming] = useState(false)
@@ -321,7 +326,7 @@ function PrestigePage({ rank = 1, hasEarlyRetirement = false, runStats = null, o
                     <span className="prestige-tree-lock-text">PRESTIGE UPGRADES LOCKED.<br />RETIRE AT RANK {PRESTIGE_MIN_RANK} TO UNLOCK PRESTIGE UPGRADES.</span>
                 </div>
             )}
-            <div className="prestige-tree">
+            <div className={`prestige-tree${popNeedsRoom ? ' prestige-tree-pop-room' : ''}`}>
                 {PRESTIGE_LAYERS.map(({ layer, cost }) => {
                     const unlocked = prestige.layerUnlocked(layer)
                     const upgrades = prestige.layerUpgrades(layer)

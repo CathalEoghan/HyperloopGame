@@ -16,7 +16,7 @@ import HomePage from "./pages/HomePage"
 import ProgressPage from './pages/ProgressPage.jsx'
 import DepartureBoard from "./pages/DepartureBoard"
 import EventTint from './components/EventTint.jsx'
-import { clearMeeting } from './utils/pressMeeting.js'
+import { clearMeeting, MAX_REP as PRESS_MAX_REP } from './utils/pressMeeting.js'
 import FirstLoopModal from './components/FirstLoopModal.jsx'
 import FeatureUnlockModal from './components/FeatureUnlockModal.jsx'
 import { isFeatureUnlocked, takeNewlyUnlocked } from './utils/featureUnlocks.js'
@@ -308,6 +308,11 @@ function App() {
     return am;
   });
   const [achievementQueue, setAchievementQueue] = useState([]);
+  // While the daily press conference is on, nothing pops up over it: achievement and Hyper-Link announcements wait in their
+  // queue, and the Hyper-Link and email notifications (sound and bubble) are saved up, all shown once it's over
+  const [quizOn, setQuizOn] = useState(false);
+  const quizOnRef = useRef(false);
+  const heldDuringQuiz = useRef({ achievementBubble: false, hyperlink: false, email: false });
   const [achievementsOpen, setAchievementsOpen] = useState(false);
   const [unseenAchievements, setUnseenAchievements] = useState(() => achievements.unseenCount);
   // 0 = no bubble; each new announcement gets a new number, so the bubble restarts
@@ -322,6 +327,7 @@ function App() {
     setAchievementQueue(prev => [...prev, ...items]);
     // Same indications as the Hyper-Link button: pulse and red count (from the unseen total), and a bubble for 3 seconds
     setUnseenAchievements(achievements.unseenCount);
+    if (quizOnRef.current) { heldDuringQuiz.current.achievementBubble = true; return; }
     setAchievementBubble(n => n + 1);
     clearTimeout(achievementBubbleTimer.current);
     achievementBubbleTimer.current = setTimeout(() => setAchievementBubble(0), 3000);
@@ -773,6 +779,7 @@ function App() {
           return n
         })
         if (!hyperLinkMutedRef.current) {
+          if (quizOnRef.current) { heldDuringQuiz.current.hyperlink = true; return }
           playPhoneNotificationSound()
           setHyperLinkBubble(true)
           setTimeout(() => setHyperLinkBubble(false), 3000)
@@ -961,6 +968,7 @@ function App() {
   }
   const announceEmail = () => {
     if (emailsMutedRef.current) return
+    if (quizOnRef.current) { heldDuringQuiz.current.email = true; return }
     playNewEmailSound()
     // The sound plays wherever the player is, including in the inbox; the bubble only when it isn't open
     if (emailsOpenRef.current) return
@@ -3071,7 +3079,7 @@ function App() {
         />
       )}
       </div>
-      <AchievementToast queue={achievementQueue} onShift={() => setAchievementQueue(q => q.slice(1))} />
+      {!quizOn && <AchievementToast queue={achievementQueue} onShift={() => setAchievementQueue(q => q.slice(1))} />}
       <div className="behind-popups" style={BEHIND_POPUPS_STYLE} inert={popupCoversApp}>
       <TickerBar terminalName={terminalName} purchasedCities={progressionManager.purchasedCities} />
       <BottomNav activeTab={activeTab} showPrestige={featureOn('prestige')} onSelect={(tab) => {
@@ -3147,8 +3155,33 @@ function App() {
             setReputation(shownReputation());
             triggerSave();
           }}
+          onQuizChange={(on) => {
+            if (on === quizOnRef.current) return;
+            quizOnRef.current = on;
+            setQuizOn(on);
+            if (on) return;
+            // Over: what was held back arrives now, one after another (the achievement toasts show from their queue)
+            const held = heldDuringQuiz.current;
+            heldDuringQuiz.current = { achievementBubble: false, hyperlink: false, email: false };
+            if (held.achievementBubble) {
+              setAchievementBubble(n => n + 1);
+              clearTimeout(achievementBubbleTimer.current);
+              achievementBubbleTimer.current = setTimeout(() => setAchievementBubble(0), 3000);
+            }
+            if (held.hyperlink && !hyperLinkMutedRef.current) setTimeout(() => {
+              playPhoneNotificationSound();
+              setHyperLinkBubble(true);
+              setTimeout(() => setHyperLinkBubble(false), 3000);
+            }, 800);
+            if (held.email) setTimeout(announceEmail, 1600);
+          }}
+          onFinishMeeting={(earned) => {
+            // Pressure Cooker, Press Champion and Top of the Class unlock from these at the next achievement check
+            achievements.addCounter('pressConferences');
+            if (earned >= PRESS_MAX_REP) achievements.addCounter('perfectPressConferences');
+          }}
           onCollect={(finalBonus) => {
-            clearMeeting(); // the next Daily Bonus gets a new press meeting
+            clearMeeting(); // the next Daily Bonus gets a new press conference
             progressionManager.addReputation(-dailyDoubleRep.current);
             dailyDoubleRep.current = 0;
             setReputation(shownReputation()); // so the next popup does not offer a double the player can no longer afford (bug #122)

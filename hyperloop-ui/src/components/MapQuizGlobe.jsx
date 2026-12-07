@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { getGlobeQuality } from '../utils/globeQuality.js'
 
-// The globe for the press meeting's "Find <city> on the map!": a plain daylit Earth (no flags, routes, clouds or night side
+// The globe for the press conference's "Find <city> on the map!": a plain daylit Earth (no flags, routes, clouds or night side
 // to give the answer away or hide it), turned by dragging and zoomed with the wheel or a pinch, close enough to place a
 // pin within a few kilometres. A click drops the pin (onGuess); after the answer, `reveal` shows the real place and a line
 // between the two, and turns the globe to show both.

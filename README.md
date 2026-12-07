@@ -20,7 +20,7 @@ into a global network.
 - **A departure scheduler**: a timetable across 30 gates, where a gate can't be reused for 30 minutes and a loop
   number can't be reused until its loop is back. Loops can be delayed, and delayed passengers are compensated.
 - **Hyper-Link**, an in-game social feed whose posts are written from what's happening in your game, plus emails,
-  138 achievements, ranks, prestige and a Shop of cosmetic themes.
+  141 achievements, ranks, prestige and a Shop of cosmetic themes.
 - **Settings**: Reduce Motion (starting out matching the computer's own setting), sound, browser notifications,
   globe quality from 2K to 16K, live cloud cover from a satellite picture, miles or kilometres, 12- or 24-hour time,
   and save export and import.

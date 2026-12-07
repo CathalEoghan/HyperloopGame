@@ -8,6 +8,7 @@ import cashIcon from '../assets/misc/cash.png'
 import AbbreviatedNumber from './AbbreviatedNumber.jsx'
 import PressMeeting from './PressMeeting.jsx'
 import { loadMeeting } from '../utils/pressMeeting.js'
+import { setQuizMusic } from '../utils/ambient.js'
 import micIcon from '../assets/misc/comment.png'
 import './DailyLoginModal.css'
 
@@ -62,9 +63,11 @@ function useCountUp(target, ms = 700) {
 }
 
 // repSources: the names of the owned upgrades that pay the daily Reputation (bug #154)
-// onEarnRep: Reputation won at the press meeting, added as each answer is given
-function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRep, onEarnRep, repSources = [], interestBoosted = false, basis = null }) {
-    // The press meeting (components/PressMeeting.jsx): 'bonus' is this popup's own page, 'meeting' the quiz. A meeting already
+// onEarnRep: Reputation won at the press conference, added as each answer is given; onFinishMeeting(earned): the
+// press conference is over (counted for the achievements); onQuizChange(on): it has started or stopped, so the game can
+// hold its notifications until it's over
+function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRep, onEarnRep, onFinishMeeting, onQuizChange, repSources = [], interestBoosted = false, basis = null }) {
+    // The press conference (components/PressMeeting.jsx): 'bonus' is this popup's own page, 'meeting' the quiz. A meeting already
     // under way (saved, e.g. before a reload) carries on straight away; one that is over shows what it earned.
     const [view, setView] = useState(() => { const m = loadMeeting(); return m && !m.done ? 'meeting' : 'bonus' })
     const [meetingRep, setMeetingRep] = useState(() => { const m = loadMeeting(); return m?.done ? m.answers.reduce((sum, a) => sum + (a?.rep || 0), 0) : null })
@@ -86,19 +89,30 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
     const collectRef = useRef(null)
     useEffect(() => { collectRef.current = collect })
     useEffect(() => {
-        if (view !== 'bonus') return   // not while the press meeting is on
+        if (view !== 'bonus') return   // not while the press conference is on
         const onKey = (e) => { if (e.key === 'Enter' && !(e.target instanceof HTMLElement && e.target.closest('button'))) collectRef.current() }
         window.addEventListener('keydown', onKey)
         return () => window.removeEventListener('keydown', onKey)
     }, [view])
 
+    // While the press conference is on: its own music instead of the soundtrack, and the game told, so its notifications wait
+    const onQuizChangeRef = useRef(onQuizChange)
+    useEffect(() => { onQuizChangeRef.current = onQuizChange })
+    useEffect(() => {
+        const on = view === 'meeting'
+        setQuizMusic(on)
+        onQuizChangeRef.current?.(on)
+        return () => { if (on) { setQuizMusic(false); onQuizChangeRef.current?.(false) } }
+    }, [view])
+
     if (view === 'meeting') {
         return (
-            <div className="modal-overlay">
+            // The game behind goes dark, so nothing distracts from the questions
+            <div className="modal-overlay pm-overlay">
                 <div className="daily-login-modal daily-login-modal-meeting">
                     <PressMeeting
                         onEarnRep={onEarnRep}
-                        onDone={(earned) => { setMeetingRep(earned); setView('bonus') }}
+                        onDone={(earned) => { setMeetingRep(earned); setView('bonus'); onFinishMeeting?.(earned) }}
                     />
                 </div>
             </div>
@@ -165,11 +179,11 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
                         onClick={() => { playClickSound2(); setView('meeting') }}
                     >
                         <img src={micIcon} alt="" className="daily-login-meeting-icon" />
-                        Attend daily press meeting for bonus Reputation!
+                        Attend today's press conference for bonus Reputation!
                     </button>
                 ) : (
                     <p className="daily-login-meeting-done">
-                        Press meeting: +{meetingRep} {trophy}Reputation
+                        Press conference: +{meetingRep} {trophy}Reputation
                     </p>
                 )}
                 <button className="daily-login-collect" onMouseEnter={() => playHoverSound()} onClick={collect}>
