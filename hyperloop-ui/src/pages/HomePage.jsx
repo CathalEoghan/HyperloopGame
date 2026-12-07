@@ -325,7 +325,8 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
     const loopsListRef = useRef(null)
     const connectedCountryCount = useMemo(() => new Set(purchasedCities.map(c => c.country)).size, [purchasedCities])
     useEffect(() => { if (loopsListRef.current) markMoreLoops(loopsListRef.current) })
-    const [showGlobeHint, setShowGlobeHint] = useState(() => readGlobeDrags() < GLOBE_DRAGS_TO_HIDE_HINT)
+    // 'shown', 'fading' (fading out after the last drag that counts) or 'gone'
+    const [globeHint, setGlobeHint] = useState(() => (readGlobeDrags() < GLOBE_DRAGS_TO_HIDE_HINT ? 'shown' : 'gone'))
     // Turns the globe to face a loop; set up with the scene
     const focusLoopRef = useRef(null)
 
@@ -1094,7 +1095,7 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
             if (disabledRef.current) return // don't let a click reach the globe while an overlay/modal has it disabled
             const dx = e.clientX - mouseDownPos.x
             const dy = e.clientY - mouseDownPos.y
-            if (Math.sqrt(dx * dx + dy * dy) > (e.pointerType === 'mouse' ? 5 : 12)) { noteGlobeDrag(() => setShowGlobeHint(false)); return } // was a drag
+            if (Math.sqrt(dx * dx + dy * dy) > (e.pointerType === 'mouse' ? 5 : 12)) { noteGlobeDrag(() => setGlobeHint(h => (h === 'shown' ? (reduceMotion() ? 'gone' : 'fading') : h))); return } // was a drag
             const rect = mount.getBoundingClientRect()
             const mx = ((e.clientX - rect.left) / rect.width) * 2 - 1
             const my = -((e.clientY - rect.top) / rect.height) * 2 + 1
@@ -1384,7 +1385,14 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
     return (
         <div className={`home-page${disabled ? ' home-page-disabled' : ''}`} style={{ pointerEvents: disabled ? 'none' : 'auto', display: active ? undefined : 'none' }}>
             <div className="globe-top-info">
-                {showGlobeHint && <p className="globe-hint">Drag to rotate & scroll to zoom</p>}
+                {globeHint !== 'gone' && (
+                    <p
+                        className={`globe-hint${globeHint === 'fading' ? ' globe-hint-fading' : ''}`}
+                        onTransitionEnd={() => setGlobeHint(h => (h === 'fading' ? 'gone' : h))}
+                    >
+                        Drag to rotate & scroll to zoom
+                    </p>
+                )}
             </div>
             {/* How many countries and cities are connected, as chips at the left end of the bar to balance the view controls
                 at the right end. Either opens the Cities page. */}

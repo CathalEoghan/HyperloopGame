@@ -26,11 +26,15 @@
 }
 
 .globe-hint {
-    color: rgba(255, 255, 255, 0.35);
+    color: rgba(255, 255, 255, 0.45);
     font-family: 'Inter', sans-serif;
-    font-size: 0.65rem;
+    font-size: 0.85rem;
+    letter-spacing: 0.2px;
     margin: 0;
+    transition: opacity 0.9s ease;
 }
+/* Once the globe has been dragged enough times, the hint fades away rather than vanishing */
+.globe-hint-fading { opacity: 0; }
 
 /* "26 countries connected" and "39 cities connected", as chips at the left end of the bar, matching the view controls
    at the right end */

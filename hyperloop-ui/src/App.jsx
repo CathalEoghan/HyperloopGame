@@ -15,6 +15,7 @@ import CitiesPage from "./pages/CitiesPage"
 import HomePage from "./pages/HomePage"
 import ProgressPage from './pages/ProgressPage.jsx'
 import DepartureBoard from "./pages/DepartureBoard"
+import EventTint from './components/EventTint.jsx'
 import FirstLoopModal from './components/FirstLoopModal.jsx'
 import FeatureUnlockModal from './components/FeatureUnlockModal.jsx'
 import { isFeatureUnlocked, takeNewlyUnlocked } from './utils/featureUnlocks.js'
@@ -3562,11 +3563,7 @@ function App() {
       )}
 
       {activeEvent && localStorage.getItem('hyperloop_event_tint') !== 'false' && (
-        <div style={{
-          position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 15,
-          background: activeEvent.type === 'positive' ? 'color-mix(in srgb, var(--ui-accent, #f5a623) 10%, transparent)' : 'rgba(192,57,43,0.18)',
-          transition: 'background 0.5s ease',
-        }} />
+        <EventTint positive={activeEvent.type === 'positive'} />
       )}
 
       {showMobileWarning && (
