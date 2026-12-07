@@ -10,6 +10,7 @@ import PressMeeting from './PressMeeting.jsx'
 import { loadMeeting, meetingStarted } from '../utils/pressMeeting.js'
 import { setQuizMusic } from '../utils/ambient.js'
 import { readStreak } from '../utils/dailyStreak.js'
+import flameIcon from '../assets/misc/flame.png'
 // The press conference's own picture, the same as its achievements' (Press Champion)
 import pressIcon from '../assets/achievement-logos-thumb/pressChampion.webp'
 import './DailyLoginModal.css'
@@ -207,13 +208,8 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
 
 export default DailyLoginModal
 
-// A little flame for the streak (drawn here rather than an emoji, so it looks the same on every computer)
-const Flame = () => (
-    <svg className="daily-streak-flame" viewBox="0 0 24 24" aria-hidden="true">
-        <path fill="#f08a24" d="M12 2c.6 3.2-1.4 5.1-3 6.9C7.3 10.8 6 12.6 6 15a6 6 0 0 0 12 0c0-2.9-1.6-4.7-2.6-5.9-.3 1.7-1.2 2.7-2.2 3 .6-3.6-.2-7.4-1.2-10.1z" />
-        <path fill="#ffd166" d="M12 13c-.4 1.6-2.2 2.4-2.2 4.2a2.2 2.2 0 0 0 4.4 0c0-1.2-.8-1.9-1.4-2.6-.2.5-.5.9-.9 1 .3-.9.3-1.7.1-2.6z" />
-    </svg>
-)
+// The streak's flame (assets/misc/flame.png)
+const Flame = () => <img className="daily-streak-flame" src={flameIcon} alt="" />
 
 // The streak in the popup: how many days in a row, the week so far as dots, and the best ever when it's longer
 function StreakRow({ streak }) {

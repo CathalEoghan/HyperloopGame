@@ -585,7 +585,7 @@ html.reduce-motion .pm-zoom { animation: none; }
     border-radius: 999px;
     background: #fff4e6;
 }
-.daily-streak-flame { width: 20px; height: 20px; flex-shrink: 0; }
+.daily-streak-flame { width: 20px; height: 20px; flex-shrink: 0; object-fit: contain; border: none; }
 .daily-streak-count { font-size: 0.95rem; font-weight: 800; color: #b85d0a; }
 .daily-streak-dots { display: inline-flex; gap: 4px; }
 .daily-streak-dot { width: 8px; height: 8px; border-radius: 50%; background: #ecd9c4; }
