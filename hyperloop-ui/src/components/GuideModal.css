@@ -67,6 +67,8 @@
     object-fit: contain;
     border: none;
 }
+/* The press conference's achievement picture has a white background: blended away, as on the Daily Bonus card */
+.guide-section-icon-press { mix-blend-mode: multiply; }
 
 .guide-section-content {
     font-family: 'Inter', sans-serif;

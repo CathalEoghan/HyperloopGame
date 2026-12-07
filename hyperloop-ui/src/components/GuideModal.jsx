@@ -21,6 +21,8 @@ import phoneIcon from '../assets/misc/phone.png'
 import shoppingIcon from '../assets/misc/shopping.png'
 import { withCashIcon } from '../utils/cashText.js'
 import { FEATURES } from '../utils/featureUnlocks.js'
+import { QUESTION_REP, QUESTION_SECONDS, READING_QUESTION_SECONDS, MAP_BANDS, MAP_REP_BEST, MAX_REP } from '../utils/pressMeeting.js'
+import pressIcon from '../assets/achievement-logos-thumb/pressChampion.webp'
 import './GuideModal.css'
 
 // Kept deliberately loose: the core rules and base numbers a player needs to decide things, without naming the
@@ -40,7 +42,9 @@ const GUIDE_SECTIONS = [
     { icon: delayIcon, title: 'Delays', content: `From Rank ${unlockRank('delays')}, now and then a loop is delayed. You can compensate the passengers (costs cash) or refuse (costs Reputation).` },
     { icon: reputationIcon, title: 'Reputation', content: 'You earn Reputation from farewells and greetings, Progress rewards, email requests, well-received posts, positive events and more. You spend it on re-rolls, upgrades, automating your schedule, finishing builds early, the Shop and more. It never drops below zero. Holding it pays too: every 2 Reputation adds +1% to city and development income, so spending it is a trade-off.' },
     { icon: sleepIcon, title: 'Offline Earnings', content: 'Your terminal keeps earning while you are away, up to 48 hours by default. When you come back you can spend Reputation to double what you collect. Offline earnings count towards ranking up.' },
-    { icon: giftIcon, title: 'Daily Bonus', content: `From Rank ${unlockRank('dailyBonus')}, once a day you get a cash bonus based on your income, and you can spend Reputation to double it. It does not count towards ranking up. A new one is ready each midnight.` },
+    { icon: giftIcon, title: 'Daily Bonus', content: `From Rank ${unlockRank('dailyBonus')}, once a day you get a cash bonus based on your income, and you can spend Reputation to double it. It does not count towards ranking up. A new one is ready each midnight. Checking in on days in a row builds your daily streak, shown on the Daily Bonus and the Progress page (it's just for show).` },
+    // The numbers come from utils/pressMeeting.js, so they can't drift from the quiz's own
+    { icon: pressIcon, iconClass: 'guide-section-icon-press', title: 'Daily Press Conference', content: `The Daily Bonus comes with an optional press conference: a quick geography quiz. Answer 4 questions against the clock (${QUESTION_SECONDS} to ${READING_QUESTION_SECONDS} seconds each) for ${QUESTION_REP} Reputation per right answer, then find a city on a globe for up to ${MAP_REP_BEST} more, the closer your pin the better (within ${MAP_BANDS[0][0]} km for the full ${MAP_REP_BEST}, nothing beyond ${MAP_BANDS[MAP_BANDS.length - 1][0].toLocaleString('en-GB')} km). That's up to ${MAX_REP} Reputation a day. A wrong answer or a skip costs nothing, but once you collect the Daily Bonus, that day's press conference is gone.` },
     { icon: eventIcon, title: 'Events', content: 'Random events boost or hurt your income, Work or Reputation for a while, and some pay a one-off lump sum. They only start once you have a loop scheduled for departure.' },
     { icon: phoneIcon, title: 'Hyper-Link', content: `Hyper-Link, the phone icon on the home screen, opens at Rank ${unlockRank('hyperlink')} and shows what passengers are saying about your terminal once you have a loop scheduled. You can like posts and, from Rank ${unlockRank('hyperlinkPosting')}, every so often post from your own manager account with the + button. The more attention a post gets, the more Reputation it earns, and one that bombs costs you some.` },
     { icon: emailIcon, title: 'Emails', content: `From Rank ${unlockRank('emails')}, a few requests arrive in Mail (the envelope at the top) each day, each with a goal and a deadline. Agree or refuse - fulfilling a request earns Reputation, and refusing or missing one costs it.` },
@@ -63,7 +67,7 @@ function GuideModal({ onClose }) {
                             className="guide-section"
                             onMouseEnter={() => playHoverSound()}
                         >
-                            <p className="guide-section-title"><img src={section.icon} alt="" className="guide-section-icon" />{section.title}</p>
+                            <p className="guide-section-title"><img src={section.icon} alt="" className={`guide-section-icon${section.iconClass ? ` ${section.iconClass}` : ''}`} />{section.title}</p>
                             <p className="guide-section-content">{withCashIcon(section.content)}</p>
                         </div>
                     ))}

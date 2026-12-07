@@ -32,6 +32,7 @@ const ALL_TIPS = [
     { text: "Write whatever you like on Hyper-Link - how much attention a post gets is down to luck, from bombing (-5 Reputation) to going semi-viral (+15 Reputation)." },
     { text: "Emails open up at Rank 15 - up to 3 requests arrive a day, and fulfilling one earns Reputation, while missing one costs it." },
     { text: "From Rank 5, claim your daily bonus each day - spend 20 Reputation to double it." },
+    { text: "From Rank 5, the daily bonus comes with a press conference - a quick geography quiz worth up to 50 Reputation. Attend it before you collect, or it's gone until tomorrow." },
     { text: "Check the Progress page often! Newly connected cities and countries glow gold and reward you with cash or Reputation." },
     { text: "Open Credits in Settings for the photo and sound attributions, and a surprise!" },
     { text: "Buy cool cosmetics like custom Work click sounds and colourful general themes in the Shop, starting at Rank 20." },
