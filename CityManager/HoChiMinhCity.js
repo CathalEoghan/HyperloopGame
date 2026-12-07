@@ -5,7 +5,7 @@ import { vietnameseRestaurant } from "../DevelopmentManager/VietnameseRestaurant
 
 export const HoChiMinhCity = new City(
     "Ho Chi Minh City",
-    21000000,
+    14000000,
     [vietnameseRestaurant],
     "Vietnam",
     "Asia",

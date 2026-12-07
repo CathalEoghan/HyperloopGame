@@ -5,7 +5,7 @@ import { curioShop } from "../DevelopmentManager/CurioShop.js";
 
 export const Mombasa = new City(
     "Mombasa",
-    3530000,
+    1190000,
     [curioShop],
     "Kenya",
     "Africa",

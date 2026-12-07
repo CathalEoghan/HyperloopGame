@@ -5,7 +5,7 @@ import { advertisingCampaignIndonesia } from "../UpgradeManager/AdvertisingCampa
 
 export const Bandung = new City(
     "Bandung",
-    11000000,
+    9140000,
     [advertisingCampaignIndonesia],
     "Indonesia",
     "Asia",

@@ -5,7 +5,7 @@ import { enhancedCommunications } from "../UpgradeManager/EnhancedCommunications
 
 export const Johannesburg = new City(
     "Johannesburg",
-    15000000,
+    4800000,
     [enhancedCommunications],
     "South Africa",
     "Africa",

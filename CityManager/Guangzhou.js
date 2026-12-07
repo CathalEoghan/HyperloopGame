@@ -5,7 +5,7 @@ import { dimSumRestaurant } from "../DevelopmentManager/DimSumRestaurant.js";
 
 export const Guangzhou = new City(
     "Guangzhou",
-    32000000,
+    18810000,
     [dimSumRestaurant],
     "China",
     "Asia",

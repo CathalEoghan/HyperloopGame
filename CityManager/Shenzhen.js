@@ -5,7 +5,7 @@ import { phoneStore } from "../DevelopmentManager/PhoneStore.js";
 
 export const Shenzhen = new City(
     "Shenzhen",
-    23300000,
+    17980000,
     [phoneStore],
     "China",
     "Asia",

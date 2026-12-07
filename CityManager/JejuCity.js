@@ -5,7 +5,7 @@ import { sleepingPods } from "../DevelopmentManager/SleepingPods.js";
 
 export const JejuCity = new City(
     "Jeju City",
-    351000,
+    487000,
     [sleepingPods],
     "South Korea",
     "Asia",

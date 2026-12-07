@@ -5,7 +5,7 @@ import { salsaBar } from "../DevelopmentManager/SalsaBar.js";
 
 export const Cali = new City(
     "Cali",
-    4200000,
+    2290000,
     [salsaBar],
     "Colombia",
     "South America",

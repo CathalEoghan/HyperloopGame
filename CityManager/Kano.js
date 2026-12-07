@@ -5,7 +5,7 @@ import { suyaRestaurant } from "../DevelopmentManager/SuyaRestaurant.js";
 
 export const Kano = new City(
     "Kano",
-    17500000,
+    4650000,
     [suyaRestaurant],
     "Nigeria",
     "Africa",

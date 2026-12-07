@@ -5,7 +5,7 @@ import { luxuryHotel } from "../DevelopmentManager/LuxuryHotel.js";
 
 export const Dubai = new City(
     "Dubai",
-    6000000,
+    4580000,
     [luxuryHotel],
     "United Arab Emirates",
     "Asia",
