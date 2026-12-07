@@ -7,7 +7,7 @@ import reputationIcon from '../assets/misc/reputation.png'
 import cashIcon from '../assets/misc/cash.png'
 import AbbreviatedNumber from './AbbreviatedNumber.jsx'
 import PressMeeting from './PressMeeting.jsx'
-import { loadMeeting, meetingStarted } from '../utils/pressMeeting.js'
+import { loadMeeting, meetingStarted, MAX_REP as PRESS_MAX_REP } from '../utils/pressMeeting.js'
 import { setQuizMusic } from '../utils/ambient.js'
 import { readStreak } from '../utils/dailyStreak.js'
 import flameIcon from '../assets/misc/flame.png'
@@ -189,13 +189,27 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
                         onClick={() => { playClickSound2(); setView('meeting') }}
                     >
                         <img src={pressIcon} alt="" className="daily-login-meeting-icon" />
-                        Attend today's press conference for bonus Reputation!
+                        <span className="daily-login-meeting-text">
+                            <span className="daily-login-meeting-title">Today's press conference</span>
+                            <span className="daily-login-meeting-sub">
+                                5 geography questions · up to +{PRESS_MAX_REP}
+                                <img src={reputationIcon} alt=" Reputation" className="daily-login-inline-icon" />
+                            </span>
+                        </span>
+                        <span className="daily-login-meeting-go" aria-hidden="true">Attend ›</span>
                     </button>
                 ) : (
-                    <p className="daily-login-meeting-done">
-                        <img src={pressIcon} alt="" className="daily-login-meeting-done-icon" />
-                        Press conference: +{meetingRep} Reputation
-                    </p>
+                    // Done: the same card, quietened, with what it earned
+                    <div className="daily-login-meeting daily-login-meeting-done">
+                        <img src={pressIcon} alt="" className="daily-login-meeting-icon" />
+                        <span className="daily-login-meeting-text">
+                            <span className="daily-login-meeting-title">Press conference attended</span>
+                            <span className="daily-login-meeting-sub">Come back tomorrow for the next one</span>
+                        </span>
+                        <span className="daily-login-meeting-earned">
+                            +{meetingRep}<img src={reputationIcon} alt=" Reputation" className="daily-login-inline-icon" />
+                        </span>
+                    </div>
                 )}
                 <button className="daily-login-collect" onMouseEnter={() => playHoverSound()} onClick={collect}>
                     Collect

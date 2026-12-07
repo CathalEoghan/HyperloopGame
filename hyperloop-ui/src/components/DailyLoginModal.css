@@ -153,23 +153,54 @@
 /* ---- The daily press conference (PressMeeting.jsx) ---- */
 
 /* Attend: under Double, the same light style with the press conference's icon (Press Champion's) */
-.daily-login-meeting { gap: 8px; width: 100%; box-sizing: border-box; margin-top: 10px; }
+.daily-login-meeting {
+    justify-content: flex-start;
+    gap: 12px;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 10px;
+    padding: 10px 14px;
+    text-align: left;
+}
 /* The picture has a white background: multiply lets it sit on the cream popup (and the button's hover colour) without a box */
-.daily-login-meeting-icon, .daily-login-meeting-done-icon, .pm-intro-icon { mix-blend-mode: multiply; }
-.daily-login-meeting-icon { width: 30px; height: 30px; object-fit: contain; border: none; flex-shrink: 0; }
+.daily-login-meeting-icon, .pm-intro-icon { mix-blend-mode: multiply; }
+.daily-login-meeting-icon { width: 36px; height: 36px; object-fit: contain; border: none; flex-shrink: 0; }
+/* What it is, and what it's worth */
+.daily-login-meeting-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.daily-login-meeting-title { font-size: 0.92rem; font-weight: 800; }
+.daily-login-meeting-sub { display: inline-flex; align-items: center; gap: 3px; font-size: 0.76rem; font-weight: 600; opacity: 0.7; }
+/* The call to action, on the right: a small accent pill that turns white when the whole card fills on hover */
+.daily-login-meeting-go {
+    flex-shrink: 0;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--ui-accent, #f5a623);
+    color: var(--ui-accent-fill-text, #fff);
+    font-size: 0.8rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+.daily-login-meeting:hover .daily-login-meeting-go { background: #fff; color: var(--ui-accent-on-light, var(--ui-accent, #f5a623)); }
+
+/* Attended: the same card, without the button's border and lift, and what it earned on the right */
 .daily-login-meeting-done {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 8px;
-    margin: 12px 0 0;
+    border: 2px dashed #d9cbbb;
+    border-radius: 8px;
+    background: transparent;
+    color: #555;
     font-family: 'Inter', sans-serif;
-    font-size: 0.82rem;
-    font-weight: 700;
+}
+.daily-login-meeting-earned {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    flex-shrink: 0;
+    font-size: 0.95rem;
+    font-weight: 800;
     color: #4a8f3c;
 }
-
-.daily-login-meeting-done-icon { width: 24px; height: 24px; object-fit: contain; border: none; }
 
 .daily-login-modal-meeting { position: relative; width: 560px; max-width: calc(100vw - 32px); box-sizing: border-box; }
 /* The map question needs room for the globe */
