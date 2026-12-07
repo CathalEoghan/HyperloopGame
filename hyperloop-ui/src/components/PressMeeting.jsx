@@ -164,24 +164,26 @@ function QuizHead({ meeting, index, clock, gain = 0 }) {
     )
 }
 
-// The clock as a number, and as a bar along the top edge of the popup that drains as time runs out. Both turn red near the
-// end (`lowMs`), and both stop where they were once the question is answered.
-function Clock({ msLeft, seconds, lowMs, stoppedAt }) {
+// The clock as a number, and as a bar along the top edge of the popup that drains as time runs out. Near the end they warn
+// in two steps: from `warnMs` the numbers and the bar turn red, and from `lowMs` the clock fills red and pulses each second
+// (a question: 5 and 3 seconds left; the map: 10 and 5). Both stop where they were once the question is answered.
+function Clock({ msLeft, seconds, warnMs, lowMs, stoppedAt }) {
     const stopped = stoppedAt !== undefined
     const left = stopped ? stoppedAt : msLeft
     const low = left != null && left <= lowMs
+    const warn = !low && left != null && left <= warnMs
     return (
-        <div className={`pm-timer pm-timer-small${low ? ' pm-timer-low' : ''}${stopped ? ' pm-timer-stopped' : ''}`}>
+        <div className={`pm-timer pm-timer-small${low ? ' pm-timer-low' : ''}${warn ? ' pm-timer-warn' : ''}${stopped ? ' pm-timer-stopped' : ''}`}>
             {stopped && stoppedAt == null ? '–:––' : clockText(left, seconds)}
         </div>
     )
 }
-function TimeBar({ msLeft, seconds, lowMs, stoppedAt }) {
+function TimeBar({ msLeft, seconds, warnMs, stoppedAt }) {
     const stopped = stoppedAt !== undefined
     const left = stopped ? (stoppedAt ?? 0) : msLeft
     const share = left == null ? 1 : Math.max(0, Math.min(1, left / (seconds * 1000)))
     return (
-        <div className={`pm-timebar${left != null && left <= lowMs ? ' pm-timebar-low' : ''}${stopped ? ' pm-timebar-stopped' : ''}`} aria-hidden="true">
+        <div className={`pm-timebar${left != null && left <= warnMs ? ' pm-timebar-low' : ''}${stopped ? ' pm-timebar-stopped' : ''}`} aria-hidden="true">
             <div className="pm-timebar-fill" style={{ transform: `scaleX(${share})` }} />
         </div>
     )
@@ -281,7 +283,7 @@ function ChoiceQuestion({ index, question, answer, city, cities, meeting, update
     } else if (city) {
         fact = `${city.name} is in ${countryName(city.country)}, in ${city.continent}, in the ${city.lat >= 0 ? 'Northern' : 'Southern'} Hemisphere.`
     }
-    const timing = { msLeft, seconds, lowMs: 3000, stoppedAt: answer ? (answer.msLeft ?? null) : undefined }
+    const timing = { msLeft, seconds, warnMs: 5000, lowMs: 3000, stoppedAt: answer ? (answer.msLeft ?? null) : undefined }
     const clock = <Clock {...timing} />
     const tone = !answer ? '' : answer.correct ? 'right' : answer.skipped ? 'skipped' : 'wrong'
 
@@ -593,7 +595,7 @@ function MapQuestion({ question, answer, target, meeting, update, onEarnRep, onN
             : `${formatKm(answer.km)} away${answer.rep > 0 ? '' : ': no Reputation this time'}`
     }
 
-    const timing = { msLeft, seconds: MAP_SECONDS, lowMs: 10000, stoppedAt: answer ? (answer.msLeft ?? null) : undefined }
+    const timing = { msLeft, seconds: MAP_SECONDS, warnMs: 10000, lowMs: 5000, stoppedAt: answer ? (answer.msLeft ?? null) : undefined }
 
     return (
         <div className="pm pm-map">
