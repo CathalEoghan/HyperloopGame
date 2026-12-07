@@ -10,6 +10,6 @@ export const Auckland = new City(
     "New Zealand",
     "Oceania",
     2,
-    "Auckland is built on a field of more than 50 dormant volcanoes. Because the magma pools lie deep underground, the city is uniquely dotted with dozens of volcanic cones and craters, with Rangitoto Island being the youngest - having erupted just 600 years ago.",
+    "Auckland is built on a field of more than 50 dormant volcanoes, leaving it dotted with volcanic cones and craters. The youngest, Rangitoto Island, erupted only about 600 years ago.",
     true
 );

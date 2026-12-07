@@ -20,7 +20,7 @@ export const EFFECT_DESCRIPTIONS = {
     shoppingIncome: (v) => `+${pct(v)}% income from Shopping developments`,
     serviceIncome: (v) => `+${pct(v)}% income from Service developments`,
     developmentBoost: (v) => `+${pct(v)}% income from all developments`,
-    earlyRetirement: (v) => `Ready to pass it on? Purchasing this upgrade with ${v} Reputation will allow you to prestige`,
+    earlyRetirement: (v) => `Ready to pass it on? Buy this for ${v} Reputation to be able to retire`,
     workPerAchievement: (v) => `+${pct(v)}% Work earnings for every unique achievement unlocked`,
     // What it really pays: Five-Star Researchers doubles it, then Quick Learner doubles the total
     // Experimental Technology's tier doubles the moment it is claimed (see ExperimentalTechnology.js), so once it has been
@@ -57,14 +57,14 @@ export const EFFECT_DESCRIPTIONS = {
     continentBoost: (v) => `+${pct(v)}% income from cities on this continent`,
     countryAdvertisingBoost: (v) => `+${pct(v)}% income from cities in this country`,
     localCountryBoost: () => `Bonus income from cities in your home country`,
-    dailyLoginMultiplier: () => 'Doubles your daily login cash bonus',
+    dailyLoginMultiplier: () => 'Doubles your Daily Bonus cash',
     // Every Progress page reward card - cities, countries, developments and Prestige upgrades (ProgressPage's getRewardFactor)
     progressRewardBoost: () => 'Doubles the cash and Reputation rewards you claim on the Progress page',
     // Founders' Hall Expansion doubles the daily rate (EconomyManager.getFoundersHallMultiplier uses 10% instead
     // of 5%), so the description says what the hall really pays rather than always 5%. The clock itself is the
     // terminal's own lifetime (createdAt, passed in as lifetimeCreatedAt), not any one run's - a Prestige retirement
     // doesn't reset it or cost it a day - so "this run" would be wrong; see getFoundersHallMultiplier's own comment.
-    terminalAgeBoost: () => `Multiplies all city and development income by an extra ${PrestigeManager.owns('foundersHallExpansion') ? 10 : 5}% for every day your terminal has been open, on top of your other boosts - Prestige doesn't reset this`,
+    terminalAgeBoost: () => `Multiplies all city and development income by an extra ${PrestigeManager.owns('foundersHallExpansion') ? 10 : 5}% for each day your terminal has been open. Retiring doesn't reset the count`,
     seasonBoost: (v, upgrade) => { const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']; const isMonthly = months.some(m => upgrade?.name?.includes(m)); return `+${pct(v * festiveFreakFactor())}% income during this ${isMonthly ? 'month' : 'season'}`; },
     rerollRepDiscount: (v) => `-${v} Reputation cost to re-roll your city choices`,
     freeRerollOnRankUp: () => `One free re-roll of your city choices each time you rank up`,

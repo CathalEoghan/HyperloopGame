@@ -10,6 +10,6 @@ export const CapeTown = new City(
     "South Africa",
     "Africa",
     2,
-    "Cape Town's famous Noon Gun on Signal Hill has fired every day at exactly 12:00 (except Sundays) since 1902, continuing a time-signal tradition that dates back to 1806. Originally used to help sailors set their chronometers, it goes off with a loud boom to this day.",
+    "Cape Town's Noon Gun on Signal Hill has fired at exactly 12:00 every day except Sunday since 1902, carrying on a tradition from 1806. Once used by sailors to set their chronometers, it still goes off with a loud boom.",
     true
 );

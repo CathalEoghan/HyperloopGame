@@ -10,6 +10,6 @@ export const Lima = new City(
     "Peru",
     "South America",
     3,
-    "Lima is the second-largest city in the world built in a desert, trailing only Cairo, Egypt. Despite its coastal location along the Pacific Ocean, it rarely ever rains. The city's water and greenery rely entirely on man-made irrigation and the melting snow from three rivers fed by the Andes mountains.",
+    "Lima is the world's second-largest desert city, after Cairo. Although it sits on the Pacific coast, it rarely rains, so its water and greenery depend on irrigation and three rivers fed by Andean snowmelt.",
     true
 );

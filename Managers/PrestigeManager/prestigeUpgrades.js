@@ -60,9 +60,9 @@ export const PRESTIGE_UPGRADES = [
     // Layer 2
     { id: 'colourTheory', icon: '🎨', layer: 2, name: 'Colour Theory', description: 'Developments and cities start with a Level 1 upgrade when built.'},
     { id: 'oralHygiene', icon: '🦷', layer: 2, name: 'Oral Hygiene', description: `${mult(V.oralHygiene)} Reputation from farewells.` },
-    { id: 'betterInterestRates', icon: '🏦', layer: 2, name: 'Better Interest Rates', description: 'x10 cash from the daily bonus.' },
-    { id: 'eliteAccountants', icon: '🧮', layer: 2, name: 'Elite Accountants', description: 'The optional double bonus when claiming offline earnings becomes a triple bonus, for the same cost.' },
-    { id: 'cultOfCelebrity', icon: '❤️', layer: 2, name: 'Cult of Celebrity', description: `Liking a Hyper-Link post now gives 1 Reputation, your own posts win x${V.cultPostFactor} Reputation when they land well, and refusing an email request no longer costs any Reputation.` },
+    { id: 'betterInterestRates', icon: '🏦', layer: 2, name: 'Better Interest Rates', description: 'x10 cash from the Daily Bonus.' },
+    { id: 'eliteAccountants', icon: '🧮', layer: 2, name: 'Elite Accountants', description: 'Doubling your offline earnings triples them instead, for the same cost.' },
+    { id: 'cultOfCelebrity', icon: '❤️', layer: 2, name: 'Cult of Celebrity', description: `Liking a Hyper-Link post gives 1 Reputation, your posts win x${V.cultPostFactor} Reputation when they land well, and refusing an email costs nothing.` },
     { id: 'goodStanding', icon: '🎖️', layer: 2, name: 'Good Standing', description: 'Upgrading developments and cities costs half the Reputation.' },
     { id: 'advancedEngineering', icon: '🏗️', layer: 2, name: 'Advanced Engineering', description: 'Cities and developments are constructed immediately.' },
     { id: 'videoMessage', icon: '🎥', layer: 2, name: 'Video Message', description: 'Farewells and greetings are accepted automatically.' },
@@ -70,7 +70,7 @@ export const PRESTIGE_UPGRADES = [
 
     // Layer 3
     { id: 'automatedScheduling', icon: '🗓️', layer: 3, name: 'Skeleton Staff', description: 'No cap on offline earnings.' },
-    { id: 'trophyCabinet', icon: '🏆', layer: 3, name: 'Trophy Cabinet', description: `City and development income multiplied by an extra ${pct(V.trophyCabinetPerAchievement)} for each unique achievement unlocked (x${1 + 50 * V.trophyCabinetPerAchievement} at 50).` },
+    { id: 'trophyCabinet', icon: '🏆', layer: 3, name: 'Trophy Cabinet', description: `City and development income multiplied by an extra ${pct(V.trophyCabinetPerAchievement)} per achievement unlocked (x${1 + 50 * V.trophyCabinetPerAchievement} at 50).` },
     { id: 'pizzaParties', icon: '🍕', layer: 3, name: 'Pizza Parties', description: 'Positive events are twice as strong.' },
     { id: 'irresistibleDiscounts', icon: '🏷️', layer: 3, name: 'Irresistible Discounts', description: `${mult(V.irresistibleDiscounts)} development income.` },
     { id: 'bulletproofPlanning', icon: '🛡️', layer: 3, name: 'Bulletproof Planning', description: 'No more delays, ever.' },
@@ -87,7 +87,7 @@ export const PRESTIGE_UPGRADES = [
     { id: 'globalTicketCuts', icon: '🎫', layer: 4, name: 'Global Ticket Cuts', description: `${mult(V.globalTicketCuts)} city income.` },
     { id: 'bestPAEver', icon: '🧑‍💼', layer: 4, name: 'Best P.A. Ever', description: 'Work clicks itself once every 500ms.' },
     { id: 'lobbyingSuavity', icon: '🕶️', layer: 4, name: 'Lobbying Suavity', description: 'Choose any city to connect when ranking up.' },
-    { id: 'generationalWisdom', icon: '📜', layer: 4, name: 'Generational Wisdom', description: `City and development income multiplied by an extra ${pct(V.generationalWisdomPerPoint)} for every Prestige Point you currently hold (x${1 + 10 * V.generationalWisdomPerPoint} with 10).` },
+    { id: 'generationalWisdom', icon: '📜', layer: 4, name: 'Generational Wisdom', description: `City and development income multiplied by an extra ${pct(V.generationalWisdomPerPoint)} per Prestige Point you hold (x${1 + 10 * V.generationalWisdomPerPoint} with 10).` },
     { id: 'streamingMastery', icon: '🎬', layer: 4, name: 'Streaming Mastery', description: `The Livestream Everything bonus is doubled, and now paid every ${V.streamingMasteryEvery} Work clicks instead of every ${V.livestreamEvery}.` },
     { id: 'crisisAvoidanceSpecialists', icon: '🚨', layer: 4, name: 'Crisis Avoidance Specialists', description: 'No negative events, ever.' },
 ].map(u => ({

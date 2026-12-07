@@ -10,6 +10,6 @@ export const Antalya = new City(
     "Turkey",
     "Asia",
     2,
-    "During construction for a major municipal marketplace project at Doğu Garajı in Antalya, workers accidentally uncovered a vast ancient burial ground. Instead of halting development or destroying the ruins, the local municipality preserved the site and integrated it into a modern facility.",
+    "Workers building a new municipal marketplace at Doğu Garajı in Antalya uncovered a vast ancient burial ground. Rather than halt the project or destroy the ruins, the city preserved them as part of the new building.",
     false
     );

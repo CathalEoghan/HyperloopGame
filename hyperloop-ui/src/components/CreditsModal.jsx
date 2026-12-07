@@ -53,7 +53,7 @@ function CreditsModal({ onClose, onReputationBonus, onSurprise }) {
                     <p className="credits-line">Built with React, Three.js, Claude Sonnet & Opus (for most of the code) and a lot of Monster energy drinks.</p>
 
                     <p className="credits-section">City &amp; Development Photography</p>
-                    <p className="credits-line">Most city and development photos are sourced from Pexels, which doesn't require attribution - but thank you to every photographer whose work appears here regardless.</p>
+                    <p className="credits-line">Most city and development photos come from Pexels, which doesn't require attribution, but thank you to every photographer whose work appears here.</p>
                     <p className="credits-subheading">Individually licensed (Wikimedia Commons and Flickr)</p>
                     {WIKIMEDIA_CREDITS.map((c, i) => <CreditLine key={i} {...c} />)}
 
@@ -82,7 +82,7 @@ function CreditsModal({ onClose, onReputationBonus, onSurprise }) {
                     <p className="credits-line">Country flags - the flag-icons project (MIT licence)</p>
 
                     <p className="credits-section">Full Attribution</p>
-                    <p className="credits-line">Every individual Pexels and Pixabay photo credit - not legally required, but given anyway - is listed file-by-file in CREDITS.txt at github.com/CathalEoghan/HyperloopGame</p>
+                    <p className="credits-line">Every Pexels and Pixabay photo is also credited file by file (not legally required, but given anyway) in CREDITS.txt at github.com/CathalEoghan/HyperloopGame</p>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', margin: '24px 0 12px' }}>
                     <img

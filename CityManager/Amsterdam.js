@@ -10,6 +10,6 @@ export const Amsterdam = new City(
     "The Netherlands",
     "Europe",
     2,
-    "Amsterdam’s historic canal houses are famously narrow to avoid 17th-century property taxes, which were based on a building's width. To compensate, locals built their homes incredibly deep and tall, and the city features Europe’s smallest house—measuring just 2.02 meters wide—at Oude Hoogstraat 22.",
+    "Amsterdam's canal houses are narrow because 17th-century property taxes were based on a building's width, so people built deep and tall instead. Europe's smallest house, just 2.02 meters wide, is at Oude Hoogstraat 22.",
     false
 );

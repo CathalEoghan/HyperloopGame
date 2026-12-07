@@ -10,6 +10,6 @@ export const Caracas = new City(
     "Venezuela",
     "South America",
     2,
-    "Caracas is home to the Torre David (David Tower), a 45-story unfinished skyscraper that was abandoned during the 1990s banking crisis. It was later repurposed by thousands of squatters who created a massive, informal, vertical slum with no elevators, earning it the nickname 'the world's tallest vertical slum'.",
+    "Caracas is home to the Torre David, a 45-story skyscraper abandoned unfinished in the 1990s banking crisis. Thousands of squatters later moved in, turning it into 'the world's tallest vertical slum', with no elevators.",
     false
 );

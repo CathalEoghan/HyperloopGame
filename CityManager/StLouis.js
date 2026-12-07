@@ -10,6 +10,6 @@ export const StLouis = new City(
     "United States of America",
     "North America",
     2,
-    "St. Louis, Missouri, hosted the 1904 Summer Olympics, which were unfortunately combined with the World's Fair. This bizarre pairing meant events stretched over several months, and some marathon runners barely survived the poorly managed, dusty course where drinking water was intentionally limited.",
+    "St. Louis hosted the 1904 Summer Olympics alongside the World's Fair, so events dragged on for months. The marathon was so badly run, on a dusty course with drinking water deliberately limited, that some runners barely survived.",
     false
 );

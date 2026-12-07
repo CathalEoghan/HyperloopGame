@@ -10,6 +10,6 @@ export const Budapest = new City(
     "Hungary",
     "Europe",
     2,
-    "Budapest’s Parliament Building and St. Stephen’s Basilica share an exact height of 96 meters. This specific measurement was chosen to symbolize the year 896, which marks the arrival of the Magyar tribes and the foundational year of the Hungarian nation.",
+    "Budapest's Parliament Building and St. Stephen's Basilica are both exactly 96 meters tall, for the year 896, when the Magyar tribes arrived and the Hungarian nation was founded.",
     false
 );

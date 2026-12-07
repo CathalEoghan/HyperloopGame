@@ -10,6 +10,6 @@ export const Bali = new City(
     "Indonesia",
     "Asia",
     2,
-    "Unlike other places that ring in the New Year with loud parties, Bali completely shuts down for Nyepi (the Day of Silence). For 24 hours, the island goes totally dark; all flights at Ngurah Rai International Airport are grounded, no one is allowed on the streets, and residents stay indoors to meditate and reflect.",
+    "Bali shuts down completely for Nyepi, the Day of Silence that marks its New Year. For 24 hours the island goes dark: flights at Ngurah Rai Airport are grounded, nobody is allowed on the streets, and residents stay indoors to reflect.",
     true
 );

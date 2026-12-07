@@ -10,6 +10,6 @@ export const Conakry = new City(
     "Guinea",
     "Africa",
     2,
-    "Much of Conakry’s cultural history isn't found in books but is kept alive by Griots (historians, storytellers, and musicians). Using stringed instruments like the 21-string Kora, these oral historians can recite ancestral lineages and local histories dating back centuries.",
+    "Much of Conakry's history lives not in books but with griots: storytellers, historians and musicians who, playing instruments like the 21-string kora, can recite family lines and local histories going back centuries.",
     false
 );

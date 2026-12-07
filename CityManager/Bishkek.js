@@ -10,6 +10,6 @@ export const Bishkek = new City(
     "Kyrgyzstan",
     "Asia",
     2,
-    "Unlike many post-Soviet capitals that destroyed their statues of Vladimir Lenin, Bishkek kept its massive bronze monument. However, it was dismantled from its prime spot in front of the State History Museum in the 2000s and subtly relocated to a less prominent courtyard directly behind the building.",
+    "Unlike many post-Soviet capitals, Bishkek kept its huge bronze statue of Lenin. In the 2000s, though, it was quietly moved from its prime spot in front of the State History Museum to a courtyard behind it.",
     false
 );

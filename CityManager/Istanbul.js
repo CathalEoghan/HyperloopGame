@@ -10,6 +10,6 @@ export const Istanbul = new City(
     "Turkey",
     "Europe",
     3,
-    "Sometimes known as 'Catstanbul,' Istanbul has an estimated 125,000 to 250,000 stray cats. Locals view them as communal pets, meaning you will find felines napping in Hagia Sophia, riding on public transit, and even wandering through markets and mosques.",
+    "Istanbul, sometimes called 'Catstanbul', has an estimated 125,000 to 250,000 stray cats. Locals treat them as shared pets, and you'll find them napping in Hagia Sophia, riding public transport and roaming markets and mosques.",
     false
 );

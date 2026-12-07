@@ -10,6 +10,6 @@ export const Bordeaux = new City(
     "France",
     "Europe",
     2,
-    "Bordeaux’s signature pastry, the canelé, was invented by nuns using leftover egg yolks. Historically, local winemakers used only egg whites to clarify their wine (fining), leaving behind massive amounts of yolks which were donated to convents to make these small, rum-and-vanilla-flavored cakes.",
+    "Bordeaux's canelé pastry was invented by nuns. Local winemakers used only egg whites to clarify their wine, so the leftover yolks went to convents, which turned them into these small rum-and-vanilla cakes.",
     false
 );

@@ -10,6 +10,6 @@ export const MonteCarlo = new City(
     "Monaco",
     "Europe",
     1,
-    "In 1913, a roulette wheel at the Casino de Monte Carlo spun black 26 consecutive times, leading gamblers to lose millions of francs by betting heavily on 'red' simply because they thought it was 'due' to appear. This staggering 1 in 67 million event became the classic example of the psychological phenomenon known as the Gambler's Fallacy, also called the Monte Carlo Fallacy.",
+    "In 1913, a Monte Carlo roulette wheel landed on black 26 times in a row, a 1 in 67 million chance. Gamblers lost millions betting that red was 'due', a mistake now called the Gambler's Fallacy, or the Monte Carlo Fallacy.",
     false
 );

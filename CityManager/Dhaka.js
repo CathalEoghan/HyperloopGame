@@ -10,6 +10,6 @@ export const Dhaka = new City(
     "Bangladesh",
     "Asia",
     3,
-    "Dhaka is the 'Rickshaw Capital of the World,' with an estimated 1 million+ three-wheeled rickshaws navigating its streets daily. Known as the 'City of Mosques', it has thousands of them, and its name comes from either the historic dhak tree or the protective goddess Dhakeshwari.",
+    "Dhaka is the 'Rickshaw Capital of the World', with over a million rickshaws on its streets, and the 'City of Mosques', with thousands. Its name may come from the dhak tree or the protective goddess Dhakeshwari.",
     false
 );

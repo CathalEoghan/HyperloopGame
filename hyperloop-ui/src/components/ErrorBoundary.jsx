@@ -43,7 +43,7 @@ class ErrorBoundary extends Component {
             {confirmReset
               ? 'This deletes your terminal and all progress on this browser. It can\'t be undone. Download your save first if you might want it back.'
               : this.state.error?.name === 'SaveLoadError'
-                ? 'Your saved game could not be read, so it has been left untouched instead of being replaced by a new one. Download it now to keep a copy, then reset the game to start again.'
+                ? 'Your saved game couldn\'t be read, so it\'s been left untouched rather than replaced. Download it to keep a copy, then reset the game to start again.'
                 : 'Hyperloop Empire hit an error. Try reloading. If it keeps happening, download your save, then reset the game.'}
           </p>
           <div className="pk-actions">

@@ -10,6 +10,6 @@ export const MexicoCity = new City(
     "Mexico",
     "North America",
     3,
-    "Mexico City is sinking into the ground at a rate of up to 40 centimeters (16 inches) per year. Because the city was built on the spongy, clay-rich bed of the ancient Lake Texcoco, the weight of its massive urban infrastructure causes it to compact as its millions of residents drain the underlying groundwater.",
+    "Mexico City is sinking by up to 40 centimeters (16 inches) a year. It was built on the soft clay bed of the ancient Lake Texcoco, which compacts as the city's millions of residents drain the groundwater beneath it.",
     false
     );

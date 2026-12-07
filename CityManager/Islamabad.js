@@ -10,6 +10,6 @@ export const Islamabad = new City(
     "Pakistan",
     "Asia",
     2,
-    "Islamabad was built in the 1960s as a planned city to replace Karachi as Pakistan's capital. Its master plan was designed by Greek architect Constantinos Apostolou Doxiadis, who laid out the city in a grid of self-contained sectors, each with its own shops, schools and green spaces.",
+    "Islamabad was built in the 1960s to replace Karachi as Pakistan's capital. Greek architect Constantinos Doxiadis laid it out as a grid of self-contained sectors, each with its own shops, schools and green spaces.",
     false
 );

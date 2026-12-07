@@ -7,10 +7,10 @@ import { PrestigeManager } from 'Managers/PrestigeManager/PrestigeManager.js'
 // when several open at once (with `text` as its tooltip).
 export const FEATURES = [
     { id: 'hyperlink', rank: 3, name: 'Hyper-Link', title: "You've unlocked Hyper-Link!", text: 'Read what passengers are posting about your terminal!' },
-    { id: 'dailyBonus', rank: 5, name: 'Daily Bonus', title: "You've unlocked the Daily Bonus feature!", text: 'Check in every day to earn some extra cash for your terminal!' },
+    { id: 'dailyBonus', rank: 5, name: 'Daily Bonus', title: "You've unlocked the Daily Bonus feature!", text: 'Check in every day for extra cash, and attend the daily press conference for Reputation!' },
     { id: 'delays', rank: 8, name: 'Delays', title: "You've unlocked the Delays feature!", text: "It's uncommon, but now some arriving and departing loops can get delayed!" },
-    { id: 'hyperlinkPosting', rank: 10, name: 'Hyper-Link posting', title: "You've unlocked the Hyper-Link posting feature!", text: 'You can now post to your own Hyper-Link account for extra Reputation! Just be careful - not every post will get the attention you want!' },
-    { id: 'vip', rank: 12, name: 'VIP passengers', title: "You've unlocked the VIP passengers feature!", text: 'Now and then a VIP passenger will pass through your terminal. Give them a farewell or a greeting for 5x the usual Reputation!' },
+    { id: 'hyperlinkPosting', rank: 10, name: 'Hyper-Link posting', title: "You've unlocked the Hyper-Link posting feature!", text: 'Post from your own Hyper-Link account for extra Reputation! Careful though - not every post gets the attention you want.' },
+    { id: 'vip', rank: 12, name: 'VIP passengers', title: "You've unlocked the VIP passengers feature!", text: 'Now and then a VIP passes through your terminal. Give them a farewell or greeting for 5x the usual Reputation!' },
     { id: 'emails', rank: 15, name: 'Emails', title: "You've unlocked Emails!", text: 'Tackle up to three requests a day to earn extra Reputation!' },
     { id: 'shop', rank: 20, name: 'Shop', title: "You've unlocked the Shop!", text: 'Spend your additional Reputation on cool cosmetics!' },
     { id: 'prestige', rank: 40, name: 'Prestige', title: "You've unlocked the Prestige tab!", text: 'Retire at Rank 50 to start spending your Prestige Points.' },

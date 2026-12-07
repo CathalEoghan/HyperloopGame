@@ -10,6 +10,6 @@ export const Almaty = new City(
     "Kazakhstan",
     "Asia",
     2,
-    "Almaty is the evolutionary birthplace of the modern apple. Genetic studies confirm that the wild ancestor of all domestic apples, Malus sieversii, originated in the forests of the Tian Shan mountains surrounding the city. In fact, Almaty's original name, Alma-Ata, literally translates to 'Father of Apples'.",
+    "Almaty is the birthplace of the apple: the wild ancestor of all domestic apples, Malus sieversii, comes from the Tian Shan forests around the city. Its old name, Alma-Ata, translates as 'Father of Apples'.",
     false
 );

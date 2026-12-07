@@ -10,6 +10,6 @@ export const Tashkent = new City(
     "Uzbekistan",
     "Asia",
     2,
-    "Tashkent's name literally translates to 'Stone City,' combining the Turkic word tash (stone) and the Sogdian word kent (city). Though it is one of the oldest Silk Road oasis cities, it was almost completely flattened by a massive earthquake in 1966, requiring it to be entirely rebuilt as a model Soviet metropolis.",
+    "Tashkent means 'Stone City', from the Turkic tash (stone) and the Sogdian kent (city). One of the oldest Silk Road oasis cities, it was almost flattened by an earthquake in 1966 and rebuilt as a model Soviet city.",
     false
 );

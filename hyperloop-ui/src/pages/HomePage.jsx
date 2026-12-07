@@ -1559,9 +1559,9 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
             {globeUnavailable && (
                 <div className="globe-loading">
                     <p style={{ maxWidth: '420px', textAlign: 'center', lineHeight: 1.5, letterSpacing: '0.5px' }}>
-                        The 3D globe can't be shown because this browser has WebGL (3D graphics) turned off.
-                        Everything else works as normal from the tabs below. Turning on hardware acceleration in
-                        your browser's settings usually brings the globe back.
+                        The 3D globe can't be shown because WebGL (3D graphics) is turned off in this browser.
+                        Everything else works from the tabs below. Turning on hardware acceleration in your
+                        browser's settings usually brings it back.
                     </p>
                 </div>
             )}

@@ -10,6 +10,6 @@ export const Hanoi = new City(
     "Vietnam",
     "Asia",
     2,
-    "Hanoi (Hà Nội) means 'inside the rivers', from its place within a bend of the Red River. The historic Old Quarter's narrow streets were each named after the trade guild that once worked there, which is why so many are still called after goods such as silk, silver and paper.",
+    "Hanoi (Hà Nội) means 'inside the rivers', after its place in a bend of the Red River. Each Old Quarter street was named after the guild that worked there, so many are still named after goods like silk, silver and paper.",
     false
 );

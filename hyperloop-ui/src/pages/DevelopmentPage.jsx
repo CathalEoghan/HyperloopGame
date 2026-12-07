@@ -588,7 +588,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                                                 <p
                                                     className="devinfo-status"
                                                     style={{ color: busy.color }}
-                                                    onMouseEnter={(e) => setShowBusyTooltip({ anchor: e.currentTarget, text: `How busy the terminal is right now (${busyFloor}% floor${floorNote}, +5% per loop nearing departure or just arrived, capped at 100%) - this scales every development's income, including this one's. ${busy.explanation}` })}
+                                                    onMouseEnter={(e) => setShowBusyTooltip({ anchor: e.currentTarget, text: `How busy the terminal is right now: ${busyFloor}% at least${floorNote}, +5% for each loop about to depart or just arrived, up to 100%. It scales every development's income. ${busy.explanation}` })}
                                                     onMouseLeave={() => setShowBusyTooltip(null)}
                                                 >
                                                     {busy.label}: {busyPct}% footfall

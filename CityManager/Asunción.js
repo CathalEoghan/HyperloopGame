@@ -10,6 +10,6 @@ export const Asunción = new City(
     "Paraguay",
     "South America",
     2,
-    "Asunción earned its nickname 'Mother of Cities' because it served as the primary base for Spanish colonial expeditions throughout South America. From this strategic hub, explorers founded over 60 settlements, most notably the permanent, second foundation of Buenos Aires in 1580.",
+    "Asunción is called the 'Mother of Cities' because Spanish colonial expeditions set out from it to found over 60 settlements across South America, including the lasting second founding of Buenos Aires in 1580.",
     true
 );

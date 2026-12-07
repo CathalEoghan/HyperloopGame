@@ -10,6 +10,6 @@ export const Bath = new City(
     "England",
     "Europe",
     1,
-    "In 1781, astronomer William Herschel discovered the planet Uranus using a homemade telescope right from his back garden on Bath's New King Street. Furthermore, Mary Shelley wrote the majority of the first draft of Frankenstein while staying in the city in 1816.",
+    "In 1781, William Herschel discovered Uranus with a homemade telescope in his garden on Bath's New King Street. Mary Shelley also wrote most of the first draft of Frankenstein while staying in the city in 1816.",
     false
 );

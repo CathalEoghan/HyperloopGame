@@ -10,6 +10,6 @@ export const Moscow = new City(
     "Russia",
     "Europe",
     3,
-    "Moscow's vast transit network features an unusual commuting group: some local stray dogs have learned to navigate the city's subway system. They use their sense of smell and hearing to board specific trains, occasionally nap, and get off at designated stations known for food scraps.",
+    "Some of Moscow's stray dogs have learned to ride the metro. Using smell and hearing, they board particular trains, sometimes take a nap, and get off at stations known for food scraps.",
     false
 );

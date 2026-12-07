@@ -10,6 +10,6 @@ export const Prague = new City(
     "Czechia",
     "Europe",
     2,
-    "The Charles Bridge in Prague was built with a dash of magic and numerology. Emperor Charles IV had the first stone laid on July 9, 1357, at exactly 5:31 AM. This precise date and time - 135797531 - was a carefully chosen palindrome designed to protect the bridge for centuries against floods and wars.",
+    "Charles IV laid the first stone of Prague's Charles Bridge on 9 July 1357 at 5:31 AM. The date and time, 1357 9/7 5:31, form the palindrome 135797531, chosen to protect the bridge against floods and wars.",
     false
 );

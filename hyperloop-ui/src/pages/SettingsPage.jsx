@@ -69,7 +69,7 @@ function LegalModal({ onClose }) {
                     <p className="credits-line">All save data is stored locally on your device using localStorage.</p>
                     <p className="credits-line">There is no account, and your save and game data are never sent to any server.</p>
                     <p className="credits-line">Pictures you upload for Mail or Hyper-Link are shrunk and kept on your device only.</p>
-                    <p className="credits-line">The game is hosted on Vercel, and city and development photos are loaded from Cloudinary to keep the game small. With Live Clouds on, the cloud map is loaded from Matt Eason's live cloud maps site. Like any website, each of these receives your IP address when it sends a file. Nothing else about you or your game is sent to them.</p>
+                    <p className="credits-line">The game is hosted on Vercel, city and development photos load from Cloudinary, and with Live Clouds on, the cloud map loads from Matt Eason's live cloud maps site. Like any website, each one sees your IP address when it sends a file, and nothing else about you or your game.</p>
                     <p className="credits-line">No analytics, tracking or third-party cookies are used.</p>
                     <p className="credits-line">Deleting your save removes all locally stored game data.</p>
                     <p className="credits-section">CONTENT</p>
@@ -79,7 +79,7 @@ function LegalModal({ onClose }) {
                     <p className="credits-line">Icons are sourced from Flaticon under their free licence.</p>
                     <p className="credits-line">Globe textures courtesy of NASA Visible Earth. Live clouds come from Matt Eason's live cloud maps (CC0), which contain modified EUMETSAT data.</p>
                     <p className="credits-line">Country flags come from the flag-icons project (MIT licence).</p>
-                    <p className="credits-line">Every work that requires individual attribution (Wikimedia Commons photos, specific Freesound effects, Flaticon icons) is credited by name in Credits, alongside the ones that don't.</p>
+                    <p className="credits-line">Everything that needs individual attribution (Wikimedia Commons photos, some Freesound effects, Flaticon icons) is credited by name in Credits, along with much that doesn't.</p>
                     <p className="credits-section">DISCLAIMER</p>
                     <p className="credits-line">Hyperloop Empire is a fictional idle game provided for entertainment purposes only. All city names, facts and figures are used in a fictional context.</p>
                     <p className="credits-line">The game is provided as-is with no warranties expressed or implied.</p>
@@ -540,7 +540,7 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                     <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                         <div className="settings-label">
                             <span className="settings-label-title">Video Message Pop-Ups</span>
-                            <span className="settings-label-desc">Video Message keeps sending every farewell and welcome for you. Off hides the "Sending your video message" pop-up each time, with no popups and no sound.</span>
+                            <span className="settings-label-desc">Video Message still sends every farewell and welcome for you. Off just hides its "Sending your video message" pop-up and sound.</span>
                         </div>
                         <div className="settings-options">
                             <OptionBtn active={videoMessagePopups} onClick={() => handleVideoMessagePopupsToggle(true)}>On</OptionBtn>
@@ -619,7 +619,7 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                 <div className="settings-row">
                     <div className="settings-label">
                         <span className="settings-label-title">Globe Texture Quality</span>
-                        <span className="settings-label-desc">Sharper globes take longer to load. Auto picks for your device. Applies next time you open the home screen.</span>
+                        <span className="settings-label-desc">Sharper globes take longer to load. Auto picks for your device. Applies next time you open the Home screen.</span>
                     </div>
                     <div className="settings-options">
                         <OptionBtn active={globeQuality === 'auto'} onClick={() => handleQualityChange('auto')}>Auto ({{ '2k': 'Standard', '8k': 'Ultra', '16k': 'Max' }[autoGlobeQuality()]})</OptionBtn>

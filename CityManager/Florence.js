@@ -10,6 +10,6 @@ export const Florence = new City(
     "Italy",
     "Europe",
     1,
-    "In 1339, Florence became the first city in Europe to pave its streets after the fall of Rome. Funded by wealthy merchants and bankers, the project replaced muddy medieval lanes with dense, honey-brown sandstone called pietraforte, establishing a major milestone in urban hygiene and infrastructure.",
+    "In 1339, Florence became the first city in Europe since the fall of Rome to pave its streets. Paid for by wealthy merchants and bankers, honey-brown pietraforte sandstone replaced its muddy medieval lanes.",
     false
 );

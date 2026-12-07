@@ -10,6 +10,6 @@ export const Shenzhen = new City(
     "China",
     "Asia",
     3,
-    "In just 40 years, Shenzhen transformed from a quiet fishing village with around 20,000 residents into a futuristic tech mega-city of roughly 20 million people. Designated as China's first Special Economic Zone in 1980, it is now dubbed 'China's Silicon Valley'.",
+    "In just 40 years, Shenzhen grew from a fishing village of around 20,000 people into a tech megacity of about 20 million. China's first Special Economic Zone, created in 1980, it's now called 'China's Silicon Valley'.",
     false
 );

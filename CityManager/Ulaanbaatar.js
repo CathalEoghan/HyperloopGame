@@ -10,6 +10,6 @@ export const Ulaanbaatar = new City(
     "Mongolia",
     "Asia",
     2,
-    "Ulaanbaatar is the coldest national capital in the world, with winter temperatures regularly plummeting to around -40°C. Despite these freezing temperatures, it is affectionately known as the 'Land of the Blue Sky,' averaging over 260 days of clear, blue skies each year.",
+    "Ulaanbaatar is the world's coldest national capital, with winter temperatures regularly around -40°C. Yet Mongolia is known as the 'Land of the Blue Sky', with over 260 clear days a year.",
     false
 );

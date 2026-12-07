@@ -191,7 +191,7 @@ function PrestigePage({ rank = 1, hasEarlyRetirement = false, runStats = null, o
                     {canRetire
                         ? <span>Retire now for <b className="prestige-gold">{fmtPoints(retirePoints)} Prestige Point{retirePoints === 1 ? '' : 's'}</b> ({pointsPerStep} per {RANKS_PER_PRESTIGE_POINT} ranks, {cashPointsPerStep} per {cashIconEl}{(CASH_PER_PRESTIGE_POINT / 1e6)}M earned - you are Rank {rank}). Your run resets.</span>
                         : rank >= PRESTIGE_MIN_RANK
-                            ? <span>Early Retirement is waiting under Development, Upgrades. Purchase it for 50 Reputation to prestige.</span>
+                            ? <span>Early Retirement is waiting in the Development tab, under Upgrades. Buy it for 50 Reputation to retire.</span>
                             : <span>Reach Rank {PRESTIGE_MIN_RANK} and purchase Early Retirement (50 Reputation) to prestige. You are Rank {rank}.</span>}
                 </div>
                 <div className="prestige-retire-actions">

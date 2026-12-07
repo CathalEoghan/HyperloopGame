@@ -10,6 +10,6 @@ export const Minsk = new City(
     "Belarus",
     "Europe",
     2,
-    "Minsk, the capital of Belarus, was almost entirely leveled during World War II. Instead of rebuilding the historic core, the Soviets completely redesigned the city in the massive 'Stalinist Empire' style, featuring unusually wide, pristine sidewalks and monumental architecture.",
+    "Minsk was almost entirely destroyed in World War II. Rather than restore its historic core, the Soviets rebuilt it in the grand 'Stalinist Empire' style, with unusually wide sidewalks and monumental architecture.",
     false
 );
