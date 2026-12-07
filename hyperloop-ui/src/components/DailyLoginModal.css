@@ -42,7 +42,8 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
-    background: #f8f8f8;
+    background: #fff;
+    border: 1.5px solid #eadccb;
     border-radius: 12px;
     padding: 16px 20px;
     margin-bottom: 12px;
@@ -263,14 +264,14 @@
 .pm-timer.pm-timer-small { min-width: 62px; padding: 3px 10px; font-size: 1.15rem; border-radius: 8px; }
 /* Answered: the clock stays where it stopped, greyed */
 .pm-timer.pm-timer-stopped { color: #8a8178; background: #f4ece3; border-color: #c9bcae; }
-.pm-timer.pm-timer-stopped.pm-timer-low, .pm-timer.pm-timer-stopped.pm-timer-warn { color: #c0392b; border-color: #e0a59c; }
+/* Once answered, the clock stops and goes neutral, however little time was left: there's nothing to hurry for */
 
 /* The time left as a bar along the popup's top edge */
 .pm-timebar { position: absolute; top: 0; left: 0; right: 0; height: 6px; border-radius: 10px 10px 0 0; overflow: hidden; background: rgba(0, 0, 0, 0.07); }
 .pm-timebar-fill { height: 100%; background: var(--ui-accent, #f5a623); transform-origin: left center; transition: transform 0.1s linear, background 0.3s; }
 .pm-timebar-low .pm-timebar-fill { background: #c0392b; }
 .pm-timebar-stopped .pm-timebar-fill { background: #c9bcae; }
-.pm-timebar-stopped.pm-timebar-low .pm-timebar-fill { background: #e0a59c; }
+.pm-timebar-stopped.pm-timebar-low .pm-timebar-fill { background: #c9bcae; }
 html.reduce-motion .pm-timebar-fill { transition: none; }
 
 /* Keyboard hints (1 to 4, T/F, S, Z, Enter). Left off on touch screens, which have no keys to press. */
@@ -559,7 +560,9 @@ html.reduce-motion .pm-zoom { animation: none; }
 .pm-verdict { margin: 0 0 6px; font-size: 0.98rem; font-weight: 600; color: #222; line-height: 1.5; }
 /* How each question went */
 .pm-breakdown { list-style: none; margin: 14px 0 4px; padding: 0; text-align: left; border: 1.5px solid #e2d3c2; border-radius: 10px; background: #fffaf4; overflow: hidden; }
-.pm-breakdown-row { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 10px; padding: 8px 12px; }
+.pm-breakdown-row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; }
+.pm-breakdown-mark { flex-shrink: 0; }
+.pm-breakdown-text { flex: 1; }
 .pm-breakdown-row + .pm-breakdown-row { border-top: 1px solid #efe3d6; }
 .pm-breakdown-mark { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; color: #fff; font-size: 0.72rem; font-weight: 900; background: #c0392b; }
 .pm-breakdown-right .pm-breakdown-mark { background: #4a8f3c; }
@@ -610,7 +613,7 @@ html.reduce-motion .pm-zoom { animation: none; }
 .pm-intro .pm-next { margin-top: 16px; }
 
 /* ---- The daily streak (utils/dailyStreak.js), for show only ---- */
-.daily-streak { margin: 10px auto 4px; text-align: center; }
+.daily-streak { margin: 10px auto 12px; text-align: center; }
 .daily-streak-main {
     display: inline-flex;
     align-items: center;
@@ -626,3 +629,67 @@ html.reduce-motion .pm-zoom { animation: none; }
 .daily-streak-dot { width: 8px; height: 8px; border-radius: 50%; background: #ecd9c4; }
 .daily-streak-dot-on { background: #f08a24; }
 .daily-streak-note { margin: 4px 0 0; font-size: 0.78rem; color: #8a7a6a; }
+
+/* The ranking rule, as a small note in the cash card rather than under the greeting */
+.daily-login-rank-note { margin: 0; font-size: 0.7rem; color: #999; }
+/* Double, as wide as the press conference card and Collect under it */
+.daily-login-double.daily-login-wide { width: 100%; box-sizing: border-box; }
+
+/* Collect before attending: asked first, with Attend as the main way out */
+.daily-login-skip { margin-top: 12px; }
+.daily-login-skip-text { margin: 0 0 8px; font-family: 'Inter', sans-serif; font-size: 0.82rem; font-weight: 600; color: #444; line-height: 1.45; }
+.daily-login-skip-buttons { display: flex; align-items: center; gap: 12px; }
+.daily-login-skip-attend { margin: 0; flex: 1; }
+.daily-login-skip-yes {
+    flex-shrink: 0;
+    padding: 10px 6px;
+    border: none;
+    background: none;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #777;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: var(--cursor-pointer, pointer);
+}
+.daily-login-skip-yes:hover { color: #c0392b; }
+
+/* The map question: the how-to over the map until the first pin, and "Scoring" before the bands */
+.pm-globe-hint {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    background: rgba(10, 10, 26, 0.7);
+    color: #f1f1f1;
+    font-size: 0.75rem;
+    font-weight: 600;
+    pointer-events: none;
+}
+.pm-hint.pm-hint-scoring { flex-direction: row; align-items: center; gap: 10px; }
+.pm-scoring-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #8a7a6a; }
+
+/* After the answer, each pin's name beside it on the map */
+.pm-pin-label {
+    position: absolute;
+    left: 0;
+    top: 0;
+    margin: -11px 0 0 12px;
+    padding: 2px 8px;
+    border-radius: 5px;
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 800;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+.pm-pin-label-true { background: #1f9d55; }
+.pm-pin-label-guess { background: #c62828; }
+
+/* The summary: the question's photo or flag beside its row, and the player's record under the button */
+.pm-breakdown-thumb { width: 44px; height: 32px; flex-shrink: 0; object-fit: cover; border-radius: 4px; border: none; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12); }
+.pm-breakdown-thumb-flag { object-fit: contain; background: #f4ece3; }
+.pm-record { margin: 10px 0 0; font-size: 0.78rem; color: #8a7a6a; }

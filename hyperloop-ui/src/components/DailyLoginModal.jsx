@@ -68,8 +68,9 @@ function useCountUp(target, ms = 700) {
 // repSources: the names of the owned upgrades that pay the daily Reputation (bug #154)
 // onEarnRep: Reputation won at the press conference, added as each answer is given; onFinishMeeting(earned): the
 // press conference is over (counted for the achievements); onQuizChange(on): it has started or stopped, so the game can
-// hold its notifications until it's over; live: the player is in the game, past the Loading screen (the quiz's clocks wait for it)
-function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRep, onEarnRep, onFinishMeeting, onQuizChange, live = true, repSources = [], interestBoosted = false, basis = null }) {
+// hold its notifications until it's over; live: the player is in the game, past the Loading screen (the quiz's clocks wait for it);
+// pressStats: { attended, perfect }, the lifetime press conference counts, for the summary's last line
+function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRep, onEarnRep, onFinishMeeting, onQuizChange, live = true, pressStats = null, repSources = [], interestBoosted = false, basis = null }) {
     // The press conference (components/PressMeeting.jsx): 'bonus' is this popup's own page, 'meeting' the quiz. A meeting already
     // under way (saved, e.g. before a reload) carries on straight away; one that is over shows what it earned.
     const [view, setView] = useState(() => { const m = loadMeeting(); return m && !m.done && meetingStarted(m) ? 'meeting' : 'bonus' })
@@ -90,9 +91,17 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
     }, [])
 
     const collect = () => { playClickSound2(); playWorkClickSound(); onCollect(displayBonus) }
-    // Enter collects, unless a button has focus (then Enter already does that button's own job)
+    // Collecting ends today's press conference too, so while it hasn't been attended, Collect asks first
+    const [confirmSkip, setConfirmSkip] = useState(false)
+    const collectOrAsk = () => {
+        if (meetingRep === null && !confirmSkip) { playClickSound2(); setConfirmSkip(true); return }
+        collect()
+    }
+    const attend = () => { playClickSound2(); setConfirmSkip(false); setView('meeting') }
+    // Enter collects (or asks, as above; once asking, Enter takes the main choice, Attend first), unless a button has focus
+    // (then Enter already does that button's own job)
     const collectRef = useRef(null)
-    useEffect(() => { collectRef.current = collect })
+    useEffect(() => { collectRef.current = confirmSkip && meetingRep === null ? attend : collectOrAsk })
     // Not while the press conference is on, nor while this waits behind the Loading screen: the Enter that leaves that screen
     // used to collect the bonus too, before the player had even seen it
     useEffect(() => {
@@ -120,6 +129,7 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
                     <PressMeeting
                         onEarnRep={onEarnRep}
                         live={live}
+                        stats={pressStats}
                         onDone={(earned) => { setMeetingRep(earned); setView('bonus'); onFinishMeeting?.(earned) }}
                         onLeave={() => setView('bonus')}
                     />
@@ -138,8 +148,6 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
                 <p className="daily-login-heading">DAILY BONUS</p>
                 {/* A long name gets a smaller heading, and a single very long word may break rather than overflow */}
                 <h2 className={`daily-login-title${title.length > 28 ? ' daily-login-title-long' : ''}`}>{title}</h2>
-                {/* Like other lump sums, the bonus goes straight to the balance (addBonusCash): no XP */}
-                <p className="daily-login-subtitle">Daily bonus cash doesn't count towards ranking up.</p>
                 <StreakRow streak={streak} />
                 <div className="daily-login-rewards">
                     <div className="daily-login-reward-row">
@@ -155,6 +163,8 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
                             {multipliers.map(m => <span key={m}> × {m}</span>)}
                         </p>
                     )}
+                    {/* Like other lump sums, the bonus goes straight to the balance (addBonusCash): no XP */}
+                    <p className="daily-login-breakdown daily-login-rank-note">Daily bonus cash doesn't count towards ranking up</p>
                     {repBonus > 0 && (
                         <div className="daily-login-rep">
                             <div className="daily-login-reward-row">
@@ -167,7 +177,7 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
                 </div>
                 {!doubled && (
                     <button
-                        className={`daily-login-double${canDouble ? '' : ' daily-login-double-off'}`}
+                        className={`daily-login-double daily-login-wide${canDouble ? '' : ' daily-login-double-off'}`}
                         aria-disabled={!canDouble}
                         onMouseEnter={() => { if (canDouble) playHoverSound() }}
                         onClick={() => {
@@ -186,7 +196,7 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
                     <button
                         className="daily-login-double daily-login-meeting"
                         onMouseEnter={() => playHoverSound()}
-                        onClick={() => { playClickSound2(); setView('meeting') }}
+                        onClick={attend}
                     >
                         <img src={pressIcon} alt="" className="daily-login-meeting-icon" />
                         <span className="daily-login-meeting-text">
@@ -211,9 +221,25 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
                         </span>
                     </div>
                 )}
-                <button className="daily-login-collect" onMouseEnter={() => playHoverSound()} onClick={collect}>
-                    Collect
-                </button>
+                {confirmSkip && meetingRep === null ? (
+                    // Collect clicked before the press conference: it would be gone for today, so make sure
+                    <div className="daily-login-skip">
+                        <p className="daily-login-skip-text">Collect without attending today's press conference? It won't come back until tomorrow.</p>
+                        <div className="daily-login-skip-buttons">
+                            <button className="daily-login-collect daily-login-skip-attend" onMouseEnter={() => playHoverSound()}
+                                onClick={attend}>
+                                Attend first
+                            </button>
+                            <button className="daily-login-skip-yes" onMouseEnter={() => playHoverSound()} onClick={collect}>
+                                Collect anyway
+                            </button>
+                        </div>
+                    </div>
+                ) : (
+                    <button className="daily-login-collect" onMouseEnter={() => playHoverSound()} onClick={collectOrAsk}>
+                        Collect
+                    </button>
+                )}
                 <p className="daily-login-next">Next bonus in {countdown}</p>
             </div>
         </div>
@@ -231,7 +257,8 @@ function StreakRow({ streak }) {
     if (count < 1) return null
     const dots = Math.min(count, 7)
     let note = null
-    if (count === 1) note = best > 1 ? `New streak · your best is ${best} days` : 'Come back tomorrow to start a streak'
+    // A very first day needs no note: "Day 1" says it
+    if (count === 1) note = best > 1 ? `New streak · your best is ${best} days` : null
     else if (best > count) note = `Your best is ${best} days`
     else if (count > 1) note = 'Your best yet!'
     return (

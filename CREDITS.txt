@@ -1246,3 +1246,6 @@ music4 - Music by <a href="https://pixabay.com/users/sub_clair-55456531/?utm_sou
 
 NIGHT SKY
 stars_milky_way.jpg (the star map behind the Home globe) - Stars and Milky Way texture by Solar System Scope (https://www.solarsystemscope.com/textures/), based on NASA imagery, CC BY 4.0
+
+MAP BORDERS
+countryBorders.json (the faint country borders on the press conference map) - Made with Natural Earth (public domain), https://www.naturalearthdata.com/, via the world-atlas package by Mike Bostock (ISC licence)

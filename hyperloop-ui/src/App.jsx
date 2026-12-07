@@ -3166,6 +3166,7 @@ function App() {
           cashBonus={dailyLoginData.cashBonus}
           repBonus={dailyLoginData.repBonus}
           repSources={progressionManager.purchasedUpgrades.filter(u => u.effectType === 'dailyLoginRep').map(u => u.name)}
+          pressStats={{ attended: achievements.counter('pressConferences'), perfect: achievements.counter('perfectPressConferences') }}
           // Better Interest Rates: cashBonus here already has its x10 baked in (see where it's rolled, rawCashBonus
           // above) - flagged the same way the player's own "double bonus" choice is, so it isn't the only
           // multiplier on this number with nothing explaining it. A bonus saved before the flag existed falls

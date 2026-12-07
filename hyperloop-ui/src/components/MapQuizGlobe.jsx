@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import { getGlobeQuality } from '../utils/globeQuality.js'
 
 // The globe for the press conference's "Find <city> on the map!": a plain daylit Earth (no flags, routes, clouds or night side
-// to give the answer away or hide it), turned by dragging and zoomed with the wheel or a pinch, close enough to place a
+// to give the answer away or hide it) with faint country borders to find your way by, turned by dragging and zoomed with the wheel or a pinch, close enough to place a
 // pin within a few kilometres. A click drops the pin (onGuess); after the answer, `reveal` shows the real place and a line
 // between the two, and turns the globe to show both.
 //
@@ -35,7 +35,8 @@ const MIN_DIST = 1.12
 const MAX_DIST = 3.2
 
 // onFail: the globe can't be drawn here (no WebGL, or its picture won't load)
-export default function MapQuizGlobe({ start, guess, reveal, onGuess, onReady, onFail, disabled = false }) {
+// hint: a line of how-to shown over the map (until the first pin is down), or null
+export default function MapQuizGlobe({ start, guess, reveal, onGuess, onReady, onFail, disabled = false, hint = null }) {
     const mountRef = useRef(null)
     const apiRef = useRef(null)
     const [state, setState] = useState('loading')   // 'loading', 'ready' or 'failed'
@@ -69,6 +70,20 @@ export default function MapQuizGlobe({ start, guess, reveal, onGuess, onReady, o
         scene.add(new THREE.Mesh(new THREE.SphereGeometry(1.015, 64, 48), new THREE.MeshBasicMaterial({ color: 0x4a90e2, transparent: true, opacity: 0.18, side: THREE.BackSide })))
 
         let disposed = false
+        // Faint country borders (land borders only: the coastlines are on the picture), loaded only when the map question
+        // comes up. data/countryBorders.json is Natural Earth's 1:50m borders, made by generate-country-borders.cjs.
+        import('../data/countryBorders.json').then(({ default: lines }) => {
+            if (disposed) return
+            const points = []
+            for (const line of lines) {
+                for (let i = 0; i + 3 < line.length; i += 2) {
+                    points.push(toVector(line[i + 1], line[i], 1.0008), toVector(line[i + 3], line[i + 2], 1.0008))
+                }
+            }
+            const borders = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(points),
+                new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45 }))
+            scene.add(borders)
+        }).catch(() => { /* no borders: the map still works without them */ })
         new THREE.TextureLoader().load(dayMapUrl(), texture => {
             if (disposed) { texture.dispose(); return }
             texture.colorSpace = THREE.SRGBColorSpace
@@ -105,6 +120,29 @@ export default function MapQuizGlobe({ start, guess, reveal, onGuess, onReady, o
         const guessPin = makePin(0xe53935)
         const truePin = makePin(0x2ecc71)
         let line = null
+        // After the answer, each pin's name beside it on the map ("Seattle", "Your pin"), kept in place as the globe turns
+        const makeLabel = (kind) => {
+            const el = document.createElement('div')
+            el.className = `pm-pin-label pm-pin-label-${kind}`
+            el.style.display = 'none'
+            mount.appendChild(el)
+            return el
+        }
+        const labels = [{ pin: truePin, el: makeLabel('true') }, { pin: guessPin, el: makeLabel('guess') }]
+        let labelsOn = false
+        const towardCamera = new THREE.Vector3()
+        const placeLabels = () => {
+            const w = mount.clientWidth, h = mount.clientHeight
+            towardCamera.copy(camera.position).normalize()
+            for (const { pin, el } of labels) {
+                // Hidden round the back of the globe, or before the answer
+                const shown = labelsOn && pin.visible && el.textContent && pin.position.clone().normalize().dot(towardCamera) > 0.2
+                el.style.display = shown ? '' : 'none'
+                if (!shown) continue
+                const p = pin.position.clone().project(camera)
+                el.style.transform = `translate(${((p.x + 1) / 2) * w}px, ${((1 - p.y) / 2) * h}px)`
+            }
+        }
 
         const resize = () => {
             const w = mount.clientWidth, h = mount.clientHeight
@@ -191,6 +229,7 @@ export default function MapQuizGlobe({ start, guess, reveal, onGuess, onReady, o
             guessPin.scale.setScalar(pinSize)
             truePin.scale.setScalar(pinSize)
             renderer.render(scene, camera)
+            placeLabels()
         }
         loop()
 
@@ -201,6 +240,9 @@ export default function MapQuizGlobe({ start, guess, reveal, onGuess, onReady, o
             },
             // Shows the real place, the line from the guess to it, and turns the globe to fit both in view
             showAnswer(target, g, instant) {
+                labels[0].el.textContent = target.name || ''
+                labels[1].el.textContent = g ? 'Your pin' : ''
+                labelsOn = true
                 truePin.visible = true
                 truePin.position.copy(toVector(target.lat, target.lng, 1.0015))
                 if (line) { scene.remove(line); line.geometry.dispose(); line = null }
@@ -239,6 +281,7 @@ export default function MapQuizGlobe({ start, guess, reveal, onGuess, onReady, o
             renderer.dispose()
             renderer.forceContextLoss()
             canvas.remove()
+            labels.forEach(({ el }) => el.remove())
             apiRef.current = null
         }
         // `start` is only where the camera begins
@@ -253,6 +296,7 @@ export default function MapQuizGlobe({ start, guess, reveal, onGuess, onReady, o
     return (
         <div className="pm-globe" ref={mountRef}>
             {state === 'loading' && <div className="pm-globe-loading">Loading the map…</div>}
+            {state === 'ready' && hint && <div className="pm-globe-hint">{hint}</div>}
             {state === 'failed' && <div className="pm-globe-loading pm-globe-failed">The map couldn't be shown on this device, so this question can only be skipped.</div>}
         </div>
     )

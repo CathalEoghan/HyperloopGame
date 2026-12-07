@@ -73,7 +73,7 @@ function listCities(names) {
 // it's over, onLeave goes back from its intro without starting.
 // live: the player is in the game (not still on the Loading screen, behind which this can already be showing after a reload),
 // so a question's clock doesn't start, nor its ticking play, until they can see it
-export default function PressMeeting({ onEarnRep, onDone, onLeave, live = true }) {
+export default function PressMeeting({ onEarnRep, onDone, onLeave, live = true, stats = null }) {
     const cities = useMemo(() => quizCities(allCities, cityCoordinates, { photos: cityThumbnails, flags: countryFlags }), [])
     const byName = useMemo(() => Object.fromEntries(cities.map(c => [c.name, c])), [cities])
     const [meeting, setMeeting] = useState(() => {
@@ -94,7 +94,7 @@ export default function PressMeeting({ onEarnRep, onDone, onLeave, live = true }
         return <Intro live={live} onStart={() => { playClickSound2(); update({ ...meeting, started: true }) }} onLeave={onLeave && (() => { playClickSound2(); onLeave() })} />
     }
 
-    if (showing >= 5) return <Summary meeting={meeting} live={live} onBack={(earned) => { playClickSound2(); update({ ...meeting, done: true }); onDone(earned) }} />
+    if (showing >= 5) return <Summary meeting={meeting} live={live} stats={stats} onBack={(earned) => { playClickSound2(); update({ ...meeting, done: true }); onDone(earned) }} />
 
     const question = meeting.questions[showing]
     const answer = meeting.answers[showing]
@@ -366,7 +366,23 @@ function ZoomablePicture({ className, src, zoomSrc, onLoad, clock, title, open, 
 }
 
 // The end: the total, what the journalists made of it, and how each question went
-function Summary({ meeting, onBack, live }) {
+// The press conference's place in the player's record, for the summary's last line: "Your 3rd press conference · 1 perfect
+// score". `stats` are the lifetime counts before this one (it's counted once the player leaves the summary).
+const ordinal = (n) => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]) }
+function recordLine(stats, earned) {
+    if (!stats) return null
+    const nth = (stats.attended || 0) + 1
+    const perfect = (stats.perfect || 0) + (earned >= MAX_REP ? 1 : 0)
+    return `Your ${ordinal(nth)} press conference${perfect > 0 ? ` · ${perfect} perfect score${perfect === 1 ? '' : 's'} so far` : ''}`
+}
+
+// The map row's band, e.g. "within 500 km"
+const bandText = (km) => {
+    const band = MAP_BANDS.find(([within]) => km <= within)
+    return band ? `within ${band[0].toLocaleString()} km` : `over ${MAP_BANDS[MAP_BANDS.length - 1][0].toLocaleString()} km`
+}
+
+function Summary({ meeting, onBack, live, stats }) {
     const earned = earnedSoFar(meeting)
     const reaction = reactionFor(earned)
     const [faceSrc, faceName] = FACES[reaction.face]
@@ -391,16 +407,20 @@ function Summary({ meeting, onBack, live }) {
                     const tone = a.rep > 0 ? 'right' : a.skipped ? 'skipped' : 'wrong'
                     let detail
                     if (q.kind === 'map') {
-                        detail = a.skipped ? 'Skipped' : a.km == null ? 'Out of time, no pin' : `${formatKm(a.km)} away`
+                        detail = a.skipped ? 'Skipped' : a.km == null ? 'Out of time, no pin' : `${formatKm(a.km)} away (${bandText(a.km)})`
                     } else {
+                        // A right answer on its own; otherwise what was said, then the answer, labelled
                         const said = a.skipped ? 'Skipped' : a.timedOut ? 'Out of time' : a.correct ? null : `You said ${a.choice}`
-                        detail = <>{said && <>{said} · </>}<b>{q.answer}</b></>
+                        detail = said ? <>{said} · Answer: <b>{q.answer}</b></> : <b>{q.answer}</b>
                     }
+                    // The photo or flag the question showed, small, to jog the memory
+                    const thumb = q.kind === 'photo' ? cityThumbnails[q.city] : q.kind === 'flag' ? LARGE_FLAGS[q.flag] : null
                     return (
                         <li key={i} className={`pm-breakdown-row pm-breakdown-${tone}`}>
                             <span className="pm-breakdown-mark" aria-label={tone === 'right' ? 'Right' : tone === 'skipped' ? 'Skipped' : 'Wrong'}>
                                 {tone === 'right' ? '✓' : tone === 'skipped' ? '–' : '✗'}
                             </span>
+                            {thumb && <img className={`pm-breakdown-thumb${q.kind === 'flag' ? ' pm-breakdown-thumb-flag' : ''}`} src={thumb} alt="" />}
                             <span className="pm-breakdown-text">
                                 <span className="pm-breakdown-q">{q.text}</span>
                                 <span className="pm-breakdown-a">{detail}</span>
@@ -413,6 +433,7 @@ function Summary({ meeting, onBack, live }) {
             <button className="daily-login-collect pm-next" onMouseEnter={() => playHoverSound()} onClick={back}>
                 Back to your bonus <Kbd>Enter</Kbd>
             </button>
+            {recordLine(stats, earned) && <p className="pm-record">{recordLine(stats, earned)}</p>}
         </div>
     )
 }
@@ -603,7 +624,8 @@ function MapQuestion({ question, answer, target, meeting, update, onEarnRep, onN
             <p className="daily-login-heading pm-map-heading">DAILY PRESS CONFERENCE</p>
             <QuizHead meeting={meeting} index={4} clock={<Clock {...timing} />} gain={answer?.rep || 0} />
             <h2 className="pm-question">{question.text}</h2>
-            <MapQuizGlobe start={start} guess={answer ? answer.guess : guess} reveal={reveal} onGuess={setGuess} onReady={() => setGlobe('ready')} onFail={() => setGlobe('failed')} disabled={!!answer} />
+            <MapQuizGlobe start={start} guess={answer ? answer.guess : guess} reveal={reveal} onGuess={setGuess} onReady={() => setGlobe('ready')} onFail={() => setGlobe('failed')} disabled={!!answer}
+                hint={!answer && !guess ? 'Drag to turn · Scroll to zoom · Click to drop your pin' : null} />
             {answer ? (
                 <div className="pm-map-foot">
                     <div className={`pm-feedback pm-feedback-${answer.rep > 0 ? 'right' : answer.skipped ? 'skipped' : 'wrong'}`}>
@@ -619,8 +641,9 @@ function MapQuestion({ question, answer, target, meeting, update, onEarnRep, onN
                 </div>
             ) : (
                 <div className="pm-map-foot">
-                    <div className="pm-hint">
-                        <span>Drag to turn · Scroll to zoom · Click to drop your pin</span>
+                    {/* How it pays (the how-to is on the map itself until the first pin goes down) */}
+                    <div className="pm-hint pm-hint-scoring">
+                        <span className="pm-scoring-label">Scoring</span>
                         <MapBands />
                     </div>
                     <div className="pm-map-buttons">
