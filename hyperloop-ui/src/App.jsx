@@ -94,7 +94,7 @@ import savedIcon from './assets/misc/save.png'
 import warningIcon from './assets/misc/warning.png'
 import "./App.css";
 
-// Random events (Under the Weather, bonuses and so on) only start from this Rank, so a new player isn't interrupted before they have found their feet
+// Random events (Under the Weather, bonuses and so on) only start from this Rank, so a new player isn't interrupted before they have found their feet (the Guide's Events section says so: change both)
 const EVENT_MIN_RANK = 3
 // A positive event's Reputation (the passive boost's own, Improved Accessibility Services' bonus, News Column's doubling) play the Reputation sound this long after the event's own
 // chime starts: both are about two seconds long, and started together the chime would drown it out
