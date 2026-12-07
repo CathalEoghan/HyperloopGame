@@ -6,7 +6,7 @@ import cityThumbnails from '../data/cityThumbnails.js'
 import countryFlags from '../data/countryFlags.js'
 import { cityZoomPicture } from '../data/cityZoom.js'
 import {
-    QUESTION_REP, QUESTION_SECONDS, MAP_SECONDS, MAP_CLOSE_KM, MAP_NEAR_KM, MAX_REP,
+    QUESTION_REP, QUESTION_SECONDS, PICTURE_QUESTION_SECONDS, MAP_SECONDS, MAP_CLOSE_KM, MAP_NEAR_KM, MAX_REP,
     quizCities, makeMeeting, startingView, distanceKm, mapReputation, verdict, countryName, loadMeeting, saveMeeting,
 } from '../utils/pressMeeting.js'
 import {
@@ -100,14 +100,15 @@ export default function PressMeeting({ onEarnRep, onDone }) {
     return <ChoiceQuestion key={showing} index={showing} question={question} answer={answer} city={byName[question.city]} cities={cities} meeting={meeting} update={update} onEarnRep={onEarnRep} onNext={next} />
 }
 
-// One of the four questions: pick an answer (or skip) within 10 seconds. The clock starts when the question shows, or once
-// its picture has loaded.
+// One of the four questions: pick an answer (or skip) within 10 seconds (15 for a photo or flag). The clock starts when the
+// question shows, or once its picture has loaded.
 function ChoiceQuestion({ index, question, answer, city, cities, meeting, update, onEarnRep, onNext }) {
     const hasPicture = question.kind === 'photo' || question.kind === 'flag'
     const startedAt = meeting.clock?.index === index ? meeting.clock.at : null
     const startClock = () => { if (!startedAt && !answer) update({ ...meeting, clock: { index, at: Date.now() } }) }
     useEffect(() => { if (!hasPicture) startClock() }, [])   // eslint-disable-line react-hooks/exhaustive-deps
-    const msLeft = useTimeLeft(startedAt, QUESTION_SECONDS, !answer)
+    const seconds = hasPicture ? PICTURE_QUESTION_SECONDS : QUESTION_SECONDS
+    const msLeft = useTimeLeft(startedAt, seconds, !answer)
     useClockTicking(!answer, msLeft)
 
     const settle = (result) => {
@@ -143,7 +144,7 @@ function ChoiceQuestion({ index, question, answer, city, cities, meeting, update
     } else if (city) {
         fact = `${city.name} is in ${countryName(city.country)}, in ${city.continent}, in the ${city.lat >= 0 ? 'Northern' : 'Southern'} Hemisphere.`
     }
-    const timer = <div className={`pm-timer pm-timer-small${msLeft != null && msLeft <= 3000 ? ' pm-timer-low' : ''}`}>{clockText(msLeft, QUESTION_SECONDS)}</div>
+    const timer = <div className={`pm-timer pm-timer-small${msLeft != null && msLeft <= 3000 ? ' pm-timer-low' : ''}`}>{clockText(msLeft, seconds)}</div>
 
     return (
         <div className="pm">
