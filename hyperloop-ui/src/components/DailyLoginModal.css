@@ -217,12 +217,14 @@
     background: rgba(0, 0, 0, 0.9);
     transition: background 0.4s ease;
     align-items: flex-start;
-    padding: min(12vh, 110px) 16px 24px;
+    /* As far down as there's room for: less on a short window, so the tallest question (a picture with its answer) still fits */
+    padding: clamp(16px, calc(100vh - 820px), min(12vh, 110px)) 16px 24px;
     box-sizing: border-box;
     overflow-y: auto;
 }
+
 /* The map question is the tallest: nearer the top, so it fits */
-.App > .modal-overlay.pm-overlay:has(.pm-map) { padding-top: max(16px, min(5vh, 48px)); }
+.App > .modal-overlay.pm-overlay:has(.pm-map) { padding-top: clamp(16px, calc(100vh - 720px), min(5vh, 48px)); }
 
 /* The strip along the top: five segments for the questions and "Question 2 of 5" on the left, the Reputation won so far
    and the clock on the right */
@@ -731,3 +733,15 @@ html.reduce-motion .pm-zoom { animation: none; }
 .pm-breakdown-thumb { width: 44px; height: 32px; flex-shrink: 0; object-fit: cover; border-radius: 4px; border: none; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12); }
 .pm-breakdown-thumb-flag { object-fit: contain; background: #f4ece3; }
 .pm-record { margin: 10px 0 0; font-size: 0.78rem; color: #8a7a6a; }
+
+/* "Which flag matches this city?" has its flags under the photo: the photo is a little shorter to make room */
+.pm:has(.pm-options-flags) .pm-photo { height: min(270px, 26vh); }
+/* On a short window the pictures, the map of pins and the answer flags shrink a little, so a question fits without scrolling
+   (last in the file, so it wins over the sizes above) */
+@media (max-height: 800px) {
+    .pm-photo { height: 27vh; }
+    .pm:has(.pm-options-flags) .pm-photo { height: 24vh; }
+    .pm-pins-map .pm-globe { height: 27vh; min-height: 170px; }
+    .pm-option-flag-img { width: 64px; height: 48px; }
+    .App > .modal-overlay.pm-overlay { padding-bottom: 16px; }
+}

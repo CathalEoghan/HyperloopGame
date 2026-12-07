@@ -42,7 +42,7 @@ export function AchievementsButton({ unseen = 0, showBubble = false, bubbleKey =
 // The achievements' groups, in the order they're listed in achievements.js
 const GROUPS = [...new Set(ACHIEVEMENTS.map(a => a.group).filter(Boolean))]
 // A few groups read better with a different name on their chip
-const GROUP_LABEL = { Combinations: 'Combos', 'Press conferences': 'Press' }
+const GROUP_LABEL = { Combinations: 'Combos', 'Press conferences': 'Press', 'Daily bonus': 'Daily Bonus' }
 
 // How a count reads on a card: "37 / 100", "12.5 million / 1 billion", "3.2 / 24 hours"
 function progressText(a, value, target) {

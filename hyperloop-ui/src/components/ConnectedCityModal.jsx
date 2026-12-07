@@ -59,7 +59,7 @@ export default function ConnectedCityModal({ city, economyManager, progressionMa
                     </p>
                 ) : capacity && (
                     <p className="devinfo-status" style={{ color: '#555', fontWeight: 500 }}>
-                        Running at <strong>{Math.round(capacity.percent)}% capacity</strong> ({capacity.band}) · about <strong>{capacity.passengers} / {capacity.capacity}</strong> passengers
+                        Running at <strong>{Math.round(capacity.percent)}% capacity</strong> ({capacity.band}) · <span style={{ whiteSpace: 'nowrap' }}>about <strong>{capacity.passengers} / {capacity.capacity}</strong> passengers</span>
                     </p>
                 )}
                 <IncomeRow label="Base income" amount={economyManager.getCityBaseIncome(city)} />

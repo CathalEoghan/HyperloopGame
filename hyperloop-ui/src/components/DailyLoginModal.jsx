@@ -164,7 +164,7 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
                         </p>
                     )}
                     {/* Like other lump sums, the bonus goes straight to the balance (addBonusCash): no XP */}
-                    <p className="daily-login-breakdown daily-login-rank-note">Daily bonus cash doesn't count towards ranking up</p>
+                    <p className="daily-login-breakdown daily-login-rank-note">Daily Bonus cash doesn't count towards ranking up</p>
                     {repBonus > 0 && (
                         <div className="daily-login-rep">
                             <div className="daily-login-reward-row">
