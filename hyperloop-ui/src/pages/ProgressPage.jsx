@@ -33,6 +33,7 @@ const PRESTIGE_IMAGES_BY_NAME = Object.fromEntries(Object.entries(PRESTIGE_IMAGE
 const prestigeImageFor = u => PRESTIGE_IMAGES_BY_NAME[u.name.replace(/[^A-Za-z0-9]/g, '').toLowerCase()]
 import { flagSrc } from '../utils/flagSrc.js'
 import { readStoredList } from '../utils/storedList.js'
+import { readStreak } from '../utils/dailyStreak.js'
 import { distanceMiles } from '../utils/loops.js'
 import { formatDistance, convertDistance, getDistanceUnit } from '../utils/units.js'
 import AbbreviatedNumber from '../components/AbbreviatedNumber.jsx'
@@ -419,10 +420,15 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
 
     // Kept for good across every run, via the achievement counters (or their own key, like the Hyper-Link likes) -
     // a Prestige retirement never resets these.
+    const dayCount = (n) => `${n.toLocaleString('en-GB')} day${n === 1 ? '' : 's'}`
     const lifetimeStats = [
         { label: 'Achievements unlocked', value: `${achievementManager?.count ?? 0} / ${ACHIEVEMENT_IDS.size}` },
         { label: 'Cities and developments upgraded', value: (achievementManager?.counter('devUpgrades') ?? 0) + (achievementManager?.counter('cityUpgrades') ?? 0) },
+        // The daily streak (utils/dailyStreak.js): days in a row checked in for the Daily Bonus, now and at best
+        { label: 'Current daily streak', value: dayCount(readStreak().count) },
         { label: 'Daily bonuses collected', value: achievementManager?.counter('dailyBonus') ?? 0 },
+        // The daily press conference (the quiz in the Daily Bonus): every one finished, and those with full marks
+        { label: 'Daily press conferences attended', value: (achievementManager?.counter('pressConferences') ?? 0).toLocaleString('en-GB') },
         { label: 'Delays compensated', value: (achievementManager?.counter('delaysCompensated') ?? 0).toLocaleString('en-GB') },
         { label: 'Email requests fulfilled', value: (achievementManager?.counter('emailsFulfilled') ?? 0).toLocaleString('en-GB') },
         // How many times Experimental Technology has ever been claimed - every claim doubles the Prestige
@@ -441,9 +447,11 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
         // Suavity's direct search-picker has nothing to skip from, so it only ever bumps a claim. Neither "Claim
         // all" (a rank-up's own, or Lobbying Suavity's "Claim all cities, randomised") shows any choice at all,
         // so it counts towards neither.
+        { label: 'Longest daily streak', value: dayCount(readStreak().best) },
         { label: 'Most claimed city', value: mostClaimedCity ? `${mostClaimedCity.name} (${mostClaimedCity.count.toLocaleString('en-GB')})` : '—' },
         { label: 'Most skipped city', value: mostSkippedCity ? `${mostSkippedCity.name} (${mostSkippedCity.count.toLocaleString('en-GB')})` : '—' },
         { label: 'Negative events experienced', value: (achievementManager?.counter('negativeEvents') ?? 0).toLocaleString('en-GB') },
+        { label: 'Perfect daily press conference scores', value: (achievementManager?.counter('perfectPressConferences') ?? 0).toLocaleString('en-GB') },
         { label: 'Positive events experienced', value: (achievementManager?.counter('positiveEvents') ?? 0).toLocaleString('en-GB') },
         { label: 'Retirement count', value: PrestigeManager.getHistory().length },
         // How long the terminal itself has existed - unlike Run age in Current Run Stats above, a prestige never

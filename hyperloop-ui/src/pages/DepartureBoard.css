@@ -368,3 +368,37 @@ html.reduce-motion .board-tab-dot { animation: none; }
 
 /* The Arrivals/Departures tabs and the Today/Tomorrow switch sit together, with the action buttons after them */
 .board-tabgroup { display: inline-flex; flex-wrap: wrap; gap: 10px; align-self: flex-start; }
+
+/* The day shown and the timetable's state, in one line under the tabs */
+.board-subline { font-family: 'B612 Mono', 'Courier New', monospace; line-height: 1.5; }
+.board-date {
+    color: var(--board-accent-readable, var(--board-accent, #f5a623));
+    font-size: 0.85rem;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+}
+
+/* The right-hand side: the clock beside CLOSE, and the quiet Clear timetable link under them */
+.board-side { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; flex-shrink: 0; }
+.board-side-top { display: flex; align-items: center; gap: 12px; }
+.board-clock .flap-char { width: 16px; height: 26px; font-size: 0.95rem; }
+.board-clear-link {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #777;
+    font-family: 'B612 Mono', 'Courier New', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: var(--cursor-pointer, pointer);
+}
+.board-clear-link:hover { color: #e06c5f; }
+.board-clear-confirm { display: flex; align-items: center; gap: 10px; font-family: 'B612 Mono', 'Courier New', monospace; font-size: 0.7rem; color: #aaa; }
+.board-clear-yes { color: #e06c5f; }
+
+/* A departure can be clicked to change it: its five cells light up together */
+.board-cell-edit { cursor: var(--cursor-pointer, pointer); transition: background-color 0.15s; }
+.board-cell-hover { background-color: rgba(255, 255, 255, 0.06); }
+.board-cell-edit:focus-visible { outline: 1px solid var(--board-accent, #f5a623); outline-offset: -1px; }

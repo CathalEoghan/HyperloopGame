@@ -16,6 +16,7 @@ import HomePage from "./pages/HomePage"
 import ProgressPage from './pages/ProgressPage.jsx'
 import DepartureBoard from "./pages/DepartureBoard"
 import EventTint from './components/EventTint.jsx'
+import { recordStreakDay } from './utils/dailyStreak.js'
 import { clearMeeting, MAX_REP as PRESS_MAX_REP } from './utils/pressMeeting.js'
 import FirstLoopModal from './components/FirstLoopModal.jsx'
 import FeatureUnlockModal from './components/FeatureUnlockModal.jsx'
@@ -1489,6 +1490,8 @@ function App() {
     const lastLoginMs = Date.parse(lastLogin);
     if (Number.isFinite(lastLoginMs) && lastLoginMs > Date.parse(today)) return;
     localStorage.setItem('hyperloop_last_login', today);
+    // Today counts towards the daily streak (utils/dailyStreak.js: only shown, it changes nothing)
+    recordStreakDay();
     const hasCommemorativeDisplays = progressionManager.purchasedUpgrades.some(u => u.name === 'Commemorative Displays');
     // The bonus is worked out without any running event, so an event can't double or halve it
     primeIncomeInputs();

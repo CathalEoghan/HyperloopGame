@@ -9,6 +9,7 @@ import AbbreviatedNumber from './AbbreviatedNumber.jsx'
 import PressMeeting from './PressMeeting.jsx'
 import { loadMeeting, meetingStarted } from '../utils/pressMeeting.js'
 import { setQuizMusic } from '../utils/ambient.js'
+import { readStreak } from '../utils/dailyStreak.js'
 // The press conference's own picture, the same as its achievements' (Press Champion)
 import pressIcon from '../assets/achievement-logos-thumb/pressChampion.webp'
 import './DailyLoginModal.css'
@@ -73,6 +74,8 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
     const [view, setView] = useState(() => { const m = loadMeeting(); return m && !m.done && meetingStarted(m) ? 'meeting' : 'bonus' })
     const [meetingRep, setMeetingRep] = useState(() => { const m = loadMeeting(); return m?.done ? m.answers.reduce((sum, a) => sum + (a?.rep || 0), 0) : null })
     const [doubled, setDoubled] = useState(false)
+    // The daily streak, for show (utils/dailyStreak.js); today has been counted by the time this opens
+    const [streak] = useState(() => readStreak())
     const canDouble = reputation >= DOUBLE_COST && !doubled
     const displayBonus = doubled ? cashBonus * 2 : cashBonus
     const counted = useCountUp(displayBonus)
@@ -136,6 +139,7 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
                 <h2 className={`daily-login-title${title.length > 28 ? ' daily-login-title-long' : ''}`}>{title}</h2>
                 {/* Like other lump sums, the bonus goes straight to the balance (addBonusCash): no XP */}
                 <p className="daily-login-subtitle">Daily bonus cash doesn't count towards ranking up.</p>
+                <StreakRow streak={streak} />
                 <div className="daily-login-rewards">
                     <div className="daily-login-reward-row">
                         <img src={cashIcon} alt="cash" className="daily-login-icon" />
@@ -202,3 +206,34 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
 }
 
 export default DailyLoginModal
+
+// A little flame for the streak (drawn here rather than an emoji, so it looks the same on every computer)
+const Flame = () => (
+    <svg className="daily-streak-flame" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="#f08a24" d="M12 2c.6 3.2-1.4 5.1-3 6.9C7.3 10.8 6 12.6 6 15a6 6 0 0 0 12 0c0-2.9-1.6-4.7-2.6-5.9-.3 1.7-1.2 2.7-2.2 3 .6-3.6-.2-7.4-1.2-10.1z" />
+        <path fill="#ffd166" d="M12 13c-.4 1.6-2.2 2.4-2.2 4.2a2.2 2.2 0 0 0 4.4 0c0-1.2-.8-1.9-1.4-2.6-.2.5-.5.9-.9 1 .3-.9.3-1.7.1-2.6z" />
+    </svg>
+)
+
+// The streak in the popup: how many days in a row, the week so far as dots, and the best ever when it's longer
+function StreakRow({ streak }) {
+    const { count, best } = streak
+    if (count < 1) return null
+    const dots = Math.min(count, 7)
+    let note = null
+    if (count === 1) note = best > 1 ? `New streak · your best is ${best} days` : 'Come back tomorrow to start a streak'
+    else if (best > count) note = `Your best is ${best} days`
+    else if (count > 1) note = 'Your best yet!'
+    return (
+        <div className="daily-streak" title="Days in a row you've checked in for the Daily Bonus">
+            <div className="daily-streak-main">
+                <Flame />
+                <span className="daily-streak-count">{count === 1 ? 'Day 1' : `${count}-day streak`}</span>
+                <span className="daily-streak-dots" aria-hidden="true">
+                    {Array.from({ length: 7 }, (_, i) => <span key={i} className={`daily-streak-dot${i < dots ? ' daily-streak-dot-on' : ''}`} />)}
+                </span>
+            </div>
+            {note && <p className="daily-streak-note">{note}</p>}
+        </div>
+    )
+}

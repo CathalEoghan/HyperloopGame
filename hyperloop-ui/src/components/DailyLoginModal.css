@@ -573,3 +573,21 @@ html.reduce-motion .pm-zoom { animation: none; }
 .pm-intro-max { margin: 14px 0 0; font-size: 0.95rem; color: #333; }
 .pm-intro-max b { color: #4a8f3c; }
 .pm-intro .pm-next { margin-top: 16px; }
+
+/* ---- The daily streak (utils/dailyStreak.js), for show only ---- */
+.daily-streak { margin: 10px auto 4px; text-align: center; }
+.daily-streak-main {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 14px 5px 10px;
+    border: 1.5px solid #f3c28f;
+    border-radius: 999px;
+    background: #fff4e6;
+}
+.daily-streak-flame { width: 20px; height: 20px; flex-shrink: 0; }
+.daily-streak-count { font-size: 0.95rem; font-weight: 800; color: #b85d0a; }
+.daily-streak-dots { display: inline-flex; gap: 4px; }
+.daily-streak-dot { width: 8px; height: 8px; border-radius: 50%; background: #ecd9c4; }
+.daily-streak-dot-on { background: #f08a24; }
+.daily-streak-note { margin: 4px 0 0; font-size: 0.78rem; color: #8a7a6a; }

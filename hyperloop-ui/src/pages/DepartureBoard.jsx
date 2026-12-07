@@ -36,12 +36,14 @@ function getOrdinal(n) {
 }
 
 const STATUS_WIDTH = 11
-const GATE_WIDTH = 3
+// Gates only go up to 30, so two flaps are enough
+const GATE_WIDTH = 2
 // A 3-letter city code plus a 3-digit number, e.g. "FRA008" - departure and arrival numbers are both
 // zero-padded to the same width, even though arrivals are drawn from a much smaller range.
 const CODE_WIDTH = 6
 
-function padText(text, width, padChar = '-') {
+// Padded with blank flaps, as on a real board
+function padText(text, width, padChar = ' ') {
     return text.length >= width ? text : text + padChar.repeat(width - text.length)
 }
 
@@ -91,6 +93,21 @@ const FlapText = React.memo(function FlapText({ text, maxDelay = 800 }) {
     )
 })
 
+// The board's own clock, beside CLOSE: the time now (24-hour, like the board's times), as flaps that don't flip
+function BoardClock() {
+    const fmt = () => { const d = new Date(); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` }
+    const [time, setTime] = useState(fmt)
+    useEffect(() => {
+        const id = setInterval(() => setTime(fmt()), 1000)
+        return () => clearInterval(id)
+    }, [])
+    return (
+        <div className="board-clock" role="timer" aria-label={`The time is ${time}`}>
+            <StaticText text={time} />
+        </div>
+    )
+}
+
 function DepartureBoard({ purchasedCities, homeCity, terminalName, purchasedUpgrades, openScheduleOnMount = false, reputation = 0, progressionManager = null, onSave = () => {}, onAutomated = () => {}, onClose }) {
     const tip = useHoverTip()   // the game's own tooltips, in place of the browser's plain ones
     // Escape leaves the board (the Schedule and the page intro, being opened later, close first)
@@ -122,12 +139,13 @@ function DepartureBoard({ purchasedCities, homeCity, terminalName, purchasedUpgr
     const [boardInitialized, setBoardInitialized] = useState(false)
     // The Schedule loop screen, how many connected cities are on the departure timetable, and the last Automate result
     const [showSchedule, setShowSchedule] = useState(openScheduleOnMount)
+    // A departure clicked on the board: the Schedule screen opens on it, to move it or take it off
+    const [editCity, setEditCity] = useState(null)
+    const [hoverRow, setHoverRow] = useState(null)
+    const editDeparture = (name) => { playClickSound2(); setEditCity(name); setShowSchedule(true) }
     const [scheduledCount, setScheduledCount] = useState(0)
     const [notice, setNotice] = useState('')
     const [confirmClear, setConfirmClear] = useState(false)
-    const [confirmClearHover, setConfirmClearHover] = useState(false)
-    const [cancelClearHover, setCancelClearHover] = useState(false)
-    const [clearHover, setClearHover] = useState(false)
     // Shown once, the first time a player opens the board - skipped entirely once they've retired, since by
     // then they already know how scheduling and the board itself work.
     const [showIntro, setShowIntro] = useState(() =>
@@ -315,7 +333,7 @@ function DepartureBoard({ purchasedCities, homeCity, terminalName, purchasedUpgr
     const dayOrdinal = getOrdinal(now.getDate())
     const month = now.toLocaleDateString('en-GB', { month: 'long' })
     const year = now.getFullYear()
-    const today = `for ${weekday}, ${dayOrdinal} ${month} ${year}`
+    const today = `${weekday}, ${dayOrdinal} ${month} ${year}`
     const isArrivals = tab === 'arrivals'
     const totalCities = Math.max(0, purchasedCities.length - 1)
     const canSchedule = totalCities > 0
@@ -368,11 +386,11 @@ function DepartureBoard({ purchasedCities, homeCity, terminalName, purchasedUpgr
         const enabled = splitFlapEnabled()
         if (!entry) return (
             <>
-                <td className="flip-cell"><div className="flip-card"><StaticText text={'-'.repeat(destWidth)} /></div></td>
-                <td className="flip-cell board-col-inner"><div className="flip-card"><StaticText text={'-'.repeat(CODE_WIDTH)} /></div></td>
-                <td className="flip-cell board-col-inner"><div className="flip-card"><StaticText text={'-----'} /></div></td>
-                <td className="flip-cell board-col-inner"><div className="flip-card"><StaticText text={'---'} /></div></td>
-                <td className="flip-cell board-col-inner"><div className="flip-card"><StaticText text={'-'.repeat(STATUS_WIDTH)} /></div></td>
+                <td className="flip-cell"><div className="flip-card"><StaticText text={' '.repeat(destWidth)} /></div></td>
+                <td className="flip-cell board-col-inner"><div className="flip-card"><StaticText text={' '.repeat(CODE_WIDTH)} /></div></td>
+                <td className="flip-cell board-col-inner"><div className="flip-card"><StaticText text={'     '} /></div></td>
+                <td className="flip-cell board-col-inner"><div className="flip-card"><StaticText text={' '.repeat(GATE_WIDTH)} /></div></td>
+                <td className="flip-cell board-col-inner"><div className="flip-card"><StaticText text={' '.repeat(STATUS_WIDTH)} /></div></td>
             </>
         )
         const lag = lagMap[`${isArrivals ? 'arr' : 'dep'}|${entry.name}`] || 0
@@ -385,29 +403,44 @@ function DepartureBoard({ purchasedCities, homeCity, terminalName, purchasedUpgr
         const showGate = isArrivals
             ? status.label === 'ARRIVING' || status.label === 'ARRIVED'
             : status.label !== 'SCHEDULED' && status.label !== 'DELAYED'
-        const gateText = padText(showGate ? `-${String(entry.gate).padStart(2, '0')}` : '---', GATE_WIDTH)
+        const gateText = padText(showGate ? String(entry.gate).padStart(GATE_WIDTH, '0') : '', GATE_WIDTH)
         const code = loopCode(entry.name, isArrivals ? 'arrival' : 'departure', purchasedCities, terminalName, entry.loopNumber)
+        // A departure can be clicked to change it (arrivals are set by the other terminals). The five cells light up
+        // together, as one row.
+        const editable = !isArrivals
+        const rowProps = editable ? {
+            className: `flip-cell board-cell-edit${hoverRow === entry.name ? ' board-cell-hover' : ''}`,
+            onMouseEnter: () => { setHoverRow(entry.name); playHoverSound() },
+            onMouseLeave: () => setHoverRow(h => (h === entry.name ? null : h)),
+            onClick: () => editDeparture(entry.name),
+        } : { className: 'flip-cell' }
+        const cell = (inner) => ({ ...rowProps, className: `${rowProps.className}${inner ? ' board-col-inner' : ''}` })
         return (
             <>
-                <td className="flip-cell" style={{ opacity: isGone ? 0.4 : 1 }}>
+                <td {...cell(false)} style={{ opacity: isGone ? 0.4 : 1 }}
+                    {...(editable ? {
+                        tabIndex: 0, role: 'button', 'aria-label': `Change the ${entry.name} departure`,
+                        onKeyDown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); editDeparture(entry.name) } },
+                        onFocus: () => setHoverRow(entry.name), onBlur: () => setHoverRow(h => (h === entry.name ? null : h)),
+                    } : {})}>
                     <div className="flip-card">
                         <StaticText text={padText(entry.name.toUpperCase(), destWidth)} />
                     </div>
                 </td>
-                <td className="flip-cell board-col-inner" style={{ opacity: isGone ? 0.4 : 1 }}>
+                <td {...cell(true)} style={{ opacity: isGone ? 0.4 : 1 }}>
                     <div className="flip-card"><StaticText text={padText(code, CODE_WIDTH)} /></div>
                 </td>
-                <td className="flip-cell board-col-inner" style={{ opacity: isGone ? 0.4 : 1 }}>
+                <td {...cell(true)} style={{ opacity: isGone ? 0.4 : 1 }}>
                     <div className="flip-card"><StaticText text={entry.time} /></div>
                 </td>
-                <td className="flip-cell board-col-inner" style={{ opacity: isGone ? 0.4 : 1 }}>
+                <td {...cell(true)} style={{ opacity: isGone ? 0.4 : 1 }}>
                     <div className="flip-card" key={showGate ? `gate-${entry.gate}` : 'gate-hidden'}>
                         {enabled
                             ? <FlapText text={gateText} maxDelay={boardInitialized ? 800 : 5500} />
                             : <StaticText text={gateText} />}
                     </div>
                 </td>
-                <td className="flip-cell board-col-inner" style={{ opacity: isGone ? 0.4 : 1 }}>
+                <td {...cell(true)} style={{ opacity: isGone ? 0.4 : 1 }}>
                     <div className="flip-card" key={status.label}>
                         {enabled
                             ? <FlapText text={padText(status.label, STATUS_WIDTH)} maxDelay={boardInitialized ? 800 : 5500} />
@@ -460,11 +493,15 @@ function DepartureBoard({ purchasedCities, homeCity, terminalName, purchasedUpgr
                     {canSchedule && !isArrivals && (() => {
                         const tooPoor = reputation < AUTOMATE_SCHEDULE_REP_COST
                         const automateDisabled = everyCityScheduled || tooPoor
-                        const automateTitle = everyCityScheduled
-                            ? 'Every city already has a departure'
-                            : tooPoor
-                                ? `Costs ${AUTOMATE_SCHEDULE_REP_COST} Reputation - not enough`
-                                : `Costs ${AUTOMATE_SCHEDULE_REP_COST} Reputation`
+                        // What it does, then what's stopping it (or what it costs)
+                        const automateLines = [
+                            'Gives every connected city without a departure one, at a free time and gate',
+                            everyCityScheduled
+                                ? 'Every city already has a departure, so there is nothing to do'
+                                : tooPoor
+                                    ? `Costs ${AUTOMATE_SCHEDULE_REP_COST} Reputation: you have ${Math.floor(reputation)}`
+                                    : `Costs ${AUTOMATE_SCHEDULE_REP_COST} Reputation (only charged if it schedules something)`,
+                        ]
                         return (
                             <div className="board-actions">
                                 <button className="board-action" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setShowSchedule(true) }}>SCHEDULE LOOP</button>
@@ -484,52 +521,26 @@ function DepartureBoard({ purchasedCities, homeCity, terminalName, purchasedUpgr
                                         </span>
                                     </span>
                                 </button>
-                                {automateTip && <BoostTooltip anchor={automateTip} lines={[automateTitle]} text />}
-                                {scheduledCount > 0 && (confirmClear ? (
-                                    <>
-                                        <button
-                                            className="board-action"
-                                            style={{ background: confirmClearHover ? '#a93226' : '#c0392b' }}
-                                            onMouseEnter={() => { playHoverSound(); setConfirmClearHover(true) }}
-                                            onMouseLeave={() => setConfirmClearHover(false)}
-                                            onClick={clearAll}
-                                        >
-                                            CONFIRM CLEAR
-                                        </button>
-                                        <button
-                                            className="board-action"
-                                            style={{ background: cancelClearHover ? '#666' : '#888' }}
-                                            onMouseEnter={() => { playHoverSound(); setCancelClearHover(true) }}
-                                            onMouseLeave={() => setCancelClearHover(false)}
-                                            onClick={() => { playClickSound2(); setConfirmClear(false) }}
-                                        >
-                                            CANCEL
-                                        </button>
-                                    </>
-                                ) : (
-                                    <button
-                                        className="board-action"
-                                        style={{ background: clearHover ? '#a93226' : undefined }}
-                                        onMouseEnter={() => { playHoverSound(); setClearHover(true) }}
-                                        onMouseLeave={() => setClearHover(false)}
-                                        onClick={() => { playClickSound2(); setConfirmClear(true) }}
-                                    >
-                                        CLEAR TIMETABLE
-                                    </button>
-                                ))}
+                                {automateTip && <BoostTooltip anchor={automateTip} lines={automateLines} text />}
                             </div>
                         )
                     })()}
                   </div>
-                    {canSchedule && (isArrivals ? (
-                        <div className="board-sched-status">Arrival times are handled by other terminals automatically</div>
-                    ) : (
-                        <div className={`board-sched-status${scheduledCount < totalCities ? ' board-sched-status-low' : ''}`}>
-                            {scheduledCount} of {totalCities} {totalCities === 1 ? 'city' : 'cities'} scheduled for departure{notice ? ` · ${notice}` : ''}
-                        </div>
-                    ))}
-                    <h2 className="board-title" style={{ margin: 0 }}>{isArrivals ? 'Arrivals' : 'Departures'} {today}</h2>
+                    {/* The day shown, and how the timetable stands (the tabs above already say Arrivals or Departures, and which day) */}
+                    <div className="board-subline">
+                        <span className="board-date">{today}</span>
+                        {canSchedule && (isArrivals ? (
+                            <span className="board-sched-status"> · Arrival times are handled by other terminals automatically</span>
+                        ) : (
+                            <span className={`board-sched-status${scheduledCount < totalCities ? ' board-sched-status-low' : ''}`}>
+                                {' · '}{scheduledCount} of {totalCities} {totalCities === 1 ? 'city' : 'cities'} scheduled for departure{list.length > 0 ? ' · click a departure to change it' : ''}{notice ? ` · ${notice}` : ''}
+                            </span>
+                        ))}
+                    </div>
                 </div>
+                <div className="board-side">
+                <div className="board-side-top">
+                <BoardClock />
                 {onClose && (
                     <button onClick={() => { playClickSound2(); onClose() }} style={{
                         background: 'none', border: '1px solid #444', color: '#888',
@@ -541,6 +552,20 @@ function DepartureBoard({ purchasedCities, homeCity, terminalName, purchasedUpgr
                     onMouseLeave={e => { e.target.style.color = '#888'; e.target.style.borderColor = '#444' }}
                     ><img src={closeIcon} alt="" className="modal-close-icon" /> CLOSE</button>
                 )}
+                </div>
+                {/* Clearing the whole timetable: a quiet link, out of the way of the everyday buttons, and asked twice */}
+                {canSchedule && !isArrivals && scheduledCount > 0 && (confirmClear ? (
+                    <div className="board-clear board-clear-confirm">
+                        <span>Clear all {scheduledCount} departure{scheduledCount === 1 ? '' : 's'}?</span>
+                        <button className="board-clear-link board-clear-yes" onMouseEnter={() => playHoverSound()} onClick={clearAll}>Yes, clear</button>
+                        <button className="board-clear-link" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setConfirmClear(false) }}>Cancel</button>
+                    </div>
+                ) : (
+                    <button className="board-clear board-clear-link" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setConfirmClear(true) }}>
+                        Clear timetable
+                    </button>
+                ))}
+                </div>
             </div>
             {list.length === 0 ? (
                 purchasedCities.length <= 1 ? (
@@ -587,10 +612,12 @@ function DepartureBoard({ purchasedCities, homeCity, terminalName, purchasedUpgr
             {/* In the page itself, not the board: the board's pop-in animation would otherwise pin a fixed overlay to it */}
             {showSchedule && createPortal(
                 <ScheduleModal
+                    key={editCity || 'new'}
                     purchasedCities={purchasedCities}
                     terminalName={terminalName}
+                    initialCity={editCity || undefined}
                     onChange={afterScheduleChange}
-                    onClose={() => setShowSchedule(false)}
+                    onClose={() => { setShowSchedule(false); setEditCity(null) }}
                 />,
                 document.body
             )}
