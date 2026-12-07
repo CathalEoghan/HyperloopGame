@@ -213,11 +213,8 @@ const watchForPopups = (onChange) => {
 };
 // Wraps the page behind the popups without adding a box of its own, so layout stays exactly as it was
 const BEHIND_POPUPS_STYLE = { display: 'contents' };
-// Stepping into the game (see enterFade below): the longest it waits at black for a new terminal's globe to finish
-// building before fading up anyway (the globe shows "Loading globe..." itself after that) - the delay on
-// .enter-fade-wait in App.css, keep the two equal - and a backstop for removing the black in case the fade's own end is
-// never reported (the fade itself is 1s, plus a 0.15s rest on .enter-fade-out)
-const ENTER_FADE_MAX_WAIT_MS = 1200;
+// Stepping into the game (see enterFade below): a backstop for removing the black in case the fade's own end is never
+// reported (the fade itself is 1s, plus a 0.15s rest, on .enter-fade-out in App.css)
 const ENTER_FADE_BACKSTOP_MS = 2500;
 // A Celebrity Sighting marks one departure in the next few hours as the celebrity's: it is always a VIP (see the tick)
 const CELEBRITY_DEPARTURE_KEY = 'hyperloop_celebrity_departure';
@@ -465,30 +462,18 @@ function App() {
   }
 
   const [isLoading, setIsLoading] = useState(() => hasSave() && progressionManager.purchasedCities.length > 0);
-  // Whether the globe (built behind the Loading screen below, not after it) has actually finished its first
-  // real frame - the Loading screen's "Ready" waits on this too, alongside its own image preload, so the
-  // moment it's clicked through there's nothing left for the globe to build.
+  // Whether the globe (built behind the Loading or Construction screen below, not after it) is ready to show - textures
+  // decoded and sent to the graphics card, star map included, shaders compiled. Both screens' "Ready" waits on it,
+  // however long it takes, so the moment either is clicked through there's nothing left to load or build.
   const [globeBuilt, setGlobeBuilt] = useState(false);
-  // Stepping into the game is a fade out and a fade in, not one sudden swap: the Loading screen (or a new terminal's
-  // Construction screen) fades its own contents away to plain black when clicked, then hands over to this black
-  // screen, which fades away to show the terminal. 'black' while a new terminal's globe builds behind it (it only starts
-  // once the Construction screen is clicked through, so it isn't seen popping in), for a moment at most; then
-  // 'fading', then null once the fade has ended. The Loading screen goes straight to 'fading': its "Ready" already
-  // waited for the globe, and if that took too long (a first load after an update), the globe's own "Loading globe..."
-  // says what's happening better than a black screen does.
-  // Both the wait and the fade are CSS animations (App.css), not timers: building the globe keeps the page's script busy
-  // for a while, and timers behind that work used to keep the screen black for seconds longer than meant.
-  const [enterFade, setEnterFade] = useState(null);
-  const enterBlackSince = useRef(0);
-  const onGlobeBuilt = () => {
-    setGlobeBuilt(true);
-    // Built while the black waits: fade up now. Not once the wait has run out, as its own fade is then under way and
-    // starting the fade again would jump back to black.
-    setEnterFade(f => (f === 'black' && performance.now() - enterBlackSince.current < ENTER_FADE_MAX_WAIT_MS - 100 ? 'fading' : f));
-  };
+  // Stepping into the game is a fade out and a fade in, not one sudden swap: the Loading or Construction screen fades
+  // its own contents away to plain black when clicked, then hands over to this black screen, which fades away to show
+  // the terminal (true until the fade has ended). The fade is a CSS animation (App.css), not a timer, so a busy first
+  // frame can't hold it up.
+  const [enterFade, setEnterFade] = useState(false);
   useEffect(() => {
     if (!enterFade) return;
-    const t = setTimeout(() => setEnterFade(null), ENTER_FADE_BACKSTOP_MS + (enterFade === 'black' ? ENTER_FADE_MAX_WAIT_MS : 0));
+    const t = setTimeout(() => setEnterFade(false), ENTER_FADE_BACKSTOP_MS);
     return () => clearTimeout(t);
   }, [enterFade]);
   const [constructionReady, setConstructionReady] = useState(false);
@@ -2653,22 +2638,30 @@ function App() {
       if (!runStart) localStorage.setItem('hyperloop_onboarding_pending', '1');
       if (city?.name === 'Palikir' || city?.name === 'Apia') unlockAchievement('islander');
       // The Construction screen is up from here until onEnter below - nothing should run or make noise
-      // behind it, even for a prestige run (which skips the onboarding-pending flag above).
+      // behind it, even for a prestige run (which skips the onboarding-pending flag above). The game itself is built
+      // behind it once the city is (globe and all), like behind the Loading screen.
       hasEnteredRef.current = false;
+      setEntered(false);
+      setGlobeBuilt(false);
       setPickedCity(city);
     }} setTerminalName={setTerminalName} />;
   }
 
-  if (pickedCity !== null && !constructionReady) {
-    return <ConstructionScreen
+  // A new terminal's Construction screen: on its own while the city is being built, then over the real game (built
+  // behind it, globe included, like the Loading screen) until it's clicked through. Rendered first in both returns below,
+  // under the same key, so it's the same screen throughout and doesn't restart when the game appears behind it.
+  const constructionScreen = pickedCity !== null && !constructionReady ? (
+    <ConstructionScreen
+      key="construction"
       city={pickedCity}
       terminalName={terminalName}
       isComplete={progressionManager.purchasedCities.length > 0}
+      globeReady={globeBuilt}
       onEnter={() => {
+        setEntered(true)
         playOpeningAudio()
         setConstructionReady(true)
-        enterBlackSince.current = performance.now()
-        setEnterFade('black')
+        setEnterFade(true)
         setShowOnboarding(!runStart)
         hasEnteredRef.current = true;
         // Restart the "quiet period" before random events can fire from the moment the player actually
@@ -2676,8 +2669,11 @@ function App() {
         // the Opening/Construction screens.
         gameStartTime.current = Date.now();
       }}
-    />;
-  }
+    />
+  ) : null;
+  if (constructionScreen && progressionManager.purchasedCities.length === 0) return <>{constructionScreen}</>;
+  // The Loading or Construction screen is over the game: the popups behind it wait (their clocks, Enter keys and toasts)
+  const coverUp = isLoading || !!constructionScreen;
 
   // The globe and the Hyper-Link phone button ignore input while any popup is, or is about to be, on screen
   // (bugs #80, #122) - firstLoopVisible/otherPopupOpen/popupOpen are computed further up now (see the comment
@@ -2735,7 +2731,9 @@ function App() {
   };
 
   return (
-    <div className="App">
+    <>
+    {constructionScreen}
+    <div className="App" key="app">
       <div className="behind-popups" style={BEHIND_POPUPS_STYLE} inert={popupCoversApp}>
       <TopBanner
         onOpenShop={featureOn('shop') ? () => setShowShop(true) : undefined}
@@ -2808,7 +2806,7 @@ function App() {
         onConnectCity={triggerSave}
         onSave={triggerSave}
         onUpgradeCityLine={upgradeCityLine}
-        onGlobeReady={onGlobeBuilt}
+        onGlobeReady={() => setGlobeBuilt(true)}
         onOpenCities={() => setActiveTab('Cities')}
       />
       </div>
@@ -2829,14 +2827,14 @@ function App() {
             // the Loading screen (same reasoning as the Construction screen's onEnter, further up).
             gameStartTime.current = Date.now();
             setIsLoading(false);
-            setEnterFade('fading');
+            setEnterFade(true);
           }}
         />
       )}
       {/* The black that stepping into the game fades up from (see enterFade above). Above everything, popups included,
           and it only takes clicks while fully black. */}
-      {enterFade && <div className={`enter-fade${enterFade === 'fading' ? ' enter-fade-out' : ' enter-fade-wait'}`} aria-hidden="true"
-        onAnimationEnd={(e) => { if (e.target === e.currentTarget) setEnterFade(null); }} />}
+      {enterFade && <div className="enter-fade enter-fade-out" aria-hidden="true"
+        onAnimationEnd={(e) => { if (e.target === e.currentTarget) setEnterFade(false); }} />}
       <div className="behind-popups" style={BEHIND_POPUPS_STYLE} inert={popupCoversApp}>
       {activeTab === "Cities" && (
         <CitiesPage
@@ -3098,7 +3096,7 @@ function App() {
         />
       )}
       </div>
-      {!quizOn && <AchievementToast queue={achievementQueue} onShift={() => setAchievementQueue(q => q.slice(1))} onView={(id) => {
+      {!quizOn && !coverUp && <AchievementToast queue={achievementQueue} onShift={() => setAchievementQueue(q => q.slice(1))} onView={(id) => {
         setAchievementQueue(q => q.slice(1));
         setAchievementsFocus(id);
         setAchievementsOpen(true);
@@ -3178,7 +3176,7 @@ function App() {
             setReputation(shownReputation());
             triggerSave();
           }}
-          live={!isLoading}
+          live={!coverUp}
           onQuizChange={(on) => {
             if (on === quizOnRef.current) return;
             quizOnRef.current = on;
@@ -3266,7 +3264,7 @@ function App() {
 
       {!dailyLoginData && showOfflineModal && offlineData && (
         <OfflineModal
-          live={!isLoading}
+          live={!coverUp}
           offlineSeconds={offlineData.offlineSeconds}
           awaySeconds={offlineData.awaySeconds}
           offlineIncome={offlineData.offlineIncome}
@@ -3661,6 +3659,7 @@ function App() {
         </div>
       )}
     </div>
+    </>
   );
 }
 export default App;

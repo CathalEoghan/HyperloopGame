@@ -39,7 +39,6 @@ import { withCashIcon } from '../utils/cashText.js'
 // Below, "Ready" means every one of those images has actually finished loading (or failed - a
 // broken image shouldn't be able to hang the whole screen), not just that a fixed clock ran out.
 const MIN_VISIBLE_MS = 500   // avoids a jarring instant flash past the status text when everything's already cached
-const SAFETY_TIMEOUT_MS = 8000   // a genuinely bad connection shouldn't be able to strand the player here forever
 // The bar's share for downloading the globe's pictures; the rest is the globe being built from them, which can't be
 // measured, so the bar eases towards GLOBE_CREEP_TO meanwhile and jumps to the end once it's done
 const IMAGES_SHARE = 60
@@ -126,11 +125,6 @@ function LoadingScreen({ onComplete, globeReady = true, welcome = null }) {
         // Flags are inside the game's script itself (src/data/flagImages.js), so there is nothing to wait for.
         let lastPct = -1
         preloadImages(imageSrcs, (loaded) => {
-            // Once the safety timeout has already forced us into the "ready" state, the still-downloading
-            // images in the background (preloadImages keeps going regardless, per the comment below) must not
-            // be allowed to overwrite the "Ready." status/100% bar with a stale "Loading..." message as they
-            // keep trickling in - this previously left the bar visibly stuck below 100% with the enter prompt
-            // already showing, which was confusing even though clicking through still worked.
             if (cancelled || done.current) return
             const pct = total ? loaded / total : 1
             // Only re-render on whole-percent changes - a setState per image (up to ~1,500 of them) is wasted work.
@@ -152,19 +146,11 @@ function LoadingScreen({ onComplete, globeReady = true, welcome = null }) {
             setTimeout(markReady, Math.max(0, MIN_VISIBLE_MS - elapsed))
         })
 
-        // A genuinely bad connection (or a GPU taking its time with the globe) shouldn't be able to strand the
-        // player on this screen forever - let them in once the cap is hit regardless, and let whatever's left
-        // keep loading in the background (preloadImages doesn't depend on this component staying mounted - the
-        // Image objects it created keep downloading regardless, and the globe keeps building behind this screen
-        // either way since it's part of the real app now, not something this screen owns).
-        const safetyTimer = setTimeout(() => {
-            imagesDoneRef.current = true
-            globeReadyRef.current = true
-            if (!slowConnection) startBackground()
-            markReady()
-        }, SAFETY_TIMEOUT_MS)
-
-        return () => { cancelled = true; clearTimeout(safetyTimer) }
+        // No time limit: everything the first screen needs is loaded and built here, however long it takes, so nothing
+        // is left to do once the player is in. (There used to be an 8-second cap, which on a slow first load let the
+        // player in before the globe was built - the game then froze for a moment as it finished. Nothing here can
+        // hang: a picture that fails counts as done, and so does a globe that can't be drawn at all.)
+        return () => { cancelled = true }
     }, [])
 
     useEffect(() => {

@@ -41,8 +41,6 @@ import { useHoverTip } from '../components/useHoverTip.jsx'
 // Every route is white; the ones being pointed at (on the globe or in the list) light up: gold for a departure, blue for an arrival
 const ARROW_COUNT = 5
 const LOOP_WHITE = 0xffffff
-// The longest the globe waits for its star map before saying it is ready (the plain dots show until it arrives)
-const SKY_WAIT_MS = 4000
 // The route colours come from the equipped general theme in the Shop: gold for departures and blue for arrivals by default
 // (the same blue as the arrival bar and the arrival rows in the list)
 let arcColors = getArcColors()
@@ -536,11 +534,9 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
             loadedCount++
             if (loadedCount < 2) return
             const decode = img => (img && typeof img.decode === 'function' ? img.decode().catch(() => {}) : Promise.resolve())
-            // The star map too (8K and 16K globes): its shader is compiled below with the picture in place, rather than
-            // again on the frame it first shows - which used to land in the fade into the game when it loaded late.
-            // A star map that takes too long isn't waited for: the dots show until it arrives.
-            const skyOrTimeout = Promise.race([skyReady, new Promise(resolve => setTimeout(resolve, SKY_WAIT_MS))])
-            Promise.all([decode(dayTexture.image), decode(nightTexture.image), skyOrTimeout]).then(() => {
+            // The star map too (8K and 16K globes), however long it takes: its shader is compiled below with the picture
+            // in place, rather than again on the frame it first shows - which used to land in the fade into the game
+            Promise.all([decode(dayTexture.image), decode(nightTexture.image), skyReady]).then(() => {
                 if (disposed) return
                 try { renderer.initTexture(dayTexture); renderer.initTexture(nightTexture) } catch { /* drawn on the first frame instead */ }
                 const shown = []
@@ -558,8 +554,10 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
             })
         }
 
-        const dayTexture = textureLoader.load(dayUrl, onTextureLoad)
-        const nightTexture = textureLoader.load(nightUrl, onTextureLoad)
+        // A picture that fails to load still counts, so the globe is always reported ready (the Loading and Construction
+        // screens wait for it with no time limit)
+        const dayTexture = textureLoader.load(dayUrl, onTextureLoad, undefined, onTextureLoad)
+        const nightTexture = textureLoader.load(nightUrl, onTextureLoad, undefined, onTextureLoad)
         const maxAnisotropy = renderer.capabilities.getMaxAnisotropy()
         dayTexture.anisotropy = maxAnisotropy
         nightTexture.anisotropy = maxAnisotropy

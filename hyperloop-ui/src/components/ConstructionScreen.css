@@ -1,5 +1,8 @@
 .construction-screen {
-    min-height: 100vh;
+    /* Over the game, which is built behind it once the city is (see App.jsx), like the Loading screen */
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
     background-color: #07080c;
     display: flex;
     flex-direction: column;
