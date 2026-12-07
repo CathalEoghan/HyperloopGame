@@ -434,6 +434,24 @@ html.reduce-motion .pm-zoom { animation: none; }
 .pm-option-right { background: #4a8f3c; border-color: #2f6427; color: #fff; box-shadow: 0 2px 0 #2f6427; }
 .pm-option-wrong { background: #c0392b; border-color: #8e2a20; color: #fff; box-shadow: 0 2px 0 #8e2a20; }
 .pm-option-faded { opacity: 0.45; }
+/* "Which flag matches this city?": four flags in a 2 by 2 grid, each named once answered */
+.pm-option-flag {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 0;
+    padding: 8px 38px;
+}
+.pm-option-flag-img {
+    display: block;
+    flex: none;
+    width: 76px;
+    height: 57px;
+    outline: 1px solid rgba(0, 0, 0, 0.35);   /* the edge of a white flag */
+    pointer-events: none;
+}
+.pm-option-flag-name { font-size: 0.95rem; text-align: left; }
 /* The option's key, in its left edge so the name stays centred */
 .pm-option .pm-kbd { position: absolute; left: 10px; top: 50%; margin: 0; transform: translateY(-50%); }
 /* After the answer: a tick on the right one, a cross on a wrong pick, where the key was */
@@ -688,6 +706,26 @@ html.reduce-motion .pm-zoom { animation: none; }
 }
 .pm-pin-label-true { background: #1f9d55; }
 .pm-pin-label-guess { background: #c62828; }
+/* "Which pin is Madrid?": numbered pins, then each named once answered */
+.pm-pins-map { margin: -6px 0 16px; }
+.pm-pins-map .pm-globe { height: min(300px, 34vh); min-height: 200px; cursor: var(--cursor-pointer, grab); }
+.pm-pin-label-number { background: #f5a623; color: #111; font-size: 0.85rem; }
+.pm-pin-label-right { background: #1f9d55; }
+.pm-pin-label-wrong { background: #c62828; }
+.pm-pin-label-faded { background: rgba(60, 60, 60, 0.85); }
+
+/* "Which city is this about?": the fact, with the city's name blanked out */
+.pm-quote {
+    margin: -4px 0 18px;
+    padding: 14px 18px;
+    border-left: 4px solid var(--ui-accent, #f5a623);
+    border-radius: 0 8px 8px 0;
+    background: #fff;
+    color: #333;
+    font-size: 0.98rem;
+    line-height: 1.5;
+    text-align: left;
+}
 
 /* The summary: the question's photo or flag beside its row, and the player's record under the button */
 .pm-breakdown-thumb { width: 44px; height: 32px; flex-shrink: 0; object-fit: cover; border-radius: 4px; border: none; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12); }

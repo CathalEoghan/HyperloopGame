@@ -1,5 +1,6 @@
 // The daily press conference: an optional geography quiz in the Daily Bonus popup. Four questions (5 Reputation each for
-// a right answer, 10 seconds each, or 15 for a photo or flag), each a different kind picked from the seven below, then
+// a right answer, 10 seconds each, 15 for a photo, flag or pins, 20 for a fact to read), each a different kind picked from the
+// sixteen below, then
 // "Find <city> on the map!" on a globe against a 30-second clock (30 Reputation within 50 km, 20 within 100 km, 10 within
 // 500 km, 5 within 1,000 km). Any question can be skipped, for nothing.
 //
@@ -13,7 +14,11 @@ export const MAP_BANDS = [[50, 30], [100, 20], [500, 10], [1000, 5]]
 export const MAP_REP_BEST = MAP_BANDS[0][1]
 export const MAP_SECONDS = 30
 export const QUESTION_SECONDS = 10           // each of the first four questions...
-export const PICTURE_QUESTION_SECONDS = 15   //   ...but a photo or flag one, which takes longer to look at (and zoom in on)
+export const PICTURE_QUESTION_SECONDS = 15   //   ...but a photo, flag or map of pins, which takes longer to look at (and zoom in on)
+export const READING_QUESTION_SECONDS = 20   //   ...or a "Did you know?" fact to read first
+// How long a question gives
+export const questionSeconds = (q) => (q.quote ? READING_QUESTION_SECONDS
+    : q.kind === 'photo' || q.kind === 'flag' || q.kind === 'pins' ? PICTURE_QUESTION_SECONDS : QUESTION_SECONDS)
 export const MAX_REP = QUESTION_REP * 4 + MAP_REP_BEST   // 50
 
 // Saved while a meeting is under way, so a reload carries on where it was (and can't be used to try a question again).
@@ -55,6 +60,50 @@ const FLAG_LOOKALIKES = [
     ['eg', 'iq', 'ye'], ['my', 'us', 'lr'], ['gh', 'bo', 'lt'], ['hu', 'bg'], ['lv', 'at'], ['qa', 'bh'],
 ]
 const lookalikeGroup = (code) => FLAG_LOOKALIKES.findIndex(g => g.includes(code))
+// Two flags a player could mix up (the same look-alike group, or the very same flag)
+const flagsClash = (a, b) => a === b || (lookalikeGroup(a) >= 0 && lookalikeGroup(a) === lookalikeGroup(b))
+
+// "What's the capital of ...?": each country whose capital is in the game, written out rather than guessed from the data.
+// Left out where the answer is arguable: the Netherlands (Amsterdam, though the government sits in The Hague), Bolivia
+// (La Paz or Sucre), South Africa (three capitals), Malaysia (Kuala Lumpur or Putrajaya), Indonesia (its capital is
+// moving), Sudan and Yemen (governments driven out by war), Taiwan, Hong Kong and Macau. Also left out where the city's
+// name gives the answer away (Mexico City, Kuwait City, Panama City...), and where the game's only city isn't the capital
+// (Côte d'Ivoire, Tanzania, Sri Lanka, Myanmar, Cameroon, Monaco).
+const CAPITALS = {
+    'Afghanistan': 'Kabul', 'Albania': 'Tirana', 'Algeria': 'Algiers', 'Angola': 'Luanda', 'Argentina': 'Buenos Aires',
+    'Armenia': 'Yerevan', 'Australia': 'Canberra', 'Austria': 'Vienna', 'Azerbaijan': 'Baku', 'Bangladesh': 'Dhaka',
+    'Barbados': 'Bridgetown', 'Belarus': 'Minsk', 'Belgium': 'Brussels', 'Bhutan': 'Thimphu',
+    'Bosnia and Herzegovina': 'Sarajevo', 'Botswana': 'Gaborone', 'Brazil': 'Brasília', 'Bulgaria': 'Sofia',
+    'Cambodia': 'Phnom Penh', 'Canada': 'Ottawa', 'Cape Verde': 'Praia', 'Chad': "N'Djamena", 'Chile': 'Santiago',
+    'China': 'Beijing', 'Colombia': 'Bogotá', 'Costa Rica': 'San José', 'Croatia': 'Zagreb', 'Cuba': 'Havana',
+    'Cyprus': 'Nicosia', 'Czechia': 'Prague', 'Democratic Republic of the Congo': 'Kinshasa', 'Denmark': 'Copenhagen',
+    'Dominican Republic': 'Santo Domingo', 'Ecuador': 'Quito', 'Egypt': 'Cairo', 'England': 'London', 'Estonia': 'Tallinn',
+    'Ethiopia': 'Addis Ababa', 'Federated States of Micronesia': 'Palikir', 'Fiji': 'Suva', 'Finland': 'Helsinki',
+    'France': 'Paris', 'Georgia': 'Tbilisi', 'Germany': 'Berlin', 'Ghana': 'Accra', 'Greece': 'Athens', 'Guinea': 'Conakry',
+    'Guyana': 'Georgetown', 'Haiti': 'Port-au-Prince', 'Hungary': 'Budapest', 'Iceland': 'Reykjavik', 'India': 'New Delhi',
+    'Iran': 'Tehran', 'Iraq': 'Baghdad', 'Ireland': 'Dublin', 'Italy': 'Rome', 'Jamaica': 'Kingston', 'Japan': 'Tokyo',
+    'Jordan': 'Amman', 'Kazakhstan': 'Astana', 'Kenya': 'Nairobi', 'Kyrgyzstan': 'Bishkek', 'Laos': 'Vientiane',
+    'Latvia': 'Riga', 'Lebanon': 'Beirut', 'Liberia': 'Monrovia', 'Libya': 'Tripoli', 'Lithuania': 'Vilnius',
+    'Madagascar': 'Antananarivo', 'Maldives': 'Malé', 'Mali': 'Bamako', 'Malta': 'Valletta', 'Mauritius': 'Port Louis',
+    'Moldova': 'Chișinău', 'Mongolia': 'Ulaanbaatar', 'Morocco': 'Rabat', 'Mozambique': 'Maputo', 'Namibia': 'Windhoek',
+    'Nepal': 'Kathmandu', 'New Zealand': 'Wellington', 'Nicaragua': 'Managua', 'Niger': 'Niamey', 'Nigeria': 'Abuja',
+    'North Macedonia': 'Skopje', 'Norway': 'Oslo', 'Oman': 'Muscat', 'Pakistan': 'Islamabad',
+    'Papua New Guinea': 'Port Moresby', 'Paraguay': 'Asunción', 'Peru': 'Lima', 'Philippines': 'Manila', 'Poland': 'Warsaw',
+    'Portugal': 'Lisbon', 'Qatar': 'Doha', 'Republic of the Congo': 'Brazzaville', 'Romania': 'Bucharest',
+    'Russia': 'Moscow', 'Rwanda': 'Kigali', 'Samoa': 'Apia', 'Saudi Arabia': 'Riyadh', 'Scotland': 'Edinburgh',
+    'Senegal': 'Dakar', 'Serbia': 'Belgrade', 'Sierra Leone': 'Freetown', 'Slovakia': 'Bratislava', 'Slovenia': 'Ljubljana',
+    'Somalia': 'Mogadishu', 'South Korea': 'Seoul', 'Spain': 'Madrid', 'Suriname': 'Paramaribo', 'Sweden': 'Stockholm',
+    'Switzerland': 'Bern', 'Thailand': 'Bangkok', 'The Bahamas': 'Nassau', 'Timor-Leste': 'Dili',
+    'Trinidad and Tobago': 'Port of Spain', 'Tunisia': 'Tunis', 'Turkey': 'Ankara', 'Uganda': 'Kampala', 'Ukraine': 'Kyiv',
+    'United Arab Emirates': 'Abu Dhabi', 'United States of America': 'Washington, D.C.', 'Uruguay': 'Montevideo',
+    'Uzbekistan': 'Tashkent', 'Vanuatu': 'Port Vila', 'Venezuela': 'Caracas', 'Vietnam': 'Hanoi', 'Wales': 'Cardiff',
+    'Zambia': 'Lusaka', 'Zimbabwe': 'Harare',
+}
+// Never a wrong answer to a capital question: Belfast is a capital itself (of Northern Ireland, though the game files it
+// under Ireland), and Derry sits beside it
+const NOT_A_CAPITAL_OPTION = new Set(['Belfast', 'Derry'])
+// England, Scotland and Wales share a country: London is no wrong answer for the capital of Wales a player could be sure of
+const BRITAIN = ['England', 'Scotland', 'Wales']
 
 // The cities a meeting can ask about: every city with a place on the map, apart from the secret one. `photos` and `flags`
 // (city name -> picture, country -> flag code) say which cities have a photo and which countries a flag.
@@ -62,7 +111,7 @@ export function quizCities(cities, coordinates, { photos = {}, flags = {} } = {}
     return cities
         .filter(c => c.continent !== 'Antarctica' && coordinates[c.name])
         .map(c => ({
-            name: c.name, country: c.country, continent: c.continent, fact: c.fact, ...coordinates[c.name],
+            name: c.name, country: c.country, continent: c.continent, fact: c.fact, population: c.population, ...coordinates[c.name],
             photo: !!photos[c.name], flag: flags[c.country] || null,
         }))
 }
@@ -102,6 +151,68 @@ const hemisphere = (c) => (c.lat >= 0 ? 'Northern' : 'Southern')
 function choiceQuestion(kind, text, answer, wrong, random) {
     const options = shuffle([answer, ...wrong], random).map(c => c.name)
     return { kind, text, options, answer: answer.name, city: answer.name }
+}
+
+// Formats for the line said after an answer
+const degrees = (value, plus, minus) => `${Math.round(Math.abs(value))}°${value >= 0 ? plus : minus}`
+export function formatPopulation(n) {
+    if (n >= 1e6) return `${(n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, '')} million`
+    return (n >= 1000 ? Math.round(n / 1000) * 1000 : n).toLocaleString('en-GB')
+}
+// A city as it reads in a question: "Perth, Australia" where another well-known Perth is elsewhere
+const cityLabel = (c) => `${c.name}${NAMESAKES.has(c.name) ? `, ${countryLabel(c.country)}` : ''}`
+// Shortest distance between two cities in km (distanceKm, below, takes plain points)
+const kmBetween = (a, b) => distanceKm(a, b)
+
+// "Which of these cities is furthest north?": four cities at least this many degrees apart, so it's never a coin flip
+const EXTREME_GAP = 5
+const DIRECTIONS = {
+    north: { axis: 'lat', sign: 1, order: 'From north to south', fmt: (c) => degrees(c.lat, 'N', 'S') },
+    south: { axis: 'lat', sign: -1, order: 'From south to north', fmt: (c) => degrees(c.lat, 'N', 'S') },
+    east: { axis: 'lng', sign: 1, order: 'From east to west', fmt: (c) => degrees(c.lng, 'E', 'W') },
+    west: { axis: 'lng', sign: -1, order: 'From west to east', fmt: (c) => degrees(c.lng, 'E', 'W') },
+}
+
+// "Which of these cities has the most people?": the biggest at least three times the next, so a different way of counting
+// a city (its centre or its whole metro area) can't change the answer
+const POPULATION_RATIO = 3
+
+// "Did you know?" facts, with the city's name blanked out. Some words that would give the answer away straight off, other
+// than the city's own name, and the nationality words that mean a country (so the wrong answers come from that country)
+const BLANK = '_____'
+const NATIONALITIES = {
+    'Argentina': ['Argentine', 'Argentinian'], 'Australia': ['Australian'], 'Austria': ['Austrian'], 'Belgium': ['Belgian'],
+    'Brazil': ['Brazilian'], 'Canada': ['Canadian'], 'China': ['Chinese'], 'Colombia': ['Colombian'], 'Egypt': ['Egyptian'],
+    'England': ['English', 'British'], 'France': ['French'], 'Germany': ['German'], 'Greece': ['Greek'], 'India': ['Indian'],
+    'Indonesia': ['Indonesian'], 'Italy': ['Italian'], 'Japan': ['Japanese'], 'Malaysia': ['Malaysian'], 'Mexico': ['Mexican'],
+    'Morocco': ['Moroccan'], 'New Zealand': ['New Zealander', 'Kiwi'], 'Nigeria': ['Nigerian'], 'Norway': ['Norwegian'],
+    'Peru': ['Peruvian'], 'Poland': ['Polish'], 'Portugal': ['Portuguese'], 'Russia': ['Russian'], 'Saudi Arabia': ['Saudi'],
+    'Scotland': ['Scottish', 'Scots', 'British'], 'South Africa': ['South African'], 'South Korea': ['Korean'],
+    'Spain': ['Spanish'], 'Sweden': ['Swedish'], 'Switzerland': ['Swiss'], 'Thailand': ['Thai'], 'The Netherlands': ['Dutch'],
+    'Turkey': ['Turkish'], 'Ukraine': ['Ukrainian'], 'United States of America': ['American', 'U.S.', 'US '],
+    'Vietnam': ['Vietnamese'], 'Pakistan': ['Pakistani'], 'Chile': ['Chilean'], 'Kazakhstan': ['Kazakh'],
+}
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const plain = (text) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+// The fact with the city's name blanked out, or null where it can't be made fair: the name still shows some other way
+// ("New York City" blanked leaves "City"; "Los Ángeles" in Spanish), or the city has no fact
+export function blankedFact(city) {
+    const fact = city.fact?.trim()
+    if (!fact) return null
+    const names = [`${city.name} City`, city.name].map(escapeRegExp).join('|')
+    const blanked = fact.replace(new RegExp(`(?<![\\p{L}])(${names})(?![\\p{L}])`, 'gu'), BLANK)
+    if (!blanked.includes(BLANK)) return null
+    // Any longer word of the name left over (York, Angeles, Kuwait...) would give it away
+    const words = plain(city.name).split(/[^a-z]+/).filter(w => w.length >= 4 && w !== 'city' && w !== 'port' && w !== 'saint')
+    // (spaces and accents aside: "Hà Nội" is Hanoi too)
+    const rest = plain(blanked).replace(/[^a-z]/g, '')
+    if (words.some(w => rest.includes(w))) return null
+    return blanked
+}
+// Whether the fact names the city's country, or its people ("Japan's first...", "the French...")
+function namesCountry(text, country) {
+    const words = [country.replace(/^The /, ''), ...(NATIONALITIES[country] || [])]
+    return words.some(w => new RegExp(`(?<![\\p{L}])${escapeRegExp(w.trim())}(?![\\p{L}])`, 'u').test(text))
 }
 
 const QUESTION_MAKERS = {
@@ -162,6 +273,217 @@ const QUESTION_MAKERS = {
         const wrong = pickSome(cities.filter(c => c.country !== answer.country), 3, random, used, [answer])
         return { ...choiceQuestion('choice', 'What city is pictured?', answer, wrong, random), kind: 'photo' }
     },
+    // "What's the capital of Australia?" The wrong answers are the country's other cities first (Sydney, Melbourne, Perth:
+    // the classic trap), then cities from elsewhere on the same continent
+    capital(cities, random, used) {
+        const byName = new Map(cities.map(c => [c.name, c]))
+        const countries = Object.keys(CAPITALS).filter(k => byName.has(CAPITALS[k]) && byName.get(CAPITALS[k]).country === k
+            && !used.has(CAPITALS[k]) && !used.has(countryKey(k)))
+        if (!countries.length) return null
+        // Mostly a country with other cities in the game to tempt the player (Sydney for Australia, Istanbul for Turkey)
+        const tempting = countries.filter(k => cities.filter(c => c.country === k && !NOT_A_CAPITAL_OPTION.has(c.name)).length >= 3)
+        const country = pick(tempting.length && random() < 0.7 ? tempting : countries, random)
+        const answer = byName.get(CAPITALS[country])
+        const fair = cities.filter(c => !NOT_A_CAPITAL_OPTION.has(c.name))
+        const sameCountry = pickSome(fair.filter(c => c.country === country), 3, random, used, [answer])
+        const nearby = fair.filter(c => !related(c.country, country) && c.continent === answer.continent
+            && !(BRITAIN.includes(country) && BRITAIN.includes(c.country)))
+        const elsewhere = pickSome(nearby, 3 - sameCountry.length, random, used, [answer, ...sameCountry])
+        return { ...choiceQuestion('choice', `What's the capital of ${countryName(country)}?`, answer, [...sameCountry, ...elsewhere], random), country }
+    },
+    // A flag, and "Which of these cities is in this country?" The wrong cities are from countries whose flags couldn't be
+    // mistaken for it (no Bucharest beside the flag of Chad)
+    flagCity(cities, random, used) {
+        const fair = cities.filter(c => c.flag && !NOT_COUNTRIES.has(c.country) && !NO_COUNTRY_QUESTION.has(c.country)
+            && !namedAfterCountry(c) && !used.has(c.name) && !used.has(countryKey(c.country)))
+        if (!fair.length) return null
+        const answer = pick(fair, random)
+        const wrong = pickSome(cities.filter(c => c.flag && !related(c.country, answer.country) && !flagsClash(c.flag, answer.flag)
+            && !NO_COUNTRY_QUESTION.has(c.country)), 3, random, used, [answer])
+        // ...and no two of the wrong ones from the same country either: four cities, four countries
+        const countriesSeen = new Set([answer.country])
+        const distinct = wrong.filter(c => (countriesSeen.has(c.country) ? false : countriesSeen.add(c.country)))
+        if (distinct.length < 3) return null
+        return { ...choiceQuestion('flag', 'Which of these cities is in this country?', answer, distinct, random), flag: answer.flag, country: answer.country }
+    },
+    // A city's photo, and "Which flag matches this city?" with four flags to choose from, none of them look-alikes
+    cityFlag(cities, random, used) {
+        const fair = cities.filter(c => c.photo && c.flag && !NO_COUNTRY_QUESTION.has(c.country) && !used.has(c.name) && !used.has(countryKey(c.country)))
+        if (!fair.length) return null
+        const answer = pick(fair, random)
+        const flags = {}
+        for (const c of cities) if (c.flag && !NOT_COUNTRIES.has(c.country) && !NO_COUNTRY_QUESTION.has(c.country)) flags[c.country] = c.flag
+        const chosen = [answer.flag]
+        const wrong = []
+        for (const other of shuffle(Object.keys(flags), random)) {
+            if (wrong.length === 3) break
+            if (related(other, answer.country) || chosen.some(f => flagsClash(f, flags[other]))) continue
+            chosen.push(flags[other])
+            wrong.push(other)
+        }
+        if (wrong.length < 3) return null
+        const options = shuffle([answer.country, ...wrong], random)
+        return {
+            kind: 'photo',
+            text: 'Which flag matches this city?',
+            city: answer.name,
+            country: answer.country,
+            options: options.map(countryLabel),
+            answer: countryLabel(answer.country),
+            // Each option shows as its flag (the name is only for screen readers and the summary)
+            optionFlags: Object.fromEntries(options.map(k => [countryLabel(k), k === answer.country ? answer.flag : flags[k]])),
+        }
+    },
+    // "Which of these cities is furthest north?" (or south, east or west). East and west only among cities within 150°
+    // of longitude of each other, so the shorter way round is never in doubt
+    extreme(cities, random, used) {
+        const direction = pick(Object.keys(DIRECTIONS), random)
+        const { axis, sign, order, fmt } = DIRECTIONS[direction]
+        const chosen = []
+        for (const c of shuffle(cities.filter(c => !used.has(c.name) && !NAMESAKES.has(c.name)), random)) {
+            if (chosen.length === 4) break
+            if (chosen.some(o => sameName(o.name, c.name) || Math.abs(o[axis] - c[axis]) < EXTREME_GAP)) continue
+            if (axis === 'lng' && chosen.some(o => Math.abs(o.lng - c.lng) > 150)) continue
+            chosen.push(c)
+        }
+        if (chosen.length < 4) return null
+        const sorted = [...chosen].sort((a, b) => sign * (b[axis] - a[axis]))
+        return {
+            ...choiceQuestion('choice', `Which of these cities is furthest ${direction}?`, sorted[0], sorted.slice(1), random),
+            fact: `${order}: ${sorted.map(c => `${c.name} (${fmt(c)})`).join(', ')}.`,
+        }
+    },
+    // "Which of these cities is closest to Paris?" The closest one well clear of the rest (at least half as far again, and
+    // 400 km more), and none of them so far off that it's no contest
+    closest(cities, random, used) {
+        for (let tries = 0; tries < 20; tries++) {
+            const target = pick(cities.filter(c => !used.has(c.name)), random)
+            const around = cities.filter(c => c !== target && !used.has(c.name) && !sameName(c.name, target.name))
+                .map(c => ({ c, km: kmBetween(target, c) })).filter(x => x.km >= 150 && x.km <= 5000)
+            const near = shuffle(around.filter(x => x.km <= 2000), random)[0]
+            if (!near) continue
+            const far = around.filter(x => x.km >= Math.max(near.km * 1.5, near.km + 400))
+            const wrong = pickSome(far.map(x => x.c), 3, random, used, [near.c, target])
+            if (wrong.length < 3) continue
+            const all = [near.c, ...wrong].map(c => ({ c, km: kmBetween(target, c) })).sort((a, b) => a.km - b.km)
+            return {
+                ...choiceQuestion('choice', `Which of these cities is closest to ${cityLabel(target)}?`, near.c, wrong, random),
+                target: target.name,
+                fact: `From ${target.name}: ${all.map(x => `${x.c.name} ${Math.round(x.km).toLocaleString('en-GB')} km`).join(', ')}.`,
+            }
+        }
+        return null
+    },
+    // "Which of these cities has the most people?", or "Lagos has more people than London. True or false?"
+    population(cities, random, used) {
+        const known = cities.filter(c => c.population > 0 && !used.has(c.name) && !NAMESAKES.has(c.name))
+        const said = (list) => `Populations: ${list.map(c => `${c.name} about ${formatPopulation(c.population)}`).join(', ')}.`
+        if (random() < 0.5) {
+            for (let tries = 0; tries < 20; tries++) {
+                const [a, b] = shuffle(known, random)
+                if (!a || !b || sameName(a.name, b.name)) continue
+                const big = Math.max(a.population, b.population), small = Math.min(a.population, b.population)
+                if (big < small * POPULATION_RATIO) continue
+                return {
+                    kind: 'trueFalse',
+                    text: `${a.name} has more people than ${b.name}. True or false?`,
+                    options: ['True', 'False'],
+                    answer: a.population > b.population ? 'True' : 'False',
+                    city: a.name,
+                    target: b.name,
+                    fact: said([a, b].sort((x, y) => y.population - x.population)),
+                }
+            }
+            return null
+        }
+        for (let tries = 0; tries < 20; tries++) {
+            const four = pickSome(known, 4, random, used)
+            if (four.length < 4) return null
+            four.sort((x, y) => y.population - x.population)
+            if (four[0].population < four[1].population * POPULATION_RATIO) continue
+            return { ...choiceQuestion('choice', 'Which of these cities has the most people?', four[0], four.slice(1), random), fact: said(four) }
+        }
+        return null
+    },
+    // A "Did you know?" fact with the name blanked out: "Which city is this about?" Where the fact names the country
+    // ("Japan's first..."), the wrong answers are from that country too; otherwise from elsewhere on the same continent
+    fact(cities, random, used) {
+        for (const answer of shuffle(cities.filter(c => !used.has(c.name) && !NAMESAKES.has(c.name)), random)) {
+            const quote = blankedFact(answer)
+            if (!quote) continue
+            // Never a city the fact itself mentions ("more bridges than Venice")
+            const text = plain(quote)
+            // ...nor one in another country it names ("the only city outside the United States...")
+            const fair = cities.filter(c => !NAMESAKES.has(c.name) && !text.includes(plain(c.name))
+                && (c.country === answer.country || !namesCountry(quote, c.country)))
+            const pool = namesCountry(quote, answer.country)
+                ? fair.filter(c => c.country === answer.country)
+                : fair.filter(c => c.continent === answer.continent && !related(c.country, answer.country))
+            const wrong = pickSome(pool, 3, random, used, [answer])
+            if (wrong.length < 3) continue
+            return { ...choiceQuestion('choice', 'Which city is this about?', answer, wrong, random), quote }
+        }
+        return null
+    },
+    // "Which country is Tbilisi in?" The wrong answers are nearby countries on the same continent (Armenia, Azerbaijan, Turkey)
+    whichCountry(cities, random, used) {
+        const fair = (c) => !NOT_COUNTRIES.has(c.country) && !NO_COUNTRY_QUESTION.has(c.country)
+        const answer = pick(cities.filter(c => fair(c) && !namedAfterCountry(c) && !NAMESAKES.has(c.name)
+            && !used.has(c.name) && !used.has(countryKey(c.country))), random)
+        if (!answer) return null
+        // Three of the six nearest countries (by their nearest city in the game)
+        const nearest = {}
+        for (const c of cities) {
+            if (!fair(c) || c.continent !== answer.continent || related(c.country, answer.country)
+                // never a country whose name is in the city's (no Georgia beside a George Town)
+                || plain(answer.name).includes(plain(c.country))) continue
+            const km = kmBetween(answer, c)
+            if (!(c.country in nearest) || km < nearest[c.country]) nearest[c.country] = km
+        }
+        const others = Object.keys(nearest).sort((a, b) => nearest[a] - nearest[b]).slice(0, 6)
+        if (others.length < 3) return null
+        const options = shuffle([answer.country, ...shuffle(others, random).slice(0, 3)], random)
+        return {
+            kind: 'choice',
+            text: `Which country is ${answer.name} in?`,
+            options: options.map(countryLabel),
+            answer: countryLabel(answer.country),
+            city: answer.name,
+            country: answer.country,
+        }
+    },
+    // A map with four numbered pins: "Which pin is Madrid?" The other three are 300 to 2,000 km away and at least 300 km
+    // from each other, so the pins never overlap and all fit in view
+    pins(cities, random, used) {
+        for (let tries = 0; tries < 30; tries++) {
+            const target = pick(cities.filter(c => !used.has(c.name) && !NOT_FOR_THE_MAP.has(c.name)), random)
+            const near = shuffle(cities.filter(c => !used.has(c.name) && !sameName(c.name, target.name)
+                && kmBetween(c, target) >= 300 && kmBetween(c, target) <= 2000), random)
+            const chosen = [target]
+            for (const c of near) {
+                if (chosen.length === 4) break
+                if (chosen.some(o => sameName(o.name, c.name) || kmBetween(o, c) < 300)) continue
+                chosen.push(c)
+            }
+            if (chosen.length < 4) continue
+            const order = shuffle(chosen, random)
+            // The view: centred on the four, far enough out to show them all
+            const centre = { lat: order.reduce((t, c) => t + c.lat, 0) / 4, lng: 0 }
+            const x = order.reduce((t, c) => t + Math.cos(c.lng * Math.PI / 180), 0), y = order.reduce((t, c) => t + Math.sin(c.lng * Math.PI / 180), 0)
+            centre.lng = Math.atan2(y, x) * 180 / Math.PI
+            const spread = Math.max(...order.map(c => kmBetween(c, centre))) / 6371   // radians
+            return {
+                kind: 'pins',
+                text: `Which pin is ${cityLabel(target)}?`,
+                options: order.map(c => c.name),
+                answer: target.name,
+                city: target.name,
+                pins: order.map(c => ({ name: c.name, lat: c.lat, lng: c.lng })),
+                start: { ...centre, dist: Math.min(3.2, Math.max(1.4, 1 + spread * 5)) },
+            }
+        }
+        return null
+    },
     // "Whose flag is this?" with four countries to choose from, none with a look-alike flag
     flag(cities, random, used) {
         const flags = {}
@@ -202,6 +524,7 @@ export function makeMeeting(cities, random = Math.random) {
         if (!q || q.options.length < 2 || !q.options.includes(q.answer)) continue
         q.options.forEach(name => used.add(name))
         if (q.city) used.add(q.city)
+        if (q.target) used.add(q.target)
         if (q.country) used.add(countryKey(q.country))
         questions.push(q)
     }

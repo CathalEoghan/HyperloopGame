@@ -6,7 +6,7 @@ import cityThumbnails from '../data/cityThumbnails.js'
 import countryFlags from '../data/countryFlags.js'
 import { cityZoomPicture } from '../data/cityZoom.js'
 import {
-    QUESTION_REP, QUESTION_SECONDS, PICTURE_QUESTION_SECONDS, MAP_SECONDS, MAP_BANDS, MAP_REP_BEST, MAX_REP,
+    QUESTION_REP, QUESTION_SECONDS, MAP_SECONDS, MAP_BANDS, MAP_REP_BEST, MAX_REP, questionSeconds,
     quizCities, makeMeeting, startingView, distanceKm, mapReputation, reactionFor, countryName, loadMeeting, saveMeeting, meetingStarted,
 } from '../utils/pressMeeting.js'
 import {
@@ -33,7 +33,7 @@ const FACES = {
 
 const formatKm = (km) => `${Math.round(km).toLocaleString()} km`
 
-// The large flags for "Whose flag is this?", each its own file, downloaded only when it shows
+// The large flags for the flag questions, each its own file, downloaded only when it shows
 const LARGE_FLAGS = Object.fromEntries(Object.entries(import.meta.glob('../assets/flags-large/*.png', { eager: true, import: 'default' }))
     .map(([path, url]) => [path.split('/').pop().replace('.png', ''), url]))
 
@@ -79,7 +79,7 @@ export default function PressMeeting({ onEarnRep, onDone, onLeave, live = true, 
     const [meeting, setMeeting] = useState(() => {
         const saved = loadMeeting()
         // A saved meeting carries on, unless one of its cities has since gone from the game
-        if (saved?.questions?.length === 5 && saved.questions.every(q => !q.city || byName[q.city]) && saved.questions.every(q => q.kind !== 'flag' || LARGE_FLAGS[q.flag])) return saved
+        if (saved?.questions?.length === 5 && saved.questions.every(q => !q.city || byName[q.city]) && saved.questions.every(q => (q.kind !== 'flag' || LARGE_FLAGS[q.flag]) && Object.values(q.optionFlags || {}).every(f => LARGE_FLAGS[f]))) return saved
         const fresh = makeMeeting(cities)
         saveMeeting(fresh)
         return fresh
@@ -123,7 +123,7 @@ function Intro({ live, onStart, onLeave }) {
             {/* The questions aren't the journalists' own: they test the world knowledge the press conference calls for */}
             <p className="pm-intro-sub">Running a worldwide network means knowing the world. Show the press you do.</p>
             <ul className="pm-intro-rules">
-                <li><b>4 quick questions</b><span>{QUESTION_SECONDS} seconds each, {PICTURE_QUESTION_SECONDS} with a picture · +{QUESTION_REP} <img src={reputationIcon} alt="Reputation" /> for each right answer</span></li>
+                <li><b>4 quick questions</b><span>{QUESTION_SECONDS} seconds each, longer with a picture or a fact to read · +{QUESTION_REP} <img src={reputationIcon} alt="Reputation" /> for each right answer</span></li>
                 <li><b>A bonus map question</b><span>{MAP_SECONDS} seconds to find a city · up to +{MAP_REP_BEST} <img src={reputationIcon} alt="Reputation" /></span></li>
             </ul>
             <p className="pm-intro-max">Up to <b>{MAX_REP}</b> <img src={reputationIcon} alt="Reputation" /> to win today</p>
@@ -212,17 +212,20 @@ function useQuizKeys(handler, live = true) {
 const optionKeys = (options) => (options.length === 2 && options[0] === 'True' ? ['t', 'f'] : options.map((_, i) => String(i + 1)))
 const Kbd = ({ children }) => <kbd className="pm-kbd" aria-hidden="true">{children}</kbd>
 
-// One of the four questions: pick an answer (or skip) within 10 seconds (15 for a photo or flag). The clock starts when the
-// question shows, or once its picture has loaded.
+// One of the four questions: pick an answer (or skip) within 10 seconds (15 for a photo, flag or map of pins, 20 for a fact
+// to read). The clock starts when the question shows, or once its picture or map has loaded.
 function ChoiceQuestion({ index, question, answer, city, cities, meeting, update, onEarnRep, onNext, live }) {
     const hasPicture = question.kind === 'photo' || question.kind === 'flag'
+    const isPins = question.kind === 'pins'
     const startedAt = meeting.clock?.index === index ? meeting.clock.at : null
-    // The clock starts once the question can be seen: the player is in the game and, for a photo or flag, it has loaded
-    const [pictureShown, setPictureShown] = useState(!hasPicture)
+    // The clock starts once the question can be seen: the player is in the game and, for a photo, flag or map, it has loaded
+    const [pictureShown, setPictureShown] = useState(!hasPicture && !isPins)
+    // The map of pins couldn't be drawn here: the question can only be skipped
+    const [mapFailed, setMapFailed] = useState(false)
     useEffect(() => {
         if (live && pictureShown && !startedAt && !answer) update({ ...meeting, clock: { index, at: Date.now() } })
     }, [live, pictureShown])   // eslint-disable-line react-hooks/exhaustive-deps
-    const seconds = hasPicture ? PICTURE_QUESTION_SECONDS : QUESTION_SECONDS
+    const seconds = questionSeconds(question)
     const msLeft = useTimeLeft(startedAt, seconds, !answer)
     useClockTicking(!answer && live, msLeft)
 
@@ -268,6 +271,7 @@ function ChoiceQuestion({ index, question, answer, city, cities, meeting, update
             if (key === 'Enter') { onNext(); return true }
             return false
         }
+        if (mapFailed) return false
         const i = keys.indexOf(key)
         const n = keys[0] === 't' ? ['1', '2'].indexOf(key) : -1
         if (i >= 0 || n >= 0) { choose(question.options[i >= 0 ? i : n]); return true }
@@ -277,7 +281,9 @@ function ChoiceQuestion({ index, question, answer, city, cities, meeting, update
 
     // Where the city in question really is, said after the answer (for a flag, the country's cities in the game)
     let fact = ''
-    if (question.kind === 'flag') {
+    if (question.fact) {
+        fact = question.fact   // made with the question: the latitudes, distances or populations behind the answer
+    } else if (question.kind === 'flag') {
         const home = cities.filter(c => c.country === question.country).map(c => c.name)
         fact = `This is the flag of ${countryName(question.country)}${home.length ? `, home to ${listCities(home)}` : ''}.`
     } else if (city) {
@@ -299,14 +305,31 @@ function ChoiceQuestion({ index, question, answer, city, cities, meeting, update
             {question.kind === 'flag' && (
                 <ZoomablePicture className="pm-flag" src={LARGE_FLAGS[question.flag]} zoomSrc={LARGE_FLAGS[question.flag]} onLoad={() => setPictureShown(true)} clock={!answer && clock} title={question.text} open={zoomOpen} onOpen={() => setZoom(true)} onClose={() => setZoom(false)} />
             )}
-            <div className={`pm-options${question.options.length === 2 ? ' pm-options-two' : ''}`}>
+            {question.quote && <blockquote className="pm-quote">{question.quote}</blockquote>}
+            {isPins && (
+                <div className="pm-pins-map">
+                    <MapQuizGlobe
+                        start={question.start}
+                        markers={question.pins.map((p, i) => ({
+                            ...p,
+                            text: answer ? `${i + 1} · ${p.name}` : String(i + 1),
+                            tone: !answer ? 'number' : p.name === question.answer ? 'right' : p.name === answer.choice ? 'wrong' : 'faded',
+                        }))}
+                        disabled
+                        hint={answer ? null : 'Drag to turn · scroll to zoom'}
+                        onReady={() => setPictureShown(true)}
+                        onFail={() => { setMapFailed(true); setPictureShown(true) }}
+                    />
+                </div>
+            )}
+            <div className={`pm-options${question.options.length === 2 ? ' pm-options-two' : ''}${question.optionFlags ? ' pm-options-flags' : ''}`}>
                 {question.options.map((option, i) => {
                     const state = !answer ? '' : option === question.answer ? ' pm-option-right' : option === answer.choice ? ' pm-option-wrong' : ' pm-option-faded'
                     return (
                         <button
                             key={option}
-                            className={`pm-option${state}`}
-                            disabled={!!answer}
+                            className={`pm-option${question.optionFlags ? ' pm-option-flag' : ''}${state}`}
+                            disabled={!!answer || mapFailed}
                             onMouseEnter={() => { if (!answer) playHoverSound() }}
                             onClick={() => choose(option)}
                         >
@@ -314,7 +337,13 @@ function ChoiceQuestion({ index, question, answer, city, cities, meeting, update
                             {/* After the answer, a mark as well as the colour: a tick on the right one, a cross on a wrong pick */}
                             {answer && option === question.answer && <span className="pm-option-mark" aria-label="Right answer">✓</span>}
                             {answer && option !== question.answer && option === answer.choice && <span className="pm-option-mark" aria-label="Your answer, wrong">✗</span>}
-                            {option}
+                            {/* "Which flag matches this city?": the options are flags, named once the question is answered */}
+                            {question.optionFlags ? (
+                                <>
+                                    <img className="pm-option-flag-img" src={LARGE_FLAGS[question.optionFlags[option]]} alt={answer ? '' : option} draggable={false} />
+                                    {answer && <span className="pm-option-flag-name">{option}</span>}
+                                </>
+                            ) : isPins ? (answer ? `Pin ${i + 1} · ${option}` : `Pin ${i + 1}`) : option}
                         </button>
                     )
                 })}
@@ -422,7 +451,8 @@ function Summary({ meeting, onBack, live, stats }) {
                             </span>
                             {thumb && <img className={`pm-breakdown-thumb${q.kind === 'flag' ? ' pm-breakdown-thumb-flag' : ''}`} src={thumb} alt="" />}
                             <span className="pm-breakdown-text">
-                                <span className="pm-breakdown-q">{q.text}</span>
+                                {/* A fact question names a little of its fact, to tell it apart */}
+                                <span className="pm-breakdown-q">{q.quote ? `${q.text} “${q.quote.length > 60 ? `${q.quote.slice(0, 57).trimEnd()}…` : q.quote}”` : q.text}</span>
                                 <span className="pm-breakdown-a">{detail}</span>
                             </span>
                             <span className="pm-breakdown-rep">{a.rep > 0 ? `+${a.rep}` : '0'}</span>

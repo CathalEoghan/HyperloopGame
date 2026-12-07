@@ -36,7 +36,9 @@ const MAX_DIST = 3.2
 
 // onFail: the globe can't be drawn here (no WebGL, or its picture won't load)
 // hint: a line of how-to shown over the map (until the first pin is down), or null
-export default function MapQuizGlobe({ start, guess, reveal, onGuess, onReady, onFail, disabled = false, hint = null }) {
+// markers: for "Which pin is Madrid?", numbered pins to show from the start: [{ lat, lng, text, tone }], where tone is
+// 'number' (before the answer), 'right', 'wrong' or 'faded'. `start.dist` sets how far out the view begins.
+export default function MapQuizGlobe({ start, guess, reveal, onGuess, onReady, onFail, disabled = false, hint = null, markers = null }) {
     const mountRef = useRef(null)
     const apiRef = useRef(null)
     const [state, setState] = useState('loading')   // 'loading', 'ready' or 'failed'
@@ -99,7 +101,7 @@ export default function MapQuizGlobe({ start, guess, reveal, onGuess, onReady, o
         })
 
         // The camera looks at the centre of the globe from above (lat, lng), `dist` from the centre (the globe is 1 across)
-        const view = { lat: start.lat, lng: start.lng, dist: 2.6 }
+        const view = { lat: start.lat, lng: start.lng, dist: start.dist ?? 2.6 }
         let animation = null   // { from, to, startedAt, ms } while the camera glides to show the answer
         const place = () => {
             camera.position.copy(toVector(view.lat, view.lng, view.dist))
@@ -130,13 +132,16 @@ export default function MapQuizGlobe({ start, guess, reveal, onGuess, onReady, o
         }
         const labels = [{ pin: truePin, el: makeLabel('true') }, { pin: guessPin, el: makeLabel('guess') }]
         let labelsOn = false
+        // The numbered pins, each with its label always on
+        let markerPins = []
+        const MARKER_COLOURS = { number: 0xf5a623, right: 0x2ecc71, wrong: 0xe53935, faded: 0x9a9a9a }
         const towardCamera = new THREE.Vector3()
         const placeLabels = () => {
             const w = mount.clientWidth, h = mount.clientHeight
             towardCamera.copy(camera.position).normalize()
-            for (const { pin, el } of labels) {
+            for (const { pin, el, always } of [...labels, ...markerPins]) {
                 // Hidden round the back of the globe, or before the answer
-                const shown = labelsOn && pin.visible && el.textContent && pin.position.clone().normalize().dot(towardCamera) > 0.2
+                const shown = (labelsOn || always) && pin.visible && el.textContent && pin.position.clone().normalize().dot(towardCamera) > 0.2
                 el.style.display = shown ? '' : 'none'
                 if (!shown) continue
                 const p = pin.position.clone().project(camera)
@@ -228,12 +233,24 @@ export default function MapQuizGlobe({ start, guess, reveal, onGuess, onReady, o
             const pinSize = (view.dist - 1) * 0.012 + 0.0008
             guessPin.scale.setScalar(pinSize)
             truePin.scale.setScalar(pinSize)
+            for (const { pin } of markerPins) pin.scale.setScalar(pinSize * 1.3)
             renderer.render(scene, camera)
             placeLabels()
         }
         loop()
 
         apiRef.current = {
+            setMarkers(list) {
+                for (const { pin, el } of markerPins) { scene.remove(pin); pin.material.dispose(); el.remove() }
+                markerPins = (list || []).map(m => {
+                    const pin = makePin(MARKER_COLOURS[m.tone] ?? MARKER_COLOURS.number)
+                    pin.visible = true
+                    pin.position.copy(toVector(m.lat, m.lng, 1.0015))
+                    const el = makeLabel(`marker pm-pin-label-${m.tone || 'number'}`)
+                    el.textContent = m.text
+                    return { pin, el, always: true }
+                })
+            },
             setGuess(g) {
                 guessPin.visible = !!g
                 if (g) guessPin.position.copy(toVector(g.lat, g.lng, 1.0015))
@@ -282,6 +299,7 @@ export default function MapQuizGlobe({ start, guess, reveal, onGuess, onReady, o
             renderer.forceContextLoss()
             canvas.remove()
             labels.forEach(({ el }) => el.remove())
+            markerPins.forEach(({ el }) => el.remove())
             apiRef.current = null
         }
         // `start` is only where the camera begins
@@ -289,6 +307,9 @@ export default function MapQuizGlobe({ start, guess, reveal, onGuess, onReady, o
     }, [])
 
     useEffect(() => { apiRef.current?.setGuess(guess) }, [guess])
+    // Compared by what they show, so a new array with the same pins doesn't remake them every render
+    const markersKey = JSON.stringify(markers)
+    useEffect(() => { if (markers) apiRef.current?.setMarkers(markers) }, [markersKey])   // eslint-disable-line react-hooks/exhaustive-deps
     useEffect(() => {
         if (reveal) apiRef.current?.showAnswer(reveal.target, reveal.guess, reveal.instant)
     }, [reveal])
