@@ -536,40 +536,9 @@ html.reduce-motion .pm-zoom { animation: none; }
 .pm-breakdown-rep { font-size: 0.85rem; font-weight: 800; color: #a59b91; font-variant-numeric: tabular-nums; }
 .pm-breakdown-right .pm-breakdown-rep { color: #4a8f3c; }
 
-/* The summary's medal: a picture from src/assets/medals/ if there is one, otherwise this drawn one */
-.pm-medal-img { display: block; width: 84px; height: 84px; margin: 6px auto 4px; object-fit: contain; border: none; animation: pm-medal-in 0.5s ease; }
-.pm-medal { position: relative; width: 64px; height: 84px; margin: 6px auto 4px; animation: pm-medal-in 0.5s ease; }
-.pm-medal-ribbon {
-    position: absolute;
-    top: 0;
-    left: 50%;
-    width: 30px;
-    height: 34px;
-    transform: translateX(-50%);
-    background: linear-gradient(90deg, #c0392b 0 33%, #f4f4f4 33% 67%, #2c6db5 67%);
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
-}
-.pm-medal-disc {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    border: 3px solid rgba(0, 0, 0, 0.25);
-    box-sizing: border-box;
-    font-size: 1.9rem;
-    color: rgba(255, 255, 255, 0.85);
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-    box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.15), 0 3px 8px rgba(0, 0, 0, 0.2);
-}
-.pm-medal-gold .pm-medal-disc   { background: radial-gradient(circle at 35% 30%, #fff3b0, #f2c230 45%, #b8860b); }
-.pm-medal-silver .pm-medal-disc { background: radial-gradient(circle at 35% 30%, #ffffff, #c9ced6 45%, #8a9099); }
-.pm-medal-bronze .pm-medal-disc { background: radial-gradient(circle at 35% 30%, #ffd9b0, #cd7f32 45%, #8a5220); }
-@keyframes pm-medal-in { from { transform: scale(0.5) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
+/* The summary's face: how the journalists took it */
+.pm-face { display: block; width: 84px; height: 84px; margin: 6px auto 4px; object-fit: contain; border: none; animation: pm-face-in 0.5s ease; }
+@keyframes pm-face-in { from { transform: scale(0.5) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
 /* A full score */
 .pm-perfect {
     display: inline-block;

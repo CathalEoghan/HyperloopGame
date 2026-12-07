@@ -240,19 +240,14 @@ export function distanceKm(a, b) {
 export const mapReputation = (km) => (km == null ? 0 : km <= MAP_CLOSE_KM ? MAP_REP_CLOSE : km <= MAP_NEAR_KM ? MAP_REP_NEAR : 0)
 
 // What the journalists made of it, by Reputation earned out of 30
-export function verdict(rep) {
-    if (rep >= MAX_REP) return 'Wow, the journalists were really impressed with your quick geography knowledge!'
-    if (rep >= 20) return 'Good job! The journalists are impressed.'
-    if (rep >= 10) return "You did alright. The journalists aren't particularly impressed."
-    return "Ouch. Your lack of basic geography skills isn't helping your reputation. Some of the journalists were even sniggering in the crowd!"
-}
-
-// The medal for a score out of MAX_REP (30): gold from 25, silver from 15, bronze from 5, none for nothing
-export function medalFor(rep) {
-    if (rep >= 25) return 'gold'
-    if (rep >= 15) return 'silver'
-    if (rep >= 5) return 'bronze'
-    return null
+// How the journalists took it, for the summary: their face (one of overjoyed, happy, pleased, meh, unhappy, the pictures in
+// assets/misc) and what they made of it. A perfect score is overjoyed; 20-25 happy; 10-15 pleased; 5 meh; nothing unhappy.
+export function reactionFor(rep) {
+    if (rep >= MAX_REP) return { face: 'overjoyed', verdict: 'Wow, the journalists were really impressed with your quick geography knowledge!' }
+    if (rep >= 20) return { face: 'happy', verdict: 'Good job! The journalists are impressed.' }
+    if (rep >= 10) return { face: 'pleased', verdict: 'Not bad at all. The journalists seem fairly pleased.' }
+    if (rep > 0) return { face: 'meh', verdict: "You did alright. The journalists aren't particularly impressed." }
+    return { face: 'unhappy', verdict: "Ouch. Your lack of basic geography skills isn't helping your reputation. Some of the journalists were even sniggering in the crowd!" }
 }
 
 // Whether the player has started the press conference (pressed Start on its intro), as opposed to only having opened it.

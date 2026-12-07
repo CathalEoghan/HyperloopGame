@@ -7,7 +7,7 @@ import countryFlags from '../data/countryFlags.js'
 import { cityZoomPicture } from '../data/cityZoom.js'
 import {
     QUESTION_REP, QUESTION_SECONDS, PICTURE_QUESTION_SECONDS, MAP_SECONDS, MAP_CLOSE_KM, MAP_NEAR_KM, MAP_REP_CLOSE, MAP_REP_NEAR, MAX_REP,
-    quizCities, makeMeeting, startingView, distanceKm, mapReputation, verdict, countryName, loadMeeting, saveMeeting, medalFor, meetingStarted,
+    quizCities, makeMeeting, startingView, distanceKm, mapReputation, reactionFor, countryName, loadMeeting, saveMeeting, meetingStarted,
 } from '../utils/pressMeeting.js'
 import {
     playClickSound2, playHoverSound, playRequestDoneSound, playRequestFailedSound, playClockTicking, stopClockTicking, CLOCK_TICKING_SECONDS,
@@ -17,11 +17,19 @@ import { reduceMotion } from '../utils/reduceMotion.js'
 import reputationIcon from '../assets/misc/reputation.png'
 import pressIcon from '../assets/achievement-logos-thumb/pressChampion.webp'
 
-// The summary's medal pictures: gold.png, silver.png and bronze.png dropped into src/assets/medals/ are picked up by
-// themselves. Until then (or for any that's missing) a plain drawn medal shows instead.
-const MEDAL_PICTURES = Object.fromEntries(Object.entries(import.meta.glob('../assets/medals/*.{png,webp}', { eager: true, import: 'default' }))
-    .map(([path, url]) => [path.split('/').pop().replace(/\.(png|webp)$/, ''), url]))
-const MEDAL_NAMES = { gold: 'Gold', silver: 'Silver', bronze: 'Bronze' }
+// The journalists' faces on the summary, from best to worst (see reactionFor in utils/pressMeeting.js)
+import overjoyedFace from '../assets/misc/overjoyed.png'
+import happyFace from '../assets/misc/happy.png'
+import pleasedFace from '../assets/misc/smile.png'
+import mehFace from '../assets/misc/meh.png'
+import unhappyFace from '../assets/misc/unhappy.png'
+const FACES = {
+    overjoyed: [overjoyedFace, 'Overjoyed'],
+    happy: [happyFace, 'Happy'],
+    pleased: [pleasedFace, 'Pleased'],
+    meh: [mehFace, 'Unimpressed'],
+    unhappy: [unhappyFace, 'Unhappy'],
+}
 
 const formatKm = (km) => `${Math.round(km).toLocaleString()} km`
 
@@ -358,7 +366,8 @@ function ZoomablePicture({ className, src, zoomSrc, onLoad, clock, title, open, 
 // The end: the total, what the journalists made of it, and how each question went
 function Summary({ meeting, onBack, live }) {
     const earned = earnedSoFar(meeting)
-    const medal = medalFor(earned)
+    const reaction = reactionFor(earned)
+    const [faceSrc, faceName] = FACES[reaction.face]
     // Once only: a double click (or Enter as well as a click) mustn't count the press conference twice for the achievements
     const leftRef = useRef(false)
     const back = () => { if (leftRef.current) return; leftRef.current = true; onBack(earned) }
@@ -367,13 +376,13 @@ function Summary({ meeting, onBack, live }) {
         <div className="pm pm-summary">
             <p className="daily-login-heading">DAILY PRESS CONFERENCE</p>
             {earned >= MAX_REP && <p className="pm-perfect">Perfect!</p>}
-            <Medal medal={medal} />
+            <img className="pm-face" src={faceSrc} alt={`The journalists: ${faceName}`} title={`The journalists: ${faceName}`} />
             <div className="pm-summary-total">
                 <img src={reputationIcon} alt="" />
                 <span>+{earned} Reputation</span>
             </div>
-            <p className="pm-summary-of">out of {MAX_REP}{medal ? ` · ${MEDAL_NAMES[medal]} medal` : ''}</p>
-            <p className="pm-verdict">{verdict(earned)}</p>
+            <p className="pm-summary-of">out of {MAX_REP}</p>
+            <p className="pm-verdict">{reaction.verdict}</p>
             <ol className="pm-breakdown">
                 {meeting.questions.map((q, i) => {
                     const a = meeting.answers[i] || {}
@@ -402,18 +411,6 @@ function Summary({ meeting, onBack, live }) {
             <button className="daily-login-collect pm-next" onMouseEnter={() => playHoverSound()} onClick={back}>
                 Back to your bonus <Kbd>Enter</Kbd>
             </button>
-        </div>
-    )
-}
-
-// The summary's medal: its picture if there is one (see MEDAL_PICTURES), or a drawn one. None for a score of 0.
-function Medal({ medal }) {
-    if (!medal) return null
-    if (MEDAL_PICTURES[medal]) return <img className="pm-medal-img" src={MEDAL_PICTURES[medal]} alt={`${MEDAL_NAMES[medal]} medal`} />
-    return (
-        <div className={`pm-medal pm-medal-${medal}`} role="img" aria-label={`${MEDAL_NAMES[medal]} medal`}>
-            <span className="pm-medal-ribbon" />
-            <span className="pm-medal-disc">★</span>
         </div>
     )
 }
