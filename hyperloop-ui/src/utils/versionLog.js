@@ -3,6 +3,27 @@
 // read from here, so the two can never drift out of sync with each other.
 export const VERSION_LOG = [
     {
+        version: 'v4.2',
+        label: 'Atmosphere & Polish Update',
+        date: 'December 2026',
+        notes: [
+            '20 new cities, bringing the total to 400, each with a new development, including Luxor, Ushuaia, Zanzibar City, Queenstown, Hallstatt, Rovaniemi, Tromsø, AlUla, Fez, Valparaíso, Cartagena and Iquitos. Denpasar is now Bali',
+            'An ambient soundtrack: rotating tracks with gaps between them, their own volume slider, and quieter under popups and notifications',
+            'A real night sky behind the globe on the 8K and 16K settings, with the Milky Way, turning as you drag the globe',
+            'The Shop redesigned: theme photos on every card, bundle cards showing which pieces you own, a whole-bundle preview with Buy in it, real cursors on the Cursors tab, and sound cards that show what is playing and how long it is',
+            'Home screen: countries and cities connected chips that open the Cities page, a Departing and Arriving key on Active Loops, tooltips on the Hyper-Link and Achievements buttons, and your terminal name now takes you back Home',
+            'A Reduce Motion setting, starting out matching your computer\'s own setting: no pulsing, sliding, numbers rolling up, flip tiles or cards lifting on hover',
+            'Redesigned popups for connecting a city, building or launching a development, upgrades and not having enough cash, which now shows how much more you need and ways to earn it',
+            'The Development search understands other spellings and names (chilli, donut, theater, football...), shop or store, plurals and "and" for "&"',
+            'Entering the game no longer shows a black screen while the globe gets ready, even on the highest globe quality',
+            'Events now tint the screen the same gold or red whatever theme you have on',
+            'The departure board is now the Terminal Board everywhere, and Route Improvements is now the Map Room (old saves carried over)',
+            'Themed cursors, the XP bar and unread badges are easier to see on every theme, and volume changes now apply to sounds already playing',
+            'Many bug fixes, wording corrections and UI polish',
+        ]
+    },
+
+    {
         version: 'v4.1',
         label: 'Emails & Expansion Update',
         date: 'November 2026',
