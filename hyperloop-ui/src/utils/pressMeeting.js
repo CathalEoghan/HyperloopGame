@@ -28,7 +28,7 @@ const NO_COUNTRY_QUESTION = new Set(['Ireland'])
 // Too close to the equator for a hemisphere question to be fair (Quito, Singapore, Nairobi...)
 const EQUATOR_BAND = 5
 
-// Places that aren't countries, so "What country is represented by this flag?" doesn't ask about them
+// Places that aren't countries, so "Whose flag is this?" doesn't ask about them
 const NOT_COUNTRIES = new Set(['Hong Kong', 'Macau', 'Puerto Rico', 'Greenland'])
 // Flags that are easily mixed up (Indonesia and Monaco, Chad and Romania, Ireland and Côte d'Ivoire...): no two from the
 // same group are ever options in the same flag question
@@ -137,7 +137,7 @@ const QUESTION_MAKERS = {
         const wrong = pickSome(cities.filter(c => c.country !== answer.country), 3, random, used)
         return { ...choiceQuestion('choice', 'What city is pictured?', answer, wrong, random), kind: 'photo' }
     },
-    // "What country is represented by this flag?" with four countries to choose from, none with a look-alike flag
+    // "Whose flag is this?" with four countries to choose from, none with a look-alike flag
     flag(cities, random, used) {
         const flags = {}
         for (const c of cities) if (c.flag && !NOT_COUNTRIES.has(c.country)) flags[c.country] = c.flag
@@ -153,7 +153,7 @@ const QUESTION_MAKERS = {
         }
         return {
             kind: 'flag',
-            text: 'What country is represented by this flag?',
+            text: 'Whose flag is this?',
             flag: flags[country],
             country,
             options: shuffle([country, ...wrong], random).map(countryLabel),
