@@ -7,9 +7,10 @@ import reputationIcon from '../assets/misc/reputation.png'
 import cashIcon from '../assets/misc/cash.png'
 import AbbreviatedNumber from './AbbreviatedNumber.jsx'
 import PressMeeting from './PressMeeting.jsx'
-import { loadMeeting } from '../utils/pressMeeting.js'
+import { loadMeeting, meetingStarted } from '../utils/pressMeeting.js'
 import { setQuizMusic } from '../utils/ambient.js'
-import micIcon from '../assets/misc/comment.png'
+// The press conference's own picture, the same as its achievements' (Press Champion)
+import pressIcon from '../assets/achievement-logos-thumb/pressChampion.webp'
 import './DailyLoginModal.css'
 
 const DOUBLE_COST = 20
@@ -69,7 +70,7 @@ function useCountUp(target, ms = 700) {
 function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRep, onEarnRep, onFinishMeeting, onQuizChange, live = true, repSources = [], interestBoosted = false, basis = null }) {
     // The press conference (components/PressMeeting.jsx): 'bonus' is this popup's own page, 'meeting' the quiz. A meeting already
     // under way (saved, e.g. before a reload) carries on straight away; one that is over shows what it earned.
-    const [view, setView] = useState(() => { const m = loadMeeting(); return m && !m.done ? 'meeting' : 'bonus' })
+    const [view, setView] = useState(() => { const m = loadMeeting(); return m && !m.done && meetingStarted(m) ? 'meeting' : 'bonus' })
     const [meetingRep, setMeetingRep] = useState(() => { const m = loadMeeting(); return m?.done ? m.answers.reduce((sum, a) => sum + (a?.rep || 0), 0) : null })
     const [doubled, setDoubled] = useState(false)
     const canDouble = reputation >= DOUBLE_COST && !doubled
@@ -116,6 +117,7 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
                         onEarnRep={onEarnRep}
                         live={live}
                         onDone={(earned) => { setMeetingRep(earned); setView('bonus'); onFinishMeeting?.(earned) }}
+                        onLeave={() => setView('bonus')}
                     />
                 </div>
             </div>
@@ -181,12 +183,13 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
                         onMouseEnter={() => playHoverSound()}
                         onClick={() => { playClickSound2(); setView('meeting') }}
                     >
-                        <img src={micIcon} alt="" className="daily-login-meeting-icon" />
+                        <img src={pressIcon} alt="" className="daily-login-meeting-icon" />
                         Attend today's press conference for bonus Reputation!
                     </button>
                 ) : (
                     <p className="daily-login-meeting-done">
-                        Press conference: +{meetingRep} {trophy}Reputation
+                        <img src={pressIcon} alt="" className="daily-login-meeting-done-icon" />
+                        Press conference: +{meetingRep} Reputation
                     </p>
                 )}
                 <button className="daily-login-collect" onMouseEnter={() => playHoverSound()} onClick={collect}>

@@ -247,6 +247,18 @@ export function verdict(rep) {
     return "Ouch. Your lack of basic geography skills isn't helping your reputation. Some of the journalists were even sniggering in the crowd!"
 }
 
+// The medal for a score out of MAX_REP (30): gold from 25, silver from 15, bronze from 5, none for nothing
+export function medalFor(rep) {
+    if (rep >= 25) return 'gold'
+    if (rep >= 15) return 'silver'
+    if (rep >= 5) return 'bronze'
+    return null
+}
+
+// Whether the player has started the press conference (pressed Start on its intro), as opposed to only having opened it.
+// A meeting saved before the intro existed counts as started once it has a clock running or an answer.
+export const meetingStarted = (meeting) => !!(meeting && (meeting.started || meeting.clock || meeting.mapStartedAt || meeting.answers?.length))
+
 export function loadMeeting() {
     try { return JSON.parse(localStorage.getItem(PRESS_MEETING_KEY)) || null } catch { return null }
 }

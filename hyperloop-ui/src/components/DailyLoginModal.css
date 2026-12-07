@@ -152,10 +152,16 @@
 
 /* ---- The daily press conference (PressMeeting.jsx) ---- */
 
-/* Attend: under Double, the same light style with a speech-bubble icon */
+/* Attend: under Double, the same light style with the press conference's icon (Press Champion's) */
 .daily-login-meeting { gap: 8px; width: 100%; box-sizing: border-box; margin-top: 10px; }
-.daily-login-meeting-icon { width: 16px; height: 16px; object-fit: contain; border: none; }
+/* The picture has a white background: multiply lets it sit on the cream popup (and the button's hover colour) without a box */
+.daily-login-meeting-icon, .daily-login-meeting-done-icon, .pm-intro-icon { mix-blend-mode: multiply; }
+.daily-login-meeting-icon { width: 30px; height: 30px; object-fit: contain; border: none; flex-shrink: 0; }
 .daily-login-meeting-done {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
     margin: 12px 0 0;
     font-family: 'Inter', sans-serif;
     font-size: 0.82rem;
@@ -163,13 +169,15 @@
     color: #4a8f3c;
 }
 
-.daily-login-modal-meeting { position: relative; width: 460px; max-width: calc(100vw - 32px); box-sizing: border-box; }
+.daily-login-meeting-done-icon { width: 24px; height: 24px; object-fit: contain; border: none; }
+
+.daily-login-modal-meeting { position: relative; width: 560px; max-width: calc(100vw - 32px); box-sizing: border-box; }
 /* The map question needs room for the globe */
 .daily-login-modal-meeting:has(.pm-map) { width: min(920px, calc(100vw - 32px)); padding: 22px 24px; }
 
 .pm { font-family: 'Inter', sans-serif; text-align: center; }
 .pm-progress { margin: 0 0 6px; font-size: 0.75rem; font-weight: 700; color: #888; letter-spacing: 0.4px; }
-.pm-question { margin: 0 0 18px; font-size: 1.25rem; font-weight: 900; color: #111; line-height: 1.3; }
+.pm-question { margin: 0 0 18px; font-size: 1.45rem; font-weight: 900; color: #111; line-height: 1.3; }
 
 /* While the press conference is on, the game behind goes almost black. The popup's top edge stays put from question to
    question (only its bottom moves as answers and pictures come and go), rather than the whole popup re-centring each time. */
@@ -200,6 +208,27 @@
 .pm-sofar { display: inline-flex; align-items: center; gap: 3px; font-size: 0.95rem; font-weight: 800; color: #4a8f3c; font-variant-numeric: tabular-nums; }
 .pm-sofar img { width: 16px; height: 16px; object-fit: contain; border: none; }
 .pm-sofar-none { color: #9a9087; }
+/* Reputation just won: "+5" rises off the total, which gives a little bump */
+.pm-sofar { position: relative; }
+.pm-sofar-bump { animation: pm-sofar-bump 0.45s ease; }
+@keyframes pm-sofar-bump { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.25); } }
+.pm-sofar-gain {
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    font-size: 0.9rem;
+    font-weight: 900;
+    color: #4a8f3c;
+    pointer-events: none;
+    opacity: 0;
+    animation: pm-sofar-gain 1.2s ease-out;
+}
+@keyframes pm-sofar-gain {
+    0%   { opacity: 0; transform: translateY(8px); }
+    20%  { opacity: 1; transform: translateY(0); }
+    70%  { opacity: 1; transform: translateY(-10px); }
+    100% { opacity: 0; transform: translateY(-16px); }
+}
 .pm-timer.pm-timer-small { min-width: 62px; padding: 3px 10px; font-size: 1.15rem; border-radius: 8px; }
 /* Answered: the clock stays where it stopped, greyed */
 .pm-timer.pm-timer-stopped { color: #8a8178; background: #f4ece3; border-color: #c9bcae; }
@@ -218,21 +247,21 @@ html.reduce-motion .pm-timebar-fill { transition: none; }
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 18px;
-    height: 18px;
+    min-width: 22px;
+    height: 22px;
     margin-left: 6px;
-    padding: 0 4px;
+    padding: 0 5px;
     box-sizing: border-box;
     border: 1px solid currentColor;
     border-bottom-width: 2px;
     border-radius: 4px;
     font-family: 'Inter', sans-serif;
-    font-size: 0.64rem;
+    font-size: 0.74rem;
     font-weight: 800;
     line-height: 1;
     text-decoration: none;
     vertical-align: 1px;
-    opacity: 0.5;
+    opacity: 0.65;
 }
 @media (hover: none) { .pm-kbd { display: none; } }
 
@@ -246,11 +275,11 @@ html.reduce-motion .pm-timebar-fill { transition: none; }
     cursor: var(--cursor-pointer, zoom-in);
 }
 .pm-photo-frame { width: 100%; margin: -6px 0 16px; }
-.pm-flag-frame { width: 200px; margin: -6px auto 18px; }
+.pm-flag-frame { width: 240px; margin: -6px auto 18px; }
 .pm-photo {
     display: block;
     width: 100%;
-    height: min(280px, 30vh);
+    height: min(310px, 32vh);
     object-fit: cover;
     border: 2px solid #222;
     border-radius: 10px;
@@ -258,8 +287,8 @@ html.reduce-motion .pm-timebar-fill { transition: none; }
 }
 .pm-flag {
     display: block;
-    width: 200px;
-    height: 150px;
+    width: 240px;
+    height: 180px;
     outline: 1px solid rgba(0, 0, 0, 0.35);   /* the edge of a white flag against the cream popup */
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
 }
@@ -355,13 +384,14 @@ html.reduce-motion .pm-zoom { animation: none; }
 .pm-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .pm-option {
     position: relative;
-    padding: 12px 30px;
+    min-height: 52px;
+    padding: 12px 38px;
     border: 2px solid #222;
     border-radius: 10px;
     background: #fff;
     color: #111;
     font-family: 'Inter', sans-serif;
-    font-size: 0.95rem;
+    font-size: 1.05rem;
     font-weight: 700;
     cursor: var(--cursor-pointer, pointer);
     box-shadow: 0 2px 0 #222;
@@ -374,6 +404,24 @@ html.reduce-motion .pm-zoom { animation: none; }
 .pm-option-faded { opacity: 0.45; }
 /* The option's key, in its left edge so the name stays centred */
 .pm-option .pm-kbd { position: absolute; left: 10px; top: 50%; margin: 0; transform: translateY(-50%); }
+/* After the answer: a tick on the right one, a cross on a wrong pick, where the key was */
+.pm-option-mark {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.25);
+    font-size: 0.85rem;
+    font-weight: 900;
+    transform: translateY(-50%);
+    animation: pm-mark-in 0.25s ease;
+}
+@keyframes pm-mark-in { from { transform: translateY(-50%) scale(0.4); opacity: 0; } to { transform: translateY(-50%) scale(1); opacity: 1; } }
 
 .pm-result { margin: 16px 0 4px; font-size: 1rem; font-weight: 800; color: #c0392b; }
 .pm-result-right { color: #4a8f3c; }
@@ -449,6 +497,13 @@ html.reduce-motion .pm-zoom { animation: none; }
 .pm-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .pm-chip { padding: 2px 9px; border: 1.5px solid #ddcfbf; border-radius: 999px; background: #fff; font-size: 0.75rem; color: #555; }
 .pm-chip b { color: #4a8f3c; }
+/* After the pin: the band it landed in lit up, the others faded */
+.pm-map-foot .pm-feedback .pm-chips { margin-top: 8px; }
+.pm-chip-dim { opacity: 0.45; }
+.pm-chip-hit { font-weight: 800; color: #fff; }
+.pm-chip-hit b { color: #fff; }
+.pm-chip-hit-close, .pm-chip-hit-near { border-color: #2f6427; background: #4a8f3c; }
+.pm-chip-hit-far { border-color: #8e2a20; background: #c0392b; }
 .pm-map-buttons { display: flex; align-items: center; gap: 12px; }
 .pm-map-buttons .pm-skip { margin: 0; }
 .pm-map-confirm, .pm-map-next { width: auto; margin: 0; padding: 10px 22px; }
@@ -480,3 +535,72 @@ html.reduce-motion .pm-zoom { animation: none; }
 .pm-breakdown-a b { color: #111; }
 .pm-breakdown-rep { font-size: 0.85rem; font-weight: 800; color: #a59b91; font-variant-numeric: tabular-nums; }
 .pm-breakdown-right .pm-breakdown-rep { color: #4a8f3c; }
+
+/* The summary's medal: a picture from src/assets/medals/ if there is one, otherwise this drawn one */
+.pm-medal-img { display: block; width: 84px; height: 84px; margin: 6px auto 4px; object-fit: contain; border: none; animation: pm-medal-in 0.5s ease; }
+.pm-medal { position: relative; width: 64px; height: 84px; margin: 6px auto 4px; animation: pm-medal-in 0.5s ease; }
+.pm-medal-ribbon {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 30px;
+    height: 34px;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, #c0392b 0 33%, #f4f4f4 33% 67%, #2c6db5 67%);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+}
+.pm-medal-disc {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    border: 3px solid rgba(0, 0, 0, 0.25);
+    box-sizing: border-box;
+    font-size: 1.9rem;
+    color: rgba(255, 255, 255, 0.85);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.15), 0 3px 8px rgba(0, 0, 0, 0.2);
+}
+.pm-medal-gold .pm-medal-disc   { background: radial-gradient(circle at 35% 30%, #fff3b0, #f2c230 45%, #b8860b); }
+.pm-medal-silver .pm-medal-disc { background: radial-gradient(circle at 35% 30%, #ffffff, #c9ced6 45%, #8a9099); }
+.pm-medal-bronze .pm-medal-disc { background: radial-gradient(circle at 35% 30%, #ffd9b0, #cd7f32 45%, #8a5220); }
+@keyframes pm-medal-in { from { transform: scale(0.5) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
+/* A full score */
+.pm-perfect {
+    display: inline-block;
+    margin: 4px 0 2px;
+    padding: 3px 14px;
+    border-radius: 999px;
+    background: #4a8f3c;
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+/* The intro before the first question */
+.pm-intro-icon { display: block; width: 76px; height: 76px; margin: 2px auto 10px; object-fit: contain; border: none; }
+.pm-intro-sub { margin: 0 0 16px; font-size: 0.92rem; color: #555; line-height: 1.5; }
+.pm-intro-title { margin: 4px 0 6px; font-size: 1.45rem; font-weight: 900; color: #111; line-height: 1.3; }
+.pm-intro-rules { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.pm-intro-rules li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 14px;
+    border: 1.5px solid #e2d3c2;
+    border-radius: 10px;
+    background: #fffaf4;
+}
+.pm-intro-rules b { font-size: 0.98rem; color: #111; }
+.pm-intro-rules span { font-size: 0.85rem; color: #666; line-height: 1.45; }
+.pm-intro-rules img, .pm-intro-max img { width: 15px; height: 15px; object-fit: contain; border: none; vertical-align: -2px; }
+.pm-intro-max { margin: 14px 0 0; font-size: 0.95rem; color: #333; }
+.pm-intro-max b { color: #4a8f3c; }
+.pm-intro .pm-next { margin-top: 16px; }
