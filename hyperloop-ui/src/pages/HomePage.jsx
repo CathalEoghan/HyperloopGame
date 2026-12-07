@@ -23,6 +23,7 @@ import cityIcon from '../assets/misc/city.png'
 // The night sky behind the globe: Solar System Scope's star map (CC BY 4.0, based on NASA data; see CREDITS.txt)
 import starMapUrl from '../assets/misc/stars_milky_way.jpg'
 import globeIcon from '../assets/misc/globe.png'
+import padlockIcon from '../assets/misc/padlock.png'
 import './HomePage.css'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 import { flagSrc } from '../utils/flagSrc.js'
@@ -1664,36 +1665,44 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                     />
                 ) : null
             )}
-            {hoveredCity && (
-                <div className="city-hover-panel">
-                    <img
-                        className="city-hover-image"
-                        src={cityThumbnails[hoveredCity.city.name] || cityImages[hoveredCity.city.name]}
-                        alt={hoveredCity.isPurchased || hoveredCity.isUnlocked ? hoveredCity.city.name : 'Unknown city'}
-                        style={!hoveredCity.isPurchased ? { filter: 'grayscale(100%)' } : {}}
-                    />
-                    <div className="city-hover-name">
-                        {hoveredCity.isPurchased ? hoveredCity.city.name : hoveredCity.isUnlocked ? hoveredCity.city.name : '?'}
+            {hoveredCity && (() => {
+                // The card for the flag under the mouse: what the city is to the player (connected, being connected,
+                // unlocked, or still locked), and its fact once it's connected. Keyed by city, so it fades in afresh
+                // for each one rather than snapping from one to the next.
+                const { city, isPurchased, isUnlocked } = hoveredCity
+                const connecting = !isPurchased && !!constructionManager?.progressionManager?.citiesUnderConstruction?.some(c => c.name === city.name)
+                const known = isPurchased || isUnlocked || connecting
+                const status = isPurchased ? ['connected', 'Connected'] : connecting ? ['connecting', 'Connecting'] : isUnlocked ? ['unlocked', 'Unlocked'] : ['locked', 'Locked']
+                const flag = known && flagSrc(countryFlags[city.country])
+                return (
+                    <div className="city-hover-panel" key={city.name}>
+                        <div className={`city-hover-photo${isPurchased ? '' : ' city-hover-photo-grey'}${known ? '' : ' city-hover-photo-locked'}`}>
+                            <img
+                                className="city-hover-image"
+                                src={cityThumbnails[city.name] || cityImages[city.name]}
+                                alt={known ? city.name : 'Unknown city'}
+                            />
+                            <span className={`city-hover-tag city-hover-tag-${status[0]}`}>
+                                {status[1]}
+                            </span>
+                        </div>
+                        <div className="city-hover-name">
+                            {known ? city.name : <><img className="city-hover-lock" src={padlockIcon} alt="" />Locked city</>}
+                        </div>
+                        <div className="city-hover-detail">
+                            {known
+                                ? <>{flag && <img className="city-hover-flag" src={flag} alt="" />}{city.country} · {formatPopulation(city.population)}</>
+                                : 'Rank up to unlock new cities'}
+                        </div>
+                        <div className="city-hover-divider"><span>DID YOU KNOW?</span></div>
+                        <p className={`city-hover-fact${isPurchased ? '' : ' city-hover-fact-hidden'}`}>
+                            {isPurchased
+                                ? city.fact
+                                : known ? 'Connect this city to reveal its fact!' : 'Unlock this city to reveal its fact!'}
+                        </p>
                     </div>
-                    <div className="city-hover-detail">
-                        {hoveredCity.isPurchased || hoveredCity.isUnlocked
-                            ? `${hoveredCity.city.country} · ${formatPopulation(hoveredCity.city.population)}`
-                            : 'Unknown location'
-                        }
-                    </div>
-                    <div className="city-hover-divider">
-    <span>CITY FACT</span>
-</div>
-                    <p className="city-hover-fact">
-                        {hoveredCity.isPurchased
-                            ? hoveredCity.city.fact
-                            : hoveredCity.isUnlocked
-                                ? <em>Connect this city to reveal its fact!</em>
-                                : <em>Unlock this city to reveal its fact!</em>
-                        }
-                    </p>
-                </div>
-            )}
+                )
+            })()}
         </div>
     )
 }

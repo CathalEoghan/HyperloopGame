@@ -104,34 +104,83 @@
     pointer-events: none;
     z-index: 10;
     text-align: center;
-    padding-bottom: 14px;
+    padding-bottom: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    /* A gentle fade for each city (the card is keyed by city in HomePage.jsx) */
+    animation: city-hover-in 0.18s ease-out;
 }
+@keyframes city-hover-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
-.city-hover-image {
+/* The photo, with what the city is to the player in its corner */
+.city-hover-photo {
+    position: relative;
     width: calc(100% - 24px);
     height: 180px;
+    margin: 12px auto 0;
+    border-radius: 9px;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18), 0 3px 10px rgba(0, 0, 0, 0.18);
+}
+.city-hover-image {
+    width: 100%;
+    height: 100%;
     object-fit: cover;
     display: block;
-    border: 2px solid black;
-    border-radius: 8px;
-    margin: 12px auto 0;
 }
+.city-hover-photo-grey .city-hover-image { filter: grayscale(100%); }
+/* A locked city's photo is blurred too, so it can't be recognised before it's unlocked */
+.city-hover-photo-locked .city-hover-image { filter: grayscale(100%) blur(5px); transform: scale(1.12); }
+.city-hover-tag {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    color: #fff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+.city-hover-tag-connected { background: #3f8a3a; }
+.city-hover-tag-connecting { background: #d48a12; }
+.city-hover-tag-unlocked { background: #c98a1a; }
+.city-hover-tag-locked { background: rgba(30, 30, 30, 0.85); }
 
 .city-hover-name {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
     font-family: 'Inter', sans-serif;
     font-weight: bold;
     font-size: 1.2rem;
     color: #111;
-    margin: 10px 0 2px;
+    margin: 12px 0 2px;
     text-align: center;
 }
+.city-hover-lock { width: 18px; height: 18px; object-fit: contain; }
 
 .city-hover-detail {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
     font-family: 'Inter', sans-serif;
     font-size: 0.88rem;
     color: #666;
-    margin: 0 0 4px;
+    margin: 0 12px 4px;
     text-align: center;
+}
+.city-hover-flag {
+    width: 20px;
+    height: auto;
+    border-radius: 2px;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
 }
 
 .city-hover-divider {
@@ -146,7 +195,7 @@
     font-size: 0.7rem;
     font-weight: bold;
     letter-spacing: 2px;
-    margin: 10px 0 6px;
+    margin: 10px 0 8px;
 }
 
 .city-hover-divider::before,
@@ -157,15 +206,19 @@
     background: #555;
     flex-shrink: 0;
 }
+/* The fact: a caption, easy to read at length (regular weight, left-aligned) */
 .city-hover-fact {
     color: #333;
     font-family: 'Inter', sans-serif;
-    font-size: 0.8rem;
-    font-weight: bold;
-    line-height: 1.55;
-    padding: 0 16px;
+    font-size: 0.84rem;
+    font-weight: 400;
+    line-height: 1.6;
+    text-align: left;
+    padding: 0 18px;
     margin: 0;
 }
+/* Not yet revealed: a short italic line, centred */
+.city-hover-fact-hidden { font-style: italic; color: #666; text-align: center; }
 
 .globe-toggle-btn {
     background: rgba(0, 0, 0, 0.6);
