@@ -31,6 +31,7 @@ import { getManagerProfile, defaultUsername, defaultHandle, setUsername, setHand
 import phoneIcon from '../assets/misc/phone.png'
 import emailIcon from '../assets/misc/email.png'
 import './SettingsPage.css'
+import { useDoubleClickGuard } from '../utils/doubleClick.js'
 
 // Shown next to "Saved" wherever a Settings save button flips to its confirmed state, in place of a plain tick
 const savedCheckEl = <img src={checkIcon} alt="" style={{ width: '12px', height: '12px', verticalAlign: 'middle', marginRight: '4px', border: 'none' }} />
@@ -200,6 +201,8 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
         refreshHl()
     }
     const [confirmDelete, setConfirmDelete] = useState(false)
+    // "Confirm Delete" can show where "Delete" was: a double-click on that is one click, not the confirmation
+    const deleteGuard = useDoubleClickGuard()
     const [importError, setImportError] = useState(null)
     const [showCredits, setShowCredits] = useState(false)
     const [showGuide, setShowGuide] = useState(false)
@@ -901,7 +904,7 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                                 onMouseEnter={() => { playHoverSound(); setConfirmDeleteHover(true) }}
                                 onMouseLeave={() => setConfirmDeleteHover(false)}
                                 style={{ background: confirmDeleteHover ? '#a93226' : '#c0392b' }}
-                                onClick={() => { playClickSound2(); onDeleteSave(); }}
+                                onClick={() => { if (deleteGuard.tooSoon()) return; playClickSound2(); onDeleteSave(); }}
                             >
                                 Confirm Delete
                             </button>
@@ -921,7 +924,7 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                             onMouseEnter={() => { playHoverSound(); setDeleteHover(true) }}
                             onMouseLeave={() => setDeleteHover(false)}
                             style={{ background: deleteHover ? '#a93226' : '#c0392b' }}
-                            onClick={() => { playClickSound2(); setConfirmDelete(true); }}
+                            onClick={() => { playClickSound2(); deleteGuard.shown(); setConfirmDelete(true); }}
                         >
                             Delete
                         </button>

@@ -35,6 +35,7 @@ import { DEVELOPMENT_MILESTONES, readClaimedMilestones, builtCount } from '../da
 import { planBulkBuy } from '../utils/bulkBuy.js'
 import { fallbackTo, thumbnailOf } from '../utils/cloudinaryImage.js'
 import { useHoverTip } from '../components/useHoverTip.jsx'
+import { useDoubleClickGuard } from '../utils/doubleClick.js'
 
 // Experimental Technology doubles in price every claim, so its cost climbs into the billions and beyond: costs from a
 // billion up are shown as "1.28 billion" etc. instead of a row of digits that overflows the button. Everything
@@ -79,6 +80,11 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
     const [showRenameModal, setShowRenameModal] = useState(false)
     const [renameText, setRenameText] = useState('')
     const [confirmRemove, setConfirmRemove] = useState(false)
+    // The red Remove can show where "Remove development" was: a double-click on that is one click, not the confirmation
+    const removeGuard = useDoubleClickGuard()
+    // Build ignores the rest of a double-click: a card's Build takes it out of Ready to develop and the next card moves up
+    // under the pointer, and a card opens its popup with the popup's own Build where the card was
+    const buildGuard = useDoubleClickGuard()
     // Shown once, the first time a player opens this page - skipped entirely once they've retired, since by
     // then they already know how developments and the busy meter work.
     const [showIntro, setShowIntro] = useState(() =>
@@ -242,10 +248,12 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
 
     // Build straight from a card's Build button, as the development's own popup does (the real balance: bug #170)
     const buildNow = (development) => {
+        if (buildGuard.tooSoon()) return
         const cost = economyManager.calculateBuildCost(development)
         if (progressionManager.balance >= cost) constructionManager.startDevelopmentConstruction(development, cost)
         if (!progressionManager.developmentsUnderConstruction.includes(development)) { playNotEnoughFundsSound(); setShowNoFunds({ cost, balance: progressionManager.balance, name: development.name, label: nameOf(development) }); return }
         playClickSound2(); playConstructionSound(); onSave()
+        buildGuard.shown()
     }
 
     // One card in the grid, as on Cities: the photo (category or UPGRADE badge, level), the name, then what it earns -
@@ -263,7 +271,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
         const canAfford = isRetirement ? reputation >= development.effectValue : progressionManager.balance >= cost
         return (
             <button className={`cg-card${isAvailable ? ' cg-card-avail' : ''}${isMaxed ? ' cg-card-maxed' : ''}`} key={development.name}
-                onClick={() => { playClickSound2(); setUpgradeTip(null); setSelectedDevelopment(development) }}
+                onClick={() => { playClickSound2(); setUpgradeTip(null); buildGuard.shown(); setSelectedDevelopment(development) }}
                 onMouseEnter={(e) => { playHoverSound(); showUpgradeTip(e, development) }}
                 onMouseLeave={() => setUpgradeTip(null)}>
                 <div className="cg-photo">
@@ -479,6 +487,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                     const sourceCity = purchasedCities.find(city => city.rewards.some(r => r.name === dev.name))
                     const photo = developmentImages[dev.name] || developmentThumbnails[dev.name]
                     const build = () => {
+                        if (buildGuard.tooSoon()) return
                         if (isRetirement) {
                             // Bought with Reputation, not cash, and not built: it is owned straight away
                             if (!progressionManager.buyEarlyRetirement(dev)) { refuseForReputation(progressionManager.reputation < dev.effectValue); return }
@@ -489,7 +498,8 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                         if (progressionManager.balance >= c) constructionManager.startDevelopmentConstruction(dev, c)
                         // Can't afford it: only the cannot-afford sound, not a click as well
                         if (!progressionManager.developmentsUnderConstruction.includes(dev)) { playNotEnoughFundsSound(); setShowNoFunds({ cost: c, balance: progressionManager.balance, name: dev.name, label: nameOf(dev) }); setSelectedDevelopment(null) }
-                        else { playClickSound2(); playConstructionSound(); onSave(); closeModal() }
+                        // The popup closes, so the rest of a double-click lands on the grid: not on another card's Build
+                        else { playClickSound2(); playConstructionSound(); onSave(); buildGuard.shown(); closeModal() }
                     }
                     return (
                         <div className="modal-overlay" onClick={closeModal}>
@@ -676,6 +686,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                                                     onMouseEnter={() => { if (canAfford) playHoverSound() }}
                                                     aria-disabled={!canAfford}
                                                     onClick={() => {
+                                                        if (removeGuard.tooSoon()) return
                                                         // Worked out again from the real Reputation: the figure on screen can be a second old (bug #170)
                                                         const now = economyManager.getDevelopmentRemoval(selectedDevelopment)
                                                         if (!progressionManager.removeDevelopment(selectedDevelopment, now.repCost, now.refund)) { refuseForReputation(!now.amicable && progressionManager.reputation < now.repCost); return }
@@ -712,7 +723,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                                                 <button className="pk-btn-secondary" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); closeModal() }}>Close</button>
                                             </div>
                                             {canEdit && (
-                                                <button className="info-remove-link" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setConfirmRemove(true) }}>
+                                                <button className="info-remove-link" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); removeGuard.shown(); setConfirmRemove(true) }}>
                                                     Remove development
                                                 </button>
                                             )}

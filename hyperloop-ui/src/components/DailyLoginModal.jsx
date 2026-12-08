@@ -7,6 +7,7 @@ import reputationIcon from '../assets/misc/reputation.png'
 import cashIcon from '../assets/misc/cash.png'
 import AbbreviatedNumber from './AbbreviatedNumber.jsx'
 import PressMeeting from './PressMeeting.jsx'
+import { useDoubleClickGuard } from '../utils/doubleClick.js'
 import { loadMeeting, meetingStarted, MAX_REP as PRESS_MAX_REP } from '../utils/pressMeeting.js'
 import { setQuizMusic } from '../utils/ambient.js'
 import { readStreak } from '../utils/dailyStreak.js'
@@ -93,8 +94,11 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
     const collect = () => { playClickSound2(); playWorkClickSound(); onCollect(displayBonus) }
     // Collecting ends today's press conference too, so while it hasn't been attended, Collect asks first
     const [confirmSkip, setConfirmSkip] = useState(false)
+    // "Collect anyway" can show where Collect was, and Collect and Double where the press conference's last button was:
+    // the rest of a double-click on those mustn't skip the press conference, collect or spend Reputation
+    const bonusGuard = useDoubleClickGuard()
     const collectOrAsk = () => {
-        if (meetingRep === null && !confirmSkip) { playClickSound2(); setConfirmSkip(true); return }
+        if (meetingRep === null && !confirmSkip) { playClickSound2(); bonusGuard.shown(); setConfirmSkip(true); return }
         collect()
     }
     const attend = () => { playClickSound2(); setConfirmSkip(false); setView('meeting') }
@@ -130,8 +134,8 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
                         onEarnRep={onEarnRep}
                         live={live}
                         stats={pressStats}
-                        onDone={(earned) => { setMeetingRep(earned); setView('bonus'); onFinishMeeting?.(earned) }}
-                        onLeave={() => setView('bonus')}
+                        onDone={(earned) => { bonusGuard.shown(); setMeetingRep(earned); setView('bonus'); onFinishMeeting?.(earned) }}
+                        onLeave={() => { bonusGuard.shown(); setView('bonus') }}
                     />
                 </div>
             </div>
@@ -181,6 +185,7 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
                         aria-disabled={!canDouble}
                         onMouseEnter={() => { if (canDouble) playHoverSound() }}
                         onClick={() => {
+                            if (bonusGuard.tooSoon()) return
                             if (!canDouble) { refuseForReputation(true); return }
                             playClickSound2()
                             onSpendRep(DOUBLE_COST)
@@ -227,16 +232,16 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
                         <p className="daily-login-skip-text">Collect without attending today's press conference? It won't come back until tomorrow.</p>
                         <div className="daily-login-skip-buttons">
                             <button className="daily-login-collect daily-login-skip-attend" onMouseEnter={() => playHoverSound()}
-                                onClick={attend}>
+                                onClick={() => { if (!bonusGuard.tooSoon()) attend() }}>
                                 Attend first
                             </button>
-                            <button className="daily-login-skip-yes" onMouseEnter={() => playHoverSound()} onClick={collect}>
+                            <button className="daily-login-skip-yes" onMouseEnter={() => playHoverSound()} onClick={() => { if (!bonusGuard.tooSoon()) collect() }}>
                                 Collect anyway
                             </button>
                         </div>
                     </div>
                 ) : (
-                    <button className="daily-login-collect" onMouseEnter={() => playHoverSound()} onClick={collectOrAsk}>
+                    <button className="daily-login-collect" onMouseEnter={() => playHoverSound()} onClick={() => { if (!bonusGuard.tooSoon()) collectOrAsk() }}>
                         Collect
                     </button>
                 )}

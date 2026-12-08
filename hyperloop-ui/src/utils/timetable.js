@@ -10,7 +10,7 @@
 
 import {
     NUM_GATES, dayKey, departuresKey, readSchedule, writeSchedule, entryTimestamp, tripMinutes,
-    makeEntry, timeString, formatClock, stablePassengers,
+    makeEntry, timeString, formatClock, stablePassengers, shiftDays,
 } from './loops.js'
 import { isRealMinute } from './time.js'
 import { allCities } from '../../../CityManager/CityRegistry.js'
@@ -370,4 +370,35 @@ export function autoScheduleExisting(purchasedCities, nowMs = Date.now()) {
     try { if (localStorage.getItem(AUTOFILL_KEY) !== null) return } catch { return }
     markTimetableAutofilled()
     if (purchasedCities && purchasedCities.length > 1) automateTimetable(purchasedCities, nowMs)
+}
+
+// Departures scheduled before loop numbers existed (or carried over from the old daily boards) have none, and every
+// board showed them all as number 000 ("DUB000", "DUB000"...) until each was moved. Each is given a free number from
+// the pool as the game loads, as Automate Schedule picks one.
+export function numberUnnumberedLoops(purchasedCities, nowMs = Date.now()) {
+    if (!purchasedCities || purchasedCities.length <= 1) return
+    const connected = new Set(purchasedCities.slice(1).map(c => c.name))
+    const timetable = readTimetable()
+    let changed = false
+    timetable.forEach(e => {
+        if (Number.isFinite(e.loopNumber) || !connected.has(e.name)) return
+        // Numbers given out a moment ago count as busy for the next one, so two overlapping trips never share one
+        const free = availableLoopNumbers(timetable, e.name, e.minuteOfDay, purchasedCities)
+        if (free.length === 0) return
+        e.loopNumber = free[Math.floor(Math.random() * free.length)]
+        changed = true
+    })
+    if (changed) writeTimetable(timetable)
+    // The boards already written take the same numbers: today's, and yesterday's, whose late loops can still be out
+    const numbers = new Map(timetable.filter(e => Number.isFinite(e.loopNumber)).map(e => [e.name, e.loopNumber]))
+    ;[shiftDays(nowMs, -1), nowMs].forEach(dayMs => {
+        const key = departuresKey(dayMs)
+        if (localStorage.getItem(key) === null) return
+        const list = readSchedule(key)
+        let listChanged = false
+        list.forEach(d => {
+            if (!Number.isFinite(d.loopNumber) && numbers.has(d.name)) { d.loopNumber = numbers.get(d.name); listChanged = true }
+        })
+        if (listChanged) writeSchedule(key, list)
+    })
 }

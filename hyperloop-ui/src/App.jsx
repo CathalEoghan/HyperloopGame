@@ -21,7 +21,7 @@ import { clearMeeting, MAX_REP as PRESS_MAX_REP } from './utils/pressMeeting.js'
 import FirstLoopModal from './components/FirstLoopModal.jsx'
 import FeatureUnlockModal from './components/FeatureUnlockModal.jsx'
 import { isFeatureUnlocked, takeNewlyUnlocked } from './utils/featureUnlocks.js'
-import { ensureDepartures, departuresForDay, readTimetable, dropCityFromTimetable, autoScheduleExisting, markTimetableAutofilled, GATE_COOLDOWN } from './utils/timetable.js'
+import { ensureDepartures, departuresForDay, readTimetable, dropCityFromTimetable, autoScheduleExisting, markTimetableAutofilled, numberUnnumberedLoops, GATE_COOLDOWN } from './utils/timetable.js'
 import { loopCode } from './utils/loopCodes.js'
 import DevelopmentPage from "./pages/DevelopmentPage";
 import OpeningPage from './pages/OpeningPage'
@@ -278,7 +278,14 @@ function App() {
   const [timeManager] = useState(() => new TimeManager());
   const [constructionManager] = useState(() => new ConstructionManager(progressionManager, timeManager));
 
-  const [savedData] = useState(() => hasSave() ? loadGame(progressionManager, rankManager) : null);
+  const [savedData] = useState(() => {
+    if (!hasSave()) return null;
+    const data = loadGame(progressionManager, rankManager);
+    // Departures from before loop numbers existed get theirs now, before anything reads the boards (the ticker reads
+    // them as it mounts, ahead of the mount effect that also does this)
+    if (!blockedByOtherTab) numberUnnumberedLoops(progressionManager.purchasedCities);
+    return data;
+  });
 
   // The terminal's own lifetime creation date - unlike createdAt below (this run's own start, reset by every
   // prestige), this never resets, so Founders' Hall and the Progress page's Terminal Age stat both read this
@@ -1425,6 +1432,7 @@ function App() {
     if (blockedRef.current) return;
     ensureSchedules(progressionManager.purchasedCities);
     autoScheduleExisting(progressionManager.purchasedCities);
+    numberUnnumberedLoops(progressionManager.purchasedCities);
     ensureDepartures(progressionManager.purchasedCities);
     countLoops();
   }

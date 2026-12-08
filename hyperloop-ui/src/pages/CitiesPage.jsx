@@ -34,6 +34,7 @@ import { formatTime } from '../utils/time.js';
 import { flagSrc } from '../utils/flagSrc.js'
 import { fallbackTo, thumbnailOf } from '../utils/cloudinaryImage.js'
 import { useHoverTip } from '../components/useHoverTip.jsx'
+import { useDoubleClickGuard } from '../utils/doubleClick.js'
 
 const CONTINENTS = ['All', 'Europe', 'Asia', 'Africa', 'North America', 'South America', 'Oceania']
 // Antarctica only joins the filter once the secret Antarctic Peninsula has been unlocked, so it doesn't give the finale away
@@ -233,12 +234,16 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
     useEscapeToClose(() => { playClickSound2(); setEnlargedImage(null) }, !!enlargedImage)
 
     // Connect straight from a card's Connect button, as the city's own popup does (the real balance, not the one on screen: bug #122)
+    // A connected card leaves the cities to connect, and the next one moves up under the pointer: the rest of a double-click
+    // mustn't connect that one too
+    const quickConnectGuard = useDoubleClickGuard()
     const connectNow = (city) => {
+        if (quickConnectGuard.tooSoon()) return
         const cost = constructionManager.calculateTierConnectionCost(city)
         if (constructionManager.progressionManager.balance < cost) { setShowNoFunds({ cost, balance: constructionManager.progressionManager.balance }); playNotEnoughFundsSound(); return }
         playClickSound2()
         constructionManager.startStationConstruction(city)
-        if (constructionManager.progressionManager.citiesUnderConstruction.includes(city)) { playConstructionSound(); onSave() }
+        if (constructionManager.progressionManager.citiesUnderConstruction.includes(city)) { playConstructionSound(); onSave(); quickConnectGuard.shown() }
     }
 
     // One city card in the grid: the photo (tier and line level on it), then the flag and name, then what it earns - or,
@@ -404,7 +409,8 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                             else {
                                 playClickSound2()
                                 constructionManager.startStationConstruction(selectedCity)
-                                if (constructionManager.progressionManager.citiesUnderConstruction.includes(selectedCity)) { playConstructionSound(); onSave() }
+                                // The popup closes, so the rest of a double-click lands on the grid: not on another card's Connect
+                                if (constructionManager.progressionManager.citiesUnderConstruction.includes(selectedCity)) { playConstructionSound(); onSave(); quickConnectGuard.shown() }
                                 closeModal()
                             }
                         }}

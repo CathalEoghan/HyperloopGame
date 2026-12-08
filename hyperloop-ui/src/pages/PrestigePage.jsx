@@ -19,6 +19,7 @@ import trophyIcon from '../assets/misc/trophy.svg'
 import './PrestigePage.css'
 import { withCashIcon } from '../utils/cashText.js'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
+import { useDoubleClickGuard } from '../utils/doubleClick.js'
 
 // Artwork: 600px copies of the originals in assets/prestige-upgrades, named after the upgrade
 const IMAGES = import.meta.glob('../assets/prestige-upgrades-thumb/*.jpg', { eager: true, import: 'default' })
@@ -148,8 +149,10 @@ function PrestigePage({ rank = 1, hasEarlyRetirement = false, runStats = null, o
     // What the next run starts with: the standard starting cash, plus the Sign-On Bonus if it is owned
     const signOn = PrestigeManager.owns('signOnBonus')
     const nextRunCash = STARTING_BALANCE + (signOn ? PRESTIGE_VALUES.signOnBonus : 0)
-    // Retiring wipes the run, so it takes a second click; closing the dialog disarms it
+    // Retiring wipes the run, so it takes a second click; closing the dialog disarms it. "Yes, retire and reset" takes the
+    // place of "Retire…", so a double-click on that is one click, not the second one.
     const [armed, setArmed] = useState(false)
+    const retireGuard = useDoubleClickGuard()
     const closeConfirm = () => { setArmed(false); setConfirming(false) }
 
     // Escape closes what is open on this page before the page-level Escape (back to Home) gets a turn: an open upgrade
@@ -284,8 +287,8 @@ function PrestigePage({ rank = 1, hasEarlyRetirement = false, runStats = null, o
                         <div className="prestige-modal-actions">
                             <button className="prestige-retire-btn prestige-keep-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); closeConfirm() }}>Keep playing</button>
                             {armed
-                                ? <button className="prestige-retire-btn prestige-retire-danger" onMouseEnter={() => playHoverSound()} onClick={() => { playFarewellAcceptSound(); onPrestige() }}>Yes, retire and reset</button>
-                                : <button className="prestige-retire-btn prestige-retire-btn-quiet" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setArmed(true) }}>Retire…</button>}
+                                ? <button className="prestige-retire-btn prestige-retire-danger" onMouseEnter={() => playHoverSound()} onClick={() => { if (retireGuard.tooSoon()) return; playFarewellAcceptSound(); onPrestige() }}>Yes, retire and reset</button>
+                                : <button className="prestige-retire-btn prestige-retire-btn-quiet" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); retireGuard.shown(); setArmed(true) }}>Retire…</button>}
                         </div>
                     </div>
                 </div>

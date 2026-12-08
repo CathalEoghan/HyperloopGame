@@ -14,6 +14,7 @@ import {
 } from '../utils/sound.js'
 import MapQuizGlobe from './MapQuizGlobe.jsx'
 import { reduceMotion } from '../utils/reduceMotion.js'
+import { useDoubleClickGuard } from '../utils/doubleClick.js'
 import reputationIcon from '../assets/misc/reputation.png'
 import pressIcon from '../assets/achievement-logos-thumb/pressChampion.webp'
 
@@ -109,12 +110,21 @@ export default function PressMeeting({ onEarnRep, onDone, onLeave, live = true, 
 
 const earnedSoFar = (meeting) => meeting.answers.reduce((sum, a) => sum + (a?.rep || 0), 0)
 
+// Each screen shows up where the last one's button was clicked: the rest of a double-click on Start, "Next question" or
+// "See how you did" mustn't land on this screen's buttons too and skip or answer a question before it's been seen
+function useArrivalGuard() {
+    const { shown, tooSoon } = useDoubleClickGuard()
+    useEffect(() => { shown() }, [shown])
+    return tooSoon
+}
+
 // Before the first question: what's coming, and Start (or Enter) when ready. The clocks wait for it.
 function Intro({ live, onStart, onLeave }) {
     // Once only: Enter and a click together mustn't start it twice
     const startedRef = useRef(false)
     const start = () => { if (startedRef.current) return; startedRef.current = true; onStart() }
     useQuizKeys((key) => { if (key === 'Enter') { start(); return true } return false }, live)
+    const tooSoon = useArrivalGuard()
     return (
         <div className="pm pm-intro">
             <img className="pm-intro-icon" src={pressIcon} alt="" />
@@ -127,10 +137,10 @@ function Intro({ live, onStart, onLeave }) {
                 <li><b>A bonus map question</b><span>{MAP_SECONDS} seconds to find a city · up to +{MAP_REP_BEST} <img src={reputationIcon} alt="Reputation" /></span></li>
             </ul>
             <p className="pm-intro-max">Up to <b>{MAX_REP}</b> <img src={reputationIcon} alt="Reputation" /> to win today</p>
-            <button className="daily-login-collect pm-next" onMouseEnter={() => playHoverSound()} onClick={start}>
+            <button className="daily-login-collect pm-next" onMouseEnter={() => playHoverSound()} onClick={() => { if (!tooSoon()) start() }}>
                 Start the press conference <Kbd>Enter</Kbd>
             </button>
-            {onLeave && <button className="pm-skip" onMouseEnter={() => playHoverSound()} onClick={onLeave}>Not yet: back to your bonus</button>}
+            {onLeave && <button className="pm-skip" onMouseEnter={() => playHoverSound()} onClick={() => { if (!tooSoon()) onLeave() }}>Not yet: back to your bonus</button>}
         </div>
     )
 }
@@ -264,6 +274,7 @@ function ChoiceQuestion({ index, question, answer, city, cities, meeting, update
         settleRef.current({ choice: null, correct: false, rep: 0, timedOut: true })
     }, [msLeft, answer])
 
+    const tooSoon = useArrivalGuard()
     const keys = optionKeys(question.options)
     useQuizKeys((key) => {
         if (key === 'z' && hasPicture) { setZoom(!zoomOpen); return true }
@@ -300,10 +311,10 @@ function ChoiceQuestion({ index, question, answer, city, cities, meeting, update
             <QuizHead meeting={meeting} index={index} clock={clock} gain={answer?.rep || 0} />
             <h2 className="pm-question">{question.text}</h2>
             {question.kind === 'photo' && (
-                <ZoomablePicture className="pm-photo" src={cityThumbnails[question.city]} zoomSrc={cityZoomPicture(question.city)} onLoad={() => setPictureShown(true)} clock={!answer && clock} title={question.text} open={zoomOpen} onOpen={() => setZoom(true)} onClose={() => setZoom(false)} />
+                <ZoomablePicture className="pm-photo" src={cityThumbnails[question.city]} zoomSrc={cityZoomPicture(question.city)} onLoad={() => setPictureShown(true)} clock={!answer && clock} title={question.text} open={zoomOpen} onOpen={() => { if (!tooSoon()) setZoom(true) }} onClose={() => setZoom(false)} />
             )}
             {question.kind === 'flag' && (
-                <ZoomablePicture className="pm-flag" src={LARGE_FLAGS[question.flag]} zoomSrc={LARGE_FLAGS[question.flag]} onLoad={() => setPictureShown(true)} clock={!answer && clock} title={question.text} open={zoomOpen} onOpen={() => setZoom(true)} onClose={() => setZoom(false)} />
+                <ZoomablePicture className="pm-flag" src={LARGE_FLAGS[question.flag]} zoomSrc={LARGE_FLAGS[question.flag]} onLoad={() => setPictureShown(true)} clock={!answer && clock} title={question.text} open={zoomOpen} onOpen={() => { if (!tooSoon()) setZoom(true) }} onClose={() => setZoom(false)} />
             )}
             {question.quote && <blockquote className="pm-quote">{question.quote}</blockquote>}
             {isPins && (
@@ -331,7 +342,7 @@ function ChoiceQuestion({ index, question, answer, city, cities, meeting, update
                             className={`pm-option${question.optionFlags ? ' pm-option-flag' : ''}${state}`}
                             disabled={!!answer || mapFailed}
                             onMouseEnter={() => { if (!answer) playHoverSound() }}
-                            onClick={() => choose(option)}
+                            onClick={() => { if (!tooSoon()) choose(option) }}
                         >
                             {!answer && <Kbd>{keys[i].toUpperCase()}</Kbd>}
                             {/* After the answer, a mark as well as the colour: a tick on the right one, a cross on a wrong pick */}
@@ -364,7 +375,7 @@ function ChoiceQuestion({ index, question, answer, city, cities, meeting, update
                     </button>
                 </>
             ) : (
-                <button className="pm-skip" onMouseEnter={() => playHoverSound()} onClick={skip}>Skip this question <Kbd>S</Kbd></button>
+                <button className="pm-skip" onMouseEnter={() => playHoverSound()} onClick={() => { if (!tooSoon()) skip() }}>Skip this question <Kbd>S</Kbd></button>
             )}
         </div>
     )
@@ -419,6 +430,7 @@ function Summary({ meeting, onBack, live, stats }) {
     const leftRef = useRef(false)
     const back = () => { if (leftRef.current) return; leftRef.current = true; onBack(earned) }
     useQuizKeys((key) => { if (key === 'Enter') { back(); return true } return false }, live)
+    const tooSoon = useArrivalGuard()
     return (
         <div className="pm pm-summary">
             <p className="daily-login-heading">DAILY PRESS CONFERENCE</p>
@@ -460,7 +472,7 @@ function Summary({ meeting, onBack, live, stats }) {
                     )
                 })}
             </ol>
-            <button className="daily-login-collect pm-next" onMouseEnter={() => playHoverSound()} onClick={back}>
+            <button className="daily-login-collect pm-next" onMouseEnter={() => playHoverSound()} onClick={() => { if (!tooSoon()) back() }}>
                 Back to your bonus <Kbd>Enter</Kbd>
             </button>
             {recordLine(stats, earned) && <p className="pm-record">{recordLine(stats, earned)}</p>}
@@ -623,6 +635,7 @@ function MapQuestion({ question, answer, target, meeting, update, onEarnRep, onN
     }
     const confirm = () => { if (guess && !answer) { playClickSound2(); finish(guess) } }
     const skip = () => { if (!answer) { playClickSound2(); finish(null, true) } }
+    const tooSoon = useArrivalGuard()
     // Enter drops nothing: it confirms the pin (or, after, goes on); S skips
     useQuizKeys((key) => {
         if (key === 'Enter') { if (answer) onNext(); else confirm(); return true }
@@ -654,7 +667,7 @@ function MapQuestion({ question, answer, target, meeting, update, onEarnRep, onN
             <p className="daily-login-heading pm-map-heading">DAILY PRESS CONFERENCE</p>
             <QuizHead meeting={meeting} index={4} clock={<Clock {...timing} />} gain={answer?.rep || 0} />
             <h2 className="pm-question">{question.text}</h2>
-            <MapQuizGlobe start={start} guess={answer ? answer.guess : guess} reveal={reveal} onGuess={setGuess} onReady={() => setGlobe('ready')} onFail={() => setGlobe('failed')} disabled={!!answer}
+            <MapQuizGlobe start={start} guess={answer ? answer.guess : guess} reveal={reveal} onGuess={(pin) => { if (!tooSoon()) setGuess(pin) }} onReady={() => setGlobe('ready')} onFail={() => setGlobe('failed')} disabled={!!answer}
                 hint={!answer && !guess ? 'Drag to turn · Scroll to zoom · Click to drop your pin' : null} />
             {answer ? (
                 <div className="pm-map-foot">
@@ -677,12 +690,12 @@ function MapQuestion({ question, answer, target, meeting, update, onEarnRep, onN
                         <MapBands />
                     </div>
                     <div className="pm-map-buttons">
-                        <button className="pm-skip" onMouseEnter={() => playHoverSound()} onClick={skip}>Skip <Kbd>S</Kbd></button>
+                        <button className="pm-skip" onMouseEnter={() => playHoverSound()} onClick={() => { if (!tooSoon()) skip() }}>Skip <Kbd>S</Kbd></button>
                         <button
                             className={`daily-login-collect pm-map-confirm${guess ? '' : ' pm-map-confirm-off'}`}
                             disabled={!guess}
                             onMouseEnter={() => { if (guess) playHoverSound() }}
-                            onClick={confirm}
+                            onClick={() => { if (!tooSoon()) confirm() }}
                         >
                             Confirm pin <Kbd>Enter</Kbd>
                         </button>

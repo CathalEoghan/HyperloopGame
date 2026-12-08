@@ -11,6 +11,7 @@ import ScheduleModal from '../components/ScheduleModal.jsx'
 import { ensureDepartures, departuresForDay, readTimetable, unscheduledCities, automateTimetable, clearTimetable } from '../utils/timetable.js'
 import { ensureSchedules, departuresKey, arrivalsKey, readSchedule, getArrivalStatus, farewellWindowMinutes } from '../utils/loops.js'
 import { loopCode } from '../utils/loopCodes.js'
+import { useDoubleClickGuard } from '../utils/doubleClick.js'
 import { AUTOMATE_SCHEDULE_REP_COST } from 'Managers/ProgressionManager/ProgressionManager.js'
 import { PrestigeManager } from 'Managers/PrestigeManager/PrestigeManager.js'
 import reputationIcon from '../assets/misc/reputation.png'
@@ -146,6 +147,8 @@ function DepartureBoard({ purchasedCities, homeCity, terminalName, purchasedUpgr
     const [scheduledCount, setScheduledCount] = useState(0)
     const [notice, setNotice] = useState('')
     const [confirmClear, setConfirmClear] = useState(false)
+    // "Yes, clear" shows where "Clear timetable" was: a double-click on that mustn't clear everything
+    const clearGuard = useDoubleClickGuard()
     // Shown once, the first time a player opens the board - skipped entirely once they've retired, since by
     // then they already know how scheduling and the board itself work.
     const [showIntro, setShowIntro] = useState(() =>
@@ -286,6 +289,7 @@ function DepartureBoard({ purchasedCities, homeCity, terminalName, purchasedUpgr
     }
 
     const clearAll = () => {
+        if (clearGuard.tooSoon()) return
         playClickSound2()
         const count = clearTimetable(purchasedCities)
         afterScheduleChange()
@@ -561,7 +565,7 @@ function DepartureBoard({ purchasedCities, homeCity, terminalName, purchasedUpgr
                         <button className="board-clear-link" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setConfirmClear(false) }}>Cancel</button>
                     </div>
                 ) : (
-                    <button className="board-clear board-clear-link" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setConfirmClear(true) }}>
+                    <button className="board-clear board-clear-link" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); clearGuard.shown(); setConfirmClear(true) }}>
                         Clear timetable
                     </button>
                 ))}

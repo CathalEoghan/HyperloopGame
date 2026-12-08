@@ -22,6 +22,13 @@ function formatDuration(seconds) {
     return 'a moment'
 }
 
+// The time that was paid for, when the offline limit cut it short: "48 hours" when it's whole hours, as the limit is
+function formatPaid(seconds) {
+    const hours = seconds / 3600
+    if (Math.abs(hours - Math.round(hours)) < 1 / 60) return `${Math.round(hours)} ${Math.round(hours) === 1 ? 'hour' : 'hours'}`
+    return formatDuration(seconds)
+}
+
 // "Welcome back, Cathal": the first word of the Manager Name, as on the daily bonus
 function welcomeTitle() {
     const name = getPlayerName()
@@ -69,6 +76,10 @@ function OfflineModal({ live = true, offlineSeconds, awaySeconds, offlineIncome,
                 <p className="pk-sub">
                     You were away for <strong>{formatDuration(away)}</strong>
                 </p>
+                {/* Away for longer than the offline limit: say so, or a three-day absence reads as three days of pay */}
+                {away - offlineSeconds >= 60 && (
+                    <p className="offline-cap-note">Earnings cover <strong>{formatPaid(offlineSeconds)}</strong> of that: there's a limit to how long your terminal earns while you're away. Some upgrades raise it.</p>
+                )}
                 {(arrived > 0 || departed > 0 || passengers > 0) && (
                     <div className="offline-stats">
                         <div className="offline-stat"><strong>{arrived.toLocaleString('en-GB')}</strong><span>{arrived === 1 ? 'arrival' : 'arrivals'}</span></div>
@@ -89,7 +100,7 @@ function OfflineModal({ live = true, offlineSeconds, awaySeconds, offlineIncome,
                     )}
                     {/* Unlike the daily bonus, offline earnings count towards ranking up */}
                     <span className={`offline-rank${ranks > 0 ? ' offline-rank-up' : ''}`}>
-                        {ranks > 0 ? `Collecting ranks you up ${ranks === 1 ? 'once' : ranks === 2 ? 'twice' : `${ranks} times`}` : 'Counts towards ranking up'}
+                        {ranks > 0 ? `Collecting takes you up ${ranks === 1 ? 'a rank' : `${ranks} ranks`}` : 'Counts towards ranking up'}
                     </span>
                 </div>
                 {/* Double it (optional) above Collect (the main button), as on the daily bonus */}

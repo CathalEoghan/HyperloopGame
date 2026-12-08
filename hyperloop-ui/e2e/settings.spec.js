@@ -25,6 +25,9 @@ test('Delete Save asks first, then starts a new game', async ({ page }) => {
     await expect(row.getByRole('button', { name: 'Delete' })).toBeVisible()
 
     await row.getByRole('button', { name: 'Delete' }).click()
+    // Confirm Delete ignores clicks for a moment after it shows, so the rest of a double-click on Delete can't confirm it
+    // (DOUBLE_CLICK_MS in src/utils/doubleClick.js)
+    await page.waitForTimeout(500)
     await row.getByRole('button', { name: 'Confirm Delete' }).click()
 
     // Back to the opening screens, asking for a terminal name
