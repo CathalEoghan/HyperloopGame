@@ -357,7 +357,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                                 <BoostTooltip anchor={showIncomeTip} text lines={[
                                     `Reputation bonus: ${economyManager.formatReputationIncomeBonus()} (every 2 Reputation you hold is +1% to development and city income)`,
                                     ...(PrestigeManager.owns('generationalWisdom') ? [`Generational Wisdom bonus: +${formatCompact(Math.round((economyManager.getGenerationalWisdomMultiplier() - 1) * 100), 1e9)}% (every unspent Prestige Point is +5%, on top of every other boost)`] : []),
-                                    ...(economyManager.hasUpgradeByName("Founders' Hall") ? [`Founders' Hall bonus: +${+((economyManager.getFoundersHallMultiplier() - 1) * 100).toFixed(1)}% (+${PrestigeManager.owns('foundersHallExpansion') ? 10 : 5}% for every day your terminal has existed)`] : []),
+                                    ...(economyManager.hasUpgradeByName("Founders' Hall") ? [`Founders' Hall bonus: +${+((economyManager.getFoundersHallMultiplier() - 1) * 100).toFixed(1)}% (+${PrestigeManager.owns('foundersHallExpansion') ? 10 : 5}% for each day your terminal has been open)`] : []),
                                 ]} />
                             </span>
                         </div>
@@ -588,7 +588,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                                                 <p
                                                     className="devinfo-status"
                                                     style={{ color: busy.color }}
-                                                    onMouseEnter={(e) => setShowBusyTooltip({ anchor: e.currentTarget, text: `How busy the terminal is right now: ${busyFloor}% at least${floorNote}, +5% for each loop about to depart or just arrived, up to 100%. It scales every development's income. ${busy.explanation}` })}
+                                                    onMouseEnter={(e) => setShowBusyTooltip({ anchor: e.currentTarget, text: `How busy the terminal is right now: never below ${busyFloor}%${floorNote}, plus 5% for each loop about to depart or just arrived, up to 100%. It scales every development's income. ${busy.explanation}` })}
                                                     onMouseLeave={() => setShowBusyTooltip(null)}
                                                 >
                                                     {busy.label}: {busyPct}% footfall

@@ -493,7 +493,7 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                 <div className="settings-row">
                     <div className="settings-label">
                         <span className="settings-label-title">Auto-Claim Rank-Ups</span>
-                        <span className="settings-label-desc">Claims every rank-up for you with a random city, with no popups. You give up choosing and re-rolling.</span>
+                        <span className="settings-label-desc">Claims every rank-up for you with a random city, with no pop-ups. You give up choosing and re-rolling.</span>
                     </div>
                     <div className="settings-options">
                         <OptionBtn active={autoClaimRankUps} onClick={() => handleAutoClaimToggle(true)}>On</OptionBtn>

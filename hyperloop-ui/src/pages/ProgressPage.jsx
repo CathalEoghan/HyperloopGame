@@ -524,7 +524,7 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
             { label: 'Current Season Boost', value: seasonUpgrade ? `+${Math.round(seasonUpgrade.effectValue * 100)}% (${seasonUpgrade.name})` : '—' },
             {
                 // The daily bonus is a quarter of a day's income, doubled by Commemorative Displays and x10 with Better Interest Rates (bug #161)
-                label: 'Daily Login Cash', value: (() => {
+                label: 'Daily Bonus Cash', value: (() => {
                     const doubled = has('dailyLoginMultiplier')
                     const interest = PrestigeManager.owns('betterInterestRates')
                     if (!doubled && !interest) return '—'
@@ -532,9 +532,9 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
                     return `${pct}% of a day's income (${[doubled && 'Commemorative Displays ×2', interest && 'Better Interest Rates ×10'].filter(Boolean).join(', ')})`
                 })()
             },
-            { label: 'Daily Login Rep Bonus', value: sum('dailyLoginRep') > 0 ? `+${sum('dailyLoginRep')} Reputation a day` : '—' },
+            { label: 'Daily Bonus Reputation', value: sum('dailyLoginRep') > 0 ? `+${sum('dailyLoginRep')} Reputation a day` : '—' },
             { label: 'Delay Compensation Cut', value: sum('delayCompensationReduction') > 0 ? `-${Math.round(sum('delayCompensationReduction') * 100)}%` : '—' },
-            { label: 'Delay Rep Cost Reduction', value: sum('delayRepCostReduction') > 0 ? `-${sum('delayRepCostReduction')} Reputation` : '—' },
+            { label: 'Delay Reputation Cost Cut', value: sum('delayRepCostReduction') > 0 ? `-${sum('delayRepCostReduction')} Reputation` : '—' },
             { label: 'Development Build Discount', value: sum('developmentDiscount') > 0 ? `-${Math.round(sum('developmentDiscount') * 100)}%` : '—' },
             { label: 'Development Continent Connections', value: sum('devContinentBoost') > 0 ? `+${Math.round(sum('devContinentBoost') * uniqueContinents * 100)}% (${uniqueContinents} continents)` : '—' },
             // Legal Loopholes - already baked into getRenameRepCost() wherever a development is renamed, but
@@ -550,7 +550,7 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
             // The standing multiplier: getFarewellRepGain also counts Personal Styling Retinue's bonus until the day's first
             // greet or farewell, which made this read ×6 every morning. That once-a-day bonus is named separately.
             {
-                label: 'Farewell Rep Bonus', value: (() => {
+                label: 'Farewell Reputation Bonus', value: (() => {
                     const each = economyManager.getFarewellRepGain(1) / (economyManager.getFirstLoopBonus() || 1)
                     const firstOfDay = sum('firstLoopTripleRep')
                     if (each <= 1 && firstOfDay <= 0) return '—'
@@ -559,7 +559,7 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
             },
             { label: 'Farewell Window', value: count('farewellWindowExtension') > 0 ? `${5 + count('farewellWindowExtension') * 5} minutes` : '—' },
             // Cult of Celebrity: a like pays Reputation
-            { label: 'Hyper-Link Like Reward', value: PrestigeManager.owns('cultOfCelebrity') ? '+1 rep per post liked' : '—' },
+            { label: 'Hyper-Link Like Reward', value: PrestigeManager.owns('cultOfCelebrity') ? '+1 Reputation per post liked' : '—' },
             { label: 'Food Category Bonus', value: economyManager.getCategoryBoost('Food') > 0 ? `+${Math.round(economyManager.getCategoryBoost('Food') * 100)}%` : '—' },
             // Free Wi-Fi: a liked post may set off a positive event
             { label: 'Free Wi-Fi Event Chance', value: has('likePositiveEventChance') ? `${Math.round(sum('likePositiveEventChance') * 100)}% per post liked` : '—' },
@@ -572,7 +572,7 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
             { label: 'Infrastructure Count Boost', value: sum('infrastructureDevBoost') > 0 ? `+${Math.round(sum('infrastructureDevBoost') * infraCount * 100)}% (${infraCount} items)` : '—' },
             { label: 'Local Country Bonus', value: economyManager.getLocalCountryBoost() > 0 ? `+${Math.round(economyManager.getLocalCountryBoost() * 100)}%` : '—' },
             // Expanded Family Rooms: Reputation on top of each rank milestone's reward
-            { label: 'Milestone Reputation Bonus', value: sum('milestoneReputationBonus') > 0 ? `+${sum('milestoneReputationBonus')} rep per rank milestone` : '—' },
+            { label: 'Milestone Reputation Bonus', value: sum('milestoneReputationBonus') > 0 ? `+${sum('milestoneReputationBonus')} Reputation per rank milestone` : '—' },
             ...(has('morningBoost') ? [{ label: 'Morning Bonus', value: <>+{Math.round(economyManager.getUpgradeSum('morningBoost') * 100)}%{hour >= 6 && hour < 12 && <>{activeCheckEl}active</>}</> }] : []),
             { label: 'Negative Event Reduction', value: sum('negativeEventReduction') > 0 ? `${Math.round(economyManager.getNegativeEventReduction() * 100)}% chance to skip` : '—' },
             ...(has('nightBoost') ? [{ label: 'Night Bonus', value: <>+{Math.round(economyManager.getUpgradeSum('nightBoost') * 100)}%{(hour >= 22 || hour < 6) && <>{activeCheckEl}active</>}</> }] : []),
@@ -586,7 +586,7 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
                 })()
             },
             // Improved Accessibility Services, then News Column doubling it: Reputation a positive event pays on top of its effect
-            { label: 'Positive Event Reputation', value: (() => { const base = sum('positiveEventReputationBonus'); if (base <= 0) return '—'; const news = PrestigeManager.owns('newsColumn'); return `+${base * (news ? PRESTIGE_VALUES.newsColumnFactor : 1)} rep per positive event${news ? ' (News Column ×2)' : ''}` })() },
+            { label: 'Positive Event Reputation', value: (() => { const base = sum('positiveEventReputationBonus'); if (base <= 0) return '—'; const news = PrestigeManager.owns('newsColumn'); return `+${base * (news ? PRESTIGE_VALUES.newsColumnFactor : 1)} Reputation per positive event${news ? ' (News Column ×2)' : ''}` })() },
             // Pizza Parties and Resilience: how strong positive events are and how long negative ones last
             { label: 'Positive Event Strength', value: PrestigeManager.owns('pizzaParties') ? `×${PRESTIGE_VALUES.pizzaParties} (Pizza Parties)` : '—' },
             { label: 'Positive Event Preference', value: has('positiveEventBoost') ? 'Active' : '—' },
@@ -621,14 +621,14 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
             },
             // Resilience: negative events are cut short
             { label: 'Negative Event Duration', value: PrestigeManager.owns('resilience') ? `×${PRESTIGE_VALUES.resilienceDurationFactor} (Resilience)` : '—' },
-            { label: 'Terminal Age Bonus', value: has('terminalAgeBoost') ? `×${+economyManager.getFoundersHallMultiplier(lifetimeCreatedAt).toFixed(2)} on top of all boosts (grows over time)` : '—' },
+            { label: 'Terminal Age Bonus', value: has('terminalAgeBoost') ? `+${+((economyManager.getFoundersHallMultiplier(lifetimeCreatedAt) - 1) * 100).toFixed(1)}% on top of all boosts (+${PrestigeManager.owns('foundersHallExpansion') ? 10 : 5}% per day open)` : '—' },
             // Good Standing - already baked into every development/city upgrade's Reputation cost, but
             // otherwise invisible: this is the only place that says so.
             { label: 'Upgrade Reputation Discount', value: PrestigeManager.owns('goodStanding') ? '-50%' : '—' },
             // VIP Pods: how often a departure carries a VIP
             { label: 'VIP Chance', value: has('vipChanceMultiplier') ? `${Math.round(economyManager.getVipChance() * 100)}% per loop (×${sum('vipChanceMultiplier')})` : '—' },
             { label: 'Weekend Bonus', value: sum('weekendBoost') > 0 ? <>+{Math.round(sum('weekendBoost') * 100)}%{isWeekend && <>{activeCheckEl}active</>}</> : '—' },
-            { label: 'Work Click Bonus', value: (count('workClickBonus') > 0 || PrestigeManager.owns('speedyConveyorBelts') || economyManager.hasUpgrade('workPerAchievement')) ? `×${economyManager.getWorkMultiplier(count('workClickBonus')).toFixed(2)} to click earnings` : '—' },
+            { label: 'Work Click Bonus', value: (count('workClickBonus') > 0 || PrestigeManager.owns('speedyConveyorBelts') || economyManager.hasUpgrade('workPerAchievement')) ? `×${economyManager.getWorkMultiplier(count('workClickBonus')).toFixed(2)} to Work earnings` : '—' },
             { label: 'Work Reputation Chance', value: economyManager.getWorkRepChance() > 0.005 ? `${(economyManager.getWorkRepChance() * 100).toFixed(1)}% per click` : '—' },
         ]
 

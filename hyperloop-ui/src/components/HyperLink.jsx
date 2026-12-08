@@ -326,8 +326,9 @@ function HyperLinkModal({ feed, onClose, terminalName, onLikeReward, muted = fal
                         </div>
                     )}
                     <div className="hyperlink-feed-wrap">
-                    {/* New post: a round button floating over the bottom of the feed, as on most social apps (hidden while writing) */}
-                    {onPost && !composing && (
+                    {/* New post: a round button floating over the bottom of the feed, as on most social apps (hidden while writing a post
+                        or editing the profile, when it only sat on top of the first post) */}
+                    {onPost && !composing && !editingProfile && (
                         <button
                             className="hyperlink-fab"
                             onMouseEnter={e => { playHoverSound(); tip.enter(e, 'compose') }}

@@ -14,14 +14,6 @@ import constructionIcon from '../assets/misc/construction.png'
 // it brings, and the Connect button with its cost: in red, with how much more is needed, when it can't be afforded yet.
 // `onConnect` is the caller's own connect (each checks the real balance itself); `balance` is only for what's shown.
 // Escape is handled by the page that opens it, as before.
-const shortPopulation = (pop) => {
-    const trim = (n) => (n >= 10 ? Math.round(n) : Math.round(n * 10) / 10).toLocaleString('en-GB')
-    if (pop >= 1e9) return trim(pop / 1e9) + 'B'
-    if (pop >= 1e6) return trim(pop / 1e6) + 'M'
-    if (pop >= 1e3) return trim(pop / 1e3) + 'k'
-    return pop.toLocaleString('en-GB')
-}
-
 export default function ConnectCityModal({ city, cost, balance, onConnect, onClose }) {
     const close = () => { playClickSound2(); onClose() }
     const canAfford = balance >= cost
@@ -33,7 +25,8 @@ export default function ConnectCityModal({ city, cost, balance, onConnect, onClo
             <div className="pk-panel connectcity-panel" onClick={e => e.stopPropagation()} role="dialog" aria-label={`Connect ${city.name}`}>
                 <p className="pk-tag">CONNECT CITY</p>
                 <h2 className="pk-title">{city.name}</h2>
-                <p className="pk-sub">{city.country} · Tier {city.tier} · {shortPopulation(city.population)} people</p>
+                {/* Written the same way as on the connected city's own popup (ConnectedCityModal): the cards abbreviate, the popups don't */}
+                <p className="pk-sub">{[city.country, city.tier === 0 ? 'Secret city' : `Tier ${city.tier}`, city.population > 0 && `${city.population.toLocaleString('en-GB')} people`].filter(Boolean).join(' · ')}</p>
                 <div className="cityreveal-photo">
                     <img className="cityreveal-image connectcity-image" src={cityThumbnails[city.name]} alt={city.name} />
                     {countryFlags[city.country] && <img className="cityreveal-flag" src={flagSrc(countryFlags[city.country])} alt="" />}

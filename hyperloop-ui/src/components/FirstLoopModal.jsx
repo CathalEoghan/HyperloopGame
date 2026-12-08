@@ -107,7 +107,7 @@ export default function FirstLoopModal({ purchasedCities, reputation = 0, progre
                             </div>
                         </div>
                         <p className="firstloop-tip">
-                            When a loop is about to leave or has just arrived, a popup lets you give a <strong>farewell</strong> or
+                            When a loop is about to leave or has just arrived, a pop-up lets you give a <strong>farewell</strong> or
                             <strong> greeting</strong> to earn Reputation.
                         </p>
                         <button className="firstloop-later" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onClose() }}>Later</button>

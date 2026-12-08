@@ -307,8 +307,9 @@ function TopBanner({ terminalName, balance, rank, activeTab, onSelect, reputatio
         // Worded as on the event popup: a boost as a multiple ("6×"), a cut as a percentage ("-50%")
         const times = (m) => `${Math.round(m * 10) / 10}×`
         const cut = (m) => `-${Math.round((1 - m) * 100)}%`
-        if (effectType === 'instantCash') return <>{title} — +{cashIconEl}{instantCashAmount?.toLocaleString('en-GB', { maximumFractionDigits: 0 })}{pizza}</>
-        if (effectType === 'instantCashLoss') return <>{title} — -{cashIconEl}{Math.abs(instantCashAmount)?.toLocaleString('en-GB', { maximumFractionDigits: 0 })}</>
+        // Amounts abbreviated as on the event popup itself ("10.91 million"), rather than every digit
+        if (effectType === 'instantCash') return <>{title} — +{cashIconEl}{formatCompact(instantCashAmount ?? 0)}{pizza}</>
+        if (effectType === 'instantCashLoss') return <>{title} — -{cashIconEl}{formatCompact(Math.abs(instantCashAmount ?? 0))}</>
         if (effectType === 'passiveBoost') return `${title} — ${times(activeEvent.effect?.multiplier ?? 2)} passive income${pizza}`
         if (effectType === 'passivePenalty') return `${title} — ${cut(activeEvent.effect?.multiplier ?? 0.5)} passive income`
         if (effectType === 'workBoost') return `${title} — ${times(activeEvent.effect?.multiplier ?? 1.5)} work earnings${pizza}`

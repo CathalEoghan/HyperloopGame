@@ -219,7 +219,7 @@ function OpeningPage({ constructionManager, setPickedCity, setTerminalName, runS
                                     <span className="starter-city-name">{city.name}</span>
                                 </div>
                                 <span className="starter-city-country">{city.country}</span>
-                                <span className="starter-city-pop">{city.population.toLocaleString('en-GB', { maximumFractionDigits: 0 })} population</span>
+                                <span className="starter-city-pop">{city.population.toLocaleString('en-GB', { maximumFractionDigits: 0 })} people</span>
                                 <span className="starter-city-tier">Tier {city.tier}</span>
                                 <span className="starter-city-choose">{choosingFreely ? 'Choose' : 'Continue in'} {city.name} <ArrowIcon size="0.8em" /></span>
                             </div>

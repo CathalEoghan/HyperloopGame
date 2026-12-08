@@ -2,7 +2,7 @@ import ConnectCityModal from '../components/ConnectCityModal.jsx'
 import NotEnoughFundsModal from '../components/NotEnoughFundsModal.jsx'
 import { formatCompact } from '../utils/formatCompact.js'
 import { refuseForReputation } from '../utils/notEnoughRep.js'
-import { useState, useMemo, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom'
 import BoostTooltip from '../components/BoostTooltip.jsx'
 import ScheduleModal from '../components/ScheduleModal.jsx'
@@ -204,11 +204,14 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
     // Cards show cities still being built, but the totals count only finished ones.
     const builtNames = new Set(purchased.map(c => c.name))
     const filteredBuilt = filteredPurchased.filter(c => builtNames.has(c.name))
-    const builtCountryCount = new Set(filteredBuilt.map(c => c.country)).size
     const filteredAvailable = applyFilters(available)
 
-    const totalPopulation = useMemo(() => filteredBuilt.reduce((sum, c) => sum + c.population, 0), [filteredBuilt])
-    const totalIncome = useMemo(() => filteredBuilt.reduce((sum, c) => sum + cityIncome(c), 0), [filteredBuilt])
+    // The summary on the right (cities, countries, income) covers the continent picked, like its "x / y cities", and not
+    // the search: searching for one city used to leave "15 / 400 cities" beside "0 countries" and nothing an hour
+    const summaryBuilt = purchased.filter(c => cityInContinent(c, activeContinent))
+    const builtCountryCount = new Set(summaryBuilt.map(c => c.country)).size
+    const totalPopulation = summaryBuilt.reduce((sum, c) => sum + c.population, 0)
+    const totalIncome = summaryBuilt.reduce((sum, c) => sum + cityIncome(c), 0)
 
     const formatPopulation = (pop) => {
         if (pop >= 1000000000) return (pop / 1000000000).toFixed(1) + ' billion'
@@ -360,7 +363,7 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                             `Population served: ${formatPopulation(totalPopulation)}`,
                             `Reputation bonus: ${economyManager.formatReputationIncomeBonus()} (every 2 Reputation you hold is +1% to city and development income)`,
                             ...(PrestigeManager.owns('generationalWisdom') ? [`Generational Wisdom bonus: +${formatCompact(Math.round((economyManager.getGenerationalWisdomMultiplier() - 1) * 100), 1e9)}% (every unspent Prestige Point is +5%, on top of every other boost)`] : []),
-                            ...(economyManager.hasUpgradeByName("Founders' Hall") ? [`Founders' Hall bonus: +${+((economyManager.getFoundersHallMultiplier() - 1) * 100).toFixed(1)}% (+${PrestigeManager.owns('foundersHallExpansion') ? 10 : 5}% for every day your terminal has existed)`] : []),
+                            ...(economyManager.hasUpgradeByName("Founders' Hall") ? [`Founders' Hall bonus: +${+((economyManager.getFoundersHallMultiplier() - 1) * 100).toFixed(1)}% (+${PrestigeManager.owns('foundersHallExpansion') ? 10 : 5}% for each day your terminal has been open)`] : []),
                         ]} />
                     </span>
                 </div>
