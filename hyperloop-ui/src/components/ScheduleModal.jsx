@@ -334,7 +334,7 @@ export default function ScheduleModal({ purchasedCities, terminalName, onChange 
                             {preview && (
                                 <div className="sched-preview">
                                     <div><span>Should arrive</span><b>{preview.arriveClock}{preview.nextDay ? ' (next day)' : ''}</b><em>{formatDuration(preview.durationMin * 60000)} trip, not counting delays</em></div>
-                                    <div><span>Expected passengers</span><b>about {preview.passengers}{preview.capacity ? ` / ${preview.capacity}` : ''}</b><em>{preview.band} · {Math.round(preview.capacityPercent)}% capacity</em></div>
+                                    <div><span>Expected passengers</span><b>about {preview.passengers.toLocaleString('en-GB')}{preview.capacity ? ` / ${preview.capacity.toLocaleString('en-GB')}` : ''}</b><em>{preview.band} · {Math.round(preview.capacityPercent)}% capacity</em></div>
                                     {Number.isFinite(preview.estimatedDailyIncome) && (
                                         <div><span>Estimated income</span><b style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}><span>about</span><span style={{ display: 'inline-flex', alignItems: 'center' }}><img src={cashIcon} alt="£" className="cash-icon" style={{ width: '14px', height: '14px', border: 'none', borderRadius: '0', marginRight: '2px' }} />{formatPerHour(preview.estimatedDailyIncome)}/hr</span></b><em>before any boosts you own</em></div>
                                     )}
@@ -387,7 +387,7 @@ export default function ScheduleModal({ purchasedCities, terminalName, onChange 
                                     <li key={e.name} className={`sched-row${editing === e.name ? ' sched-row-editing' : ''}`}>
                                         <span className="sched-row-time">{timeString(e.minuteOfDay)}</span>
                                         <span className="sched-row-city">{e.name}{status && <small> · {status}</small>}</span>
-                                        <span className="sched-row-detail">{loopCode(e.name, 'departure', purchasedCities, terminalName, e.loopNumber)} · Gate {e.gate} · {arrived ? 'arrived' : 'arrives'} {formatClock(arriveTs)} · {passengers} passengers {left ? (arrived ? 'carried' : 'onboard') : 'expected'}</span>
+                                        <span className="sched-row-detail">{loopCode(e.name, 'departure', purchasedCities, terminalName, e.loopNumber)} · Gate {e.gate} · {arrived ? 'arrived' : 'arrives'} {formatClock(arriveTs)} · {Number.isFinite(passengers) ? passengers.toLocaleString('en-GB') : passengers} passengers {left ? (arrived ? 'carried' : 'onboard') : 'expected'}</span>
                                         <span className="sched-row-actions">
                                             <button className="sched-btn sched-btn-small" onMouseEnter={() => playHoverSound()} onClick={() => startEdit(e)}>Move</button>
                                             <button className="sched-btn sched-btn-small sched-btn-danger" onMouseEnter={() => playHoverSound()} onClick={() => remove(e)}>Remove</button>

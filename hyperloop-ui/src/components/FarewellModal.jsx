@@ -112,8 +112,8 @@ function FarewellModal({ departure, onFarewell, onMiss, economyManager }) {
                 {passengers !== null && (
                     <p className="farewell-passengers">
                         {isArrival
-                            ? `About ${passengers} ${passengers === 1 ? 'passenger has' : 'passengers have'} just arrived${departure.vip ? ', including a VIP' : ''}.`
-                            : `About ${passengers} ${passengers === 1 ? 'passenger is' : 'passengers are'} waiting${departure.vip ? ', including a VIP' : ''}.`}
+                            ? `About ${passengers.toLocaleString('en-GB')} ${passengers === 1 ? 'passenger has' : 'passengers have'} just arrived${departure.vip ? ', including a VIP' : ''}.`
+                            : `About ${passengers.toLocaleString('en-GB')} ${passengers === 1 ? 'passenger is' : 'passengers are'} waiting${departure.vip ? ', including a VIP' : ''}.`}
                     </p>
                 )}
                 <p className={`farewell-timer ${isUrgent ? 'farewell-timer-urgent' : ''}`}>

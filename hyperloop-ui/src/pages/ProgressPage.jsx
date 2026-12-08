@@ -485,6 +485,8 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
 
         const uniqueContinents = new Set(purchasedCities.map(c => c.continent)).size
         const uniqueCountries = new Set(purchasedCities.map(c => c.country)).size
+        // "1 continent", "2 continents"
+        const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`
 
         const infraCount = (purchasedDevelopments || []).filter(d => d.category === 'Infrastructure').length
             + upgrades.filter(u => u.category === 'Infrastructure').length
@@ -504,7 +506,7 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
             { label: 'Business Week Bonus', value: sum('businessWeekBoost') > 0 ? <>+{Math.round(sum('businessWeekBoost') * 100)}%{isBusinessWeek && <>{activeCheckEl}active</>}</> : '—' },
             { label: 'City Re-roll Discount', value: sum('rerollRepDiscount') > 0 ? `-${sum('rerollRepDiscount')} Reputation` : '—' },
             { label: 'Connection Earnings Bonus', value: sum('connectionBoost') > 0 ? `+${Math.round(sum('connectionBoost') * 100)}%` : '—' },
-            { label: 'Continent Expansion Bonus', value: sum('continentExpansionBoost') > 0 ? `+${Math.round(sum('continentExpansionBoost') * uniqueContinents * 100)}% (${uniqueContinents} continents)` : '—' },
+            { label: 'Continent Expansion Bonus', value: sum('continentExpansionBoost') > 0 ? `+${Math.round(sum('continentExpansionBoost') * uniqueContinents * 100)}% (${plural(uniqueContinents, 'continent', 'continents')})` : '—' },
             {
                 label: 'Continent Travel Packages', value: (() => {
                     const owned = upgrades.filter(u => u.effectType === 'continentBoost')
@@ -519,7 +521,7 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
                     return `${owned.length} ${owned.length === 1 ? 'country' : 'countries'}${same ? `, +${Math.round(owned[0].effectValue * 100)}% each` : ''}`
                 })()
             },
-            { label: 'Country Expansion Bonus', value: sum('countryExpansionBoost') > 0 ? `+${(sum('countryExpansionBoost') * uniqueCountries * 100).toFixed(1)}% (${uniqueCountries} countries)` : '—' },
+            { label: 'Country Expansion Bonus', value: sum('countryExpansionBoost') > 0 ? `+${(sum('countryExpansionBoost') * uniqueCountries * 100).toFixed(1)}% (${plural(uniqueCountries, 'country', 'countries')})` : '—' },
             { label: 'Current Month Boost', value: monthUpgrade ? `+${Math.round(monthUpgrade.effectValue * 100)}% (${monthUpgrade.name})` : '—' },
             { label: 'Current Season Boost', value: seasonUpgrade ? `+${Math.round(seasonUpgrade.effectValue * 100)}% (${seasonUpgrade.name})` : '—' },
             {
@@ -536,12 +538,12 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
             { label: 'Delay Compensation Cut', value: sum('delayCompensationReduction') > 0 ? `-${Math.round(sum('delayCompensationReduction') * 100)}%` : '—' },
             { label: 'Delay Reputation Cost Cut', value: sum('delayRepCostReduction') > 0 ? `-${sum('delayRepCostReduction')} Reputation` : '—' },
             { label: 'Development Build Discount', value: sum('developmentDiscount') > 0 ? `-${Math.round(sum('developmentDiscount') * 100)}%` : '—' },
-            { label: 'Development Continent Connections', value: sum('devContinentBoost') > 0 ? `+${Math.round(sum('devContinentBoost') * uniqueContinents * 100)}% (${uniqueContinents} continents)` : '—' },
+            { label: 'Development Continent Connections', value: sum('devContinentBoost') > 0 ? `+${Math.round(sum('devContinentBoost') * uniqueContinents * 100)}% (${plural(uniqueContinents, 'continent', 'continents')})` : '—' },
             // Legal Loopholes - already baked into getRenameRepCost() wherever a development is renamed, but
             // otherwise invisible: this is the only place that says so.
             { label: 'Development Rename Discount', value: PrestigeManager.owns('legalLoopholes') ? '-50%' : '—' },
             { label: 'Development Upgrade Discount', value: sum('developmentUpgradeDiscount') > 0 ? `-${Math.round(sum('developmentUpgradeDiscount') * 100)}%` : '—' },
-            { label: 'Enterprise Count Boost', value: sum('enterpriseDevBoost') > 0 ? `+${Math.round(sum('enterpriseDevBoost') * enterpriseCount * 100)}% (${enterpriseCount} items)` : '—' },
+            { label: 'Enterprise Count Boost', value: sum('enterpriseDevBoost') > 0 ? `+${Math.round(sum('enterpriseDevBoost') * enterpriseCount * 100)}% (${plural(enterpriseCount, 'item', 'items')})` : '—' },
             { label: 'Equator City Bonus', value: sum('equatorBoost') > 0 ? `+${Math.round(sum('equatorBoost') * 100)}%` : '—' },
             ...(has('eveningBoost') ? [{ label: 'Evening Bonus', value: <>+{Math.round(economyManager.getUpgradeSum('eveningBoost') * 100)}%{hour >= 18 && hour < 22 && <>{activeCheckEl}active</>}</> }] : []),
             { label: 'Event Duration Extension', value: sum('bonusDurationExtension') > 0 ? `+${Math.round(sum('bonusDurationExtension') * 100)}% longer` : '—' },
@@ -569,7 +571,7 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
             { label: 'Livestream Reputation', value: (() => { const l = livestreamSettings(id => PrestigeManager.owns(id)); return l ? `+${l.rep} Reputation every ${l.every} Work clicks` : '—' })() },
             // Delivery Drones: the lowest the footfall that scales development income can drop to
             { label: 'Footfall Floor', value: PrestigeManager.owns('deliveryDrones') ? `${economyManager.getDevelopmentBusyFloor()}% (Delivery Drones)` : '—' },
-            { label: 'Infrastructure Count Boost', value: sum('infrastructureDevBoost') > 0 ? `+${Math.round(sum('infrastructureDevBoost') * infraCount * 100)}% (${infraCount} items)` : '—' },
+            { label: 'Infrastructure Count Boost', value: sum('infrastructureDevBoost') > 0 ? `+${Math.round(sum('infrastructureDevBoost') * infraCount * 100)}% (${plural(infraCount, 'item', 'items')})` : '—' },
             { label: 'Local Country Bonus', value: economyManager.getLocalCountryBoost() > 0 ? `+${Math.round(economyManager.getLocalCountryBoost() * 100)}%` : '—' },
             // Expanded Family Rooms: Reputation on top of each rank milestone's reward
             { label: 'Milestone Reputation Bonus', value: sum('milestoneReputationBonus') > 0 ? `+${sum('milestoneReputationBonus')} Reputation per rank milestone` : '—' },
@@ -599,7 +601,7 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
             { label: 'Progress Reward Boost', value: getRewardFactor() > 1 ? `×${getRewardFactor()} cash and Reputation` : '—' },
             { label: 'Recreation Category Bonus', value: economyManager.getCategoryBoost('Recreation') > 0 ? `+${Math.round(economyManager.getCategoryBoost('Recreation') * 100)}%` : '—' },
             { label: 'Service Category Bonus', value: economyManager.getCategoryBoost('Service') > 0 ? `+${Math.round(economyManager.getCategoryBoost('Service') * 100)}%` : '—' },
-            { label: 'Service Count Boost', value: sum('serviceDevBoost') > 0 ? `+${Math.round(sum('serviceDevBoost') * serviceCount * 100)}% (${serviceCount} items)` : '—' },
+            { label: 'Service Count Boost', value: sum('serviceDevBoost') > 0 ? `+${Math.round(sum('serviceDevBoost') * serviceCount * 100)}% (${plural(serviceCount, 'item', 'items')})` : '—' },
             { label: 'Shopping Category Bonus', value: economyManager.getCategoryBoost('Shopping') > 0 ? `+${Math.round(economyManager.getCategoryBoost('Shopping') * 100)}%` : '—' },
             // Social Media Managers: a city that is the only one connected in its country
             { label: 'Sole City in Country Bonus', value: sum('soleCityInCountryBoost') > 0 ? `+${Math.round(sum('soleCityInCountryBoost') * 100)}% for a country's only city` : '—' },

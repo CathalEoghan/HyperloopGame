@@ -447,6 +447,7 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                             type="text"
                             value={nameInput}
                             maxLength={32}
+                            aria-label="Terminal name"
                             onChange={e => { setNameInput(e.target.value); setNameSaved(false) }}
                             onKeyDown={e => e.key === 'Enter' && handleNameSave()}
                         />
@@ -467,6 +468,7 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                             value={playerNameInput}
                             maxLength={32}
                             placeholder="Manager"
+                            aria-label="Manager name"
                             onChange={e => { setPlayerNameInput(e.target.value); setPlayerNameSaved(false) }}
                             onKeyDown={e => e.key === 'Enter' && handlePlayerNameSave()}
                         />
@@ -581,6 +583,7 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                             <span className="sound-volume-label">{label}</span>
                             <input
                                 className="sound-volume-slider"
+                                aria-label={`${label} volume`}
                                 type="range"
                                 min={0}
                                 max={100}

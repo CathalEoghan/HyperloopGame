@@ -336,7 +336,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                                 </button>
                             ))}
                         </div>
-                        <select className="sort-select" value={sortBy} onChange={e => setSortBy(e.target.value)}>
+                        <select className="sort-select" aria-label="Sort developments" value={sortBy} onChange={e => setSortBy(e.target.value)}>
                             <option value="alphabetical">A–Z</option>
                             <option value="revenue-high">Highest income</option>
                             <option value="revenue-low">Lowest income</option>

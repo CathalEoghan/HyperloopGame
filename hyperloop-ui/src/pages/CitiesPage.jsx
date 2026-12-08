@@ -346,7 +346,7 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                         </button>
                     ))}
                 </div>
-                <select className="city-sort-select" value={sortBy} onChange={e => setSortBy(e.target.value)}>
+                <select className="city-sort-select" aria-label="Sort cities" value={sortBy} onChange={e => setSortBy(e.target.value)}>
                     <option value="alphabetical">A–Z</option>
                     <option value="country">Country</option>
                     <option value="income-high">Highest income</option>
