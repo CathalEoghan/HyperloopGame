@@ -357,9 +357,25 @@ export function warmOpeningAudio() {
     const audio = new Audio(item?.src ?? openingAudio)
     audio.preload = 'auto'
 }
+// The Opening audio playing now (it can run for half a minute), so the press conference can stop it
+let openingPlaying = null
 export function playOpeningAudio() {
     const item = getEquippedItem('openingAudio')
-    play(item?.src ?? openingAudio, 'opening')
+    openingPlaying = play(item?.src ?? openingAudio, 'opening')
+}
+// Fades out the Opening audio if it's still playing, and stops it for good: attending the press conference shouldn't
+// leave it playing under the press conference's music, and it doesn't come back afterwards
+export function fadeOutOpeningAudio(fadeMs = 500) {
+    const audio = openingPlaying
+    openingPlaying = null
+    if (!audio || audio.paused || audio.ended) return
+    playingSounds.delete(audio)   // so a volume change in Settings can't turn it back up mid-fade
+    const from = audio.volume, start = performance.now()
+    const fade = setInterval(() => {
+        const t = (performance.now() - start) / fadeMs
+        if (t >= 1) { clearInterval(fade); audio.pause(); return }
+        audio.volume = Math.max(0, from * (1 - t))
+    }, 30)
 }
 export function playAutomatedScheduleSound()    { play(automatedScheduleSound, 'departureBoard') }
 export function playDevelopmentUnlockedSound()  { play(developmentUnlocked, 'progressClaim') }

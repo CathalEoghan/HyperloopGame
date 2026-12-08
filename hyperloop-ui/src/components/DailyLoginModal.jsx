@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { refuseForReputation } from '../utils/notEnoughRep.js'
-import { playClickSound2, playHoverSound, playDailyLoginSound, playWorkClickSound } from '../utils/sound.js'
+import { playClickSound2, playHoverSound, playDailyLoginSound, playWorkClickSound, fadeOutOpeningAudio } from '../utils/sound.js'
 import { reduceMotion } from '../utils/reduceMotion.js'
 import { getPlayerName } from '../utils/emailEngine.js'
 import reputationIcon from '../assets/misc/reputation.png'
@@ -132,6 +132,8 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
     useEffect(() => { onQuizChangeRef.current = onQuizChange })
     useEffect(() => {
         const on = view === 'meeting'
+        // The Opening audio from entering the game can still be playing: it fades away and stays stopped
+        if (on) fadeOutOpeningAudio()
         setQuizMusic(on)
         onQuizChangeRef.current?.(on)
         return () => { if (on) { setQuizMusic(false); onQuizChangeRef.current?.(false) } }
