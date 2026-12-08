@@ -1,61 +1,72 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { playFarewellVipSound, playLeavingSound, playFarewellAcceptSound } from '../utils/sound.js'
 import reputationIcon from '../assets/misc/reputation.png'
-import PersonalStylingBadge from './PersonalStylingBadge.jsx'
 import cameraIcon from '../assets/misc/camera.png'
 import countryFlags from '../data/countryFlags.js'
 import { flagSrc } from '../utils/flagSrc.js'
-import './FarewellModal.css'
+import './VideoMessageToast.css'
 
-// Video Message auto-accepts every farewell and greeting the instant it fires (App.jsx credits the Reputation
-// straight away, so a popup that's already open - the daily bonus overnight, say - can never make the window
-// expire and cost the player the Reputation). This toast is purely cosmetic: the entry it's showing has ALREADY
-// been paid out, so there's nothing to accept and nothing that can be missed - it just gives the upgrade something
-// to see, for the same 2.5s the real send takes, then dismisses itself. It only renders once nothing more important
-// is already on screen (see the render site in App.jsx), so it never competes with a real popup for attention.
-// The heading matches the farewell popup's own (ATTENTION, not DEPARTED): it shows when the farewell window opens,
-// minutes before the loop actually leaves.
-function VideoMessageToast({ entry, onDone }) {
-    const isArrival = entry.kind === 'arrival'
-    const flagCode = countryFlags[entry.country]
+// How long a banner stays up, and when its "sent" sound plays
+const SHOW_MS = 3500
+const SENT_SOUND_MS = 900
+// Flags shown on a banner for several messages at once; the rest are counted
+const MAX_FLAGS = 3
+
+// Video Message sends every farewell and welcome by itself, and App.jsx has already paid the Reputation by the time it's
+// queued here, so there's nothing to answer. It used to show the full farewell popup in the middle of the screen, which
+// locked the game for its 2.5 seconds, every few minutes in a big network. This is a banner at the top instead, like an
+// achievement's: it never takes a click, goes by itself, and everything queued when it appears shares one banner
+// ("3 video messages sent"), so a busy board doesn't make a long line of them. onDone(n): the first n have been shown.
+// onShowing(true/false): while it's up, so an achievement's banner waits for it rather than cutting it off
+function VideoMessageToast({ queue, onDone, onShowing }) {
+    // The messages waiting as it appears; any that arrive while it's up wait for the next banner
+    const [batch] = useState(() => queue.slice())
+    const first = batch[0]
+    const count = batch.length
+    const vip = batch.some(e => e.vip)
 
     useEffect(() => {
-        // The arrival/departure chime plays now, when the toast appears, but the Reputation confirm sound is
-        // held until the send animation actually finishes (matching the real FarewellModal, where it plays on
-        // acceptance, not the moment the popup appears) - it should land on "sent", not "sending".
-        if (entry.vip) playFarewellVipSound(); else playLeavingSound()
-        const t = setTimeout(() => { playFarewellAcceptSound(); onDone() }, 2500)
-        return () => clearTimeout(t)
+        if (!first) return
+        onShowing?.(true)
+        if (vip) playFarewellVipSound(); else playLeavingSound()
+        const sent = setTimeout(playFarewellAcceptSound, SENT_SOUND_MS)
+        const done = setTimeout(() => onDone(count), SHOW_MS)
+        return () => { clearTimeout(sent); clearTimeout(done); onShowing?.(false) }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 
+    if (!first) return null
+    const rep = batch.reduce((sum, e) => sum + (e.repGain || 0), 0)
+    const arrivals = batch.filter(e => e.kind === 'arrival').length
+    const single = count === 1
+    const what = arrivals === count ? 'welcome' : arrivals === 0 ? 'farewell' : 'video'
+    const label = single
+        ? `${first.vip ? 'VIP ' : ''}${first.kind === 'arrival' ? 'Video welcome sent' : 'Video message sent'}`
+        : `${count} video messages sent${vip ? ' · VIP' : ''}`
+    const names = single
+        ? (first.kind === 'arrival' ? `Passengers from ${first.name}` : `Passengers for ${first.name}`)
+        : batch.length <= MAX_FLAGS
+            ? `${batch.slice(0, -1).map(e => e.name).join(', ')} and ${batch[batch.length - 1].name}`
+            : `${batch.slice(0, 2).map(e => e.name).join(', ')} and ${count - 2} more`
+    // Oral Hygiene and Hyperloop Pod Refurbishments: the same for every message, so the first one's say
+    const boost = (first.boosts || []).reduce((total, [, f]) => total * f, 1)
+    const flags = batch.slice(0, MAX_FLAGS).map(e => ({ code: countryFlags[e.country], country: e.country, key: `${e.kind || 'dep'}|${e.name}|${e.time}` })).filter(f => f.code)
+
     return (
-        <div className="farewell-overlay">
-            <div className="farewell-modal" data-vip={entry.vip ? 'true' : undefined}>
-                <p className="farewell-attention">{entry.vip ? (isArrival ? 'VIP ARRIVAL' : 'VIP PASSENGER') : (isArrival ? 'NOW ARRIVED' : 'ATTENTION')}</p>
-                <div className="farewell-divider" aria-hidden="true" />
-                <div className="farewell-destination">
-                    {flagCode && (
-                        <img
-                            src={flagSrc(flagCode)}
-                            alt={entry.country}
-                            className="farewell-flag"
-                        />
-                    )}
-                    <span className="farewell-city-name">{entry.name}</span>
-                </div>
-                <PersonalStylingBadge mult={entry.retinue} />
-                <div className="farewell-sending">
-                    <p className="farewell-message farewell-sending-text" data-testid="video-message">
-                        <span className="farewell-sending-dot" aria-hidden="true" />
-                        <img src={cameraIcon} alt="" style={{ width: '15px', height: '15px', verticalAlign: 'middle', marginRight: '4px', border: 'none' }} />
-                        Sending your video {isArrival ? 'welcome' : 'message'}
-                        <span className="farewell-sending-ellipsis" aria-hidden="true">
-                            <span>.</span><span>.</span><span>.</span>
-                        </span>
-                        {' '}(+<img src={reputationIcon} alt="reputation" style={{ width: '16px', height: '16px', verticalAlign: 'middle' }} />{entry.repGain})
-                    </p>
-                    <div className="farewell-sending-bar"><div className="farewell-sending-bar-fill" /></div>
-                </div>
+        <div className={`video-toast${vip ? ' video-toast-vip' : ''}`} role="status" aria-live="polite" data-testid="video-message">
+            <img className="video-toast-camera" src={cameraIcon} alt="" />
+            <div className="video-toast-text">
+                <span className="video-toast-label">{label}</span>
+                <span className="video-toast-title">
+                    {flags.map(f => <img key={f.key} className="video-toast-flag" src={flagSrc(f.code)} alt={f.country} />)}
+                    <span>{names}</span>
+                </span>
+                <span className="video-toast-sub">
+                    {single && first.retinue ? `Personal Styling Retinue ×${first.retinue} · ` : ''}
+                    +<img className="video-toast-rep" src={reputationIcon} alt="Reputation" />{rep.toLocaleString('en-GB')} Reputation
+                    {boost > 1 && <span className="video-toast-boost" title={first.boosts.map(([n, f]) => `${n} ×${f}`).join(', ')}> (×{boost})</span>}
+                    {!single && what !== 'video' ? ` for ${count} ${what}s` : ''}
+                </span>
             </div>
         </div>
     )

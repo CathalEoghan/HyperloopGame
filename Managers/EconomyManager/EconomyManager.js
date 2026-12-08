@@ -1061,11 +1061,18 @@ export class EconomyManager {
         return Math.max(0, baseCost - discount);
     }
 
+    // What multiplies every greet's and farewell's Reputation, by name ([name, factor] pairs), so the popup and Video
+    // Message's banner can say so: Hyperloop Pod Refurbishments and Oral Hygiene, which multiply each other. (Personal
+    // Styling Retinue has its own badge, and a VIP says so already.)
+    getFarewellRepBoosts() {
+        const boosts = [];
+        if (this.hasUpgrade('farewellRepDoubled')) boosts.push(['Hyperloop Pod Refurbishments', 2]);
+        if (PrestigeManager.owns('oralHygiene')) boosts.push(['Oral Hygiene', PV.oralHygiene]);
+        return boosts;
+    }
+
     getFarewellRepGain(baseRep = 5, isVip = false) {
-        // The doubling upgrade and Oral Hygiene multiply each other.
-        let factor = 1;
-        if (this.hasUpgrade('farewellRepDoubled')) factor *= 2;
-        if (PrestigeManager.owns('oralHygiene')) factor *= PV.oralHygiene;
+        let factor = this.getFarewellRepBoosts().reduce((total, [, f]) => total * f, 1);
         // Personal Styling Retinue: the first arrival or departure you greet/farewell each calendar day pays this
         // many times the Reputation. Read-only (never marks the day used itself) - see isFirstLoopToday below and
         // giveFarewell in App.jsx, the only place that actually consumes it - so a popup or toast still open can

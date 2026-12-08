@@ -35,6 +35,16 @@ const BASIS_LINES = {
     minimum: 'The new-terminal minimum',
 }
 
+// A bonus still owed from an earlier day (it waits until it's collected) says whose it is: "YESTERDAY'S BONUS", or the date
+// for an older one. Today's comes straight after it, so its footer says that rather than counting down to midnight.
+function owedFrom(day, now = new Date()) {
+    const at = Date.parse(day)
+    if (!day || !Number.isFinite(at) || day === now.toDateString()) return null
+    const yesterday = new Date(now); yesterday.setDate(yesterday.getDate() - 1)
+    if (day === yesterday.toDateString()) return "YESTERDAY'S BONUS"
+    return `DAILY BONUS · ${new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }).toUpperCase()}`
+}
+
 // "13h 22m" until midnight, when the next bonus is ready
 function untilMidnight(now = new Date()) {
     const midnight = new Date(now); midnight.setHours(24, 0, 0, 0)
@@ -70,8 +80,9 @@ function useCountUp(target, ms = 700) {
 // onEarnRep: Reputation won at the press conference, added as each answer is given; onFinishMeeting(earned): the
 // press conference is over (counted for the achievements); onQuizChange(on): it has started or stopped, so the game can
 // hold its notifications until it's over; live: the player is in the game, past the Loading screen (the quiz's clocks wait for it);
-// pressStats: { attended, perfect }, the lifetime press conference counts, for the summary's last line
-function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRep, onEarnRep, onFinishMeeting, onQuizChange, live = true, pressStats = null, repSources = [], interestBoosted = false, basis = null }) {
+// pressStats: { attended, perfect }, the lifetime press conference counts, for the summary's last line; day: the date the
+// bonus is for (as toDateString gives it), so one still owed from an earlier day says so
+function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRep, onEarnRep, onFinishMeeting, onQuizChange, live = true, pressStats = null, repSources = [], interestBoosted = false, basis = null, day = null }) {
     // The press conference (components/PressMeeting.jsx): 'bonus' is this popup's own page, 'meeting' the quiz. A meeting already
     // under way (saved, e.g. before a reload) carries on straight away; one that is over shows what it earned.
     const [view, setView] = useState(() => { const m = loadMeeting(); return m && !m.done && meetingStarted(m) ? 'meeting' : 'bonus' })
@@ -83,6 +94,7 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
     const displayBonus = doubled ? cashBonus * 2 : cashBonus
     const counted = useCountUp(displayBonus)
     const [title] = useState(() => greeting())
+    const [owed] = useState(() => owedFrom(day))
     const [countdown, setCountdown] = useState(() => untilMidnight())
 
     useEffect(() => {
@@ -149,7 +161,7 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
     return (
         <div className="modal-overlay">
             <div className="daily-login-modal">
-                <p className="daily-login-heading">DAILY BONUS</p>
+                <p className="daily-login-heading">{owed || 'DAILY BONUS'}</p>
                 {/* A long name gets a smaller heading, and a single very long word may break rather than overflow */}
                 <h2 className={`daily-login-title${title.length > 28 ? ' daily-login-title-long' : ''}`}>{title}</h2>
                 <StreakRow streak={streak} />
@@ -205,7 +217,7 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
                     >
                         <img src={pressIcon} alt="" className="daily-login-meeting-icon" />
                         <span className="daily-login-meeting-text">
-                            <span className="daily-login-meeting-title">Today's press conference</span>
+                            <span className="daily-login-meeting-title">{owed ? 'Press conference' : "Today's press conference"}</span>
                             <span className="daily-login-meeting-sub">
                                 5 geography questions · up to +{PRESS_MAX_REP}
                                 <img src={reputationIcon} alt=" Reputation" className="daily-login-inline-icon" />
@@ -229,7 +241,9 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
                 {confirmSkip && meetingRep === null ? (
                     // Collect clicked before the press conference: it would be gone for today, so make sure
                     <div className="daily-login-skip">
-                        <p className="daily-login-skip-text">Collect without attending today's press conference? It won't come back until tomorrow.</p>
+                        <p className="daily-login-skip-text">{owed
+                            ? "Collect without attending this press conference? Today's bonus comes with one of its own."
+                            : "Collect without attending today's press conference? It won't come back until tomorrow."}</p>
                         <div className="daily-login-skip-buttons">
                             <button className="daily-login-collect daily-login-skip-attend" onMouseEnter={() => playHoverSound()}
                                 onClick={() => { if (!bonusGuard.tooSoon()) attend() }}>
@@ -245,7 +259,7 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
                         Collect
                     </button>
                 )}
-                <p className="daily-login-next">Next bonus in {countdown}</p>
+                <p className="daily-login-next">{owed ? "Today's bonus comes next" : `Next bonus in ${countdown}`}</p>
             </div>
         </div>
     )

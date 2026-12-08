@@ -3,7 +3,7 @@ import { reduceMotion, setReduceMotion } from '../utils/reduceMotion.js'
 import MaskIcon from '../components/MaskIcon.jsx'
 import caretIcon from '../assets/misc/caret.png'
 import { useState, useRef, useEffect } from 'react'
-import { getDistanceUnit, setDistanceUnit, getTimeFormat, setTimeFormat } from '../utils/units.js'
+import { getDistanceUnit, setDistanceUnit, getTimeFormat, setTimeFormat, formatClock } from '../utils/units.js'
 import { fullscreenSupported, isFullscreen, setFullscreen, onFullscreenChange } from '../utils/display.js'
 import { playHoverSound, playClickSound2, playSaveConfirmSound, SOUND_CATEGORIES, getCategoryVolume, setCategoryVolume, isCategoryMuted, setCategoryMuted, setSoundEnabled as saveSoundEnabled } from '../utils/sound.js'
 import CreditsModal from '../components/CreditsModal.jsx'
@@ -388,7 +388,8 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
         if (diff < 10) return 'Just now'
         if (diff < 60) return `${diff} seconds ago`
         if (diff < 3600) { const mins = Math.floor(diff / 60); return `${mins} ${mins === 1 ? 'minute' : 'minutes'} ago` }
-        return new Date(lastSaved).toLocaleTimeString()
+        // As the clock in the top bar shows it (12 or 24 hours, as set above), not the device's own way
+        return formatClock(new Date(lastSaved), timeFormat)
     }
 
     const handleImport = async (e) => {
@@ -544,8 +545,8 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                 {PrestigeManager.owns('videoMessage') && (
                     <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                         <div className="settings-label">
-                            <span className="settings-label-title">Video Message Pop-Ups</span>
-                            <span className="settings-label-desc">Video Message still sends every farewell and welcome for you. Off just hides its "Sending your video message" pop-up and sound.</span>
+                            <span className="settings-label-title">Video Message Banners</span>
+                            <span className="settings-label-desc">Video Message still sends every farewell and welcome for you. Off just hides the banner at the top, and its sound.</span>
                         </div>
                         <div className="settings-options">
                             <OptionBtn active={videoMessagePopups} onClick={() => handleVideoMessagePopupsToggle(true)}>On</OptionBtn>

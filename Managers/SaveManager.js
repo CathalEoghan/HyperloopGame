@@ -233,6 +233,9 @@ const SETTINGS_KEYS = [
     // Which "You've unlocked ...!" popups have been shown (utils/featureUnlocks.js): a retire keeps it, Delete Save clears it
     'hyperloop_features_announced',
     'hyperloop_video_message_popups',
+    // How many times the globe has been dragged: the "Drag to rotate & scroll to zoom" hint goes after a few, and a new game
+    // shows it again
+    'hyperloop_globe_drags',
     'globeNightMode',
     'globeClouds',
     'globeLiveClouds',
@@ -249,11 +252,13 @@ const SETTINGS_KEYS = [
     'hyperloop_notifications',
     'terminalBoardTab',
     'hyperloop_shop_last_category',
-    // The Cities and Development pages' sort order and filter tab
+    // The Cities and Development pages' sort order and filter tab, and the Achievements panel's
     'citiesContinent',
     'citiesSort',
     'developmentsCategory',
     'developmentsSort',
+    'achievementsStatus',
+    'achievementsSort',
     // The name emails address the player by
     'hyperloop_player_name',
     // The title (Mr., Dr., ...) emails put before the player's last name

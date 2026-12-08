@@ -30,7 +30,7 @@ function AchievementToast({ queue, onShift, onView }) {
                 {/* Other announcements use the same toast: `label: null` leaves the small heading off (an email request fulfilled) */}
                 {current.label !== null && <span className="achievement-toast-label">{current.label ?? 'Achievement unlocked'}</span>}
                 <span className="achievement-toast-title">{current.title}</span>
-                {current.subtitle && <span className="achievement-toast-sub">{current.subtitle}</span>}
+                {current.subtitle && <span className={`achievement-toast-sub${current.boosted ? ' achievement-toast-boosted' : ''}`}>{current.subtitle}</span>}
             </div>
             {/* Only on a real achievement: other announcements borrow an achievement's id just for its picture (a request fulfilled) */}
             {current.achievement && current.id && onView && (

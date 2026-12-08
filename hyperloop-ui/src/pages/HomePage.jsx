@@ -225,7 +225,7 @@ const GLOBE_CITY_FILTERS = ['all', 'owned', 'available']
 const GLOBE_CITY_FILTER_LABELS = { all: 'All cities', owned: 'Owned only', available: 'Available to connect' }
 
 // The "Drag to rotate & scroll to zoom" hint above the globe goes once the player has dragged it a few times: by then
-// they know. Counted across sessions, in this browser.
+// they know. Counted across sessions, in this browser (Delete Save starts the count again).
 const GLOBE_DRAGS_KEY = 'hyperloop_globe_drags'
 const GLOBE_DRAGS_TO_HIDE_HINT = 3
 const readGlobeDrags = () => { try { return Number(localStorage.getItem(GLOBE_DRAGS_KEY)) || 0 } catch { return 0 } }
@@ -546,7 +546,12 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                 let compiled
                 try { compiled = renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve(renderer.compile(scene, camera)) }
                 catch { compiled = Promise.resolve() }
-                return Promise.resolve(compiled).catch(() => {}).finally(() => { shown.forEach(o => { o.visible = false }); warming = false })
+                // The clouds can be switched on while this runs (applyClouds, a moment after the globe is built): hiding
+                // them again here left them off until the setting was toggled, so they're put back as the setting says
+                return Promise.resolve(compiled).catch(() => {}).finally(() => {
+                    shown.forEach(o => { o.visible = o === cloudMesh ? cloudsWanted : false })
+                    warming = false
+                })
             }).then(() => {
                 if (disposed) return
                 setGlobeReady(true)
@@ -681,16 +686,28 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
         }
         // Real cloud cover when Settings -> Live Clouds is on; the generated layer is shown first and stays whenever
         // the live picture can't be had (blocked network, outage), so there's always something to see.
-        const tryLiveClouds = () => {
+        // A failed download (a slow connection while the game loads, a blip) is tried again after 1, 2, 5 and 10 minutes,
+        // rather than waiting three hours for the next refresh - it used to take switching the setting off and on
+        const LIVE_RETRY_MS = [60000, 120000, 300000, 600000]
+        let liveRetryTimer = null
+        const tryLiveClouds = (attempt = 0) => {
+            clearTimeout(liveRetryTimer)
             const token = ++liveToken
             loadLiveCloudCanvas(getGlobeQuality() === '2k' ? 1024 : 2048).then(canvas => {
                 if (disposedClouds || token !== liveToken || !getGlobeClouds() || !getGlobeLiveClouds()) return
                 setCloudCanvas(canvas, 'live')
-            }).catch(() => { /* keep what is showing */ })
+            }).catch(() => {
+                // Keep what is showing, and try again in a while unless the setting has changed since
+                if (disposedClouds || token !== liveToken || attempt >= LIVE_RETRY_MS.length) return
+                liveRetryTimer = setTimeout(() => {
+                    if (!disposedClouds && token === liveToken && getGlobeClouds() && getGlobeLiveClouds()) tryLiveClouds(attempt + 1)
+                }, LIVE_RETRY_MS[attempt])
+            })
         }
         const applyClouds = () => {
             if (disposedClouds) return
-            if (!getGlobeClouds()) { cloudMesh.visible = false; liveToken++; return }
+            cloudsWanted = getGlobeClouds()
+            if (!cloudsWanted) { cloudMesh.visible = false; liveToken++; return }
             if (!cloudTexture) setCloudCanvas(makeCloudCanvas(getGlobeQuality() === '2k' ? 512 : 1024, getGlobeQuality() === '2k' ? 256 : 512), 'generated')
             cloudMesh.visible = true
             if (getGlobeLiveClouds()) tryLiveClouds()
@@ -700,6 +717,8 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
             }
         }
         let disposedClouds = false
+        // Whether the clouds should be showing, for the shader warm-up above to leave them as it found the setting
+        let cloudsWanted = false
         cloudsApplyRef.current = applyClouds
         // After the first frames, so building the globe isn't held up by drawing them
         const cloudStartTimer = setTimeout(applyClouds, 400)
@@ -1282,6 +1301,7 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
             clearInterval(sunInterval)
             clearTimeout(cloudStartTimer)
             clearInterval(cloudRefreshTimer)
+            clearTimeout(liveRetryTimer)
             disposedClouds = true
             cloudsApplyRef.current = null
             cloudTexture?.dispose()

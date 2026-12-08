@@ -2,7 +2,8 @@
 // a right answer, 10 seconds each, 15 for a photo, flag or pins, 20 for a fact to read), each a different kind picked from the
 // sixteen below, then
 // "Find <city> on the map!" on a globe against a 30-second clock (30 Reputation within 50 km, 20 within 100 km, 10 within
-// 500 km, 5 within 1,000 km). Any question can be skipped, for nothing.
+// 500 km, 5 within 1,000 km; or, for a player who shows distances in miles, within 30, 60, 300 and 600 miles). Any question
+// can be skipped, for nothing.
 //
 // The questions are made from the cities' own data (country, continent, coordinates, photo, flag), so there are thousands
 // of them and none have to be written by hand. Plain data in and out, so it can be tested without the game. `random` is Math.random
@@ -11,7 +12,22 @@
 export const QUESTION_REP = 5
 // The map question's pay: [within this many km, this much Reputation], closest first; anything further is 0
 export const MAP_BANDS = [[50, 30], [100, 20], [500, 10], [1000, 5]]
+// The same in miles, for a player who shows distances in miles (Settings): round numbers of their own rather than 31, 62, 311
+// and 621, each a few per cent tighter than its km band
+export const MAP_BANDS_MILES = [[30, 30], [60, 20], [300, 10], [600, 5]]
 export const MAP_REP_BEST = MAP_BANDS[0][1]
+const KM_PER_MILE = 1.609344
+// unit is 'km' or 'mi', as getDistanceUnit (utils/units.js) gives it
+export const mapBands = (unit) => (unit === 'mi' ? MAP_BANDS_MILES : MAP_BANDS)
+// A distance worked out in km, in the player's unit
+export const inUnit = (km, unit) => (unit === 'mi' ? km / KM_PER_MILE : km)
+// "1,234 km", or "767 miles" (and "1 mile")
+export function distanceText(km, unit) {
+    const n = Math.round(inUnit(km, unit))
+    return `${n.toLocaleString('en-GB')} ${unit === 'mi' ? (n === 1 ? 'mile' : 'miles') : 'km'}`
+}
+// A band's edge: "500 km", "300 miles"
+export const bandLabel = (within, unit) => `${within.toLocaleString('en-GB')} ${unit === 'mi' ? 'miles' : 'km'}`
 export const MAP_SECONDS = 30
 export const QUESTION_SECONDS = 10           // each of the first four questions...
 export const PICTURE_QUESTION_SECONDS = 15   //   ...but a photo, flag or map of pins, which takes longer to look at (and zoom in on)
@@ -99,6 +115,67 @@ const CAPITALS = {
     'Uzbekistan': 'Tashkent', 'Vanuatu': 'Port Vila', 'Venezuela': 'Caracas', 'Vietnam': 'Hanoi', 'Wales': 'Cardiff',
     'Zambia': 'Lusaka', 'Zimbabwe': 'Harare',
 }
+// "What's the national currency of Japan?": [the answer as offered, the fact said after it]. Countries using the euro, the
+// pound and so on share an answer, and that's fine: the wrong answers are always different currencies. Left out where the
+// answer is arguable or a trick: countries that use another's currency (Ecuador, Panama, Timor-Leste and Micronesia use the
+// US dollar), the shared CFA francs (Cameroon, Chad, Côte d'Ivoire, Mali, Niger, Senegal, the Republic of the Congo),
+// Cuba, Venezuela and Zimbabwe (more than one currency in use), Bosnia and Herzegovina (the convertible mark), Ireland
+// (the game files Belfast and Derry under it, which use the pound), and the places in NOT_COUNTRIES and Taiwan.
+// Bulgaria has used the euro since January 2026.
+const CURRENCIES = {
+    'Afghanistan': ['Afghani', 'the afghani'], 'Albania': ['Lek', 'the lek'], 'Algeria': ['Dinar', 'the Algerian dinar'],
+    'Angola': ['Kwanza', 'the kwanza'], 'Argentina': ['Peso', 'the Argentine peso'], 'Armenia': ['Dram', 'the dram'],
+    'Australia': ['Dollar', 'the Australian dollar'], 'Austria': ['Euro', 'the euro'], 'Azerbaijan': ['Manat', 'the manat'],
+    'Bangladesh': ['Taka', 'the taka'], 'Barbados': ['Dollar', 'the Barbadian dollar'], 'Belarus': ['Ruble', 'the Belarusian ruble'],
+    'Belgium': ['Euro', 'the euro'], 'Bhutan': ['Ngultrum', 'the ngultrum'], 'Bolivia': ['Boliviano', 'the boliviano'],
+    'Botswana': ['Pula', 'the pula'], 'Brazil': ['Real', 'the real'], 'Bulgaria': ['Euro', 'the euro'],
+    'Cambodia': ['Riel', 'the riel'], 'Canada': ['Dollar', 'the Canadian dollar'], 'Cape Verde': ['Escudo', 'the escudo'],
+    'Chile': ['Peso', 'the Chilean peso'], 'China': ['Yuan', 'the yuan (renminbi)'], 'Colombia': ['Peso', 'the Colombian peso'],
+    'Costa Rica': ['Colón', 'the colón'], 'Croatia': ['Euro', 'the euro'], 'Cyprus': ['Euro', 'the euro'],
+    'Czechia': ['Koruna', 'the koruna (Czech crown)'], 'Democratic Republic of the Congo': ['Franc', 'the Congolese franc'],
+    'Denmark': ['Krone', 'the Danish krone'], 'Dominican Republic': ['Peso', 'the Dominican peso'],
+    'Egypt': ['Pound', 'the Egyptian pound'], 'England': ['Pound', 'the pound sterling'], 'Estonia': ['Euro', 'the euro'],
+    'Ethiopia': ['Birr', 'the birr'], 'Fiji': ['Dollar', 'the Fijian dollar'], 'Finland': ['Euro', 'the euro'],
+    'France': ['Euro', 'the euro'], 'Georgia': ['Lari', 'the lari'], 'Germany': ['Euro', 'the euro'], 'Ghana': ['Cedi', 'the cedi'],
+    'Greece': ['Euro', 'the euro'], 'Guatemala': ['Quetzal', 'the quetzal'], 'Guinea': ['Franc', 'the Guinean franc'],
+    'Guyana': ['Dollar', 'the Guyanese dollar'], 'Haiti': ['Gourde', 'the gourde'], 'Hungary': ['Forint', 'the forint'],
+    'Iceland': ['Króna', 'the Icelandic króna'], 'India': ['Rupee', 'the Indian rupee'], 'Indonesia': ['Rupiah', 'the rupiah'],
+    'Iran': ['Rial', 'the Iranian rial'], 'Iraq': ['Dinar', 'the Iraqi dinar'], 'Italy': ['Euro', 'the euro'],
+    'Jamaica': ['Dollar', 'the Jamaican dollar'], 'Japan': ['Yen', 'the yen'], 'Jordan': ['Dinar', 'the Jordanian dinar'],
+    'Kazakhstan': ['Tenge', 'the tenge'], 'Kenya': ['Shilling', 'the Kenyan shilling'], 'Kuwait': ['Dinar', 'the Kuwaiti dinar'],
+    'Kyrgyzstan': ['Som', 'the Kyrgyz som'], 'Laos': ['Kip', 'the kip'], 'Latvia': ['Euro', 'the euro'],
+    'Lebanon': ['Pound', 'the Lebanese pound'], 'Liberia': ['Dollar', 'the Liberian dollar'], 'Libya': ['Dinar', 'the Libyan dinar'],
+    'Lithuania': ['Euro', 'the euro'], 'Luxembourg': ['Euro', 'the euro'], 'Madagascar': ['Ariary', 'the ariary'],
+    'Malaysia': ['Ringgit', 'the ringgit'], 'Maldives': ['Rufiyaa', 'the rufiyaa'], 'Malta': ['Euro', 'the euro'],
+    'Mauritius': ['Rupee', 'the Mauritian rupee'], 'Mexico': ['Peso', 'the Mexican peso'], 'Moldova': ['Leu', 'the Moldovan leu'],
+    'Monaco': ['Euro', 'the euro'], 'Mongolia': ['Tögrög', 'the tögrög (tugrik)'], 'Morocco': ['Dirham', 'the Moroccan dirham'],
+    'Mozambique': ['Metical', 'the metical'], 'Myanmar': ['Kyat', 'the kyat'], 'Namibia': ['Dollar', 'the Namibian dollar'],
+    'Nepal': ['Rupee', 'the Nepalese rupee'], 'New Zealand': ['Dollar', 'the New Zealand dollar'],
+    'Nicaragua': ['Córdoba', 'the córdoba'], 'Nigeria': ['Naira', 'the naira'], 'North Macedonia': ['Denar', 'the denar'],
+    'Norway': ['Krone', 'the Norwegian krone'], 'Oman': ['Rial', 'the Omani rial'], 'Pakistan': ['Rupee', 'the Pakistani rupee'],
+    'Papua New Guinea': ['Kina', 'the kina'], 'Paraguay': ['Guaraní', 'the guaraní'], 'Peru': ['Sol', 'the sol'],
+    'Philippines': ['Peso', 'the Philippine peso'], 'Poland': ['Złoty', 'the złoty'], 'Portugal': ['Euro', 'the euro'],
+    'Qatar': ['Riyal', 'the Qatari riyal'], 'Romania': ['Leu', 'the Romanian leu'], 'Russia': ['Ruble', 'the Russian ruble'],
+    'Rwanda': ['Franc', 'the Rwandan franc'], 'Samoa': ['Tālā', 'the tālā'], 'Saudi Arabia': ['Riyal', 'the Saudi riyal'],
+    'Scotland': ['Pound', 'the pound sterling'], 'Serbia': ['Dinar', 'the Serbian dinar'], 'Sierra Leone': ['Leone', 'the leone'],
+    'Singapore': ['Dollar', 'the Singapore dollar'], 'Slovakia': ['Euro', 'the euro'], 'Slovenia': ['Euro', 'the euro'],
+    'Somalia': ['Shilling', 'the Somali shilling'], 'South Africa': ['Rand', 'the rand'], 'South Korea': ['Won', 'the won'],
+    'Spain': ['Euro', 'the euro'], 'Sri Lanka': ['Rupee', 'the Sri Lankan rupee'], 'Sudan': ['Pound', 'the Sudanese pound'],
+    'Suriname': ['Dollar', 'the Surinamese dollar'], 'Sweden': ['Krona', 'the Swedish krona'],
+    'Switzerland': ['Franc', 'the Swiss franc'], 'Tanzania': ['Shilling', 'the Tanzanian shilling'], 'Thailand': ['Baht', 'the baht'],
+    'The Bahamas': ['Dollar', 'the Bahamian dollar'], 'The Netherlands': ['Euro', 'the euro'],
+    'Trinidad and Tobago': ['Dollar', 'the Trinidad and Tobago dollar'], 'Tunisia': ['Dinar', 'the Tunisian dinar'],
+    'Turkey': ['Lira', 'the Turkish lira'], 'Uganda': ['Shilling', 'the Ugandan shilling'], 'Ukraine': ['Hryvnia', 'the hryvnia'],
+    'United Arab Emirates': ['Dirham', 'the UAE dirham'], 'United States of America': ['Dollar', 'the US dollar'],
+    'Uruguay': ['Peso', 'the Uruguayan peso'], 'Uzbekistan': ['Som', "the Uzbek so'm"], 'Vanuatu': ['Vatu', 'the vatu'],
+    'Vietnam': ['Dong', 'the đồng'], 'Wales': ['Pound', 'the pound sterling'], 'Yemen': ['Rial', 'the Yemeni rial'],
+    'Zambia': ['Kwacha', 'the kwacha'],
+}
+// Currencies whose names differ by a letter or two: never two from the same group in one question, or it would be a
+// spelling test (krona for Sweden, krone for Norway and Denmark, króna for Iceland)
+const CURRENCY_LOOKALIKES = [['Krona', 'Krone', 'Króna'], ['Rial', 'Riyal'], ['Dinar', 'Denar'], ['Rupee', 'Rupiah'], ['Leu', 'Lek']]
+const currencyGroup = (name) => CURRENCY_LOOKALIKES.findIndex(g => g.includes(name))
+
 // Never a wrong answer to a capital question: Belfast is a capital itself (of Northern Ireland, though the game files it
 // under Ireland), and Derry sits beside it
 const NOT_A_CAPITAL_OPTION = new Set(['Belfast', 'Derry'])
@@ -291,6 +368,38 @@ const QUESTION_MAKERS = {
         const elsewhere = pickSome(nearby, 3 - sameCountry.length, random, used, [answer, ...sameCountry])
         return { ...choiceQuestion('choice', `What's the capital of ${countryName(country)}?`, answer, [...sameCountry, ...elsewhere], random), country }
     },
+    // "What's the national currency of Poland?" A currency is picked first and then a country that uses it, so the euro
+    // (twenty countries) comes up no more often than the yen. The wrong answers are other currencies, mostly from the same
+    // continent (the euro for England, the rupee for Bangladesh), with no two whose names are a letter apart.
+    currency(cities, random, used) {
+        const continentOf = {}
+        for (const c of cities) continentOf[c.country] ||= c.continent
+        const countries = Object.keys(CURRENCIES).filter(k => continentOf[k] && !used.has(countryKey(k)))
+        if (!countries.length) return null
+        const name = pick([...new Set(countries.map(k => CURRENCIES[k][0]))], random)
+        const country = pick(countries.filter(k => CURRENCIES[k][0] === name), random)
+        const groups = new Set([currencyGroup(name)].filter(g => g >= 0))
+        const others = (near) => shuffle([...new Set(Object.keys(CURRENCIES)
+            .filter(k => continentOf[k] && (continentOf[k] === continentOf[country]) === near)
+            .map(k => CURRENCIES[k][0]))], random)
+        const wrong = []
+        for (const other of [...others(true).slice(0, 2), ...others(false), ...others(true)]) {
+            if (wrong.length === 3) break
+            const g = currencyGroup(other)
+            if (other === name || wrong.includes(other) || groups.has(g)) continue
+            if (g >= 0) groups.add(g)
+            wrong.push(other)
+        }
+        const home = countryName(country)
+        return {
+            kind: 'choice',
+            text: `What's the national currency of ${home}?`,
+            options: shuffle([name, ...wrong], random),
+            answer: name,
+            country,
+            fact: `${home[0].toUpperCase()}${home.slice(1)} uses ${CURRENCIES[country][1]}.`,
+        }
+    },
     // A flag, and "Which of these cities is in this country?" The wrong cities are from countries whose flags couldn't be
     // mistaken for it (no Bucharest beside the flag of Chad)
     flagCity(cities, random, used) {
@@ -355,7 +464,7 @@ const QUESTION_MAKERS = {
     },
     // "Which of these cities is closest to Paris?" The closest one well clear of the rest (at least half as far again, and
     // 400 km more), and none of them so far off that it's no contest
-    closest(cities, random, used) {
+    closest(cities, random, used, unit) {
         for (let tries = 0; tries < 20; tries++) {
             const target = pick(cities.filter(c => !used.has(c.name)), random)
             const around = cities.filter(c => c !== target && !used.has(c.name) && !sameName(c.name, target.name))
@@ -369,7 +478,7 @@ const QUESTION_MAKERS = {
             return {
                 ...choiceQuestion('choice', `Which of these cities is closest to ${cityLabel(target)}?`, near.c, wrong, random),
                 target: target.name,
-                fact: `From ${target.name}: ${all.map(x => `${x.c.name} ${Math.round(x.km).toLocaleString('en-GB')} km`).join(', ')}.`,
+                fact: `From ${target.name}: ${all.map(x => `${x.c.name} ${distanceText(x.km, unit)}`).join(', ')}.`,
             }
         }
         return null
@@ -514,13 +623,14 @@ const namedAfterCountry = (c) => c.name.toLowerCase().includes(c.country.toLower
 
 // A whole meeting: four questions of different kinds in a random order, then the map question. No city comes up twice,
 // and no country is asked about twice.
-export function makeMeeting(cities, random = Math.random) {
+// unit: how distances are written in its questions ('km' or 'mi')
+export function makeMeeting(cities, random = Math.random, unit = 'km') {
     const used = new Set()
     const questions = []
     // A kind that can't make a fair question from what's left (none in this game, but a short city list could) is passed over
     for (const key of shuffle(Object.keys(QUESTION_MAKERS), random)) {
         if (questions.length === 4) break
-        const q = QUESTION_MAKERS[key](cities, random, used)
+        const q = QUESTION_MAKERS[key](cities, random, used, unit)
         if (!q || q.options.length < 2 || !q.options.includes(q.answer)) continue
         q.options.forEach(name => used.add(name))
         if (q.city) used.add(q.city)
@@ -559,7 +669,7 @@ export function distanceKm(a, b) {
     return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(h)))
 }
 
-export const mapReputation = (km) => (km == null ? 0 : MAP_BANDS.find(([within]) => km <= within)?.[1] ?? 0)
+export const mapReputation = (km, unit = 'km') => (km == null ? 0 : mapBands(unit).find(([within]) => inUnit(km, unit) <= within)?.[1] ?? 0)
 
 // What the journalists made of it, by Reputation earned out of 30
 // How the journalists took it, for the summary: their face (one of overjoyed, happy, pleased, meh, unhappy, the pictures in

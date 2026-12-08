@@ -6,8 +6,8 @@ import cityThumbnails from '../data/cityThumbnails.js'
 import countryFlags from '../data/countryFlags.js'
 import { cityZoomPicture } from '../data/cityZoom.js'
 import {
-    QUESTION_REP, QUESTION_SECONDS, MAP_SECONDS, MAP_BANDS, MAP_REP_BEST, MAX_REP, questionSeconds,
-    quizCities, makeMeeting, startingView, distanceKm, mapReputation, reactionFor, countryName, loadMeeting, saveMeeting, meetingStarted,
+    QUESTION_REP, QUESTION_SECONDS, MAP_SECONDS, MAP_REP_BEST, MAX_REP, questionSeconds,
+    quizCities, makeMeeting, startingView, distanceKm, mapReputation, mapBands, inUnit, distanceText, bandLabel, reactionFor, countryName, loadMeeting, saveMeeting, meetingStarted,
 } from '../utils/pressMeeting.js'
 import {
     playClickSound2, playHoverSound, playRequestDoneSound, playRequestFailedSound, playClockTicking, stopClockTicking, CLOCK_TICKING_SECONDS,
@@ -15,6 +15,7 @@ import {
 import MapQuizGlobe from './MapQuizGlobe.jsx'
 import { reduceMotion } from '../utils/reduceMotion.js'
 import { useDoubleClickGuard } from '../utils/doubleClick.js'
+import { getDistanceUnit } from '../utils/units.js'
 import reputationIcon from '../assets/misc/reputation.png'
 import pressIcon from '../assets/achievement-logos-thumb/pressChampion.webp'
 
@@ -32,7 +33,6 @@ const FACES = {
     unhappy: [unhappyFace, 'Unhappy'],
 }
 
-const formatKm = (km) => `${Math.round(km).toLocaleString()} km`
 
 // The large flags for the flag questions, each its own file, downloaded only when it shows
 const LARGE_FLAGS = Object.fromEntries(Object.entries(import.meta.glob('../assets/flags-large/*.png', { eager: true, import: 'default' }))
@@ -81,7 +81,7 @@ export default function PressMeeting({ onEarnRep, onDone, onLeave, live = true, 
         const saved = loadMeeting()
         // A saved meeting carries on, unless one of its cities has since gone from the game
         if (saved?.questions?.length === 5 && saved.questions.every(q => !q.city || byName[q.city]) && saved.questions.every(q => (q.kind !== 'flag' || LARGE_FLAGS[q.flag]) && Object.values(q.optionFlags || {}).every(f => LARGE_FLAGS[f]))) return saved
-        const fresh = makeMeeting(cities)
+        const fresh = makeMeeting(cities, Math.random, getDistanceUnit())
         saveMeeting(fresh)
         return fresh
     })
@@ -329,7 +329,9 @@ function ChoiceQuestion({ index, question, answer, city, cities, meeting, update
                         disabled
                         hint={answer ? null : 'Drag to turn · scroll to zoom'}
                         onReady={() => setPictureShown(true)}
-                        onFail={() => { setMapFailed(true); setPictureShown(true) }}
+                        // No clock when the map can't be drawn (as for the map question): the question can only be skipped,
+                        // so it waits for that instead of running out of time
+                        onFail={() => setMapFailed(true)}
                     />
                 </div>
             )}
@@ -416,10 +418,11 @@ function recordLine(stats, earned) {
     return `Your ${ordinal(nth)} press conference${perfect > 0 ? ` · ${perfect} perfect score${perfect === 1 ? '' : 's'} so far` : ''}`
 }
 
-// The map row's band, e.g. "within 500 km"
-const bandText = (km) => {
-    const band = MAP_BANDS.find(([within]) => km <= within)
-    return band ? `within ${band[0].toLocaleString()} km` : `over ${MAP_BANDS[MAP_BANDS.length - 1][0].toLocaleString()} km`
+// The map row's band, e.g. "within 500 km" or "within 300 miles"
+const bandText = (km, unit) => {
+    const bands = mapBands(unit)
+    const band = bands.find(([within]) => inUnit(km, unit) <= within)
+    return band ? `within ${bandLabel(band[0], unit)}` : `over ${bandLabel(bands[bands.length - 1][0], unit)}`
 }
 
 function Summary({ meeting, onBack, live, stats }) {
@@ -448,7 +451,9 @@ function Summary({ meeting, onBack, live, stats }) {
                     const tone = a.rep > 0 ? 'right' : a.skipped ? 'skipped' : 'wrong'
                     let detail
                     if (q.kind === 'map') {
-                        detail = a.skipped ? 'Skipped' : a.km == null ? 'Out of time, no pin' : `${formatKm(a.km)} away (${bandText(a.km)})`
+                        // In the unit it was scored in (an answer from before miles were offered was scored in km)
+                        const unit = a.unit === 'mi' ? 'mi' : 'km'
+                        detail = a.skipped ? 'Skipped' : a.km == null ? 'Out of time, no pin' : `${distanceText(a.km, unit)} away (${bandText(a.km, unit)})`
                     } else {
                         // A right answer on its own; otherwise what was said, then the answer, labelled
                         const said = a.skipped ? 'Skipped' : a.timedOut ? 'Out of time' : a.correct ? null : `You said ${a.choice}`
@@ -590,19 +595,21 @@ function PictureZoom({ src, zoomSrc, timer, title, onClose }) {
     )
 }
 
-// How the map question pays (MAP_BANDS: within 50, 100, 500 and 1,000 km, or further). Before the pin is dropped, all of
-// them; after it, the one it landed in lit up (`km`: how far off it was, or null for no pin at all, which counts as further).
-function MapBands({ km }) {
+// How the map question pays (within 50, 100, 500 and 1,000 km, or 30, 60, 300 and 600 miles, or further). Before the pin is
+// dropped, all of them; after it, the one it landed in lit up (`km`: how far off it was, or null for no pin at all, which
+// counts as further).
+function MapBands({ km, unit }) {
+    const bands = mapBands(unit)
     const after = km !== undefined
-    const hit = !after ? -1 : km == null ? MAP_BANDS.length : MAP_BANDS.findIndex(([within]) => km <= within)
-    const landed = hit === -1 && after ? MAP_BANDS.length : hit
+    const hit = !after ? -1 : km == null ? bands.length : bands.findIndex(([within]) => inUnit(km, unit) <= within)
+    const landed = hit === -1 && after ? bands.length : hit
     const chip = (i, label, rep) => (
-        <span key={i} className={`pm-chip${landed === i ? ` pm-chip-hit pm-chip-hit-${i < MAP_BANDS.length ? 'close' : 'far'}` : after ? ' pm-chip-dim' : ''}`}>{label} <b>{rep}</b></span>
+        <span key={i} className={`pm-chip${landed === i ? ` pm-chip-hit pm-chip-hit-${i < bands.length ? 'close' : 'far'}` : after ? ' pm-chip-dim' : ''}`}>{label} <b>{rep}</b></span>
     )
     return (
         <span className="pm-chips">
-            {MAP_BANDS.map(([within, rep], i) => chip(i, `${within.toLocaleString()} km`, `+${rep}`))}
-            {chip(MAP_BANDS.length, 'Further', '0')}
+            {bands.map(([within, rep], i) => chip(i, bandLabel(within, unit), `+${rep}`))}
+            {chip(bands.length, 'Further', '0')}
         </span>
     )
 }
@@ -610,6 +617,8 @@ function MapBands({ km }) {
 // "Find <city> on the map!": drop a pin within 30 seconds, then see how close it was
 function MapQuestion({ question, answer, target, meeting, update, onEarnRep, onNext, live }) {
     const [guess, setGuess] = useState(null)
+    // Miles or km, as Settings shows distances: decided as the question opens, and kept with the answer
+    const [unit] = useState(() => (answer?.unit === 'mi' || answer?.unit === 'km' ? answer.unit : getDistanceUnit()))
     const startedAt = meeting.mapStartedAt
     const msLeft = useTimeLeft(startedAt, MAP_SECONDS, !answer)
     useClockTicking(!answer && live, msLeft)
@@ -627,10 +636,10 @@ function MapQuestion({ question, answer, target, meeting, update, onEarnRep, onN
         if (answer || finishedRef.current) return
         finishedRef.current = true
         const km = pin ? distanceKm(pin, target) : null
-        const rep = skipped ? 0 : mapReputation(km)
+        const rep = skipped ? 0 : mapReputation(km, unit)
         if (rep > 0) { playRequestDoneSound(); onEarnRep(rep) } else if (!skipped) playRequestFailedSound()
         const answers = [...meeting.answers]
-        answers[4] = { guess: pin, km, rep, skipped, timedOut: !skipped && !pin, msLeft: msLeft ?? null }
+        answers[4] = { guess: pin, km, unit, rep, skipped, timedOut: !skipped && !pin, msLeft: msLeft ?? null }
         update({ ...meeting, answers, reviewing: 4 })
     }
     const confirm = () => { if (guess && !answer) { playClickSound2(); finish(guess) } }
@@ -656,7 +665,7 @@ function MapQuestion({ question, answer, target, meeting, update, onEarnRep, onN
     if (answer) {
         result = answer.skipped ? 'Skipped.'
             : answer.km == null ? "Out of time, and no pin on the map."
-            : `${formatKm(answer.km)} away${answer.rep > 0 ? '' : ': no Reputation this time'}`
+            : `${distanceText(answer.km, unit)} away${answer.rep > 0 ? '' : ': no Reputation this time'}`
     }
 
     const timing = { msLeft, seconds: MAP_SECONDS, warnMs: 10000, lowMs: 5000, stoppedAt: answer ? (answer.msLeft ?? null) : undefined }
@@ -676,9 +685,9 @@ function MapQuestion({ question, answer, target, meeting, update, onEarnRep, onN
                             {result}
                             {answer.rep > 0 && <span className="pm-rep pm-rep-after">+{answer.rep} <img src={reputationIcon} alt="Reputation" /></span>}
                         </p>
-                        <p className="pm-fact"><span className="pm-key pm-key-green" /> {target.name} <span className="pm-key pm-key-red" /> your pin</p>
+                        <p className="pm-fact"><span className="pm-key pm-key-green" /> {target.name} <span className="pm-key pm-key-red" /> Your pin</p>
                         {/* Which band the pin landed in */}
-                        {!answer.skipped && <MapBands km={answer.km} />}
+                        {!answer.skipped && <MapBands km={answer.km} unit={unit} />}
                     </div>
                     <button className="daily-login-collect pm-map-next" onMouseEnter={() => playHoverSound()} onClick={onNext}>See how you did <Kbd>Enter</Kbd></button>
                 </div>
@@ -687,7 +696,7 @@ function MapQuestion({ question, answer, target, meeting, update, onEarnRep, onN
                     {/* How it pays (the how-to is on the map itself until the first pin goes down) */}
                     <div className="pm-hint pm-hint-scoring">
                         <span className="pm-scoring-label">Scoring</span>
-                        <MapBands />
+                        <MapBands unit={unit} />
                     </div>
                     <div className="pm-map-buttons">
                         <button className="pm-skip" onMouseEnter={() => playHoverSound()} onClick={() => { if (!tooSoon()) skip() }}>Skip <Kbd>S</Kbd></button>

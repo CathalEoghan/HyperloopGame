@@ -381,7 +381,15 @@ function DepartureBoard({ purchasedCities, homeCity, terminalName, purchasedUpgr
             board.style.setProperty('--flap-font', `${Math.min(parseFloat(getComputedStyle(tile).fontSize), next * 1.05).toFixed(1)}px`)
         }
         fit()
-        const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fit) : null
+        // Again only when the board gets wider or narrower. Each fit lays the whole table out more than once, which with
+        // hundreds of departures takes a moment, and the observer also fires as it starts watching and whenever the
+        // fit itself changes the board's height: with 400 cities that was three needless second-long freezes on opening.
+        let width = board.clientWidth
+        const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => {
+            if (board.clientWidth === width) return
+            width = board.clientWidth
+            fit()
+        }) : null
         ro?.observe(board)
         return () => ro?.disconnect()
     }, [tab, destWidth, pairs.length])

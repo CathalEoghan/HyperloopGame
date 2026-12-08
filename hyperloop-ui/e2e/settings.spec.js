@@ -30,7 +30,8 @@ test('Delete Save asks first, then starts a new game', async ({ page }) => {
     await page.waitForTimeout(500)
     await row.getByRole('button', { name: 'Confirm Delete' }).click()
 
-    // Back to the opening screens, asking for a terminal name
-    await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible()
+    // Back to the opening screens, asking for a terminal name. The page reloads to get there, so this waits as long as the
+    // other tests let the game load (helpers.js): with the slower tests running alongside, 15 seconds wasn't always enough.
+    await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible({ timeout: 90_000 })
     expect(await readSave(page)).toBeNull()
 })

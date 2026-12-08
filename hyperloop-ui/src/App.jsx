@@ -6,7 +6,8 @@ import BottomNav from "./components/BottomNav";
 import TickerBar from "./components/TickerBar";
 import RankUpModal from "./components/RankUpModal";
 import ClaimedCitiesModal from "./components/ClaimedCitiesModal";
-import RepBonusModal from "./components/RepBonusModal";
+import RepBonusToast from "./components/RepBonusToast";
+import { upgradePicture } from "./utils/upgradePicture.js";
 import ClaimedDevelopmentsModal from "./components/ClaimedDevelopmentsModal";
 import CityPickerModal from "./components/CityPickerModal";
 import CityChoiceModal from "./components/CityChoiceModal";
@@ -22,6 +23,7 @@ import FirstLoopModal from './components/FirstLoopModal.jsx'
 import FeatureUnlockModal from './components/FeatureUnlockModal.jsx'
 import { isFeatureUnlocked, takeNewlyUnlocked } from './utils/featureUnlocks.js'
 import { ensureDepartures, departuresForDay, readTimetable, dropCityFromTimetable, autoScheduleExisting, markTimetableAutofilled, numberUnnumberedLoops, GATE_COOLDOWN } from './utils/timetable.js'
+import { useKeepFocusInPagePopups } from './utils/pagePopupFocus.js'
 import { loopCode } from './utils/loopCodes.js'
 import DevelopmentPage from "./pages/DevelopmentPage";
 import OpeningPage from './pages/OpeningPage'
@@ -109,21 +111,21 @@ const EVENT_REPUTATION_SOUND_DELAY_MS = 1000
 const OPENING_PARTY_COOLDOWN_MS = 5000
 // Set while the game loads if a Tier 3 city finished building during an absence (it finishes before the first tick
 // can see it); the tick turns it into a pending Opening Party the same way a build finishing live does.
-const openingPartyOffline = { pending: false }
+const openingPartyOffline = { pending: false, cities: [] }
 // Each city throws its Opening Party once per run. Without this, Amicable Breakups (a free disconnect with half the
 // cost refunded) let one Tier 3 city be disconnected and reconnected over and over for a fresh positive event every
 // few seconds. Part of the run: a retire or a new game clears it (SaveManager's AUX_KEYS).
 const OPENING_PARTY_CITIES_KEY = 'hyperloop_opening_party_cities'
-// Notes these finished cities as having had their party, and returns how many had not had one yet this run
+// Notes these finished cities as having had their party, and returns the names of those that had not had one yet this run
 function recordOpeningPartyCities(cities) {
-  if (cities.length === 0) return 0
+  if (cities.length === 0) return []
   let done
   try { done = new Set(JSON.parse(localStorage.getItem(OPENING_PARTY_CITIES_KEY)) || []) } catch { done = new Set() }
   const fresh = cities.filter(c => !done.has(c.name))
-  if (fresh.length === 0) return 0
+  if (fresh.length === 0) return []
   fresh.forEach(c => done.add(c.name))
   try { localStorage.setItem(OPENING_PARTY_CITIES_KEY, JSON.stringify([...done])) } catch { /* storage full */ }
-  return fresh.length
+  return fresh.map(c => c.name)
 }
 
 const OFFLINE_RATE = 1.0;
@@ -314,6 +316,29 @@ function App() {
     return am;
   });
   const [achievementQueue, setAchievementQueue] = useState([]);
+  // Prestige Points an upgrade has just paid (Experimental Technology): announced on the achievement banner, with what
+  // multiplied them (Five-Star Researchers, Quick Learner), instead of arriving silently. Also picks up any paid while the
+  // game was loading.
+  useEffect(() => {
+    const announce = () => {
+      const awards = PrestigeManager.unannounced.splice(0);
+      if (!awards.length) return;
+      setAchievementQueue(prev => [...prev, ...awards.map((a, i) => {
+        const factor = a.boosts.reduce((total, [, f]) => total * f, 1);
+        return {
+          key: `prestige-award-${Date.now()}-${i}`,
+          label: a.source || 'Prestige Points',
+          icon: (a.source && upgradePicture(a.source)) || undefined,
+          title: `+${a.points.toLocaleString('en-GB')} Prestige ${a.points === 1 ? 'Point' : 'Points'}`,
+          subtitle: factor > 1 ? `×${factor} from ${a.boosts.map(([n]) => n).join(' and ')}` : undefined,
+          boosted: factor > 1,
+        };
+      })]);
+    };
+    announce();
+    window.addEventListener('hyperloop-prestige-award', announce);
+    return () => window.removeEventListener('hyperloop-prestige-award', announce);
+  }, []);
   // While the daily press conference is on, nothing pops up over it: achievement and Hyper-Link announcements wait in their
   // queue, and the Hyper-Link and email notifications (sound and bubble) are saved up, all shown once it's over
   const [quizOn, setQuizOn] = useState(false);
@@ -452,7 +477,8 @@ function App() {
       ? progressionManager.citiesUnderConstruction.filter(c => c.tier === 3 && c.underConstruction)
       : [];
     constructionManager.update();
-    if (recordOpeningPartyCities(tier3WhileAway.filter(c => !c.underConstruction)) > 0) openingPartyOffline.pending = true;
+    const partiedAway = recordOpeningPartyCities(tier3WhileAway.filter(c => !c.underConstruction));
+    if (partiedAway.length > 0) { openingPartyOffline.pending = true; openingPartyOffline.cities = partiedAway; }
     // A game from before cities needed a scheduled departure to earn gets its timetable filled in first, so its
     // offline income isn't worked out from an empty timetable.
     autoScheduleExisting(progressionManager.purchasedCities);
@@ -542,13 +568,13 @@ function App() {
   const [claimedCity, setClaimedCity] = useState(null);
   // The cities unlocked by "Claim all", while their summary is on screen
   const [claimAllCities, setClaimAllCities] = useState(null);
-  // Upgrade Reputation bonuses waiting to be shown after the reveal they belong to ({ title, message, amount, buttonLabel,
+  // Upgrade Reputation bonuses waiting to be shown after the reveal they belong to ({ title, banner, amount,
   // afterUpgradeReveal }): Passenger Appreciation Initiatives (city reveal) and Expanded Family Rooms (milestone reveal).
-  // The one on screen is paBonus (derived below, once revealedUpgradeQueue exists).
+  // The next one up is paBonus (derived below, once revealedUpgradeQueue exists), shown as a banner at the top.
   const [bonusQueue, setBonusQueue] = useState([]);
   const paBonusPending = useRef(null);
-  // Reputation already in the save for an upgrade bonus whose popup hasn't been clicked yet. The counter leaves it out
-  // (the game loop re-syncs the counter every tick, so it would otherwise pay out before the "Cool!" click).
+  // Reputation already in the save for an upgrade bonus whose banner hasn't shown yet. The counter leaves it out
+  // (the game loop re-syncs the counter every tick, so it would otherwise pay out before the banner says so).
   const heldRepRef = useRef(0);
   const shownReputation = () => progressionManager.reputation - heldRepRef.current;
   // Set after "Claim all developments": the list of everything that was waiting in the reveal queue
@@ -570,6 +596,12 @@ function App() {
   // what VideoMessageToast shows once nothing more important is already on screen. Not persisted: if the game
   // closes before it's shown, the credit already happened, so there's nothing left to show it for.
   const [videoMessageFlashQueue, setVideoMessageFlashQueue] = useState([]);
+  // Video Message's banner is up: an achievement's waits for it (and it waits for theirs), so neither cuts the other off
+  const [videoBannerUp, setVideoBannerUp] = useState(false);
+  // While an upgrade's Reputation bonus banner is up (RepBonusToast), for the same turn-taking
+  const [bonusBannerUp, setBonusBannerUp] = useState(false);
+  // The bonuses whose Reputation has already landed on the counter, so a banner shown twice can't pay it out twice
+  const landedBonuses = useRef(new WeakSet());
   // Removes this particular departure (not just "the first one"), so running twice is harmless.
   const finishDeparture = (dep) => setDepartureQueue(queue => {
     const next = queue.filter(d => departureId(d) !== departureId(dep));
@@ -674,7 +706,7 @@ function App() {
   const [showShop, setShowShop] = useState(false);
   const [cosmetics, setCosmetics] = useState(() => readCosmetics());
   const [revealedUpgradeQueue, setRevealedUpgradeQueue] = useState([]);
-  // The bonus popup on screen now: a milestone's waits until the upgrade reveal queue is empty
+  // The bonus banner due next: a milestone's waits until the upgrade reveal queue is empty
   const paBonus = (bonusQueue[0] && !(bonusQueue[0].afterUpgradeReveal && revealedUpgradeQueue.length > 0)) ? bonusQueue[0] : null;
   const [activeEvent, setActiveEvent] = useState(() => {
     const saved = localStorage.getItem('hyperloop_active_event')
@@ -1134,14 +1166,15 @@ function App() {
       const bonus = progressionManager.purchasedUpgrades
         .filter(u => u.effectType === 'milestoneReputationBonus')
         .reduce((sum, u) => sum + u.effectValue, 0);
-      // Into the save now; the counter and sound wait for the popup that follows the upgrade reveal
+      // Into the save now; the counter and sound wait for the banner that follows the upgrade reveal. Silent: no banner,
+      // so it isn't held back either (it used to be, and stayed off the counter until the next reload)
       progressionManager.addReputation(bonus);
-      heldRepRef.current += bonus;
       if (!silent) {
+        heldRepRef.current += bonus;
         setBonusQueue(prev => [...prev, {
-          title: 'EXPANDED FAMILY ROOMS',
-          message: 'Your new family rooms are open, and passengers and staff with small children are joining in the rank milestone celebrations!',
-          amount: bonus, buttonLabel: 'Yay!', afterUpgradeReveal: true,
+          title: 'Expanded Family Rooms', upgrade: 'Expanded Family Rooms',
+          banner: 'Families are joining the milestone celebrations',
+          amount: bonus, afterUpgradeReveal: true, id: `efr-${Date.now()}-${Math.random()}`,
         }]);
       }
     }
@@ -1245,6 +1278,8 @@ function App() {
   const lastOpeningPartyTime = useRef(0);
   // An Opening Party owed but not yet shown: it waits for the player to have entered and for any other popup to close
   const openingPartyPendingRef = useRef(false);
+  // The cities the owed party is for, so its event popup can say whose party it is
+  const openingPartyCitiesRef = useRef([]);
   // See the otherPopupOpen effect below, which keeps this in sync each render - read by the tick's
   // event-firing checks so a new event can't start counting down while its own modal couldn't show yet.
   const otherPopupOpenRef = useRef(false);
@@ -1265,9 +1300,9 @@ function App() {
     else localStorage.removeItem(CITY_OFFER_KEY);
   }, [cityChoices, hasFreeReroll]);
   const queuePassengerBonus = ({ amount, cityNames }) => setBonusQueue(prev => [...prev, {
-    title: 'PASSENGER APPRECIATION INITIATIVE',
-    message: <>You're offering your most loyal passengers a chance to win tickets to <strong>{cityNames.length === 1 ? cityNames[0] : `${cityNames.length} new cities`}</strong>!</>,
-    amount, buttonLabel: 'Cool!',
+    title: 'Passenger Appreciation Initiative', upgrade: 'Passenger Appreciation Initiatives',
+    banner: `Loyal passengers can win tickets to ${cityNames.length === 1 ? cityNames[0] : `${cityNames.length} new cities`}`,
+    amount, id: `pa-${Date.now()}-${Math.random()}`,
   }]);
   // Takes the rank-up: unlocks the city (drawn at random, or chosen) and pays the rank-up bonuses.
   const claimRankUp = (newCity, chosen) => {
@@ -1319,7 +1354,7 @@ function App() {
     const freeRep = economyManager.getUpgradeSum('freeRepOnRankUp') * pendingRankUps;
     if (freeRep > 0) {
       progressionManager.addReputation(freeRep);
-      // Silent (auto-claim): no Passenger Appreciation popup either, the Reputation just goes straight in
+      // Silent (auto-claim): no Passenger Appreciation banner either, the Reputation just goes straight in
       if (gained.length > 0 && !silent) { paBonusPending.current = { amount: freeRep, cityNames: gained.map(c => c.name) }; heldRepRef.current += freeRep }
       else setReputation(shownReputation());
     }
@@ -1335,7 +1370,7 @@ function App() {
   useEffect(() => {
     if (pendingRankUps < 1 || !hasEnteredRef.current || !autoClaimRankUpsEnabled()) return;
     if (dailyLoginData || showOfflineModal || activeDelay || activeDeparture || devRevealQueue.length > 0) return;
-    if (claimedCity || claimAllCities || claimAllDevs || paBonus || cityChoices || showCityPicker) return;
+    if (claimedCity || claimAllCities || claimAllDevs || cityChoices || showCityPicker) return;
     // Next tick rather than inside the effect itself: claiming sets state, and the popup state above must settle first
     const id = setTimeout(() => claimAllRankUps(true), 0);
     return () => clearTimeout(id);
@@ -1517,8 +1552,9 @@ function App() {
     const repBonus = economyManager.getUpgradeSum('dailyLoginRep');
     // What the popup tells the player the cash is: a share of a day's income, or the new-terminal minimum
     const basis = rawCashBonus > MIN_DAILY_BONUS ? (hasCommemorativeDisplays ? 'half' : 'quarter') : 'minimum';
-    localStorage.setItem('hyperloop_pending_daily', JSON.stringify({ cashBonus, repBonus, interestBoosted, basis }));
-    setDailyLoginData({ cashBonus, repBonus, interestBoosted, basis });
+    // The day it's for goes with it: if it's still waiting the next day, the popup says it's yesterday's
+    localStorage.setItem('hyperloop_pending_daily', JSON.stringify({ cashBonus, repBonus, interestBoosted, basis, day: today }));
+    setDailyLoginData({ cashBonus, repBonus, interestBoosted, basis, day: today });
   }
   useEffect(() => { checkDailyLogin(); }, []);
 
@@ -1642,9 +1678,11 @@ function App() {
     return () => { constructionManager.onDevelopmentStart = null; };
   });
 
-  const fireEvent = (rawEvent) => {
+  // extra: added to the event as it's kept and shown (openingParty: { cities, cutShort }, for its popup to say so)
+  const fireEvent = (rawEvent, extra = null) => {
     // A Celebrity Sighting is a VIP's visit: until VIP passengers have opened up, another positive event takes its place
     for (let i = 0; i < 10 && rawEvent?.id === 'celebrity_visit' && !featureOn('vip'); i++) rawEvent = getRandomEvent(true);
+    if (extra) rawEvent = { ...rawEvent, ...extra };
     // This event's own generation number, so its expiry setTimeout below can tell later whether it is still
     // the current event by the time it fires (Opening Party can replace an event before its timer runs out).
     const myGeneration = ++eventGenerationRef.current;
@@ -1907,11 +1945,15 @@ function App() {
       // a burst of Tier 3 completions is one party, not one each). An owed party is not dropped when something
       // else is in the way: it stays owed until the player has entered and no other popup is open, so its
       // countdown can't run out behind the Shop or the Offline popup.
-      if (openingPartyOffline.pending) { openingPartyOffline.pending = false; openingPartyPendingRef.current = true; }
+      if (openingPartyOffline.pending) {
+        openingPartyOffline.pending = false; openingPartyPendingRef.current = true;
+        openingPartyCitiesRef.current = [...openingPartyCitiesRef.current, ...openingPartyOffline.cities]; openingPartyOffline.cities = [];
+      }
       // Every finished city is noted, even one inside the cooldown, so it can't come back for a party later
       const newPartyCities = recordOpeningPartyCities(tier3BuildingBefore.filter(c => !c.underConstruction));
-      if (newPartyCities > 0 && Date.now() - lastOpeningPartyTime.current > OPENING_PARTY_COOLDOWN_MS) {
+      if (newPartyCities.length > 0 && Date.now() - lastOpeningPartyTime.current > OPENING_PARTY_COOLDOWN_MS) {
         openingPartyPendingRef.current = true;
+        openingPartyCitiesRef.current = [...openingPartyCitiesRef.current, ...newPartyCities];
       }
       if (openingPartyPendingRef.current && hasEnteredRef.current && !otherPopupOpenRef.current) {
         openingPartyPendingRef.current = false;
@@ -1928,9 +1970,13 @@ function App() {
         // so the normal random roll waits its turn after the party.
         lastOpeningPartyTime.current = Date.now();
         lastEventTime.current = Date.now();
+        // Said on the new event's popup: whose party it is, and the bad event it cut short, if there was one
+        const cutShort = activeEventRef.current?.type === 'negative' && (activeEventRef.current.durationSeconds ?? 0) > 0 ? activeEventRef.current.title : null;
+        const openingParty = { cities: openingPartyCitiesRef.current, cutShort };
+        openingPartyCitiesRef.current = [];
         activeEventRef.current = null;
         economyManager.activeEvent = null;
-        fireEvent(getRandomEvent(true));
+        fireEvent(getRandomEvent(true), { openingParty });
       }
       if (grantPending.current && progressionManager.purchasedCities.length > 0) {
         grantPending.current = false;
@@ -2209,18 +2255,17 @@ function App() {
           if (celebrity) localStorage.removeItem(CELEBRITY_DEPARTURE_KEY);
           const depEntry = { ...entry, secondsRemaining, expiresAt, vip: celebrity || (featureOn('vip') && Math.random() < economyManager.getVipChance()), ...(celebrity ? { celebrity: true } : {}) };
           // Video Message sends the farewell on the spot, whatever popup is open, instead of queueing it behind them -
-          // then queues the SAME entry on the purely cosmetic videoMessageFlashQueue, which VideoMessageToast shows
-          // once nothing more important is on screen. The credit above can never be missed; the toast can be delayed.
+          // then queues the SAME entry on the purely cosmetic videoMessageFlashQueue, which VideoMessageToast's banner
+          // at the top announces. The credit above can never be missed; the banner can be delayed.
           if (PrestigeManager.owns('videoMessage')) {
-            // The Reputation confirm sound plays once VideoMessageToast's send animation actually finishes, not
-            // here at trigger time - it's meant to land on "sent", the same way the real popup's confirm sound
-            // plays on acceptance rather than the moment the popup first appeared.
+            // The Reputation confirm sound plays from VideoMessageToast's banner a moment after it appears, not here
+            // at trigger time - it's meant to land on "sent", the way the real popup's plays on acceptance.
             const repGain = economyManager.getFarewellRepGain(5, !!depEntry.vip);
             // Read before giveFarewell spends it, so the toast can say the Personal Styling Retinue bonus is in this figure
             const retinue = economyManager.getFirstLoopBonus();
             giveFarewellRef.current(depEntry, repGain);
             // Settings can switch the toast off: it is still sent and paid above, just with nothing shown
-            if (videoMessagePopupsEnabled()) setVideoMessageFlashQueue(queue => [...queue, { ...depEntry, repGain, retinue }]);
+            if (videoMessagePopupsEnabled()) setVideoMessageFlashQueue(queue => [...queue, { ...depEntry, repGain, retinue, boosts: economyManager.getFarewellRepBoosts() }]);
             return;
           }
           setDepartureQueue(queue => {
@@ -2268,7 +2313,7 @@ function App() {
             const repGain = economyManager.getFarewellRepGain(5, !!arrEntry.vip);
             const retinue = economyManager.getFirstLoopBonus();
             giveFarewellRef.current(arrEntry, repGain);
-            if (videoMessagePopupsEnabled()) setVideoMessageFlashQueue(queue => [...queue, { ...arrEntry, repGain, retinue }]);
+            if (videoMessagePopupsEnabled()) setVideoMessageFlashQueue(queue => [...queue, { ...arrEntry, repGain, retinue, boosts: economyManager.getFarewellRepBoosts() }]);
             return;
           }
           setDepartureQueue(queue => {
@@ -2506,7 +2551,7 @@ function App() {
   // With Auto-claim rank-ups on, a waiting rank-up is claimed silently within a tick, so it must not draw anything (the
   // popup, the busy-screen state, the notification) even for that one frame - it used to flash up before being claimed
   const autoClaimOn = autoClaimRankUpsEnabled()
-  const firstLoopVisible = showFirstLoop && !showDepartureBoard && !claimedCity && !claimAllCities && !claimAllDevs && !paBonus
+  const firstLoopVisible = showFirstLoop && !showDepartureBoard && !claimedCity && !claimAllCities && !claimAllDevs
     && devRevealQueue.length === 0 && revealedUpgradeQueue.length === 0 && !dailyLoginData && !(showOfflineModal && !!offlineData)
     && !activeDeparture && !activeDelay && pendingRankUps === 0 && milestoneQueue.length === 0 && devMilestoneQueue.length === 0;
   // Every OTHER blocking popup, i.e. everything that isn't the event modal itself - used below to decide whether
@@ -2519,7 +2564,7 @@ function App() {
   // started, until it quietly expires unseen (bug report finding #1).
   const otherPopupOpenBase = firstLoopVisible || showOnboarding || showDepartureBoard || showMobileWarning || showNotEnoughRep || showShop
     || !!dailyLoginData || (showOfflineModal && !!offlineData) || !!activeDelay || !!activeDeparture
-    || revealedUpgradeQueue.length > 0 || devRevealQueue.length > 0 || !!claimedCity || !!claimAllCities || !!claimAllDevs || !!paBonus || (pendingRankUps > 0 && !autoClaimOn)
+    || revealedUpgradeQueue.length > 0 || devRevealQueue.length > 0 || !!claimedCity || !!claimAllCities || !!claimAllDevs || (pendingRankUps > 0 && !autoClaimOn)
     || milestoneQueue.length > 0 || devMilestoneQueue.length > 0 || showSecretCityModal
     // The Achievements panel and the Hyper-Link phone sit above the event popup, so an event fired while either was
     // open ran its course hidden (and Escape closed the hidden event instead of the panel or phone)
@@ -2536,7 +2581,7 @@ function App() {
   // The big popups that wait for a click (and mostly bring their own fanfare) fade the ambient music right out while
   // they're up, and it fades back in a moment after they close (utils/ambient.js). Quick toasts only dip it (sound.js).
   const ambientHeld = !!dailyLoginData || (showOfflineModal && !!offlineData) || !!activeDelay
-    || revealedUpgradeQueue.length > 0 || devRevealQueue.length > 0 || !!claimedCity || !!claimAllCities || !!claimAllDevs || !!paBonus
+    || revealedUpgradeQueue.length > 0 || devRevealQueue.length > 0 || !!claimedCity || !!claimAllCities || !!claimAllDevs
     || (pendingRankUps > 0 && !autoClaimOn) || (!!cityChoices && pendingRankUps > 0) || showCityPicker || milestoneQueue.length > 0 || devMilestoneQueue.length > 0
     || showSecretCityModal || showFeatureUnlock || (showEventModal && !!activeEvent)
   useEffect(() => { setAmbientHeld(ambientHeld) }, [ambientHeld])
@@ -2589,6 +2634,8 @@ function App() {
   // over a popup, a rank-up claim re-rolling the city offer - R2-M1). Rather than keep a list of every popup, this looks
   // at what is actually on screen: a popup is a direct child of the app whose class name says "overlay".
   const popupCoversApp = useSyncExternalStore(watchForPopups, popupIsCoveringApp)
+  // ...and Tab in a popup opened from a page stays in it too
+  useKeepFocusInPagePopups()
 
   // Escape on Cities / Development / Progress / Prestige / Settings goes back to Home, like clicking the tab you are on.
   // It only does so when nothing else wants the key: any dialog that closes on Escape is above this one in the stack, and
@@ -2685,6 +2732,8 @@ function App() {
   if (constructionScreen && progressionManager.purchasedCities.length === 0) return <>{constructionScreen}</>;
   // The Loading or Construction screen is over the game: the popups behind it wait (their clocks, Enter keys and toasts)
   const coverUp = isLoading || !!constructionScreen;
+  // The bonus banner waits out the press conference, the loading screen and the daily and offline bonuses
+  const bonusBannerReady = !!paBonus && !quizOn && !coverUp && !dailyLoginData && !showOfflineModal;
 
   // The globe and the Hyper-Link phone button ignore input while any popup is, or is about to be, on screen
   // (bugs #80, #122) - firstLoopVisible/otherPopupOpen/popupOpen are computed further up now (see the comment
@@ -3000,7 +3049,9 @@ function App() {
         />
       )}
       {showDepartureBoard && (
-        <div style={{
+        // "overlay" in its class makes the game behind inert while it's open (popupIsCoveringApp), as for the other
+        // popups: Tab stays on the board instead of wandering onto the buttons behind it
+        <div className="board-overlay" style={{
           position: 'fixed', inset: 0, zIndex: 250,
           background: 'rgba(0,0,0,0.82)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -3107,7 +3158,7 @@ function App() {
         />
       )}
       </div>
-      {!quizOn && !coverUp && <AchievementToast queue={achievementQueue} onShift={() => setAchievementQueue(q => q.slice(1))} onView={(id) => {
+      {!quizOn && !coverUp && !videoBannerUp && !bonusBannerUp && <AchievementToast queue={achievementQueue} onShift={() => setAchievementQueue(q => q.slice(1))} onView={(id) => {
         setAchievementQueue(q => q.slice(1));
         setAchievementsFocus(id);
         setAchievementsOpen(true);
@@ -3181,6 +3232,7 @@ function App() {
           // back to whether the upgrade is owned.
           interestBoosted={dailyLoginData.interestBoosted ?? PrestigeManager.owns('betterInterestRates')}
           basis={dailyLoginData.basis ?? null}
+          day={typeof dailyLoginData.day === 'string' ? dailyLoginData.day : null}
           reputation={reputation}
           onSpendRep={(amount) => { dailyDoubleRep.current = amount; }}
           onEarnRep={(amount) => {
@@ -3227,6 +3279,9 @@ function App() {
             setDailyLoginData(null);
             lastModalClearedAt.current = Date.now() + 180000;
             triggerSave();
+            // A bonus still owed from an earlier day (it waits until it's collected, bug #84) leaves today's to come: it's
+            // offered now, once this one has gone, not only after a reload (or never, if the game stayed open past midnight)
+            setTimeout(() => checkDailyLogin(), 800);
           }}
         />
       )}
@@ -3316,7 +3371,7 @@ function App() {
         />
       )}
 
-      {!dailyLoginData && !showOfflineModal && !activeDelay && activeDeparture && !claimedCity && !cityClaimPending && !claimAllCities && !claimAllDevs && !paBonus && (
+      {!dailyLoginData && !showOfflineModal && !activeDelay && activeDeparture && !claimedCity && !cityClaimPending && !claimAllCities && !claimAllDevs && (
         <FarewellModal
           key={departureId(activeDeparture)}
           departure={activeDeparture}
@@ -3326,20 +3381,20 @@ function App() {
         />
       )}
 
-      {/* Video Message: the farewell/greeting is already credited by the time this shows (see the tick effect above) -
-          this is cosmetic only, so it waits behind anything that actually needs the player, same gating as the real
-          FarewellModal plus !activeDeparture (an older real departure, from before Video Message was owned, still
-          gets to go first). */}
-      {!dailyLoginData && !showOfflineModal && !activeDelay && !activeDeparture && !claimedCity && !cityClaimPending && !claimAllCities && !claimAllDevs && !paBonus && videoMessageFlashQueue.length > 0 && (
+      {/* Video Message: the farewell/greeting is already credited by the time this shows (see the tick effect above), so
+          it's a banner at the top that never takes a click, like an achievement's. It takes turns with them, waits out
+          the press conference and the loading screen, and shows everything queued at once on one banner. */}
+      {!quizOn && !coverUp && ((achievementQueue.length === 0 && !bonusBannerReady) || videoBannerUp) && !bonusBannerUp && videoMessageFlashQueue.length > 0 && (
         <VideoMessageToast
           key={departureId(videoMessageFlashQueue[0])}
-          entry={videoMessageFlashQueue[0]}
-          onDone={() => setVideoMessageFlashQueue(queue => queue.slice(1))}
+          queue={videoMessageFlashQueue}
+          onDone={(n) => setVideoMessageFlashQueue(queue => queue.slice(n))}
+          onShowing={setVideoBannerUp}
         />
       )}
 
       {/* Rank-ups and milestones wait while the Shop, the inbox or the Terminal Board is open, instead of popping up over them */}
-      {!dailyLoginData && !showOfflineModal && !activeDelay && !activeDeparture && pendingRankUps > 0 && !autoClaimOn && devRevealQueue.length === 0 && revealedUpgradeQueue.length === 0 && !claimedCity && !cityClaimPending && !claimAllCities && !claimAllDevs && !paBonus && !cityChoices && !showCityPicker && !showShop && !emailsOpen && !showDepartureBoard && (
+      {!dailyLoginData && !showOfflineModal && !activeDelay && !activeDeparture && pendingRankUps > 0 && !autoClaimOn && devRevealQueue.length === 0 && revealedUpgradeQueue.length === 0 && !claimedCity && !cityClaimPending && !claimAllCities && !claimAllDevs && !cityChoices && !showCityPicker && !showShop && !emailsOpen && !showDepartureBoard && (
         <RankUpModal key={rankSet} rank={rankSet} waiting={pendingRankUps} onClaimAll={claimAllRankUps} onEnableAuto={() => { try { localStorage.setItem(AUTO_CLAIM_RANKUPS_KEY, 'true') } catch { /* storage blocked: this one still claims */ } claimAllRankUps(true) }} choose={progressionManager.getUnlockableCities(allCities).length > 0} onClaim={() => {
          // A second click before the first city's reveal appears would unlock another city and skip the first reveal (bug #122)
          if (claimedCityRef.current) return;
@@ -3396,7 +3451,7 @@ function App() {
         );
       })()}
 
-      {!dailyLoginData && devRevealQueue.length > 0 && !showOfflineModal && !claimedCity && !claimAllCities && !claimAllDevs && !paBonus && (
+      {!dailyLoginData && devRevealQueue.length > 0 && !showOfflineModal && !claimedCity && !claimAllCities && !claimAllDevs && (
         <DevelopmentRevealModal
           key={devRevealQueue[0].name}
           development={devRevealQueue[0]}
@@ -3450,20 +3505,23 @@ function App() {
         <ClaimedDevelopmentsModal developments={claimAllDevs} onClose={() => setClaimAllDevs(null)} />
       )}
 
-      {paBonus && !dailyLoginData && !showOfflineModal && (
-        <RepBonusModal
-          key={paBonus.title}
-          title={paBonus.title}
-          message={paBonus.message}
-          amount={paBonus.amount}
-          buttonLabel={paBonus.buttonLabel}
-          onClose={() => {
+      {/* An upgrade's Reputation bonus (Passenger Appreciation Initiatives, Expanded Family Rooms): a banner at the top that
+          never takes a click, rather than a "Cool!" popup after every rank-up. It takes turns with the achievement and Video
+          Message banners, going before Video Message's (whose queue can be busy in a big network). The Reputation lands
+          as it appears - once, even if the banner is cut off by the press conference and shown again after it. */}
+      {bonusBannerReady && (achievementQueue.length === 0 || bonusBannerUp) && !videoBannerUp && (
+        <RepBonusToast
+          key={paBonus.id}
+          bonus={paBonus}
+          onShowing={(up) => {
+            setBonusBannerUp(up);
+            if (!up || landedBonuses.current.has(paBonus)) return;
+            landedBonuses.current.add(paBonus);
             heldRepRef.current = Math.max(0, heldRepRef.current - paBonus.amount);
             setReputation(shownReputation());
             playReputationWorkBonusSound();
-            setBonusQueue(prev => prev.slice(1));
-            triggerSave();
           }}
+          onDone={() => { setBonusQueue(prev => prev.slice(1)); triggerSave(); }}
         />
       )}
 
@@ -3471,7 +3529,7 @@ function App() {
         <ClaimedCitiesModal cities={claimAllCities} onClose={() => { setClaimAllCities(null); if (paBonusPending.current) { queuePassengerBonus(paBonusPending.current); paBonusPending.current = null } }} />
       )}
 
-      {!dailyLoginData && !showOfflineModal && milestoneQueue.length > 0 && devRevealQueue.length === 0 && revealedUpgradeQueue.length === 0 && !claimedCity && !claimAllCities && !claimAllDevs && !paBonus && !cityClaimPending && pendingRankUps === 0 && !showShop && !emailsOpen && !showDepartureBoard && (
+      {!dailyLoginData && !showOfflineModal && milestoneQueue.length > 0 && devRevealQueue.length === 0 && revealedUpgradeQueue.length === 0 && !claimedCity && !claimAllCities && !claimAllDevs && !cityClaimPending && pendingRankUps === 0 && !showShop && !emailsOpen && !showDepartureBoard && (
         <MilestoneModal
           milestone={milestoneQueue[0]}
           onContinue={() => {
@@ -3485,7 +3543,7 @@ function App() {
 
       {/* A development milestone (Reputation for the first, 5th, 10th... of a category) waits for everything else on screen,
           including a rank milestone still waiting, and lands before the secret-city finale */}
-      {!dailyLoginData && !showOfflineModal && !activeDelay && !activeDeparture && devMilestoneQueue.length > 0 && milestoneQueue.length === 0 && devRevealQueue.length === 0 && revealedUpgradeQueue.length === 0 && !claimedCity && !claimAllCities && !claimAllDevs && !paBonus && !cityClaimPending && pendingRankUps === 0 && !cityChoices && !showCityPicker && !showShop && !emailsOpen && !showDepartureBoard && (
+      {!dailyLoginData && !showOfflineModal && !activeDelay && !activeDeparture && devMilestoneQueue.length > 0 && milestoneQueue.length === 0 && devRevealQueue.length === 0 && revealedUpgradeQueue.length === 0 && !claimedCity && !claimAllCities && !claimAllDevs && !cityClaimPending && pendingRankUps === 0 && !cityChoices && !showCityPicker && !showShop && !emailsOpen && !showDepartureBoard && (
         <DevelopmentMilestoneModal
           key={devMilestoneQueue[0].category + devMilestoneQueue[0].count}
           milestone={devMilestoneQueue[0]}
@@ -3502,7 +3560,7 @@ function App() {
 
       {/* Waits for everything the last city brought with it (its reveal, the developments it unlocked, the Passenger Appreciation popup)
           and for any milestone still waiting, so the finale lands last and never on top of another popup */}
-      {!dailyLoginData && !showOfflineModal && showSecretCityModal && milestoneQueue.length === 0 && devMilestoneQueue.length === 0 && devRevealQueue.length === 0 && revealedUpgradeQueue.length === 0 && !claimedCity && !claimAllCities && !claimAllDevs && !paBonus && !cityClaimPending && (
+      {!dailyLoginData && !showOfflineModal && showSecretCityModal && milestoneQueue.length === 0 && devMilestoneQueue.length === 0 && devRevealQueue.length === 0 && revealedUpgradeQueue.length === 0 && !claimedCity && !claimAllCities && !claimAllDevs && !cityClaimPending && (
         <SecretCityModal onContinue={() => {
           setShowSecretCityModal(false);
           const antarcticCity = allCities.find(c => c.name === 'Antarctic Peninsula');
