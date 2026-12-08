@@ -39,7 +39,8 @@ const DUCK_RECOVER_MS = 900                        //   and how fast it comes ba
 const QUIZ_LEVEL = 0.55                            // the quiz music's own loudness (before its slider)
 const QUIZ_FADE_IN_MS = 1200                       // the quiz music easing in,
 const QUIZ_FADE_OUT_MS = 1500                      //   and out once the quiz is over
-const QUIZ_HUSH_MS = 800                           // the soundtrack fading away as the quiz starts
+const QUIZ_HUSH_MS = 300                           // the soundtrack fading away as the quiz starts (quick: Attend shouldn't
+                                                   //   leave it playing under the quiz music, which waits for it)
 
 const TRACKS = [music1, music2, music3, music4]
 const TICK_MS = 100
@@ -93,7 +94,9 @@ function levelTarget(now) {
 // The quiz music: started when the quiz starts, faded in, looped, and faded out and dropped once it's over
 function tickQuiz(dt) {
     const allowed = quizVolumeOf()
-    if (quizOn && allowed > 0 && !quizAudio) {
+    // The quiz music starts once the soundtrack has faded away, rather than over the top of it
+    const soundtrackFading = audio && !audio.paused && level > 0
+    if (quizOn && allowed > 0 && !quizAudio && !soundtrackFading) {
         quizAudio = new Audio(quizMusic)
         quizAudio.loop = true
         quizAudio.volume = 0
