@@ -4,7 +4,7 @@ import { reduceMotion } from '../utils/reduceMotion.js'
 import helloIcon from '../assets/misc/hello.png'
 import cashIcon from '../assets/misc/cash.png'
 import reputationIcon from '../assets/misc/reputation.png'
-import { playClickSound2, playHoverSound, playWorkClickSound } from '../utils/sound.js'
+import { playClickSound2, playHoverSound, playCollectSound } from '../utils/sound.js'
 import { getPlayerName } from '../utils/emailEngine.js'
 import AbbreviatedNumber from './AbbreviatedNumber.jsx'
 import './PopupKit.css'
@@ -43,7 +43,7 @@ function OfflineModal({ live = true, offlineSeconds, awaySeconds, offlineIncome,
     const bonusWord = bonusFactor >= 4 ? 'Quadruple' : bonusFactor >= 3 ? 'Triple' : 'Double'
     const [title] = useState(welcomeTitle)
 
-    const collect = () => { playClickSound2(); playWorkClickSound(); onCollect(displayIncome) }
+    const collect = () => { playClickSound2(); playCollectSound(); onCollect(displayIncome) }
     // Enter collects, unless a button has focus (then Enter already does that button's own job)
     const collectRef = useRef(null)
     useEffect(() => { collectRef.current = collect })

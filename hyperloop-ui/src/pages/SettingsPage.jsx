@@ -959,7 +959,7 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
                         <span className="settings-label-title">Legal & Privacy</span>
-                        <span className="settings-label-desc">Data storage, content licencing and disclaimer.</span>
+                        <span className="settings-label-desc">Data storage, content licensing and disclaimer.</span>
                     </div>
                     <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setShowLegal(true); }}>View</button>
                 </div>

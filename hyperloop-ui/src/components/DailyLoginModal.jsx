@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { refuseForReputation } from '../utils/notEnoughRep.js'
-import { playClickSound2, playHoverSound, playDailyLoginSound, playWorkClickSound, fadeOutOpeningAudio } from '../utils/sound.js'
+import { playClickSound2, playHoverSound, playDailyLoginSound, playCollectSound, fadeOutOpeningAudio } from '../utils/sound.js'
 import { reduceMotion } from '../utils/reduceMotion.js'
 import { getPlayerName } from '../utils/emailEngine.js'
 import reputationIcon from '../assets/misc/reputation.png'
@@ -103,7 +103,7 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
         return () => clearInterval(id)
     }, [])
 
-    const collect = () => { playClickSound2(); playWorkClickSound(); onCollect(displayBonus) }
+    const collect = () => { playClickSound2(); playCollectSound(); onCollect(displayBonus) }
     // Collecting ends today's press conference too, so while it hasn't been attended, Collect asks first
     const [confirmSkip, setConfirmSkip] = useState(false)
     // "Collect anyway" can show where Collect was, and Collect and Double where the press conference's last button was:

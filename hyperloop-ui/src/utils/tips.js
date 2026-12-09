@@ -25,7 +25,7 @@ const ALL_TIPS = [
     { text: "From Rank 12, VIP passengers show up occasionally - farewell or greet them for 5x the usual Reputation." },
     { text: "Reach Rank 50 and buy Early Retirement (50 Reputation) to be able to retire: your run resets, but Prestige Points, Prestige upgrades, Shop purchases and achievements carry forward." },
     { text: "Unlocked features like Hyper-Link and VIP passengers stay unlocked even after retiring." },
-    { text: "Retiring pays 1 Prestige Point for every 50 ranks you reached, plus 1 for every £500M of cash earned that run." },
+    { text: "Retiring pays 1 Prestige Point for every 50 ranks you reached, plus 1 for every £500 million of cash earned that run." },
     { text: "With the Personal Favours Prestige upgrade, you can use any city in the world as your terminal's home city." },
     { text: "Farewell windows open 5 minutes before each departure - extend them with upgrades to give yourself more time." },
     { text: "From Rank 3, check Hyper-Link, the phone icon on the Home screen, to see what passengers are saying about your terminal. Passenger posts and random events only start once you have a loop scheduled for departure." },

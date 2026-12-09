@@ -463,5 +463,9 @@ html.reduce-motion .MysterySpot:hover::before { transform: none; }
     .TerminalNameBlock { min-width: 120px; padding: 0 10px; }
     .work-banner-btn { margin: 0 6px; padding: 0 10px; font-size: 0.9rem; }
     .rightSideDetails { padding: 8px 6px; }
-    .MysterySpot { flex: 0 1 130px; min-width: 96px; }
+    /* At tablet width (768px) a cash figure in the millions or billions made the bar a few pixels wider than the window,
+       so the whole page could be dragged sideways: the icon buttons' spacing tightens and the board tile can narrow */
+    .ShopButton { padding: 0 10px; margin: 0 6px; }
+    .EmailsButtonWrap { margin: 0 6px 0 -2px; }
+    .MysterySpot { flex: 0 1 130px; min-width: 80px; }
 }

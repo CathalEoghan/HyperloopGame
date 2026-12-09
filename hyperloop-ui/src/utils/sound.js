@@ -262,6 +262,10 @@ export function playWorkClickSound() {
     if (audio) workVoices.add(audio)
 }
 
+// Collecting the Daily Bonus or what was earned offline: the standard cash click, whatever Work sound is equipped. The Shop's
+// Work sounds are for the Work button only (a duck used to quack on Collect). Same volume slider as the Work button.
+export function playCollectSound() { play(workClickSound, 'workClicks') }
+
 // The Shop's Preview of a Work sound behaves like the real Work button: pressing it again before the clip has
 // finished adds another click (the older one quietened) instead of cutting the first off. Like every preview it
 // only follows Master Sound, not the Work Clicks slider.
