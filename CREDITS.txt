@@ -1157,6 +1157,11 @@ caret.png - <a href="https://www.flaticon.com/free-icons/triangle" title="triang
 play.png - <a href="https://www.flaticon.com/free-icons/play" title="play icons">Play icons created by Magnific - Flaticon</a>
 stop.png - <a href="https://www.flaticon.com/free-icons/stop-button" title="stop button icons">Stop button icons created by Pixel perfect - Flaticon</a>
 flame.png - <a href="https://www.flaticon.com/free-icons/flame" title="flame icons">Flame icons created by mnauliady - Flaticon</a>
+unhappy.png - <a href="https://www.flaticon.com/free-icons/trouble" title="trouble icons">Trouble icons created by Sofyan Rofiq - Flaticon</a>
+meh.png - <a href="https://www.flaticon.com/free-icons/trouble" title="trouble icons">Trouble icons created by Sofyan Rofiq - Flaticon</a>
+pleased.png - <a href="https://www.flaticon.com/free-icons/smiley" title="smiley icons">Smiley icons created by Sofyan Rofiq - Flaticon</a>
+happy.png - <a href="https://www.flaticon.com/free-icons/smiley" title="smiley icons">Smiley icons created by Sofyan Rofiq - Flaticon</a>
+overjoyed.png - <a href="https://www.flaticon.com/free-icons/excited" title="Excited icons">Excited icons created by Sofyan Rofiq - Flaticon</a>
 
 WORK CLICK SOUNDS
 poltergeist1.mp3, poltergeist2.mp3, poltergeist3.mp3 - Universfield (Pixabay Content License)
