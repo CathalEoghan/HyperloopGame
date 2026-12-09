@@ -257,6 +257,10 @@ function makeTriggerQueue() {
 
 // Passengers don't post about a farewell or a greeting the moment it happens: between 1 and 5 minutes later
 const socialPostDelay = () => Date.now() + 60000 + Math.floor(Math.random() * 240000)
+// A press conference's Hyper-Link post comes about five minutes after it (4.5 to 5.5), and 15 Reputation or less of the
+// 50 on offer counts as a poor showing
+const PRESS_POST_DELAY_MS = 270000
+const PRESS_POOR_REP = 15
 
 function App() {
     // One id per page. It's kept on window rather than in state, so a hot reload while developing
@@ -3265,6 +3269,13 @@ function App() {
             // Pressure Cooker, Press Champion and Top of the Class unlock from these at the next achievement check
             achievements.addCounter('pressConferences');
             if (earned >= PRESS_MAX_REP) achievements.addCounter('perfectPressConferences');
+            // About five minutes later, someone posts about it on Hyper-Link: about a perfect or a poor showing more often
+            // than not, otherwise about press conferences in general
+            const verdict = earned >= PRESS_MAX_REP ? 'pressConferencePerfect' : earned <= PRESS_POOR_REP ? 'pressConferencePoor' : null;
+            hyperLinkTriggerRef.current = {
+              type: verdict && Math.random() < 0.7 ? verdict : 'pressConference',
+              readyAt: Date.now() + PRESS_POST_DELAY_MS + Math.floor(Math.random() * 60000),
+            };
           }}
           onCollect={(finalBonus) => {
             clearMeeting(); // the next Daily Bonus gets a new press conference

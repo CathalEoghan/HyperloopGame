@@ -571,8 +571,9 @@ export function withOwnName(text, devName, developmentNames, rnd = Math.random) 
 // Left alone: someone's own manager ("dont tell my manager"), a "social media manager", and "manager" used to describe something ("the manager
 // send-off", "VIP manager treatment"). Needs a name set; the title is one of the Settings ones or none.
 export const MANAGER_NAME_CHANCE = 0.4
-// Lower-case only: a shouted "BEST MANAGER EVER" or a #ThankYouManager hashtag stays as it is
-const MANAGER_AS_WORD = /(\b[Mm]y\s+)?\b(?:([Tt]he|[Tt]his)\s+)?(?<![Mm]edia\s)manager\b(?!\s+(?:farewell|send-off|treatment|selfie|videos?))/g
+// Lower-case only: a shouted "BEST MANAGER EVER" or a #ThankYouManager hashtag stays as it is. "a new manager" is about
+// replacing them, not them ("get a new manager immediately" isn't "get a new Sam")
+const MANAGER_AS_WORD = /(\b[Mm]y\s+)?\b(?:([Tt]he|[Tt]his)\s+)?(?<![Mm]edia\s)(?<!\bnew\s)manager\b(?!\s+(?:farewell|send-off|treatment|selfie|videos?))/g
 export function withManagerName(text, playerName, playerTitle = '', rnd = Math.random) {
     const name = (playerName || '').trim().replace(/\s+/g, ' ')
     if (!name || rnd() >= MANAGER_NAME_CHANCE) return text

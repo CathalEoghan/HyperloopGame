@@ -1003,6 +1003,29 @@ export const POSTS = {
         'somebody famous got a personal farewell at {terminalName} today and i am SO jealous',
     ],
 
+    // About five minutes after a daily press conference (App.jsx, onFinishMeeting). pressConference is for any score; a perfect
+    // one (the full 50 Reputation) or a poor one (15 or less) draws from its own list more often than not.
+    pressConference: [
+        'Am I the only one sad enough to watch the transport press conferences?',
+        'Nice to see the manager showing up and answering questions for the press. #transparency',
+        'Just finished my first press conference at the terminal! Hopefully much more to come 🤞',
+        'Id hate to be the manager answering so many questions to those mean journalists lol',
+        'out for drinks with the other journos after grilling the manager lmao',
+        "Until tomorrow's conference! #journalism",
+    ],
+    pressConferencePerfect: [
+        "Nothing to fault the manager at today's conference - flawless performance, well done!",
+        'This manager is just... ridiculously smooth lol. Amazing conference today',
+        "Round of applause for the manager! They did so well at today's conference",
+    ],
+    pressConferencePoor: [
+        'The manager could have literally started clipping their toenails during that conference and it would have been more informative lol',
+        'yikes... what a disaster #pressconference',
+        'the press had a field day with that idiot manager! do they know anything about their network?? lol',
+        'Perfect example of a nepo hire #pressconference',
+        'get a new manager immediately #press',
+    ],
+
     farewellGiven: [
         'Wow! The manager actually came down and said goodbye to us. So sweet 🥲',
         'the manager is so nice ill defo be back',
