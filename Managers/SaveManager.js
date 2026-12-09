@@ -249,6 +249,8 @@ const SETTINGS_KEYS = [
     'splitFlap',
     // Reduce Motion: 'on' / 'off'; absent while it follows the computer's own setting
     'reduceMotion',
+    // The press conference's camera flashes (utils/cameraFlashes.js)
+    'cameraFlashes',
     'hyperloop_notifications',
     'terminalBoardTab',
     'hyperloop_shop_last_category',

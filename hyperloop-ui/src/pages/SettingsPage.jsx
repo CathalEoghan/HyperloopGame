@@ -1,5 +1,6 @@
 import '../components/PopupKit.css'
 import { reduceMotion, setReduceMotion } from '../utils/reduceMotion.js'
+import { cameraFlashesSetting, setCameraFlashes } from '../utils/cameraFlashes.js'
 import MaskIcon from '../components/MaskIcon.jsx'
 import caretIcon from '../assets/misc/caret.png'
 import { useState, useRef, useEffect } from 'react'
@@ -342,6 +343,13 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
     const handleReduceMotionToggle = (on) => {
         setReduceMotion(on)
         setReduceMotionOn(on)
+    }
+
+    // Camera Flashes: the press conference's soft flashes on a right answer (utils/cameraFlashes.js)
+    const [cameraFlashesOnState, setCameraFlashesOnState] = useState(() => cameraFlashesSetting())
+    const handleCameraFlashesToggle = (on) => {
+        setCameraFlashes(on)
+        setCameraFlashesOnState(on)
     }
 
     const handleSplitFlapToggle = (enabled) => {
@@ -693,6 +701,16 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                     <div className="settings-options">
                         <OptionBtn active={reduceMotionOn} onClick={() => handleReduceMotionToggle(true)}>On</OptionBtn>
                         <OptionBtn active={!reduceMotionOn} onClick={() => handleReduceMotionToggle(false)}>Off</OptionBtn>
+                    </div>
+                </div>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
+                        <span className="settings-label-title">Camera Flashes</span>
+                        <span className="settings-label-desc">Two soft flashes at the edge of the press conference when you get an answer right. Never shown while motion is reduced.</span>
+                    </div>
+                    <div className="settings-options">
+                        <OptionBtn active={cameraFlashesOnState} onClick={() => handleCameraFlashesToggle(true)}>On</OptionBtn>
+                        <OptionBtn active={!cameraFlashesOnState} onClick={() => handleCameraFlashesToggle(false)}>Off</OptionBtn>
                     </div>
                 </div>
                 {fullscreenSupported() && (

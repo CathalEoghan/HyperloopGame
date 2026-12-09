@@ -1,6 +1,6 @@
 // The daily press conference: an optional geography quiz in the Daily Bonus popup. Four questions (5 Reputation each for
 // a right answer, 10 seconds each, 15 for a photo, flag or pins, 20 for a fact to read), each a different kind picked from the
-// sixteen below, then
+// seventeen below, then
 // "Find <city> on the map!" on a globe against a 30-second clock (30 Reputation within 50 km, 20 within 100 km, 10 within
 // 500 km, 5 within 1,000 km; or, for a player who shows distances in miles, within 30, 60, 300 and 600 miles). Any question
 // can be skipped, for nothing.
@@ -8,6 +8,8 @@
 // The questions are made from the cities' own data (country, continent, coordinates, photo, flag), so there are thousands
 // of them and none have to be written by hand. Plain data in and out, so it can be tested without the game. `random` is Math.random
 // unless a test passes its own.
+
+import { REPORTERS, REPORTER_LINES } from '../data/pressReporters.js'
 
 export const QUESTION_REP = 5
 // The map question's pay: [within this many km, this much Reputation], closest first; anything further is 0
@@ -621,11 +623,45 @@ const QUESTION_MAKERS = {
 const countryKey = (country) => `country:${country}`
 const namedAfterCountry = (c) => c.name.toLowerCase().includes(c.country.toLowerCase())
 
+// The reporter who asks a question, in their own words (data/pressReporters.js): { name, outlet, line }, or null for a type
+// with no lines. A line only names what the question already shows, read back off the question itself.
+const DIRECTIONLY = { north: 'northerly', south: 'southerly', east: 'easterly', west: 'westerly' }
+function reporterVars(key, q) {
+    const grab = (re) => (q.text.match(re) || [])[1]
+    switch (key) {
+        case 'hemisphereTrueFalse': return { city: q.city, hemisphere: grab(/in the (\w+) Hemisphere/) }
+        case 'hemisphereChoice': return { hemisphere: grab(/in the (\w+) Hemisphere/) }
+        case 'continent': return { continent: grab(/is in (.+)\?$/) }
+        case 'country': case 'notInCountry': case 'capital': case 'currency': return { country: q.country && countryName(q.country) }
+        case 'extreme': { const direction = grab(/furthest (\w+)\?/); return { direction, directionly: DIRECTIONLY[direction] } }
+        case 'closest': return { city: grab(/closest to (.+)\?$/) }
+        case 'population': return { city: q.city, other: grab(/ than (.+)\. True or false\?$/) }
+        case 'whichCountry': return { city: q.city }
+        case 'pins': return { city: grab(/^Which pin is (.+)\?$/) }
+        case 'map': return { city: grab(/^Find (.+) on the map!$/) }
+        default: return {}
+    }
+}
+function reporterFor(key, q, random, taken) {
+    const lines = REPORTER_LINES[key]
+    if (!lines?.length) return null
+    const vars = reporterVars(key, q)
+    const line = pick(lines, random).replace(/\{(\w+)\}/g, (all, name) => vars[name] ?? all)
+    // A placeholder the question couldn't fill would show as "{city}": no reporter rather than that
+    if (/\{\w+\}/.test(line)) return null
+    // A different reporter for each question, as far as there are enough of them
+    const free = REPORTERS.filter(r => !taken.has(r.name))
+    const reporter = pick(free.length ? free : REPORTERS, random)
+    taken.add(reporter.name)
+    return { name: reporter.name, outlet: reporter.outlet, line }
+}
+
 // A whole meeting: four questions of different kinds in a random order, then the map question. No city comes up twice,
 // and no country is asked about twice.
 // unit: how distances are written in its questions ('km' or 'mi')
 export function makeMeeting(cities, random = Math.random, unit = 'km') {
     const used = new Set()
+    const reporters = new Set()
     const questions = []
     // A kind that can't make a fair question from what's left (none in this game, but a short city list could) is passed over
     for (const key of shuffle(Object.keys(QUESTION_MAKERS), random)) {
@@ -636,10 +672,15 @@ export function makeMeeting(cities, random = Math.random, unit = 'km') {
         if (q.city) used.add(q.city)
         if (q.target) used.add(q.target)
         if (q.country) used.add(countryKey(q.country))
+        const asker = reporterFor(key === 'population' && q.kind !== 'trueFalse' ? 'populationChoice' : key, q, random, reporters)
+        if (asker) q.reporter = asker
         questions.push(q)
     }
     const target = pick(cities.filter(c => !used.has(c.name) && !NOT_FOR_THE_MAP.has(c.name)), random)
-    questions.push({ kind: 'map', text: mapQuestionText(target), city: target.name, start: startingView(target, random) })
+    const mapQuestion = { kind: 'map', text: mapQuestionText(target), city: target.name, start: startingView(target, random) }
+    const asker = reporterFor('map', mapQuestion, random, reporters)
+    if (asker) mapQuestion.reporter = asker
+    questions.push(mapQuestion)
     return { questions, answers: [] }
 }
 // "Find Miami on the map!", or "Find Perth, Australia on the map!" when another well-known Perth is elsewhere
@@ -675,12 +716,13 @@ export const mapReputation = (km, unit = 'km') => (km == null ? 0 : mapBands(uni
 // How the journalists took it, for the summary: their face (one of overjoyed, happy, pleased, meh, unhappy, the pictures in
 // assets/misc) and what they made of it. Out of 50: a perfect score is overjoyed; 35-45 happy; 15-30 pleased; 5-10 meh;
 // nothing unhappy.
+// The journalists' verdict, their face, and the headline on the next morning's front page (the summary)
 export function reactionFor(rep) {
-    if (rep >= MAX_REP) return { face: 'overjoyed', verdict: 'Wow, the journalists were really impressed with your quick geography knowledge!' }
-    if (rep >= 35) return { face: 'happy', verdict: 'Good job! The journalists are impressed.' }
-    if (rep >= 15) return { face: 'pleased', verdict: 'Not bad at all. The journalists seem fairly pleased.' }
-    if (rep > 0) return { face: 'meh', verdict: "You did alright. The journalists aren't particularly impressed." }
-    return { face: 'unhappy', verdict: 'Ouch. Your lack of basic geography is showing. Some of the journalists were even sniggering...' }
+    if (rep >= MAX_REP) return { face: 'overjoyed', headline: 'Flawless! Manager leaves the press speechless', verdict: 'Wow, the journalists were really impressed with your quick geography knowledge!' }
+    if (rep >= 35) return { face: 'happy', headline: 'Manager aces the daily press grilling', verdict: 'Good job! The journalists are impressed.' }
+    if (rep >= 15) return { face: 'pleased', headline: 'Manager holds their own under questioning', verdict: 'Not bad at all. The journalists seem fairly pleased.' }
+    if (rep > 0) return { face: 'meh', headline: 'Manager stumbles through press conference', verdict: "You did alright. The journalists aren't particularly impressed." }
+    return { face: 'unhappy', headline: 'Press smell blood as manager draws a blank', verdict: 'Ouch. Your lack of basic geography is showing. Some of the journalists were even sniggering...' }
 }
 
 // Whether the player has started the press conference (pressed Start on its intro), as opposed to only having opened it.

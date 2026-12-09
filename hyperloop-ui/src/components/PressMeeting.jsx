@@ -14,6 +14,7 @@ import {
 } from '../utils/sound.js'
 import MapQuizGlobe from './MapQuizGlobe.jsx'
 import { reduceMotion } from '../utils/reduceMotion.js'
+import { cameraFlashesOn } from '../utils/cameraFlashes.js'
 import { useDoubleClickGuard } from '../utils/doubleClick.js'
 import { getDistanceUnit } from '../utils/units.js'
 import reputationIcon from '../assets/misc/reputation.png'
@@ -127,8 +128,8 @@ function Intro({ live, onStart, onLeave }) {
     const tooSoon = useArrivalGuard()
     return (
         <div className="pm pm-intro">
+            <Studio />
             <img className="pm-intro-icon" src={pressIcon} alt="" />
-            <p className="daily-login-heading">DAILY PRESS CONFERENCE</p>
             <h2 className="pm-intro-title">Is your geography up to it?</h2>
             {/* The questions aren't the journalists' own: they test the world knowledge the press conference calls for */}
             <p className="pm-intro-sub">Running a worldwide network means knowing the world. Show the press you do.</p>
@@ -170,6 +171,59 @@ function QuizHead({ meeting, index, clock, gain = 0 }) {
                 </span>
                 {clock}
             </div>
+        </div>
+    )
+}
+
+// The band across the top of the press conference, like a TV news lower-third: a red LIVE badge and the title, with today's date
+const todayLine = () => new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
+function Studio() {
+    return (
+        <div className="pm-studio">
+            <span className="pm-live"><span className="pm-live-dot" aria-hidden="true" />LIVE</span>
+            <span className="pm-studio-title">Daily Press Conference</span>
+            <span className="pm-studio-date">{todayLine()}</span>
+        </div>
+    )
+}
+
+// The journalist asking: their own question about the network, in a speech bubble (data/pressReporters.js). The quiz question
+// under it is the knowledge needed to answer them, not what they said. A press conference saved before reporters were added
+// has none, and shows just the question as before.
+function reporterHue(name) {
+    let h = 0
+    for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 360
+    return h
+}
+function Reporter({ reporter, compact = false }) {
+    if (!reporter) return null
+    const initials = reporter.name.split(' ').map(w => w[0]).slice(0, 2).join('')
+    return (
+        <div className={`pm-reporter${compact ? ' pm-reporter-compact' : ''}`}>
+            <span className="pm-reporter-avatar" style={{ background: `hsl(${reporterHue(reporter.name)} 42% 40%)` }} aria-hidden="true">{initials}</span>
+            <div className="pm-reporter-bubble">
+                <span className="pm-reporter-who"><b>{reporter.name}</b> · {reporter.outlet}</span>
+                <p className="pm-reporter-line">“{reporter.line}”</p>
+            </div>
+        </div>
+    )
+}
+// Over the quiz question, when a reporter asked: says the question is what you need to know, not what they said
+const NeedToKnow = ({ reporter }) => (reporter ? <span className="pm-need">To answer, you need to know</span> : null)
+
+// Camera flashes for a right answer. Kept safe for photosensitive players whatever the setting: two small, soft glints near the
+// popup's edge (never the whole screen), each fading out in about a third of a second, 0.45 seconds apart, so well under the
+// three-flashes-a-second limit in the accessibility guidelines (WCAG 2.3.1). None at all with Reduce Motion or with Camera
+// Flashes switched off in Settings (utils/cameraFlashes.js).
+function CameraFlashes() {
+    const [spots] = useState(() => [0, 1].map(i => ({
+        left: `${i === 0 ? 8 + Math.random() * 22 : 70 + Math.random() * 22}%`,
+        top: `${10 + Math.random() * 30}%`,
+        delay: `${i * 450}ms`,
+    })))
+    return (
+        <div className="pm-flashes" aria-hidden="true">
+            {spots.map((s, i) => <span key={i} className="pm-flash" style={{ left: s.left, top: s.top, animationDelay: s.delay }} />)}
         </div>
     )
 }
@@ -244,6 +298,9 @@ function ChoiceQuestion({ index, question, answer, city, cities, meeting, update
     const zoomOpen = zoomFor === 'after' || (zoomFor === 'before' && !answer)
     const setZoom = (on) => { if (on) playClickSound2(); setZoomFor(on ? (answer ? 'after' : 'before') : null) }
 
+    // Counts up each time a right answer sets off the camera flashes, which play once for it (and not again after a reload)
+    const [flashKey, setFlashKey] = useState(0)
+
     // Answered already: a second key or click in the same moment (before the screen has caught up) mustn't count again,
     // which would pay the Reputation twice
     const settledRef = useRef(!!answer)
@@ -257,7 +314,7 @@ function ChoiceQuestion({ index, question, answer, city, cities, meeting, update
         if (answer || settledRef.current) return
         const correct = option === question.answer
         const rep = correct ? QUESTION_REP : 0
-        if (correct) { playRequestDoneSound(); onEarnRep(rep) } else playRequestFailedSound()
+        if (correct) { playRequestDoneSound(); onEarnRep(rep); if (cameraFlashesOn()) setFlashKey(k => k + 1) } else playRequestFailedSound()
         settle({ choice: option, correct, rep })
     }
     const skip = () => {
@@ -307,9 +364,12 @@ function ChoiceQuestion({ index, question, answer, city, cities, meeting, update
     return (
         <div className="pm">
             <TimeBar {...timing} />
-            <p className="daily-login-heading">DAILY PRESS CONFERENCE</p>
+            <Studio />
+            {flashKey > 0 && <CameraFlashes key={flashKey} />}
             <QuizHead meeting={meeting} index={index} clock={clock} gain={answer?.rep || 0} />
-            <h2 className="pm-question">{question.text}</h2>
+            <Reporter reporter={question.reporter} />
+            <NeedToKnow reporter={question.reporter} />
+            <h2 className={`pm-question${question.reporter ? ' pm-question-asked' : ''}`}>{question.text}</h2>
             {question.kind === 'photo' && (
                 <ZoomablePicture className="pm-photo" src={cityThumbnails[question.city]} zoomSrc={cityZoomPicture(question.city)} onLoad={() => setPictureShown(true)} clock={!answer && clock} title={question.text} open={zoomOpen} onOpen={() => { if (!tooSoon()) setZoom(true) }} onClose={() => setZoom(false)} />
             )}
@@ -435,16 +495,26 @@ function Summary({ meeting, onBack, live, stats }) {
     useQuizKeys((key) => { if (key === 'Enter') { back(); return true } return false }, live)
     const tooSoon = useArrivalGuard()
     return (
-        <div className="pm pm-summary">
-            <p className="daily-login-heading">DAILY PRESS CONFERENCE</p>
-            {earned >= MAX_REP && <p className="pm-perfect">Perfect!</p>}
-            <img className="pm-face" src={faceSrc} alt={`The journalists: ${faceName}`} title={`The journalists: ${faceName}`} />
-            <div className="pm-summary-total">
-                <img src={reputationIcon} alt="" />
-                <span>+{earned} Reputation</span>
+        <div className="pm pm-summary pm-paper">
+            {/* Tomorrow's front page: the masthead, a headline that depends on the score, and the journalists' verdict */}
+            <div className="pm-paper-masthead">
+                <span className="pm-paper-name">The Daily Loop</span>
+                <span className="pm-paper-meta"><span>{todayLine()}</span><span>Morning edition</span><span>Free to passengers</span></span>
             </div>
-            <p className="pm-summary-of">out of {MAX_REP}</p>
-            <p className="pm-verdict">{reaction.verdict}</p>
+            <h2 className="pm-paper-headline">{reaction.headline}</h2>
+            <div className="pm-paper-lead">
+                <img className="pm-face" src={faceSrc} alt={`The journalists: ${faceName}`} title={`The journalists: ${faceName}`} />
+                <div className="pm-paper-lead-text">
+                    <p className="pm-verdict">{reaction.verdict}</p>
+                    <div className="pm-summary-total">
+                        <img src={reputationIcon} alt="" />
+                        <span>+{earned} Reputation</span>
+                        <span className="pm-summary-of">out of {MAX_REP}</span>
+                    </div>
+                </div>
+                {earned >= MAX_REP && <span className="pm-perfect">Perfect!</span>}
+            </div>
+            <p className="pm-paper-section">How the manager answered</p>
             <ol className="pm-breakdown">
                 {meeting.questions.map((q, i) => {
                     const a = meeting.answers[i] || {}
@@ -630,6 +700,8 @@ function MapQuestion({ question, answer, target, meeting, update, onEarnRep, onN
     useEffect(() => {
         if (live && globe === 'ready' && !meeting.mapStartedAt && !answer) update({ ...meeting, mapStartedAt: Date.now() })
     }, [live, globe])   // eslint-disable-line react-hooks/exhaustive-deps
+    // The camera flashes for a pin that scores (see ChoiceQuestion)
+    const [flashKey, setFlashKey] = useState(0)
     // As with the other questions, only the first answer counts, however quickly a second one follows
     const finishedRef = useRef(!!answer)
     const finish = (pin, skipped = false) => {
@@ -637,7 +709,7 @@ function MapQuestion({ question, answer, target, meeting, update, onEarnRep, onN
         finishedRef.current = true
         const km = pin ? distanceKm(pin, target) : null
         const rep = skipped ? 0 : mapReputation(km, unit)
-        if (rep > 0) { playRequestDoneSound(); onEarnRep(rep) } else if (!skipped) playRequestFailedSound()
+        if (rep > 0) { playRequestDoneSound(); onEarnRep(rep); if (cameraFlashesOn()) setFlashKey(k => k + 1) } else if (!skipped) playRequestFailedSound()
         const answers = [...meeting.answers]
         answers[4] = { guess: pin, km, unit, rep, skipped, timedOut: !skipped && !pin, msLeft: msLeft ?? null }
         update({ ...meeting, answers, reviewing: 4 })
@@ -680,9 +752,11 @@ function MapQuestion({ question, answer, target, meeting, update, onEarnRep, onN
     return (
         <div className="pm pm-map">
             <TimeBar {...timing} />
-            <p className="daily-login-heading pm-map-heading">DAILY PRESS CONFERENCE</p>
+            <Studio />
+            {flashKey > 0 && <CameraFlashes key={flashKey} />}
             <QuizHead meeting={meeting} index={4} clock={<Clock {...timing} />} gain={answer?.rep || 0} />
-            <h2 className="pm-question">{question.text}</h2>
+            <Reporter reporter={question.reporter} compact />
+            <h2 className={`pm-question${question.reporter ? ' pm-question-asked' : ''}`}>{question.text}</h2>
             <MapQuizGlobe start={start} guess={answer ? answer.guess : guess} reveal={reveal} onGuess={(pin) => { if (!tooSoon()) setGuess(pin) }} onReady={() => setGlobe('ready')} onFail={() => setGlobe('failed')} disabled={!!answer}
                 hint={!answer && !guess ? 'Drag to turn · Scroll to zoom · Click to drop your pin' : null} />
             {answer ? (
