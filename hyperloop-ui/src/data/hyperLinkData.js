@@ -2329,7 +2329,7 @@ export const POSTS = {
 
     wineShop: [
         'how many wine bottles is too many wine bottles for a loop? one? two? fifteen?',
-        "Let's play a game: how many women in their forties can you spot in the wine shop?",
+        'is it acceptable to wine-taste at 9am if your loop leaves at 10? asking for me',
         'Cracking open a bottle of wine before this loop. How is this even allowed?? 🍷',
     ],
 
