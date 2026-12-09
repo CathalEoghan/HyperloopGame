@@ -1521,6 +1521,18 @@ export const POSTS = {
         'The beautiful new arrivals hall will go a long way in making visitors feel extra welcome!',
     ],
 
+    betterSignposting: [
+        'Finally! Signs that make sense. Thanks manager ⭐',
+        'even my three year old son can tell me where to go with these new signs lol',
+        'youd have to be the densest person in the world to get lost now with these new signs! ➡️',
+    ],
+
+    pedestrianAccessImprovements: [
+        'The new ramp bridge is great - so sorely needed for those travelling from across the city without a car!',
+        'thanks manager for thinking of those who cant drive we appreciate u',
+        'Nice to walk around outside without having to worry about cars coming flying at you every two seconds 🚗',
+    ],
+
     freeWifi: [
         'Thank god for the free wifi!! No data needed 👌',
         'Is the free wifi free',
@@ -2325,6 +2337,18 @@ export const POSTS = {
         'A plate of fried chicken before a loop does wonders 🍗',
         'SOUTHERN FRIED. NOTHING ELSE.',
         'im vegetarian but i still eat fried chicken #dontjudge',
+    ],
+
+    trampolinePark: [
+        'bounced too much and now i feel 🤢 #trampolinepark',
+        'Taking my two kids to the trampoline park before our loop for a fun family day out 😊',
+        'how bouncy are the trampolines at the trampoline park? I dont want to end up on the moon lol',
+    ],
+
+    doughnutShop: [
+        'settle the debate: donut, or doughnut?',
+        'My fave donuts: the pink one',
+        "Bought and ate fifteen donuts CUS GUESS WHAT TRAVEL CALORIES DON'T COUNT 🍩",
     ],
 
     hairSalon: [

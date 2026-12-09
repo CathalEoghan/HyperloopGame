@@ -125,11 +125,15 @@ const DEV_KEY_MAP = {
     'Bungee Jump': 'bungeeJump',
     'Wine Shop': 'wineShop',
     'Fried Chicken Shop': 'friedChickenShop',
+    'Trampoline Park': 'trampolinePark',
+    'Doughnut Shop': 'doughnutShop',
 }
 
 export const UPGRADE_KEY_MAP = {
     'Free Wi-Fi': 'freeWifi',
     'Arrivals Hall Renovation': 'arrivalsHallRenovation',
+    'Better Signposting': 'betterSignposting',
+    'Pedestrian Access Improvements': 'pedestrianAccessImprovements',
     'Lost & Found Office': 'lostAndFound',
     'Social Media Managers': 'socialMediaManagers',
     'Passenger Appreciation Initiatives': 'passengerAppreciation',
