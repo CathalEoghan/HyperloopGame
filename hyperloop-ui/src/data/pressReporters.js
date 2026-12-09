@@ -1,6 +1,6 @@
 // The journalists at the daily press conference (components/PressMeeting.jsx). A reporter asks something about the network,
 // in their own words, and the quiz question under it is the bit of world knowledge you need to answer them well: "Has the loop
-// decided to expand further into the Northern Hemisphere? What's the plan for Asunción?" comes down to "Asunción is in the
+// decided to invest further in the Northern Hemisphere? What's the plan for Asunción?" comes down to "Asunción is in the
 // Northern Hemisphere. True or false?". So a line only ever names what its question already shows on screen (the country in
 // "Which of these cities is in India?", never the answer city).
 //
@@ -32,8 +32,8 @@ export const REPORTERS = [
 export const REPORTER_LINES = {
     // "Asunción is in the Northern Hemisphere. True or false?"
     hemisphereTrueFalse: [
-        'Has the loop decided to invest further into the {hemisphere} Hemisphere? What is the plan for {city}?',
-        'Your {hemisphere} Hemisphere routes are booming. Does {city} count towards that?',
+        'Has the loop decided to invest further in the {hemisphere} Hemisphere? What is the plan for {city}?',
+        'Your {hemisphere} Hemisphere investments are booming. Does {city} count towards that?',
         "Critics say you've neglected the {hemisphere} Hemisphere. Isn't {city} proof they're wrong?",
     ],
     // "Which of these cities is in Europe?"
@@ -46,7 +46,7 @@ export const REPORTER_LINES = {
     hemisphereChoice: [
         'You promised more investment in the {hemisphere} Hemisphere. Which destinations are you investing in?',
         'Our readers are after some {hemisphere} Hemisphere adventures. Where should they go?',
-        'I noticed these four cities included in your {hemisphere} Hempishere report from last week. I was wondering why only one of these cities is actually in the {hemisphere} Hemisphere?',
+        'Your {hemisphere} Hemisphere report listed these four cities. Why is only one of them actually there?',
     ],
     // "Which of these cities is in India?"
     country: [
@@ -62,7 +62,7 @@ export const REPORTER_LINES = {
     ],
     // "What city is pictured?"
     photo: [
-        'A reader sent in this photo of one of your destinations. Can you confirm which city it is?',
+        'A reader sent in this photo from their travels. Can you confirm which city it is?',
         'This picture has been all over Hyper-Link this morning. Can you provide details?',
         'Our photographer came back from a loop with this. Do you recognise it?',
     ],
@@ -70,7 +70,7 @@ export const REPORTER_LINES = {
     cityFlag: [
         "Some readers found a large pile of these flags in the terminal carpark yesterday. We were just wondering if it was somehow connected to this city?",
         'I noticed in a leaked travel brochure the wrong flag for this city is used. Can you confirm you actually know what flag needs to be used?',
-        'Your vice-CEO put these four flags up yesterday in a mysterious social media post. Are they connected to this city, which I know people have been asking for?',
+        'Your vice-CEO posted these four flags yesterday. Is one of them connected to this city?',
     ],
     // "What's the capital of Australia?"
     capital: [
@@ -81,12 +81,12 @@ export const REPORTER_LINES = {
     // "What's the national currency of Bolivia?"
     currency: [
         'Will passengers heading to {country} be able to pay in the local currency on board?',
-        'We hear ticket prices to {country} are going up. Your thoughts?',
+        'We hear ticket prices to {country} are going up. In what currency, exactly?',
         'Your bureau de change wants to stock the money they use in {country}. How will you approach this?',
     ],
     // A flag: "Which of these cities is in this country?"
     flagCity: [
-        'This flag was flying outside your terminal this morning. Which of your destinations does it belong with?',
+        'This flag was flying outside your terminal this morning. Which of these cities does it belong with?',
         'A delegation turned up waving this flag. Which city were they hoping for?',
         'Rowdy football fans waving this flag have booked out an entire loop. Some readers are concerned. Where are they going?',
     ],
@@ -104,7 +104,7 @@ export const REPORTER_LINES = {
     ],
     // "Lima has more people than Quito. True or false?"
     population: [
-        'Your {city} and {other} loops carry very different crowds. Which city has more people to fill them?',
+        '{city} and {other} are both in line for investment. Which has more people to fill your pods?',
         'Should {city} be getting bigger pods than {other}?',
         'Is {city} really a bigger market for you than {other}?',
     ],
@@ -116,7 +116,7 @@ export const REPORTER_LINES = {
     ],
     // "Which city is this about?" and a fact
     fact: [
-        'A leaked brochure mentions this fact about one of your cities - just confirming it\'s accurate?',
+        'A leaked brochure mentions this fact about a city - just confirming it\'s accurate?',
         'This fun fact was on an advertisement earlier. Can you tell me more?',
         'Your PR manager mentioned this fact in their latest campaign - are you considering investing in this city?',
     ],
@@ -129,7 +129,7 @@ export const REPORTER_LINES = {
     // "Which pin is Madrid?"
     pins: [
         'Your new route map has a typo somewhere. Can you point to {city} on it?',
-        'Show our readers where your plans for {city} is on your network map.',
+        'Show our readers where {city} is on your network map, and what your plans are for it.',
         'Is the {city} pin on your new investment map in the right place?',
     ],
     // "Whose flag is this?"
@@ -140,7 +140,7 @@ export const REPORTER_LINES = {
     ],
     // "Find Lisbon on the map!"
     map: [
-        "Last one. Show us on the globe where you're sending the {city} investment.",
+        'Last one. Show us on the globe where the {city} investment is going.',
         'Can you point to {city} without looking at the board?',
         'Our viewers want to see you find {city} on the map. Go on.',
     ],
