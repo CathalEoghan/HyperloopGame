@@ -1515,6 +1515,12 @@ export const POSTS = {
         'Ordered \'just a couple\' tacos. Currently surrounded by empty wrappers loll #tacorestaurant'
     ],
 
+    arrivalsHallRenovation: [
+        'The new arrivals hall is gorgeous!! 🌟',
+        "Dad texted me saying he was lost. Could not find arrivals hall. He was in it the whole time but thought he'd accidentally stumbled into a beautiful palace museum lmao",
+        'The beautiful new arrivals hall will go a long way in making visitors feel extra welcome!',
+    ],
+
     freeWifi: [
         'Thank god for the free wifi!! No data needed 👌',
         'Is the free wifi free',
@@ -2301,6 +2307,24 @@ export const POSTS = {
         'Bed AND breakfast? You\'re kidding 😲',
         'can someone explain the difference between a bed and breakfast and a normal hotel',
         'The old woman running the bed and breakfast is a delight. Would literally come back just for her lol',
+    ],
+
+    bungeeJump: [
+        'did i really just do a bungee jump? wth is this terminal',
+        'BUNGEE JUMP? IM ALREADY SICK THINKING ABOUT THIS LOOP #travelanxiety',
+        'Extreme sport time 😈 #bungeejumping',
+    ],
+
+    wineShop: [
+        'how many wine bottles is too many wine bottles for a loop? one? two? fifteen?',
+        "Let's play a game: how many women in their forties can you spot in the wine shop?",
+        'Cracking open a bottle of wine before this loop. How is this even allowed?? 🍷',
+    ],
+
+    friedChickenShop: [
+        'A plate of fried chicken before a loop does wonders 🍗',
+        'SOUTHERN FRIED. NOTHING ELSE.',
+        'im vegetarian but i still eat fried chicken #dontjudge',
     ],
 
     hairSalon: [

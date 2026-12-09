@@ -122,10 +122,14 @@ const DEV_KEY_MAP = {
     'Laundry Room': 'laundryRoom',
     'Co-Working Space': 'coWorkingSpace',
     'Supermarket': 'supermarket',
+    'Bungee Jump': 'bungeeJump',
+    'Wine Shop': 'wineShop',
+    'Fried Chicken Shop': 'friedChickenShop',
 }
 
 export const UPGRADE_KEY_MAP = {
     'Free Wi-Fi': 'freeWifi',
+    'Arrivals Hall Renovation': 'arrivalsHallRenovation',
     'Lost & Found Office': 'lostAndFound',
     'Social Media Managers': 'socialMediaManagers',
     'Passenger Appreciation Initiatives': 'passengerAppreciation',
