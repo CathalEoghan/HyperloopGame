@@ -659,7 +659,14 @@ function MapQuestion({ question, answer, target, meeting, update, onEarnRep, onN
     }, [msLeft, answer, guess])
 
     // With Reduce Motion the globe jumps to show the answer instead of gliding there
-    const reveal = useMemo(() => (answer ? { target, guess: answer.guess, instant: reduceMotion() } : null), [answer, target])
+    // The scoring bands, drawn as rings round the answer, with the one the pin landed in picked out
+    const reveal = useMemo(() => {
+        if (!answer) return null
+        const bands = mapBands(unit)
+        const rings = bands.map(([within, rep]) => ({ km: unit === 'mi' ? within * 1.609344 : within, label: `+${rep}` }))
+        const ringHit = answer.km == null ? -1 : bands.findIndex(([within]) => inUnit(answer.km, unit) <= within)
+        return { target, guess: answer.guess, instant: reduceMotion(), rings, ringHit }
+    }, [answer, target, unit])
 
     let result = null
     if (answer) {

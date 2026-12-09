@@ -534,10 +534,11 @@ html.reduce-motion .pm-zoom { animation: none; }
     position: relative;
     height: min(56vh, 520px);
     min-height: 260px;
-    border: 2px solid #222;
-    border-radius: 10px;
+    border-radius: 14px;
     overflow: hidden;
-    background: #0a0a1a;
+    /* Space behind the globe (its canvas is see-through): a deep blue glow fading to black at the corners */
+    background: radial-gradient(ellipse at 50% 46%, #142a55 0%, #0a1530 42%, #04060e 100%);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06), 0 10px 28px rgba(20, 12, 4, 0.28);
     cursor: var(--cursor-pointer, crosshair);
 }
 .pm-globe canvas { display: block; }
@@ -678,14 +679,19 @@ html.reduce-motion .pm-zoom { animation: none; }
 /* The map question: the how-to over the map until the first pin, and "Scoring" before the bands */
 .pm-globe-hint {
     position: absolute;
-    left: 12px;
-    bottom: 12px;
-    padding: 5px 10px;
-    border-radius: 6px;
-    background: rgba(10, 10, 26, 0.7);
-    color: #f1f1f1;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(8, 14, 30, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(6px);
+    color: #e9eef8;
     font-size: 0.75rem;
     font-weight: 600;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
     pointer-events: none;
 }
 .pm-hint.pm-hint-scoring { flex-direction: row; align-items: center; gap: 10px; }
@@ -697,17 +703,31 @@ html.reduce-motion .pm-zoom { animation: none; }
     left: 0;
     top: 0;
     margin: -11px 0 0 12px;
-    padding: 2px 8px;
-    border-radius: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
     color: #fff;
     font-size: 0.75rem;
     font-weight: 800;
     white-space: nowrap;
     pointer-events: none;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
 }
-.pm-pin-label-true { background: #1f9d55; }
-.pm-pin-label-guess { background: #c62828; }
+.pm-pin-label-true { background: #1f9d55; margin: -12px 0 0 16px; }
+/* Beside the head of the guess's map pin, which stands up from the spot */
+.pm-pin-label-guess { background: #c62828; margin: -36px 0 0 18px; }
+/* The scoring rings' "+30" and so on, at the top of each ring */
+.pm-pin-label-ring { margin: -9px 0 0 0; padding: 1px 6px; translate: -50% 0; background: rgba(8, 14, 30, 0.6); border-color: rgba(255, 255, 255, 0.25); font-size: 0.65rem; box-shadow: none; }
+.pm-pin-label-ring-hit { background: #1f9d55; border-color: #7dffa8; }
+
+/* The two map pins: the guess as a pin standing on its spot, the answer as a dot with a ring pulsing out from it */
+.pm-pin { position: absolute; left: 0; top: 0; pointer-events: none; }
+.pm-pin-guess svg { display: block; margin: -37px 0 0 -14px; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5)); }
+.pm-pin-true::before,
+.pm-pin-true::after { content: ''; position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; border-radius: 50%; box-sizing: border-box; }
+.pm-pin-true::before { background: #2ecc71; border: 2.5px solid #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5); z-index: 1; }
+.pm-pin-true::after { border: 2px solid #7dffa8; animation: pm-pin-pulse 1.8s ease-out infinite; }
+@keyframes pm-pin-pulse { from { transform: scale(1); opacity: 0.9; } to { transform: scale(3); opacity: 0; } }
 /* "Which pin is Madrid?": numbered pins, then each named once answered */
 .pm-pins-map { margin: -6px 0 16px; }
 .pm-pins-map .pm-globe { height: min(300px, 34vh); min-height: 200px; cursor: var(--cursor-pointer, grab); }
