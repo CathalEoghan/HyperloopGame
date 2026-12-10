@@ -10,6 +10,10 @@ import './EventModal.css'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 import { PRESTIGE_VALUES } from 'Managers/PrestigeManager/prestigeUpgrades.js'
 import { PrestigeManager } from 'Managers/PrestigeManager/PrestigeManager.js'
+import { upgradePicture } from '../utils/upgradePicture.js'
+
+// "Tokyo", "Tokyo and Lima", "Tokyo, Lima and Perth"
+const listNames = (names) => names.length <= 1 ? (names[0] || '') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
 
 function EventModal({ event, onContinue, terminalName }) {
     // Escape = Continue: an event popup is only a notice, the event carries on either way
@@ -83,6 +87,16 @@ function EventModal({ event, onContinue, terminalName }) {
                 <h2 className="event-title">{event.title}</h2>
                 <p className="event-description">{description}</p>
                 {event.celebrityHint && <p className="event-hint">Keep an eye on the Terminal Board...</p>}
+                {/* Opening Party started this one (a Tier 3 city just connected), and may have ended a bad one to do it */}
+                {event.openingParty && (
+                    <div className="event-party" data-testid="event-opening-party">
+                        {upgradePicture('Opening Party') && <img className="event-party-icon" src={upgradePicture('Opening Party')} alt="" />}
+                        <span className="event-party-text">
+                            <strong>Opening Party{event.openingParty.cities?.length ? ` for ${listNames(event.openingParty.cities)}` : ''}</strong>
+                            {event.openingParty.cutShort && <span>Ended “{event.openingParty.cutShort}” early</span>}
+                        </span>
+                    </div>
+                )}
                 {/* The effects as matching rows - the event's own, then any Reputation it brings or takes (a positive event's
                     bonus from Improved Accessibility Services / News Column; a negative passive event's loss, which Legal
                     Loopholes stops) - so the Reputation isn't only a sound. */}
@@ -110,6 +124,16 @@ function EventModal({ event, onContinue, terminalName }) {
                             {isPositive && PrestigeManager.owns('newsColumn') && (
                                 <div className="event-modifier-tags"><span className="event-modifier-tag">×2 (News Column)</span></div>
                             )}
+                        </div>
+                    )}
+                    {/* Legal Loopholes: a negative passive event would have taken Reputation, and didn't */}
+                    {event.effectType === 'passivePenalty' && !(event.eventRepLoss > 0) && PrestigeManager.owns('legalLoopholes') && (
+                        <div className="event-effect-group">
+                            <div className="event-effect-row">
+                                <img src={reputationIcon} alt="" className="event-rep-icon" />
+                                <span className="event-effect-text event-saved-text">No Reputation lost</span>
+                            </div>
+                            <div className="event-modifier-tags"><span className="event-modifier-tag event-modifier-tag-saved">Legal Loopholes</span></div>
                         </div>
                     )}
                     {event.eventRepLoss > 0 && (

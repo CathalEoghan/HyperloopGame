@@ -13,6 +13,7 @@ import { fallbackTo } from '../utils/cloudinaryImage.js'
 import { formatDate } from '../utils/time.js'
 import { readTimetable } from '../utils/timetable.js'
 import { playClickSound2, playHoverSound } from '../utils/sound.js'
+import { useDoubleClickGuard } from '../utils/doubleClick.js'
 import cashIcon from '../assets/misc/cash.png'
 import reputationIcon from '../assets/misc/reputation.png'
 
@@ -29,6 +30,8 @@ import reputationIcon from '../assets/misc/reputation.png'
 export default function ConnectedCityModal({ city, economyManager, progressionManager, onClose, onSchedule, onUpgradeLine, onEnlarge, disconnect, confirming = false, onConfirming }) {
     const [boostTip, setBoostTip] = useState(null)   // the income-boost badge being hovered
     const close = () => { playClickSound2(); onClose() }
+    // The red Disconnect can show where "Disconnect city" was: a double-click on that is one click, not the confirmation
+    const disconnectGuard = useDoubleClickGuard()
 
     const isHome = economyManager.isHomeCity(city)
     const date = formatDate(progressionManager.cityConnectedDates[city.name])
@@ -113,7 +116,7 @@ export default function ConnectedCityModal({ city, economyManager, progressionMa
                         className="pk-btn connectcity-btn info-danger-btn"
                         onMouseEnter={() => { if (canAfford) playHoverSound() }}
                         aria-disabled={!canAfford}
-                        onClick={onConfirm}
+                        onClick={() => { if (!disconnectGuard.tooSoon()) onConfirm() }}
                     >
                         {amicable
                             ? (refund === 0 ? <>Disconnect (free)</> : <>Disconnect (refund <img src={cashIcon} alt="£" />{refund.toLocaleString('en-GB', { maximumFractionDigits: 0 })})</>)
@@ -149,7 +152,7 @@ export default function ConnectedCityModal({ city, economyManager, progressionMa
                 )}
                 <button className="pk-btn-secondary" onMouseEnter={() => playHoverSound()} onClick={close}>Close</button>
                 {disconnect && (
-                    <button className="info-remove-link" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onConfirming(true) }}>
+                    <button className="info-remove-link" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); disconnectGuard.shown(); onConfirming(true) }}>
                         Disconnect city
                     </button>
                 )}

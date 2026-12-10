@@ -90,7 +90,11 @@ export async function seedSave(page, patch = {}, storage = {}) {
 export const readSave = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('hyperloop_save')))
 
 // Skips each page's first-visit introduction popup, for tests that aren't about them
-export const INTROS_SEEN = Object.fromEntries(['cities', 'developments', 'progress', 'board', 'prestige'].map(k => [`hyperloop_${k}_intro_seen`, 'true']))
+export const INTROS_SEEN = {
+    ...Object.fromEntries(['cities', 'developments', 'progress', 'board', 'prestige'].map(k => [`hyperloop_${k}_intro_seen`, 'true'])),
+    // The once-a-game "first new city" nudge (FirstUnlockModal), which a save with one city and one waiting would get
+    hyperloop_first_unlock_nudge: '1',
+}
 
 // A terminal well into the game (Rank 33: Hyper-Link, Mail and the Shop open), with the popups those features and
 // pages would show on a first visit already seen

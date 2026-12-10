@@ -83,6 +83,11 @@
     font-weight: 800;
     color: #222;
 }
+/* A reward Viral Superstar or Expanded Duty-Free multiplied (Claim all on the Progress page), and the line naming them */
+.pk-pill.pk-pill-boosted { border-color: #2e9e4f; color: #1f7a3a; background: #effaf1; }
+.pk-boost { margin: 0; font-size: 0.9rem; color: #1f7a3a; }
+.pk-boost strong { font-weight: 800; }
+
 .pk-pill img { width: 20px; height: 20px; object-fit: contain; border: none; border-radius: 0; margin: 0; }
 
 /* White point rows with an icon (the welcome popups): short explanations */

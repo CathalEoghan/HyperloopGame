@@ -159,11 +159,21 @@ export class PrestigeManager {
     // Hands out the Prestige Points an upgrade rewards when it is bought. Five-Star Researchers
     // doubles the reward, then Quick Learner doubles the total (+1 for every 1 gained).
     // Reads the stored state first, so it is safe to call from anywhere.
-    static award(basePoints) {
+    // Announced, so the points (and what doubled them) don't arrive silently: each award waits in PrestigeManager.unannounced
+    // ({ points, boosts: [name, factor] pairs, source }) and a 'hyperloop-prestige-award' event on window tells App.jsx to
+    // show it as a banner. Waiting there too, an award made while the game loads (a build finished offline) isn't lost.
+    static award(basePoints, source = null) {
         const manager = new PrestigeManager()
-        let points = manager.has('fiveStarResearchers') ? basePoints * 2 : basePoints
-        if (manager.has('fastLearner')) points *= 2
+        const boosts = []
+        if (manager.has('fiveStarResearchers')) boosts.push(['Five-Star Researchers', 2])
+        if (manager.has('fastLearner')) boosts.push(['Quick Learner', 2])
+        const points = boosts.reduce((total, [, f]) => total * f, basePoints)
         manager.addPoints(points)
+        PrestigeManager.unannounced.push({ points, boosts, source })
+        if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('hyperloop-prestige-award'))
         return points
     }
 }
+
+// Points awarded but not yet shown to the player (see award)
+PrestigeManager.unannounced = []

@@ -80,3 +80,27 @@ font-family: 'Inter', sans-serif;
         min-width: 0;
     }
 }
+
+/* New cities or developments waiting on that page (utils/newUnlocks.js) */
+.bottomNav .nav-new-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    margin-left: 7px;
+    padding: 0 6px;
+    box-sizing: border-box;
+    border-radius: 10px;
+    background: #e74c3c;
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 800;
+    line-height: 1;
+    vertical-align: 2px;
+    box-shadow: 0 0 0 2px #fff;
+    animation: nav-new-pop 0.4s ease-out both, nav-new-pulse 2.4s ease-in-out 0.4s infinite;
+}
+@keyframes nav-new-pop { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes nav-new-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+html.reduce-motion .bottomNav .nav-new-count { animation: none; }

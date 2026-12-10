@@ -6,14 +6,20 @@ import cityThumbnails from '../data/cityThumbnails.js'
 import countryFlags from '../data/countryFlags.js'
 import { cityZoomPicture } from '../data/cityZoom.js'
 import {
-    QUESTION_REP, QUESTION_SECONDS, MAP_SECONDS, MAP_BANDS, MAP_REP_BEST, MAX_REP, questionSeconds,
-    quizCities, makeMeeting, startingView, distanceKm, mapReputation, reactionFor, countryName, loadMeeting, saveMeeting, meetingStarted,
+    QUESTION_REP, QUESTION_SECONDS, MAP_SECONDS, MAP_REP_BEST, MAX_REP, questionSeconds,
+    quizCities, makeMeeting, startingView, distanceKm, mapReputation, mapBands, inUnit, distanceText, bandLabel, reactionFor, countryName, loadMeeting, saveMeeting, meetingStarted,
 } from '../utils/pressMeeting.js'
 import {
     playClickSound2, playHoverSound, playRequestDoneSound, playRequestFailedSound, playClockTicking, stopClockTicking, CLOCK_TICKING_SECONDS,
+    playPressPhotosSound, playPressReactionSound,
 } from '../utils/sound.js'
 import MapQuizGlobe from './MapQuizGlobe.jsx'
 import { reduceMotion } from '../utils/reduceMotion.js'
+import { cameraFlashesOn } from '../utils/cameraFlashes.js'
+import { loadPressCorps, cameoReporter } from '../utils/pressCorps.js'
+import { avatarSrc } from '../utils/pressAvatars.js'
+import { useDoubleClickGuard } from '../utils/doubleClick.js'
+import { getDistanceUnit } from '../utils/units.js'
 import reputationIcon from '../assets/misc/reputation.png'
 import pressIcon from '../assets/achievement-logos-thumb/pressChampion.webp'
 
@@ -31,7 +37,6 @@ const FACES = {
     unhappy: [unhappyFace, 'Unhappy'],
 }
 
-const formatKm = (km) => `${Math.round(km).toLocaleString()} km`
 
 // The large flags for the flag questions, each its own file, downloaded only when it shows
 const LARGE_FLAGS = Object.fromEntries(Object.entries(import.meta.glob('../assets/flags-large/*.png', { eager: true, import: 'default' }))
@@ -80,7 +85,7 @@ export default function PressMeeting({ onEarnRep, onDone, onLeave, live = true, 
         const saved = loadMeeting()
         // A saved meeting carries on, unless one of its cities has since gone from the game
         if (saved?.questions?.length === 5 && saved.questions.every(q => !q.city || byName[q.city]) && saved.questions.every(q => (q.kind !== 'flag' || LARGE_FLAGS[q.flag]) && Object.values(q.optionFlags || {}).every(f => LARGE_FLAGS[f]))) return saved
-        const fresh = makeMeeting(cities)
+        const fresh = makeMeeting(cities, Math.random, getDistanceUnit(), { corps: loadPressCorps(), cameo: cameoReporter() })
         saveMeeting(fresh)
         return fresh
     })
@@ -94,11 +99,12 @@ export default function PressMeeting({ onEarnRep, onDone, onLeave, live = true, 
         return <Intro live={live} onStart={() => { playClickSound2(); update({ ...meeting, started: true }) }} onLeave={onLeave && (() => { playClickSound2(); onLeave() })} />
     }
 
-    if (showing >= 5) return <Summary meeting={meeting} live={live} stats={stats} onBack={(earned) => { playClickSound2(); update({ ...meeting, done: true }); onDone(earned) }} />
+    if (showing >= 5) return <Summary meeting={meeting} live={live} stats={stats} onReacted={() => update({ ...meeting, reacted: true })} onBack={(earned) => { playClickSound2(); update({ ...meeting, done: true }); onDone(earned) }} />
 
     const question = meeting.questions[showing]
     const answer = meeting.answers[showing]
-    const next = () => { playClickSound2(); update({ ...meeting, reviewing: undefined }) }
+    // The press take their photos after every answer, as the player moves on
+    const next = () => { playClickSound2(); playPressPhotosSound(); update({ ...meeting, reviewing: undefined }) }
 
     if (question.kind === 'map') {
         return <MapQuestion key={showing} question={question} answer={answer} target={byName[question.city]} meeting={meeting} update={update} onEarnRep={onEarnRep} onNext={next} live={live} />
@@ -109,16 +115,25 @@ export default function PressMeeting({ onEarnRep, onDone, onLeave, live = true, 
 
 const earnedSoFar = (meeting) => meeting.answers.reduce((sum, a) => sum + (a?.rep || 0), 0)
 
+// Each screen shows up where the last one's button was clicked: the rest of a double-click on Start, "Next question" or
+// "See how you did" mustn't land on this screen's buttons too and skip or answer a question before it's been seen
+function useArrivalGuard() {
+    const { shown, tooSoon } = useDoubleClickGuard()
+    useEffect(() => { shown() }, [shown])
+    return tooSoon
+}
+
 // Before the first question: what's coming, and Start (or Enter) when ready. The clocks wait for it.
 function Intro({ live, onStart, onLeave }) {
     // Once only: Enter and a click together mustn't start it twice
     const startedRef = useRef(false)
     const start = () => { if (startedRef.current) return; startedRef.current = true; onStart() }
     useQuizKeys((key) => { if (key === 'Enter') { start(); return true } return false }, live)
+    const tooSoon = useArrivalGuard()
     return (
         <div className="pm pm-intro">
+            <Studio />
             <img className="pm-intro-icon" src={pressIcon} alt="" />
-            <p className="daily-login-heading">DAILY PRESS CONFERENCE</p>
             <h2 className="pm-intro-title">Is your geography up to it?</h2>
             {/* The questions aren't the journalists' own: they test the world knowledge the press conference calls for */}
             <p className="pm-intro-sub">Running a worldwide network means knowing the world. Show the press you do.</p>
@@ -127,10 +142,10 @@ function Intro({ live, onStart, onLeave }) {
                 <li><b>A bonus map question</b><span>{MAP_SECONDS} seconds to find a city · up to +{MAP_REP_BEST} <img src={reputationIcon} alt="Reputation" /></span></li>
             </ul>
             <p className="pm-intro-max">Up to <b>{MAX_REP}</b> <img src={reputationIcon} alt="Reputation" /> to win today</p>
-            <button className="daily-login-collect pm-next" onMouseEnter={() => playHoverSound()} onClick={start}>
+            <button className="daily-login-collect pm-next" onMouseEnter={() => playHoverSound()} onClick={() => { if (!tooSoon()) start() }}>
                 Start the press conference <Kbd>Enter</Kbd>
             </button>
-            {onLeave && <button className="pm-skip" onMouseEnter={() => playHoverSound()} onClick={onLeave}>Not yet: back to your bonus</button>}
+            {onLeave && <button className="pm-skip" onMouseEnter={() => playHoverSound()} onClick={() => { if (!tooSoon()) onLeave() }}>Not yet: back to your bonus</button>}
         </div>
     )
 }
@@ -160,6 +175,53 @@ function QuizHead({ meeting, index, clock, gain = 0 }) {
                 </span>
                 {clock}
             </div>
+        </div>
+    )
+}
+
+// The band across the top of the press conference, like a TV news lower-third: a red LIVE badge and the title, with today's date
+const todayLine = () => new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
+function Studio() {
+    return (
+        <div className="pm-studio">
+            <span className="pm-live"><span className="pm-live-dot" aria-hidden="true" />LIVE</span>
+            <span className="pm-studio-title">Daily Press Conference</span>
+            <span className="pm-studio-date">{todayLine()}</span>
+        </div>
+    )
+}
+
+// The journalist asking: their own question about the network, in a speech bubble (data/pressReporters.js). The quiz question
+// under it is the knowledge needed to answer them, not what they said. A press conference saved before reporters were added
+// has none, and shows just the question as before. Their face comes from utils/pressAvatars.js.
+function Reporter({ reporter, compact = false }) {
+    if (!reporter) return null
+    return (
+        <div className={`pm-reporter${compact ? ' pm-reporter-compact' : ''}`}>
+            <img className="pm-reporter-avatar" src={avatarSrc(reporter)} alt="" aria-hidden="true" draggable="false" />
+            <div className="pm-reporter-bubble">
+                <span className="pm-reporter-who"><b>{reporter.name}</b> · {reporter.outlet}</span>
+                <p className="pm-reporter-line">“{reporter.line}”</p>
+            </div>
+        </div>
+    )
+}
+// Over the quiz question, when a reporter asked: says the question is what you need to know, not what they said
+const NeedToKnow = ({ reporter }) => (reporter ? <span className="pm-need">To answer, you need to know</span> : null)
+
+// Camera flashes for a right answer. Kept safe for photosensitive players whatever the setting: two small, soft glints near the
+// popup's edge (never the whole screen), each fading out in about a third of a second, 0.45 seconds apart, so well under the
+// three-flashes-a-second limit in the accessibility guidelines (WCAG 2.3.1). None at all with Reduce Motion or with Camera
+// Flashes switched off in Settings (utils/cameraFlashes.js).
+function CameraFlashes() {
+    const [spots] = useState(() => [0, 1].map(i => ({
+        left: `${i === 0 ? 8 + Math.random() * 22 : 70 + Math.random() * 22}%`,
+        top: `${10 + Math.random() * 30}%`,
+        delay: `${i * 450}ms`,
+    })))
+    return (
+        <div className="pm-flashes" aria-hidden="true">
+            {spots.map((s, i) => <span key={i} className="pm-flash" style={{ left: s.left, top: s.top, animationDelay: s.delay }} />)}
         </div>
     )
 }
@@ -234,6 +296,9 @@ function ChoiceQuestion({ index, question, answer, city, cities, meeting, update
     const zoomOpen = zoomFor === 'after' || (zoomFor === 'before' && !answer)
     const setZoom = (on) => { if (on) playClickSound2(); setZoomFor(on ? (answer ? 'after' : 'before') : null) }
 
+    // Counts up each time a right answer sets off the camera flashes, which play once for it (and not again after a reload)
+    const [flashKey, setFlashKey] = useState(0)
+
     // Answered already: a second key or click in the same moment (before the screen has caught up) mustn't count again,
     // which would pay the Reputation twice
     const settledRef = useRef(!!answer)
@@ -247,7 +312,7 @@ function ChoiceQuestion({ index, question, answer, city, cities, meeting, update
         if (answer || settledRef.current) return
         const correct = option === question.answer
         const rep = correct ? QUESTION_REP : 0
-        if (correct) { playRequestDoneSound(); onEarnRep(rep) } else playRequestFailedSound()
+        if (correct) { playRequestDoneSound(); onEarnRep(rep); if (cameraFlashesOn()) setFlashKey(k => k + 1) } else playRequestFailedSound()
         settle({ choice: option, correct, rep })
     }
     const skip = () => {
@@ -264,6 +329,7 @@ function ChoiceQuestion({ index, question, answer, city, cities, meeting, update
         settleRef.current({ choice: null, correct: false, rep: 0, timedOut: true })
     }, [msLeft, answer])
 
+    const tooSoon = useArrivalGuard()
     const keys = optionKeys(question.options)
     useQuizKeys((key) => {
         if (key === 'z' && hasPicture) { setZoom(!zoomOpen); return true }
@@ -296,14 +362,17 @@ function ChoiceQuestion({ index, question, answer, city, cities, meeting, update
     return (
         <div className="pm">
             <TimeBar {...timing} />
-            <p className="daily-login-heading">DAILY PRESS CONFERENCE</p>
+            <Studio />
+            {flashKey > 0 && <CameraFlashes key={flashKey} />}
             <QuizHead meeting={meeting} index={index} clock={clock} gain={answer?.rep || 0} />
-            <h2 className="pm-question">{question.text}</h2>
+            <Reporter reporter={question.reporter} />
+            <NeedToKnow reporter={question.reporter} />
+            <h2 className={`pm-question${question.reporter ? ' pm-question-asked' : ''}`}>{question.text}</h2>
             {question.kind === 'photo' && (
-                <ZoomablePicture className="pm-photo" src={cityThumbnails[question.city]} zoomSrc={cityZoomPicture(question.city)} onLoad={() => setPictureShown(true)} clock={!answer && clock} title={question.text} open={zoomOpen} onOpen={() => setZoom(true)} onClose={() => setZoom(false)} />
+                <ZoomablePicture className="pm-photo" src={cityThumbnails[question.city]} zoomSrc={cityZoomPicture(question.city)} onLoad={() => setPictureShown(true)} clock={!answer && clock} title={question.text} open={zoomOpen} onOpen={() => { if (!tooSoon()) setZoom(true) }} onClose={() => setZoom(false)} />
             )}
             {question.kind === 'flag' && (
-                <ZoomablePicture className="pm-flag" src={LARGE_FLAGS[question.flag]} zoomSrc={LARGE_FLAGS[question.flag]} onLoad={() => setPictureShown(true)} clock={!answer && clock} title={question.text} open={zoomOpen} onOpen={() => setZoom(true)} onClose={() => setZoom(false)} />
+                <ZoomablePicture className="pm-flag" src={LARGE_FLAGS[question.flag]} zoomSrc={LARGE_FLAGS[question.flag]} onLoad={() => setPictureShown(true)} clock={!answer && clock} title={question.text} open={zoomOpen} onOpen={() => { if (!tooSoon()) setZoom(true) }} onClose={() => setZoom(false)} />
             )}
             {question.quote && <blockquote className="pm-quote">{question.quote}</blockquote>}
             {isPins && (
@@ -318,7 +387,9 @@ function ChoiceQuestion({ index, question, answer, city, cities, meeting, update
                         disabled
                         hint={answer ? null : 'Drag to turn · scroll to zoom'}
                         onReady={() => setPictureShown(true)}
-                        onFail={() => { setMapFailed(true); setPictureShown(true) }}
+                        // No clock when the map can't be drawn (as for the map question): the question can only be skipped,
+                        // so it waits for that instead of running out of time
+                        onFail={() => setMapFailed(true)}
                     />
                 </div>
             )}
@@ -331,7 +402,7 @@ function ChoiceQuestion({ index, question, answer, city, cities, meeting, update
                             className={`pm-option${question.optionFlags ? ' pm-option-flag' : ''}${state}`}
                             disabled={!!answer || mapFailed}
                             onMouseEnter={() => { if (!answer) playHoverSound() }}
-                            onClick={() => choose(option)}
+                            onClick={() => { if (!tooSoon()) choose(option) }}
                         >
                             {!answer && <Kbd>{keys[i].toUpperCase()}</Kbd>}
                             {/* After the answer, a mark as well as the colour: a tick on the right one, a cross on a wrong pick */}
@@ -364,7 +435,7 @@ function ChoiceQuestion({ index, question, answer, city, cities, meeting, update
                     </button>
                 </>
             ) : (
-                <button className="pm-skip" onMouseEnter={() => playHoverSound()} onClick={skip}>Skip this question <Kbd>S</Kbd></button>
+                <button className="pm-skip" onMouseEnter={() => playHoverSound()} onClick={() => { if (!tooSoon()) skip() }}>Skip this question <Kbd>S</Kbd></button>
             )}
         </div>
     )
@@ -405,38 +476,60 @@ function recordLine(stats, earned) {
     return `Your ${ordinal(nth)} press conference${perfect > 0 ? ` · ${perfect} perfect score${perfect === 1 ? '' : 's'} so far` : ''}`
 }
 
-// The map row's band, e.g. "within 500 km"
-const bandText = (km) => {
-    const band = MAP_BANDS.find(([within]) => km <= within)
-    return band ? `within ${band[0].toLocaleString()} km` : `over ${MAP_BANDS[MAP_BANDS.length - 1][0].toLocaleString()} km`
+// The map row's band, e.g. "within 500 km" or "within 300 miles"
+const bandText = (km, unit) => {
+    const bands = mapBands(unit)
+    const band = bands.find(([within]) => inUnit(km, unit) <= within)
+    return band ? `within ${bandLabel(band[0], unit)}` : `over ${bandLabel(bands[bands.length - 1][0], unit)}`
 }
 
-function Summary({ meeting, onBack, live, stats }) {
+function Summary({ meeting, onBack, onReacted, live, stats }) {
     const earned = earnedSoFar(meeting)
     const reaction = reactionFor(earned)
+    // The room reacts once, as the front page comes up: applause down to sniggering (and not again after a reload)
+    const reactedRef = useRef(!!meeting.reacted)
+    useEffect(() => {
+        if (!live || reactedRef.current) return
+        reactedRef.current = true
+        playPressReactionSound(reaction.face)
+        onReacted?.()
+    }, [live]) // eslint-disable-line react-hooks/exhaustive-deps
     const [faceSrc, faceName] = FACES[reaction.face]
     // Once only: a double click (or Enter as well as a click) mustn't count the press conference twice for the achievements
     const leftRef = useRef(false)
     const back = () => { if (leftRef.current) return; leftRef.current = true; onBack(earned) }
     useQuizKeys((key) => { if (key === 'Enter') { back(); return true } return false }, live)
+    const tooSoon = useArrivalGuard()
     return (
-        <div className="pm pm-summary">
-            <p className="daily-login-heading">DAILY PRESS CONFERENCE</p>
-            {earned >= MAX_REP && <p className="pm-perfect">Perfect!</p>}
-            <img className="pm-face" src={faceSrc} alt={`The journalists: ${faceName}`} title={`The journalists: ${faceName}`} />
-            <div className="pm-summary-total">
-                <img src={reputationIcon} alt="" />
-                <span>+{earned} Reputation</span>
+        <div className="pm pm-summary pm-paper">
+            {/* Tomorrow's front page: the masthead, a headline that depends on the score, and the journalists' verdict */}
+            <div className="pm-paper-masthead">
+                <span className="pm-paper-name">The Daily Loop</span>
+                <span className="pm-paper-meta"><span>{todayLine()}</span><span>Morning edition</span><span>Free to passengers</span></span>
             </div>
-            <p className="pm-summary-of">out of {MAX_REP}</p>
-            <p className="pm-verdict">{reaction.verdict}</p>
+            <h2 className="pm-paper-headline">{reaction.headline}</h2>
+            <div className="pm-paper-lead">
+                <img className="pm-face" src={faceSrc} alt={`The journalists: ${faceName}`} title={`The journalists: ${faceName}`} />
+                <div className="pm-paper-lead-text">
+                    <p className="pm-verdict">{reaction.verdict}</p>
+                    <div className="pm-summary-total">
+                        <img src={reputationIcon} alt="" />
+                        <span>+{earned} Reputation</span>
+                        <span className="pm-summary-of">out of {MAX_REP}</span>
+                    </div>
+                </div>
+                {earned >= MAX_REP && <span className="pm-perfect">Perfect!</span>}
+            </div>
+            <p className="pm-paper-section">How the manager answered</p>
             <ol className="pm-breakdown">
                 {meeting.questions.map((q, i) => {
                     const a = meeting.answers[i] || {}
                     const tone = a.rep > 0 ? 'right' : a.skipped ? 'skipped' : 'wrong'
                     let detail
                     if (q.kind === 'map') {
-                        detail = a.skipped ? 'Skipped' : a.km == null ? 'Out of time, no pin' : `${formatKm(a.km)} away (${bandText(a.km)})`
+                        // In the unit it was scored in (an answer from before miles were offered was scored in km)
+                        const unit = a.unit === 'mi' ? 'mi' : 'km'
+                        detail = a.skipped ? 'Skipped' : a.km == null ? 'Out of time, no pin' : `${distanceText(a.km, unit)} away (${bandText(a.km, unit)})`
                     } else {
                         // A right answer on its own; otherwise what was said, then the answer, labelled
                         const said = a.skipped ? 'Skipped' : a.timedOut ? 'Out of time' : a.correct ? null : `You said ${a.choice}`
@@ -460,7 +553,7 @@ function Summary({ meeting, onBack, live, stats }) {
                     )
                 })}
             </ol>
-            <button className="daily-login-collect pm-next" onMouseEnter={() => playHoverSound()} onClick={back}>
+            <button className="daily-login-collect pm-next" onMouseEnter={() => playHoverSound()} onClick={() => { if (!tooSoon()) back() }}>
                 Back to your bonus <Kbd>Enter</Kbd>
             </button>
             {recordLine(stats, earned) && <p className="pm-record">{recordLine(stats, earned)}</p>}
@@ -578,19 +671,21 @@ function PictureZoom({ src, zoomSrc, timer, title, onClose }) {
     )
 }
 
-// How the map question pays (MAP_BANDS: within 50, 100, 500 and 1,000 km, or further). Before the pin is dropped, all of
-// them; after it, the one it landed in lit up (`km`: how far off it was, or null for no pin at all, which counts as further).
-function MapBands({ km }) {
+// How the map question pays (within 50, 100, 500 and 1,000 km, or 30, 60, 300 and 600 miles, or further). Before the pin is
+// dropped, all of them; after it, the one it landed in lit up (`km`: how far off it was, or null for no pin at all, which
+// counts as further).
+function MapBands({ km, unit }) {
+    const bands = mapBands(unit)
     const after = km !== undefined
-    const hit = !after ? -1 : km == null ? MAP_BANDS.length : MAP_BANDS.findIndex(([within]) => km <= within)
-    const landed = hit === -1 && after ? MAP_BANDS.length : hit
+    const hit = !after ? -1 : km == null ? bands.length : bands.findIndex(([within]) => inUnit(km, unit) <= within)
+    const landed = hit === -1 && after ? bands.length : hit
     const chip = (i, label, rep) => (
-        <span key={i} className={`pm-chip${landed === i ? ` pm-chip-hit pm-chip-hit-${i < MAP_BANDS.length ? 'close' : 'far'}` : after ? ' pm-chip-dim' : ''}`}>{label} <b>{rep}</b></span>
+        <span key={i} className={`pm-chip${landed === i ? ` pm-chip-hit pm-chip-hit-${i < bands.length ? 'close' : 'far'}` : after ? ' pm-chip-dim' : ''}`}>{label} <b>{rep}</b></span>
     )
     return (
         <span className="pm-chips">
-            {MAP_BANDS.map(([within, rep], i) => chip(i, `${within.toLocaleString()} km`, `+${rep}`))}
-            {chip(MAP_BANDS.length, 'Further', '0')}
+            {bands.map(([within, rep], i) => chip(i, bandLabel(within, unit), `+${rep}`))}
+            {chip(bands.length, 'Further', '0')}
         </span>
     )
 }
@@ -598,6 +693,8 @@ function MapBands({ km }) {
 // "Find <city> on the map!": drop a pin within 30 seconds, then see how close it was
 function MapQuestion({ question, answer, target, meeting, update, onEarnRep, onNext, live }) {
     const [guess, setGuess] = useState(null)
+    // Miles or km, as Settings shows distances: decided as the question opens, and kept with the answer
+    const [unit] = useState(() => (answer?.unit === 'mi' || answer?.unit === 'km' ? answer.unit : getDistanceUnit()))
     const startedAt = meeting.mapStartedAt
     const msLeft = useTimeLeft(startedAt, MAP_SECONDS, !answer)
     useClockTicking(!answer && live, msLeft)
@@ -609,20 +706,23 @@ function MapQuestion({ question, answer, target, meeting, update, onEarnRep, onN
     useEffect(() => {
         if (live && globe === 'ready' && !meeting.mapStartedAt && !answer) update({ ...meeting, mapStartedAt: Date.now() })
     }, [live, globe])   // eslint-disable-line react-hooks/exhaustive-deps
+    // The camera flashes for a pin that scores (see ChoiceQuestion)
+    const [flashKey, setFlashKey] = useState(0)
     // As with the other questions, only the first answer counts, however quickly a second one follows
     const finishedRef = useRef(!!answer)
     const finish = (pin, skipped = false) => {
         if (answer || finishedRef.current) return
         finishedRef.current = true
         const km = pin ? distanceKm(pin, target) : null
-        const rep = skipped ? 0 : mapReputation(km)
-        if (rep > 0) { playRequestDoneSound(); onEarnRep(rep) } else if (!skipped) playRequestFailedSound()
+        const rep = skipped ? 0 : mapReputation(km, unit)
+        if (rep > 0) { playRequestDoneSound(); onEarnRep(rep); if (cameraFlashesOn()) setFlashKey(k => k + 1) } else if (!skipped) playRequestFailedSound()
         const answers = [...meeting.answers]
-        answers[4] = { guess: pin, km, rep, skipped, timedOut: !skipped && !pin, msLeft: msLeft ?? null }
+        answers[4] = { guess: pin, km, unit, rep, skipped, timedOut: !skipped && !pin, msLeft: msLeft ?? null }
         update({ ...meeting, answers, reviewing: 4 })
     }
     const confirm = () => { if (guess && !answer) { playClickSound2(); finish(guess) } }
     const skip = () => { if (!answer) { playClickSound2(); finish(null, true) } }
+    const tooSoon = useArrivalGuard()
     // Enter drops nothing: it confirms the pin (or, after, goes on); S skips
     useQuizKeys((key) => {
         if (key === 'Enter') { if (answer) onNext(); else confirm(); return true }
@@ -637,13 +737,20 @@ function MapQuestion({ question, answer, target, meeting, update, onEarnRep, onN
     }, [msLeft, answer, guess])
 
     // With Reduce Motion the globe jumps to show the answer instead of gliding there
-    const reveal = useMemo(() => (answer ? { target, guess: answer.guess, instant: reduceMotion() } : null), [answer, target])
+    // The scoring bands, drawn as rings round the answer, with the one the pin landed in picked out
+    const reveal = useMemo(() => {
+        if (!answer) return null
+        const bands = mapBands(unit)
+        const rings = bands.map(([within, rep]) => ({ km: unit === 'mi' ? within * 1.609344 : within, label: `+${rep}` }))
+        const ringHit = answer.km == null ? -1 : bands.findIndex(([within]) => inUnit(answer.km, unit) <= within)
+        return { target, guess: answer.guess, instant: reduceMotion(), rings, ringHit }
+    }, [answer, target, unit])
 
     let result = null
     if (answer) {
         result = answer.skipped ? 'Skipped.'
             : answer.km == null ? "Out of time, and no pin on the map."
-            : `${formatKm(answer.km)} away${answer.rep > 0 ? '' : ': no Reputation this time'}`
+            : `${distanceText(answer.km, unit)} away${answer.rep > 0 ? '' : ': no Reputation this time'}`
     }
 
     const timing = { msLeft, seconds: MAP_SECONDS, warnMs: 10000, lowMs: 5000, stoppedAt: answer ? (answer.msLeft ?? null) : undefined }
@@ -651,10 +758,12 @@ function MapQuestion({ question, answer, target, meeting, update, onEarnRep, onN
     return (
         <div className="pm pm-map">
             <TimeBar {...timing} />
-            <p className="daily-login-heading pm-map-heading">DAILY PRESS CONFERENCE</p>
+            <Studio />
+            {flashKey > 0 && <CameraFlashes key={flashKey} />}
             <QuizHead meeting={meeting} index={4} clock={<Clock {...timing} />} gain={answer?.rep || 0} />
-            <h2 className="pm-question">{question.text}</h2>
-            <MapQuizGlobe start={start} guess={answer ? answer.guess : guess} reveal={reveal} onGuess={setGuess} onReady={() => setGlobe('ready')} onFail={() => setGlobe('failed')} disabled={!!answer}
+            <Reporter reporter={question.reporter} compact />
+            <h2 className={`pm-question${question.reporter ? ' pm-question-asked' : ''}`}>{question.text}</h2>
+            <MapQuizGlobe start={start} guess={answer ? answer.guess : guess} reveal={reveal} onGuess={(pin) => { if (!tooSoon()) setGuess(pin) }} onReady={() => setGlobe('ready')} onFail={() => setGlobe('failed')} disabled={!!answer}
                 hint={!answer && !guess ? 'Drag to turn · Scroll to zoom · Click to drop your pin' : null} />
             {answer ? (
                 <div className="pm-map-foot">
@@ -663,9 +772,9 @@ function MapQuestion({ question, answer, target, meeting, update, onEarnRep, onN
                             {result}
                             {answer.rep > 0 && <span className="pm-rep pm-rep-after">+{answer.rep} <img src={reputationIcon} alt="Reputation" /></span>}
                         </p>
-                        <p className="pm-fact"><span className="pm-key pm-key-green" /> {target.name} <span className="pm-key pm-key-red" /> your pin</p>
+                        <p className="pm-fact"><span className="pm-key pm-key-green" /> {target.name} <span className="pm-key pm-key-red" /> Your pin</p>
                         {/* Which band the pin landed in */}
-                        {!answer.skipped && <MapBands km={answer.km} />}
+                        {!answer.skipped && <MapBands km={answer.km} unit={unit} />}
                     </div>
                     <button className="daily-login-collect pm-map-next" onMouseEnter={() => playHoverSound()} onClick={onNext}>See how you did <Kbd>Enter</Kbd></button>
                 </div>
@@ -674,15 +783,15 @@ function MapQuestion({ question, answer, target, meeting, update, onEarnRep, onN
                     {/* How it pays (the how-to is on the map itself until the first pin goes down) */}
                     <div className="pm-hint pm-hint-scoring">
                         <span className="pm-scoring-label">Scoring</span>
-                        <MapBands />
+                        <MapBands unit={unit} />
                     </div>
                     <div className="pm-map-buttons">
-                        <button className="pm-skip" onMouseEnter={() => playHoverSound()} onClick={skip}>Skip <Kbd>S</Kbd></button>
+                        <button className="pm-skip" onMouseEnter={() => playHoverSound()} onClick={() => { if (!tooSoon()) skip() }}>Skip <Kbd>S</Kbd></button>
                         <button
                             className={`daily-login-collect pm-map-confirm${guess ? '' : ' pm-map-confirm-off'}`}
                             disabled={!guess}
                             onMouseEnter={() => { if (guess) playHoverSound() }}
-                            onClick={confirm}
+                            onClick={() => { if (!tooSoon()) confirm() }}
                         >
                             Confirm pin <Kbd>Enter</Kbd>
                         </button>

@@ -1157,6 +1157,11 @@ caret.png - <a href="https://www.flaticon.com/free-icons/triangle" title="triang
 play.png - <a href="https://www.flaticon.com/free-icons/play" title="play icons">Play icons created by Magnific - Flaticon</a>
 stop.png - <a href="https://www.flaticon.com/free-icons/stop-button" title="stop button icons">Stop button icons created by Pixel perfect - Flaticon</a>
 flame.png - <a href="https://www.flaticon.com/free-icons/flame" title="flame icons">Flame icons created by mnauliady - Flaticon</a>
+unhappy.png - <a href="https://www.flaticon.com/free-icons/trouble" title="trouble icons">Trouble icons created by Sofyan Rofiq - Flaticon</a>
+meh.png - <a href="https://www.flaticon.com/free-icons/trouble" title="trouble icons">Trouble icons created by Sofyan Rofiq - Flaticon</a>
+pleased.png - <a href="https://www.flaticon.com/free-icons/smiley" title="smiley icons">Smiley icons created by Sofyan Rofiq - Flaticon</a>
+happy.png - <a href="https://www.flaticon.com/free-icons/smiley" title="smiley icons">Smiley icons created by Sofyan Rofiq - Flaticon</a>
+overjoyed.png - <a href="https://www.flaticon.com/free-icons/excited" title="Excited icons">Excited icons created by Sofyan Rofiq - Flaticon</a>
 
 WORK CLICK SOUNDS
 poltergeist1.mp3, poltergeist2.mp3, poltergeist3.mp3 - Universfield (Pixabay Content License)
@@ -1249,3 +1254,13 @@ stars_milky_way.jpg (the star map behind the Home globe) - Stars and Milky Way t
 
 MAP BORDERS
 countryBorders.json (the faint country borders on the press conference map) - Made with Natural Earth (public domain), https://www.naturalearthdata.com/, via the world-atlas package by Mike Bostock (ISC licence)
+
+PRESS AVATARS
+m01.png - <a href="https://www.flaticon.com/free-icons/old" title="old icons">Old icons created by Magnific - Flaticon</a>
+m02.png - <a href="https://www.flaticon.com/free-icons/man" title="man icons">Man icons created by photo3idea_studio - Flaticon</a>
+m03.png - <a href="https://www.flaticon.com/free-icons/user" title="user icons">User icons created by nangicon - Flaticon</a>
+m04.png - <a href="https://www.flaticon.com/free-icons/director" title="director icons">Director icons created by Magnific - Flaticon</a>
+m05.png - <a href="https://www.flaticon.com/free-icons/black-man" title="black man icons">Black man icons created by Magnific - Flaticon</a>
+m06.png - <a href="https://www.flaticon.com/free-icons/smile" title="smile icons">Smile icons created by Magnific - Flaticon</a>
+man07.png - <a href="https://www.flaticon.com/free-icons/indian" title="indian icons">Indian icons created by pojok d - Flaticon</a>
+m08.png - <a href="https://www.flaticon.com/free-icons/man" title="man icons">Man icons created by Magnific - Flaticon</a>

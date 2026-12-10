@@ -11,6 +11,7 @@ import ScheduleModal from '../components/ScheduleModal.jsx'
 import { ensureDepartures, departuresForDay, readTimetable, unscheduledCities, automateTimetable, clearTimetable } from '../utils/timetable.js'
 import { ensureSchedules, departuresKey, arrivalsKey, readSchedule, getArrivalStatus, farewellWindowMinutes } from '../utils/loops.js'
 import { loopCode } from '../utils/loopCodes.js'
+import { useDoubleClickGuard } from '../utils/doubleClick.js'
 import { AUTOMATE_SCHEDULE_REP_COST } from 'Managers/ProgressionManager/ProgressionManager.js'
 import { PrestigeManager } from 'Managers/PrestigeManager/PrestigeManager.js'
 import reputationIcon from '../assets/misc/reputation.png'
@@ -146,6 +147,8 @@ function DepartureBoard({ purchasedCities, homeCity, terminalName, purchasedUpgr
     const [scheduledCount, setScheduledCount] = useState(0)
     const [notice, setNotice] = useState('')
     const [confirmClear, setConfirmClear] = useState(false)
+    // "Yes, clear" shows where "Clear timetable" was: a double-click on that mustn't clear everything
+    const clearGuard = useDoubleClickGuard()
     // Shown once, the first time a player opens the board - skipped entirely once they've retired, since by
     // then they already know how scheduling and the board itself work.
     const [showIntro, setShowIntro] = useState(() =>
@@ -286,6 +289,7 @@ function DepartureBoard({ purchasedCities, homeCity, terminalName, purchasedUpgr
     }
 
     const clearAll = () => {
+        if (clearGuard.tooSoon()) return
         playClickSound2()
         const count = clearTimetable(purchasedCities)
         afterScheduleChange()
@@ -377,7 +381,15 @@ function DepartureBoard({ purchasedCities, homeCity, terminalName, purchasedUpgr
             board.style.setProperty('--flap-font', `${Math.min(parseFloat(getComputedStyle(tile).fontSize), next * 1.05).toFixed(1)}px`)
         }
         fit()
-        const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fit) : null
+        // Again only when the board gets wider or narrower. Each fit lays the whole table out more than once, which with
+        // hundreds of departures takes a moment, and the observer also fires as it starts watching and whenever the
+        // fit itself changes the board's height: with 400 cities that was three needless second-long freezes on opening.
+        let width = board.clientWidth
+        const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => {
+            if (board.clientWidth === width) return
+            width = board.clientWidth
+            fit()
+        }) : null
         ro?.observe(board)
         return () => ro?.disconnect()
     }, [tab, destWidth, pairs.length])
@@ -561,7 +573,7 @@ function DepartureBoard({ purchasedCities, homeCity, terminalName, purchasedUpgr
                         <button className="board-clear-link" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setConfirmClear(false) }}>Cancel</button>
                     </div>
                 ) : (
-                    <button className="board-clear board-clear-link" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setConfirmClear(true) }}>
+                    <button className="board-clear board-clear-link" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); clearGuard.shown(); setConfirmClear(true) }}>
                         Clear timetable
                     </button>
                 ))}

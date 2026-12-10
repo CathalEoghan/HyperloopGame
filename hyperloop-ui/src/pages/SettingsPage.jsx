@@ -1,9 +1,10 @@
 import '../components/PopupKit.css'
 import { reduceMotion, setReduceMotion } from '../utils/reduceMotion.js'
+import { cameraFlashesSetting, setCameraFlashes } from '../utils/cameraFlashes.js'
 import MaskIcon from '../components/MaskIcon.jsx'
 import caretIcon from '../assets/misc/caret.png'
 import { useState, useRef, useEffect } from 'react'
-import { getDistanceUnit, setDistanceUnit, getTimeFormat, setTimeFormat } from '../utils/units.js'
+import { getDistanceUnit, setDistanceUnit, getTimeFormat, setTimeFormat, formatClock } from '../utils/units.js'
 import { fullscreenSupported, isFullscreen, setFullscreen, onFullscreenChange } from '../utils/display.js'
 import { playHoverSound, playClickSound2, playSaveConfirmSound, SOUND_CATEGORIES, getCategoryVolume, setCategoryVolume, isCategoryMuted, setCategoryMuted, setSoundEnabled as saveSoundEnabled } from '../utils/sound.js'
 import CreditsModal from '../components/CreditsModal.jsx'
@@ -31,6 +32,7 @@ import { getManagerProfile, defaultUsername, defaultHandle, setUsername, setHand
 import phoneIcon from '../assets/misc/phone.png'
 import emailIcon from '../assets/misc/email.png'
 import './SettingsPage.css'
+import { useDoubleClickGuard } from '../utils/doubleClick.js'
 
 // Shown next to "Saved" wherever a Settings save button flips to its confirmed state, in place of a plain tick
 const savedCheckEl = <img src={checkIcon} alt="" style={{ width: '12px', height: '12px', verticalAlign: 'middle', marginRight: '4px', border: 'none' }} />
@@ -200,6 +202,8 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
         refreshHl()
     }
     const [confirmDelete, setConfirmDelete] = useState(false)
+    // "Confirm Delete" can show where "Delete" was: a double-click on that is one click, not the confirmation
+    const deleteGuard = useDoubleClickGuard()
     const [importError, setImportError] = useState(null)
     const [showCredits, setShowCredits] = useState(false)
     const [showGuide, setShowGuide] = useState(false)
@@ -341,6 +345,13 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
         setReduceMotionOn(on)
     }
 
+    // Camera Flashes: the press conference's soft flashes on a right answer (utils/cameraFlashes.js)
+    const [cameraFlashesOnState, setCameraFlashesOnState] = useState(() => cameraFlashesSetting())
+    const handleCameraFlashesToggle = (on) => {
+        setCameraFlashes(on)
+        setCameraFlashesOnState(on)
+    }
+
     const handleSplitFlapToggle = (enabled) => {
         setSplitFlap(enabled)
         localStorage.setItem('splitFlap', enabled)
@@ -385,7 +396,8 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
         if (diff < 10) return 'Just now'
         if (diff < 60) return `${diff} seconds ago`
         if (diff < 3600) { const mins = Math.floor(diff / 60); return `${mins} ${mins === 1 ? 'minute' : 'minutes'} ago` }
-        return new Date(lastSaved).toLocaleTimeString()
+        // As the clock in the top bar shows it (12 or 24 hours, as set above), not the device's own way
+        return formatClock(new Date(lastSaved), timeFormat)
     }
 
     const handleImport = async (e) => {
@@ -541,8 +553,8 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                 {PrestigeManager.owns('videoMessage') && (
                     <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                         <div className="settings-label">
-                            <span className="settings-label-title">Video Message Pop-Ups</span>
-                            <span className="settings-label-desc">Video Message still sends every farewell and welcome for you. Off just hides its "Sending your video message" pop-up and sound.</span>
+                            <span className="settings-label-title">Video Message Banners</span>
+                            <span className="settings-label-desc">Video Message still sends every farewell and welcome for you. Off just hides the banner at the top, and its sound.</span>
                         </div>
                         <div className="settings-options">
                             <OptionBtn active={videoMessagePopups} onClick={() => handleVideoMessagePopupsToggle(true)}>On</OptionBtn>
@@ -689,6 +701,16 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                     <div className="settings-options">
                         <OptionBtn active={reduceMotionOn} onClick={() => handleReduceMotionToggle(true)}>On</OptionBtn>
                         <OptionBtn active={!reduceMotionOn} onClick={() => handleReduceMotionToggle(false)}>Off</OptionBtn>
+                    </div>
+                </div>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
+                        <span className="settings-label-title">Camera Flashes</span>
+                        <span className="settings-label-desc">Two soft flashes at the edge of the press conference when you get an answer right. Never shown while motion is reduced.</span>
+                    </div>
+                    <div className="settings-options">
+                        <OptionBtn active={cameraFlashesOnState} onClick={() => handleCameraFlashesToggle(true)}>On</OptionBtn>
+                        <OptionBtn active={!cameraFlashesOnState} onClick={() => handleCameraFlashesToggle(false)}>Off</OptionBtn>
                     </div>
                 </div>
                 {fullscreenSupported() && (
@@ -901,7 +923,7 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                                 onMouseEnter={() => { playHoverSound(); setConfirmDeleteHover(true) }}
                                 onMouseLeave={() => setConfirmDeleteHover(false)}
                                 style={{ background: confirmDeleteHover ? '#a93226' : '#c0392b' }}
-                                onClick={() => { playClickSound2(); onDeleteSave(); }}
+                                onClick={() => { if (deleteGuard.tooSoon()) return; playClickSound2(); onDeleteSave(); }}
                             >
                                 Confirm Delete
                             </button>
@@ -921,7 +943,7 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                             onMouseEnter={() => { playHoverSound(); setDeleteHover(true) }}
                             onMouseLeave={() => setDeleteHover(false)}
                             style={{ background: deleteHover ? '#a93226' : '#c0392b' }}
-                            onClick={() => { playClickSound2(); setConfirmDelete(true); }}
+                            onClick={() => { playClickSound2(); deleteGuard.shown(); setConfirmDelete(true); }}
                         >
                             Delete
                         </button>
@@ -955,7 +977,7 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
                         <span className="settings-label-title">Legal & Privacy</span>
-                        <span className="settings-label-desc">Data storage, content licencing and disclaimer.</span>
+                        <span className="settings-label-desc">Data storage, content licensing and disclaimer.</span>
                     </div>
                     <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setShowLegal(true); }}>View</button>
                 </div>

@@ -13,6 +13,7 @@ import { mechanicalLoopCode } from '../data/cityLoopCodes.js'
 import cashIcon from '../assets/misc/cash.png'
 import closeIcon from '../assets/misc/close.png'
 import { useHoverTip } from '../components/useHoverTip.jsx'
+import { useDoubleClickGuard } from '../utils/doubleClick.js'
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i)
 const MINUTES = Array.from({ length: 12 }, (_, i) => i * 5)
@@ -203,7 +204,11 @@ export default function ScheduleModal({ purchasedCities, terminalName, onChange 
         setSlot(newSlot)
         setLoopNumber(next[0] ? (availableLoopNumbers(nextTimetable, next[0].name, newSlot.minuteOfDay, purchasedCities)[0] ?? null) : null)
     }
+    // Adding, moving or taking off a loop moves things under the pointer: the next city comes into the form, and the rows
+    // below one taken off move up. The rest of a double-click mustn't add that city too, or take off the next row.
+    const changeGuard = useDoubleClickGuard()
     const submit = () => {
+        if (changeGuard.tooSoon()) return
         playClickSound2()
         const wasAdd = !editing
         const result = saveSlot({ name: city, ...slot, loopNumber }, purchasedCities)
@@ -214,10 +219,12 @@ export default function ScheduleModal({ purchasedCities, terminalName, onChange 
         // A newly added loop gets its own little flap, like the board's columns flipping to show it -
         // whichever column (SCHEDULED, or the gate if it's leaving soon enough to show one already).
         if (wasAdd && localStorage.getItem('splitFlap') !== 'false') playSplitFlapShort()
+        changeGuard.shown()
         resetForm()
         refresh()
     }
     const startEdit = entry => {
+        if (changeGuard.tooSoon()) return
         playClickSound2()
         setEditing(entry.name); setCity(entry.name)
         setSlot({ minuteOfDay: entry.minuteOfDay, gate: entry.gate })
@@ -226,8 +233,10 @@ export default function ScheduleModal({ purchasedCities, terminalName, onChange 
         setError(''); setNotice('')
     }
     const remove = entry => {
+        if (changeGuard.tooSoon()) return
         playClickSound2()
         removeSlot(entry.name, purchasedCities)
+        changeGuard.shown()
         // The form starts over when it was moving this city, and also when it had nothing to offer (every city was on the
         // timetable, so it was hidden with no loop number): otherwise the city just taken off came back into a form with
         // an empty Loop No. and Add to timetable greyed out

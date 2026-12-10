@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 import { useHoverTip } from './useHoverTip.jsx'
 import './AchievementsModal.css'
@@ -52,11 +52,14 @@ function progressText(a, value, target) {
     const fmt = (n) => formatCompact(Math.floor(n), 1e6)
     return `${fmt(value)} / ${fmt(target)}`
 }
-const dateText = (at) => new Date(at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: new Date(at).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' })
+const dateText = (at) => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: new Date(at).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' })
 
 // onSeen(id): the player hovered over (or tapped) an achievement they hadn't looked at yet. onSeenAll: "Mark all as seen".
 // getContext(): the game as the achievement checks see it, for how far along each count is. focusId: open on this one
 // (from the "View" on its unlock popup).
+// How long a new achievement stays in the New row once looked at: it waits, then fades (achievement-leaving, in the CSS)
+const NEW_LEAVE_MS = 2200
+
 export default function AchievementsModal({ achievementManager, purchasedUpgrades, getContext, focusId = null, onSeen = () => { }, onSeenAll = () => { }, onClose }) {
     useEscapeToClose(() => { playClickSound2(); onClose() })
     const count = achievementManager.count
@@ -69,6 +72,16 @@ export default function AchievementsModal({ achievementManager, purchasedUpgrade
     const [search, setSearch] = useState('')
     // Re-read after "Mark all as seen" and hovers, which change the manager outside React
     const [, setTick] = useState(0)
+    // New ones just looked at: they stay in the New row for a moment and fade out (CSS), instead of vanishing from under
+    // the mouse the instant it touched them
+    const [leaving, setLeaving] = useState(() => new Set())
+    const leaveTimers = useRef([])
+    useEffect(() => () => leaveTimers.current.forEach(clearTimeout), [])
+    const markSeen = (id) => {
+        onSeen(id)
+        setLeaving(prev => new Set(prev).add(id))
+        leaveTimers.current.push(setTimeout(() => setLeaving(prev => { const next = new Set(prev); next.delete(id); return next }), NEW_LEAVE_MS))
+    }
 
     // How far along a locked counting achievement is, 0 to 1 (null when it isn't a count, or is a yes/no one)
     const progressOf = (a) => {
@@ -81,7 +94,7 @@ export default function AchievementsModal({ achievementManager, purchasedUpgrade
     }
 
     const done = (a) => achievementManager.has(a.id)
-    const unseen = ACHIEVEMENTS.filter(a => done(a) && achievementManager.isUnseen(a.id))
+    const unseen = ACHIEVEMENTS.filter(a => done(a) && (achievementManager.isUnseen(a.id) || leaving.has(a.id)))
     const q = search.trim().toLowerCase()
     const shown = ACHIEVEMENTS.filter(a =>
         (group === 'all' || a.group === group) &&
@@ -132,6 +145,7 @@ export default function AchievementsModal({ achievementManager, purchasedUpgrade
     const card = (a, { inNew = false } = {}) => {
         const isDone = done(a)
         const isNew = isDone && achievementManager.isUnseen(a.id)
+        const isLeaving = leaving.has(a.id)
         const logo = achievementLogo(a.id)
         const progress = progressOf(a)
         const at = isDone ? achievementManager.unlockedAt(a.id) : null
@@ -140,11 +154,11 @@ export default function AchievementsModal({ achievementManager, purchasedUpgrade
             <div
                 key={(inNew ? 'new-' : '') + a.id}
                 ref={focused ? focusRef : undefined}
-                className={`achievement-card${isDone ? ' achievement-done' : ''}${focusId === a.id && !inNew ? ' achievement-focus' : ''}`}
-                onMouseEnter={() => { playHoverSound(); if (isNew) { onSeen(a.id); setTick(t => t + 1) } }}
-                onClick={() => { if (isNew) { onSeen(a.id); setTick(t => t + 1) } }}
+                className={`achievement-card${isDone ? ' achievement-done' : ''}${focusId === a.id && !inNew ? ' achievement-focus' : ''}${inNew && isLeaving ? ' achievement-leaving' : ''}`}
+                onMouseEnter={() => { playHoverSound(); if (isNew) markSeen(a.id) }}
+                onClick={() => { if (isNew) markSeen(a.id) }}
             >
-                {isNew && <span className="achievement-new-dot" aria-label="New" />}
+                {(isNew || isLeaving) && <span className={`achievement-new-dot${isLeaving ? ' achievement-new-dot-leaving' : ''}`} aria-label={isNew ? 'New' : undefined} />}
                 {/* The same box whether or not the achievement has a logo yet, so every card lines up */}
                 <span className={`achievement-card-logo${isDone ? '' : ' achievement-card-logo-locked'}`}>
                     {logo

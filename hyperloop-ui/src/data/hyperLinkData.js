@@ -1003,6 +1003,29 @@ export const POSTS = {
         'somebody famous got a personal farewell at {terminalName} today and i am SO jealous',
     ],
 
+    // About five minutes after a daily press conference (App.jsx, onFinishMeeting). pressConference is for any score; a perfect
+    // one (the full 50 Reputation) or a poor one (15 or less) draws from its own list more often than not.
+    pressConference: [
+        'Am I the only one sad enough to watch the transport press conferences?',
+        'Nice to see the manager showing up and answering questions for the press. #transparency',
+        'Just finished my first press conference at the terminal! Hopefully much more to come 🤞',
+        'Id hate to be the manager answering so many questions to those mean journalists lol',
+        'out for drinks with the other journos after grilling the manager lmao',
+        "Until tomorrow's conference! #journalism",
+    ],
+    pressConferencePerfect: [
+        "Nothing to fault the manager at today's conference - flawless performance, well done!",
+        'This manager is just... ridiculously smooth lol. Amazing conference today',
+        "Round of applause for the manager! They did so well at today's conference",
+    ],
+    pressConferencePoor: [
+        'The manager could have literally started clipping their toenails during that conference and it would have been more informative lol',
+        'yikes... what a disaster #pressconference',
+        'the press had a field day with that idiot manager! do they know anything about their network?? lol',
+        'Perfect example of a nepo hire #pressconference',
+        'get a new manager immediately #press',
+    ],
+
     farewellGiven: [
         'Wow! The manager actually came down and said goodbye to us. So sweet 🥲',
         'the manager is so nice ill defo be back',
@@ -1490,6 +1513,24 @@ export const POSTS = {
         'Is it Taco Tuesday or is every day Taco Tuesday 🌮',
         'Hard shell or soft shell?? i need to know where everyone stands x',
         'Ordered \'just a couple\' tacos. Currently surrounded by empty wrappers loll #tacorestaurant'
+    ],
+
+    arrivalsHallRenovation: [
+        'The new arrivals hall is gorgeous!! 🌟',
+        "Dad texted me saying he was lost. Could not find arrivals hall. He was in it the whole time but thought he'd accidentally stumbled into a beautiful palace museum lmao",
+        'The beautiful new arrivals hall will go a long way in making visitors feel extra welcome!',
+    ],
+
+    betterSignposting: [
+        'Finally! Signs that make sense. Thanks manager ⭐',
+        'even my three year old son can tell me where to go with these new signs lol',
+        'youd have to be the densest person in the world to get lost now with these new signs! ➡️',
+    ],
+
+    pedestrianAccessImprovements: [
+        'The new ramp bridge is great - so sorely needed for those travelling from across the city without a car!',
+        'thanks manager for thinking of those who cant drive we appreciate u',
+        'Nice to walk around outside without having to worry about cars coming flying at you every two seconds 🚗',
     ],
 
     freeWifi: [
@@ -2278,6 +2319,36 @@ export const POSTS = {
         'Bed AND breakfast? You\'re kidding 😲',
         'can someone explain the difference between a bed and breakfast and a normal hotel',
         'The old woman running the bed and breakfast is a delight. Would literally come back just for her lol',
+    ],
+
+    bungeeJump: [
+        'did i really just do a bungee jump? wth is this terminal',
+        'BUNGEE JUMP? IM ALREADY SICK THINKING ABOUT THIS LOOP #travelanxiety',
+        'Extreme sport time 😈 #bungeejumping',
+    ],
+
+    wineShop: [
+        'how many wine bottles is too many wine bottles for a loop? one? two? fifteen?',
+        'is it acceptable to wine-taste at 9am if your loop leaves at 10? asking for me',
+        'Cracking open a bottle of wine before this loop. How is this even allowed?? 🍷',
+    ],
+
+    friedChickenShop: [
+        'A plate of fried chicken before a loop does wonders 🍗',
+        'SOUTHERN FRIED. NOTHING ELSE.',
+        'im vegetarian but i still eat fried chicken #dontjudge',
+    ],
+
+    trampolinePark: [
+        'bounced too much and now i feel 🤢 #trampolinepark',
+        'Taking my two kids to the trampoline park before our loop for a fun family day out 😊',
+        'how bouncy are the trampolines at the trampoline park? I dont want to end up on the moon lol',
+    ],
+
+    doughnutShop: [
+        'settle the debate: donut, or doughnut?',
+        'My fave donuts: the pink one',
+        "Bought and ate fifteen donuts CUS GUESS WHAT TRAVEL CALORIES DON'T COUNT 🍩",
     ],
 
     hairSalon: [

@@ -48,6 +48,17 @@
     display: inline-flex;
 }
 
+/* Under "You were away for...", when the offline limit cut the pay short */
+.offline-cap-note {
+    margin: -2px 0 0;
+    max-width: 330px;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    color: #777;
+    text-align: center;
+}
+.offline-cap-note strong { color: #444; }
+
 /* What happened while away: three figures in a row instead of a sentence */
 .offline-stats {
     display: flex;

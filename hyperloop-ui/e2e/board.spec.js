@@ -34,6 +34,9 @@ test('a newly connected city is scheduled from its prompt, and can be taken off 
     await expect(parisRow).toHaveCount(0)
     expect((await timetable(page)).some(e => e.name === 'Paris')).toBe(false)
 
+    // Right after a change the screen ignores clicks for a moment, so the rest of a double-click can't make a second one
+    // (DOUBLE_CLICK_MS in src/utils/doubleClick.js)
+    await page.waitForTimeout(500)
     await page.getByRole('button', { name: 'Add to timetable' }).click()
     await expect(parisRow).toHaveCount(1)
     expect((await timetable(page)).some(e => e.name === 'Paris')).toBe(true)

@@ -30,6 +30,81 @@ function dayMapUrl() {
     return new URL(`../assets/misc/${quality}_earth_daymap.jpg`, import.meta.url).href
 }
 
+// The day picture's sea is one flat blue (30, 59, 117) everywhere, which looks like clip-art beside the photographic land. The
+// globe's shader finds it by that colour and paints a deeper sea instead, lit from the upper left with a soft highlight, so
+// the Earth reads as a sphere rather than a flat poster; the land gets the same light, and the edge a little atmosphere.
+// The picture is used as it is stored (no colour conversion either way), so what goes in comes out the same.
+const GLOBE_VERTEX = `
+    varying vec2 vUv;
+    varying vec3 vNormal;
+    varying vec3 vView;
+    void main() {
+        vUv = uv;
+        vNormal = normalize(normalMatrix * normal);
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        vView = -mv.xyz;
+        gl_Position = projectionMatrix * mv;
+    }
+`
+const GLOBE_FRAGMENT = `
+    uniform sampler2D map;
+    uniform float hasMap;
+    varying vec2 vUv;
+    varying vec3 vNormal;
+    varying vec3 vView;
+    void main() {
+        vec3 N = normalize(vNormal);
+        vec3 V = normalize(vView);
+        vec3 L = normalize(vec3(-0.45, 0.55, 0.7));
+        float ndl = max(dot(N, L), 0.0);
+        vec3 c = hasMap > 0.5 ? texture2D(map, vUv).rgb : vec3(0.118, 0.231, 0.459);
+        // How much this is the picture's flat sea colour (the coast blends, so it's a soft edge)
+        float sea = 1.0 - smoothstep(0.035, 0.11, distance(c, vec3(0.118, 0.231, 0.459)));
+        vec3 deep = vec3(0.020, 0.075, 0.170);
+        vec3 lit = vec3(0.075, 0.235, 0.420);
+        vec3 seaColour = mix(deep, lit, pow(ndl, 1.4));
+        vec3 H = normalize(L + V);
+        seaColour += vec3(0.55, 0.70, 0.85) * pow(max(dot(N, H), 0.0), 40.0) * 0.28;
+        vec3 land = c * (0.68 + 0.42 * ndl);
+        vec3 colour = mix(land, seaColour, sea);
+        // The atmosphere: a pale blue haze towards the edge
+        float rim = pow(1.0 - max(dot(N, V), 0.0), 2.6);
+        colour = mix(colour, vec3(0.50, 0.74, 1.0), rim * 0.55);
+        gl_FragColor = vec4(colour, 1.0);
+    }
+`
+// The glow just outside the edge
+const HALO_VERTEX = `
+    varying vec3 vNormal;
+    varying vec3 vView;
+    void main() {
+        vNormal = normalize(normalMatrix * normal);
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        vView = -mv.xyz;
+        gl_Position = projectionMatrix * mv;
+    }
+`
+const HALO_FRAGMENT = `
+    varying vec3 vNormal;
+    varying vec3 vView;
+    void main() {
+        // Seen from inside (its back faces), so facing runs from -1 behind the Earth to 0 at the halo's own edge: brightest
+        // against the Earth's edge, fading to nothing by the halo's
+        float facing = -dot(normalize(vNormal), normalize(vView));
+        float glow = pow(smoothstep(0.0, 0.34, facing), 2.2);
+        gl_FragColor = vec4(0.42, 0.68, 1.0, glow * 0.55);
+    }
+`
+
+// The point `km` away from (lat, lng) on bearing `deg`, for drawing the scoring rings round the answer
+function pointAt(lat, lng, km, deg) {
+    const rad = Math.PI / 180
+    const d = km / 6371, b = deg * rad, la = lat * rad, lo = lng * rad
+    const lat2 = Math.asin(Math.sin(la) * Math.cos(d) + Math.cos(la) * Math.sin(d) * Math.cos(b))
+    const lng2 = lo + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(la), Math.cos(d) - Math.sin(la) * Math.sin(lat2))
+    return { lat: lat2 / rad, lng: lng2 / rad }
+}
+
 // Close enough in to place a pin within a few kilometres, not so close that the picture is just a blur
 const MIN_DIST = 1.12
 const MAX_DIST = 3.2
@@ -38,6 +113,8 @@ const MAX_DIST = 3.2
 // hint: a line of how-to shown over the map (until the first pin is down), or null
 // markers: for "Which pin is Madrid?", numbered pins to show from the start: [{ lat, lng, text, tone }], where tone is
 // 'number' (before the answer), 'right', 'wrong' or 'faded'. `start.dist` sets how far out the view begins.
+// reveal.rings: the scoring bands, drawn round the answer once it's shown: [{ km, label }] from closest out, with
+// reveal.ringHit the one the pin landed in (or -1)
 export default function MapQuizGlobe({ start, guess, reveal, onGuess, onReady, onFail, disabled = false, hint = null, markers = null }) {
     const mountRef = useRef(null)
     const apiRef = useRef(null)
@@ -52,7 +129,7 @@ export default function MapQuizGlobe({ start, guess, reveal, onGuess, onReady, o
         const mount = mountRef.current
         let renderer
         try {
-            renderer = new THREE.WebGLRenderer({ antialias: true })
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
         } catch {
             // No WebGL (switched off, or a very old graphics driver): nothing to draw on
             setState('failed')   // eslint-disable-line react-hooks/set-state-in-effect
@@ -61,15 +138,21 @@ export default function MapQuizGlobe({ start, guess, reveal, onGuess, onReady, o
         }
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
         mount.appendChild(renderer.domElement)
+        renderer.setClearColor(0x000000, 0)   // space is the frame's own background (DailyLoginModal.css), seen through
         const scene = new THREE.Scene()
-        scene.background = new THREE.Color(0x0a0a1a)
         const camera = new THREE.PerspectiveCamera(40, 1, 0.01, 100)
 
-        const globeMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff })
+        const globeMaterial = new THREE.ShaderMaterial({
+            uniforms: { map: { value: null }, hasMap: { value: 0 } },
+            vertexShader: GLOBE_VERTEX,
+            fragmentShader: GLOBE_FRAGMENT,
+        })
         const globe = new THREE.Mesh(new THREE.SphereGeometry(1, 160, 120), globeMaterial)
         scene.add(globe)
-        // A thin blue rim, so the edge of the Earth reads against space
-        scene.add(new THREE.Mesh(new THREE.SphereGeometry(1.015, 64, 48), new THREE.MeshBasicMaterial({ color: 0x4a90e2, transparent: true, opacity: 0.18, side: THREE.BackSide })))
+        // A soft glow just outside the edge, so the Earth reads against space
+        scene.add(new THREE.Mesh(new THREE.SphereGeometry(1.06, 64, 48), new THREE.ShaderMaterial({
+            vertexShader: HALO_VERTEX, fragmentShader: HALO_FRAGMENT, side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+        })))
 
         let disposed = false
         // Faint country borders (land borders only: the coastlines are on the picture), loaded only when the map question
@@ -83,15 +166,14 @@ export default function MapQuizGlobe({ start, guess, reveal, onGuess, onReady, o
                 }
             }
             const borders = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(points),
-                new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45 }))
+                new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.32 }))
             scene.add(borders)
         }).catch(() => { /* no borders: the map still works without them */ })
         new THREE.TextureLoader().load(dayMapUrl(), texture => {
             if (disposed) { texture.dispose(); return }
-            texture.colorSpace = THREE.SRGBColorSpace
             texture.anisotropy = renderer.capabilities.getMaxAnisotropy()
-            globeMaterial.map = texture
-            globeMaterial.needsUpdate = true
+            globeMaterial.uniforms.map.value = texture
+            globeMaterial.uniforms.hasMap.value = 1
             setState('ready')
             onReadyRef.current?.()
         }, undefined, () => {
@@ -121,7 +203,21 @@ export default function MapQuizGlobe({ start, guess, reveal, onGuess, onReady, o
         }
         const guessPin = makePin(0xe53935)
         const truePin = makePin(0x2ecc71)
+        // These two are drawn as proper map pins over the globe (below), so their meshes only mark the spot
+        guessPin.material.visible = false
+        truePin.material.visible = false
+        const makePinEl = (kind) => {
+            const el = document.createElement('div')
+            el.className = `pm-pin pm-pin-${kind}`
+            el.style.display = 'none'
+            if (kind === 'guess') el.innerHTML = '<svg viewBox="0 0 28 38" width="28" height="38" aria-hidden="true"><path d="M14 37C14 37 2 22.5 2 13.5a12 12 0 0 1 24 0C26 22.5 14 37 14 37Z" fill="#e5393f" stroke="#fff" stroke-width="2.5"/><circle cx="14" cy="13.5" r="4.5" fill="#fff"/></svg>'
+            mount.appendChild(el)
+            return el
+        }
+        const pinEls = [{ pin: guessPin, el: makePinEl('guess') }, { pin: truePin, el: makePinEl('true') }]
         let line = null
+        let arcDraw = null   // { count, startedAt, ms } while the arc between the pins draws itself
+        let rings = []       // the scoring rings round the answer, and their labels
         // After the answer, each pin's name beside it on the map ("Seattle", "Your pin"), kept in place as the globe turns
         const makeLabel = (kind) => {
             const el = document.createElement('div')
@@ -131,6 +227,7 @@ export default function MapQuizGlobe({ start, guess, reveal, onGuess, onReady, o
             return el
         }
         const labels = [{ pin: truePin, el: makeLabel('true') }, { pin: guessPin, el: makeLabel('guess') }]
+        const ringLabel = (text, hit) => { const el = makeLabel(`ring${hit ? ' pm-pin-label-ring-hit' : ''}`); el.textContent = text; return el }
         let labelsOn = false
         // The numbered pins, each with its label always on
         let markerPins = []
@@ -139,13 +236,31 @@ export default function MapQuizGlobe({ start, guess, reveal, onGuess, onReady, o
         const placeLabels = () => {
             const w = mount.clientWidth, h = mount.clientHeight
             towardCamera.copy(camera.position).normalize()
+            const onScreen = (v) => { const p = v.clone().project(camera); return { x: ((p.x + 1) / 2) * w, y: ((1 - p.y) / 2) * h } }
             for (const { pin, el, always } of [...labels, ...markerPins]) {
                 // Hidden round the back of the globe, or before the answer
                 const shown = (labelsOn || always) && pin.visible && el.textContent && pin.position.clone().normalize().dot(towardCamera) > 0.2
                 el.style.display = shown ? '' : 'none'
                 if (!shown) continue
-                const p = pin.position.clone().project(camera)
-                el.style.transform = `translate(${((p.x + 1) / 2) * w}px, ${((1 - p.y) / 2) * h}px)`
+                const p = onScreen(pin.position)
+                el.style.transform = `translate(${p.x}px, ${p.y}px)`
+            }
+            for (const { pin, el } of pinEls) {
+                const shown = pin.visible && pin.position.clone().normalize().dot(towardCamera) > 0.05
+                el.style.display = shown ? '' : 'none'
+                if (!shown) continue
+                const p = onScreen(pin.position)
+                el.style.transform = `translate(${p.x}px, ${p.y}px)`
+            }
+            // A ring's label sits at its top, shown only once the ring is big enough on screen to tell from the next one in
+            if (rings.length) {
+                const centre = onScreen(truePin.position)
+                for (const ring of rings) {
+                    const p = onScreen(ring.anchor)
+                    const shown = ring.anchor.clone().normalize().dot(towardCamera) > 0.2 && Math.hypot(p.x - centre.x, p.y - centre.y) > 26
+                    ring.el.style.display = shown ? '' : 'none'
+                    if (shown) ring.el.style.transform = `translate(${p.x}px, ${p.y}px)`
+                }
             }
         }
 
@@ -230,6 +345,11 @@ export default function MapQuizGlobe({ start, guess, reveal, onGuess, onReady, o
                 if (k >= 1) animation = null
             }
             place()
+            if (arcDraw && line) {
+                const k = Math.min(1, Math.max(0, (performance.now() - arcDraw.startedAt) / arcDraw.ms))
+                line.geometry.setDrawRange(0, Math.max(2, Math.round(arcDraw.count * (1 - Math.pow(1 - k, 2)))))
+                if (k >= 1) arcDraw = null
+            }
             const pinSize = (view.dist - 1) * 0.012 + 0.0008
             guessPin.scale.setScalar(pinSize)
             truePin.scale.setScalar(pinSize)
@@ -256,20 +376,37 @@ export default function MapQuizGlobe({ start, guess, reveal, onGuess, onReady, o
                 if (g) guessPin.position.copy(toVector(g.lat, g.lng, 1.0015))
             },
             // Shows the real place, the line from the guess to it, and turns the globe to fit both in view
-            showAnswer(target, g, instant) {
+            showAnswer(target, g, instant, ringList = [], ringHit = -1) {
                 labels[0].el.textContent = target.name || ''
                 labels[1].el.textContent = g ? 'Your pin' : ''
                 labelsOn = true
                 truePin.visible = true
                 truePin.position.copy(toVector(target.lat, target.lng, 1.0015))
                 if (line) { scene.remove(line); line.geometry.dispose(); line = null }
+                for (const ring of rings) { scene.remove(ring.line); ring.line.geometry.dispose(); ring.line.material.dispose(); ring.el.remove() }
+                // The scoring rings round the answer, faint, with the one the pin landed in picked out
+                rings = ringList.map(({ km, label }, i) => {
+                    const points = []
+                    for (let deg = 0; deg <= 360; deg += 3) { const q = pointAt(target.lat, target.lng, km, deg); points.push(toVector(q.lat, q.lng, 1.0012)) }
+                    const hit = i === ringHit
+                    const ringLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),
+                        new THREE.LineBasicMaterial({ color: hit ? 0x7dffa8 : 0xffffff, transparent: true, opacity: hit ? 0.9 : 0.28 }))
+                    scene.add(ringLine)
+                    const top = pointAt(target.lat, target.lng, km, 0)
+                    return { line: ringLine, anchor: toVector(top.lat, top.lng, 1.0012), el: ringLabel(label, hit) }
+                })
                 let to = { lat: target.lat, lng: target.lng, dist: 1.8 }
                 if (g) {
+                    // An arc from the pin to the answer, lifted off the ground the further apart they are, that draws itself in
                     const a = toVector(g.lat, g.lng), b = toVector(target.lat, target.lng)
+                    const lift = Math.min(0.12, a.angleTo(b) * 0.18)
                     const points = []
-                    for (let i = 0; i <= 64; i++) points.push(a.clone().lerp(b, i / 64).normalize().multiplyScalar(1.002))
-                    line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), new THREE.LineBasicMaterial({ color: 0xffffff }))
+                    for (let i = 0; i <= 96; i++) { const t = i / 96; points.push(a.clone().lerp(b, t).normalize().multiplyScalar(1.002 + lift * Math.sin(Math.PI * t))) }
+                    line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), new THREE.LineDashedMaterial({ color: 0xffffff, dashSize: 0.012, gapSize: 0.008, transparent: true, opacity: 0.9 }))
+                    line.computeLineDistances()
                     scene.add(line)
+                    if (instant) arcDraw = null
+                    else { line.geometry.setDrawRange(0, 2); arcDraw = { count: points.length, startedAt: performance.now() + 500, ms: 900 } }
                     const mid = toLatLng(a.clone().add(b))
                     const angle = a.angleTo(b)
                     to = { lat: mid.lat, lng: mid.lng, dist: THREE.MathUtils.clamp(1 + angle * 2.6, 1.35, MAX_DIST) }   // never so close that the area around can't be seen
@@ -293,12 +430,14 @@ export default function MapQuizGlobe({ start, guess, reveal, onGuess, onReady, o
             canvas.removeEventListener('pointerup', onUp)
             canvas.removeEventListener('pointercancel', onUp)
             canvas.removeEventListener('wheel', onWheel)
-            globeMaterial.map?.dispose()
+            globeMaterial.uniforms.map.value?.dispose()
             scene.traverse(o => { o.geometry?.dispose(); o.material?.dispose() })
             renderer.dispose()
             renderer.forceContextLoss()
             canvas.remove()
             labels.forEach(({ el }) => el.remove())
+            pinEls.forEach(({ el }) => el.remove())
+            rings.forEach(({ el }) => el.remove())
             markerPins.forEach(({ el }) => el.remove())
             apiRef.current = null
         }
@@ -311,7 +450,7 @@ export default function MapQuizGlobe({ start, guess, reveal, onGuess, onReady, o
     const markersKey = JSON.stringify(markers)
     useEffect(() => { if (markers) apiRef.current?.setMarkers(markers) }, [markersKey])   // eslint-disable-line react-hooks/exhaustive-deps
     useEffect(() => {
-        if (reveal) apiRef.current?.showAnswer(reveal.target, reveal.guess, reveal.instant)
+        if (reveal) apiRef.current?.showAnswer(reveal.target, reveal.guess, reveal.instant, reveal.rings, reveal.ringHit)
     }, [reveal])
 
     return (

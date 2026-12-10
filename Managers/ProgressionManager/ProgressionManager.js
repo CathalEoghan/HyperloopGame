@@ -236,7 +236,7 @@ export class ProgressionManager {
         if (development instanceof Upgrade) {
             this.purchasedUpgrades.push(development);
             if (development.effectType === 'prestigePoints') {
-                PrestigeManager.award(development.effectValue);
+                PrestigeManager.award(development.effectValue, development.name);
                 // Experimental Technology's own tier (see ExperimentalTechnology.js) only climbs once it's actually
                 // been bought - not just by time or runs passing - so the claim is counted here, after the payout.
                 if (development.name === 'Experimental Technology') this.claimExperimentalTechnology();

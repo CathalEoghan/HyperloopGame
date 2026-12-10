@@ -1,6 +1,7 @@
 import { Component } from 'react'
 import { exportSave, clearSettings } from 'Managers/SaveManager.js'
 import { resetSoundSettings } from '../utils/sound.js'
+import { tooSoonAfter } from '../utils/doubleClick.js'
 import './PopupKit.css'
 
 // Last line of defence (bug #88): if the game crashes while drawing the screen, show a way out
@@ -20,7 +21,11 @@ class ErrorBoundary extends Component {
     console.error('Hyperloop Empire crashed:', error, info?.componentStack)
   }
 
+  // "Yes, delete everything" can show where "Reset game" was: a double-click on that is one click, not the confirmation
+  askedAt = 0
+
   resetGame = () => {
+    if (tooSoonAfter(this.askedAt)) return
     Object.keys(localStorage).forEach(key => {
       if (key.startsWith('hyperloop_') || key.startsWith('departures_') || key.startsWith('arrivals_')) localStorage.removeItem(key)
     })
@@ -56,7 +61,7 @@ class ErrorBoundary extends Component {
               : <>
                   <button className="pk-btn" onClick={() => window.location.reload()}>Reload</button>
                   <button className="pk-btn-secondary" onClick={() => exportSave()}>Download my save</button>
-                  <button className="info-remove-link" onClick={() => this.setState({ confirmReset: true })}>Reset game</button>
+                  <button className="info-remove-link" onClick={() => { this.askedAt = Date.now(); this.setState({ confirmReset: true }) }}>Reset game</button>
                 </>}
           </div>
         </div>

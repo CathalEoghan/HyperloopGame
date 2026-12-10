@@ -1,0 +1,53 @@
+/* Video Message's banner: at the top like an achievement's (they take turns, never both at once), and it never takes a click */
+.video-toast {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10001;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: min(440px, calc(100vw - 32px));
+    padding: 10px 18px 10px 14px;
+    background: #222;
+    color: white;
+    border: 2px solid var(--ui-accent, #f5a623);
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    font-family: 'Inter', sans-serif;
+    pointer-events: none;
+    animation: video-toast-in 0.35s ease-out;
+}
+
+/* A VIP among them: the gold of the VIP farewell popup */
+.video-toast-vip { border-color: #d4af37; background: linear-gradient(135deg, #2a2412, #222 60%); }
+
+.video-toast-camera { width: 26px; height: 26px; flex-shrink: 0; object-fit: contain; border: none; }
+/* An upgrade's picture, on its Reputation bonus banner (RepBonusToast) */
+.video-toast-thumb { width: 40px; height: 40px; flex-shrink: 0; object-fit: cover; border-radius: 6px; border: none; }
+
+.video-toast-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+.video-toast-label {
+    font-family: 'Courier New', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ui-accent-readable, var(--ui-accent, #f5a623));
+}
+.video-toast-vip .video-toast-label { color: #e8c766; }
+
+.video-toast-title { display: flex; align-items: center; gap: 5px; font-weight: 700; font-size: 0.95rem; min-width: 0; }
+.video-toast-title > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.video-toast-flag { width: 20px; height: 14px; flex-shrink: 0; object-fit: cover; border-radius: 2px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15); }
+
+.video-toast-sub { font-size: 0.78rem; color: #ccc; }
+.video-toast-boost { color: #4cd964; font-weight: 700; }
+.video-toast-rep { width: 13px; height: 13px; vertical-align: -2px; margin: 0 1px; border: none; }
+
+@keyframes video-toast-in {
+    from { opacity: 0; transform: translate(-50%, -16px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
+}

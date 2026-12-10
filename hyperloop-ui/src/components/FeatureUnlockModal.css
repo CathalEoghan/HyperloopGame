@@ -89,3 +89,19 @@ html.reduce-motion .feature-unlock-panel { animation: none; }
 }
 .feature-unlock-btn:hover { filter: brightness(1.05); transform: translateY(-1px); box-shadow: 0 4px 0 black; }
 .feature-unlock-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 black; }
+
+/* The quiet way out of the first-unlock popup (FirstUnlockModal.jsx) */
+.feature-unlock-later {
+    margin-top: -4px;
+    padding: 4px 10px;
+    border: none;
+    background: none;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #777;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: var(--cursor-pointer, pointer);
+}
+.feature-unlock-later:hover { color: #333; }

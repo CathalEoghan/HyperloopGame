@@ -21,7 +21,8 @@ import phoneIcon from '../assets/misc/phone.png'
 import shoppingIcon from '../assets/misc/shopping.png'
 import { withCashIcon } from '../utils/cashText.js'
 import { FEATURES } from '../utils/featureUnlocks.js'
-import { QUESTION_REP, QUESTION_SECONDS, READING_QUESTION_SECONDS, MAP_BANDS, MAP_REP_BEST, MAX_REP } from '../utils/pressMeeting.js'
+import { QUESTION_REP, QUESTION_SECONDS, READING_QUESTION_SECONDS, MAP_REP_BEST, MAX_REP, mapBands, bandLabel } from '../utils/pressMeeting.js'
+import { getDistanceUnit } from '../utils/units.js'
 import pressIcon from '../assets/achievement-logos-thumb/pressChampion.webp'
 import './GuideModal.css'
 
@@ -44,14 +45,14 @@ const GUIDE_SECTIONS = [
     { icon: sleepIcon, title: 'Offline Earnings', content: "Your terminal keeps earning while you're away, for up to 48 hours by default. When you come back, you can spend Reputation to double what you collect. Offline earnings count towards ranking up." },
     { icon: giftIcon, title: 'Daily Bonus', content: `From Rank ${unlockRank('dailyBonus')}, once a day you get a cash bonus based on your income, and you can spend Reputation to double it. It doesn't count towards ranking up, and a new one is ready every midnight. Checking in on consecutive days builds your daily streak, shown on the Daily Bonus and the Progress page. It's just for show.` },
     // The numbers come from utils/pressMeeting.js, so they can't drift from the quiz's own
-    { icon: pressIcon, iconClass: 'guide-section-icon-press', title: 'Daily Press Conference', content: `From Rank ${unlockRank('dailyBonus')}, the Daily Bonus also comes with an optional press conference: a quick geography quiz. Answer 4 questions against the clock (${QUESTION_SECONDS} to ${READING_QUESTION_SECONDS} seconds each) for ${QUESTION_REP} Reputation per right answer, then find a city on a globe for up to ${MAP_REP_BEST} more. The closer your pin, the more you get: the full ${MAP_REP_BEST} within ${MAP_BANDS[0][0]} km, and nothing beyond ${MAP_BANDS[MAP_BANDS.length - 1][0].toLocaleString('en-GB')} km. That's up to ${MAX_REP} Reputation a day. Wrong answers and skips cost nothing, but once you collect the Daily Bonus, that day's press conference is gone.` },
+    { icon: pressIcon, iconClass: 'guide-section-icon-press', title: 'Daily Press Conference', content: (unit) => `From Rank ${unlockRank('dailyBonus')}, the Daily Bonus also comes with an optional press conference: a quick geography quiz. Answer 4 questions against the clock (${QUESTION_SECONDS} to ${READING_QUESTION_SECONDS} seconds each) for ${QUESTION_REP} Reputation per right answer, then find a city on a globe for up to ${MAP_REP_BEST} more. The closer your pin, the more you get: the full ${MAP_REP_BEST} within ${bandLabel(mapBands(unit)[0][0], unit)}, and nothing beyond ${bandLabel(mapBands(unit).at(-1)[0], unit)}. That's up to ${MAX_REP} Reputation a day. Wrong answers and skips cost nothing, but once you collect the Daily Bonus, that day's press conference is gone.` },
     // Events start at App.jsx's EVENT_MIN_RANK
     { icon: eventIcon, title: 'Events', content: "From Rank 3, random events boost or hurt your income, Work or Reputation for a while, and some pay out a one-off lump sum. They only start once you have a loop scheduled to depart." },
     { icon: phoneIcon, title: 'Hyper-Link', content: `Hyper-Link, the phone icon on the Home screen, opens at Rank ${unlockRank('hyperlink')}. Once you have a loop scheduled, it shows what passengers are saying about your terminal, and you can like their posts. From Rank ${unlockRank('hyperlinkPosting')}, you can post from your own manager account with the + button, once every 10 minutes. The more attention a post gets, the more Reputation it earns, but one that bombs costs you some.` },
     { icon: emailIcon, title: 'Emails', content: `From Rank ${unlockRank('emails')}, up to 3 requests a day arrive in Mail (the envelope at the top), each with a goal and a deadline. Agreeing to one earns a little Reputation and fulfilling it earns much more, while refusing, ignoring or missing one costs you some.` },
     { icon: successIcon, title: 'Achievements', content: "Achievements unlock as you play and are yours for good, even when you retire. Tap the trophy button on the Home screen to see them. Some upgrades reward you for each one you unlock." },
     { icon: shoppingIcon, title: 'Shop', content: `From Rank ${unlockRank('shop')}, spend Reputation in the Shop on themes, cursors and sounds. Everything you buy is yours to keep, even when you retire.` },
-    { icon: graduationIcon, title: 'Prestige', content: `The Prestige tab opens at Rank ${unlockRank('prestige')}. At Rank 50 you can buy Early Retirement for 50 Reputation (in the Development tab, under Upgrades), then retire from the Prestige tab. Retiring resets your run and pays Prestige Points: 1 for every 50 ranks you reached, plus 1 for every £500M you earned that run. Spend them on permanent Prestige upgrades that apply to every future run. Your Prestige Points, Prestige upgrades, Shop purchases and achievements are all kept.` },
+    { icon: graduationIcon, title: 'Prestige', content: `The Prestige tab opens at Rank ${unlockRank('prestige')}. At Rank 50 you can buy Early Retirement for 50 Reputation (in the Development tab, under Upgrades), then retire from the Prestige tab. Retiring resets your run and pays Prestige Points: 1 for every 50 ranks you reached, plus 1 for every £500 million you earned that run. Spend them on permanent Prestige upgrades that apply to every future run. Your Prestige Points, Prestige upgrades, Shop purchases and achievements are all kept.` },
 ]
 
 
@@ -69,7 +70,8 @@ function GuideModal({ onClose }) {
                             onMouseEnter={() => playHoverSound()}
                         >
                             <p className="guide-section-title"><img src={section.icon} alt="" className={`guide-section-icon${section.iconClass ? ` ${section.iconClass}` : ''}`} />{section.title}</p>
-                            <p className="guide-section-content">{withCashIcon(section.content)}</p>
+                            {/* A section that mentions distances is written in the unit Settings shows them in */}
+                            <p className="guide-section-content">{withCashIcon(typeof section.content === 'function' ? section.content(getDistanceUnit()) : section.content)}</p>
                         </div>
                     ))}
                 </div>

@@ -271,6 +271,12 @@ html.reduce-motion .achievement-card.achievement-focus { animation: none; box-sh
 }
 
 /* The red dot on an achievement just gained: it goes when the player hovers over it */
+/* A new one just looked at: it stays in the New row for a moment, then fades away (NEW_LEAVE_MS in the .jsx is the 1.2s
+   wait plus the 1s fade); its red dot fades as soon as it's seen */
+.achievement-leaving { animation: achievement-leave 1s ease 1.2s forwards; }
+.achievement-new-dot-leaving { animation: achievement-leave 0.8s ease forwards; }
+@keyframes achievement-leave { to { opacity: 0; transform: scale(0.97); } }
+
 .achievement-new-dot {
     position: absolute;
     top: -5px;

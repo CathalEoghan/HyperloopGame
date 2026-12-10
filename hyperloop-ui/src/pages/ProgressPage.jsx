@@ -187,9 +187,13 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
         if (roll < 98) return { type: 'rep', amount: 5 }
         return { type: 'rep', amount: 10 }
     }
-    // The boost upgrade (x2) and Viral Superstar multiply each other
-    const getRewardFactor = () => ((purchasedUpgrades || []).some(u => u.effectType === 'progressRewardBoost') ? 2 : 1)
-        * (PrestigeManager.owns('viralSuperstar') ? PRESTIGE_VALUES.viralSuperstar : 1)
+    // What multiplies a reward, by name: Viral Superstar (x3) and the Expanded Duty-Free upgrade (x2), which multiply each
+    // other. Named so a claim can say what boosted it (the float's "(x3)", the Claim all popup's line)
+    const getRewardBoosts = () => [
+        ...(PrestigeManager.owns('viralSuperstar') ? [['Viral Superstar', PRESTIGE_VALUES.viralSuperstar]] : []),
+        ...((purchasedUpgrades || []).some(u => u.effectType === 'progressRewardBoost') ? [['Expanded Duty-Free', 2]] : []),
+    ]
+    const getRewardFactor = () => getRewardBoosts().reduce((total, [, factor]) => total * factor, 1)
     // Shared by every claimable grid (Cities, Countries, Developments, Prestige upgrades) - only the Set/ref/
     // setState/localStorage key backing "claimed" differs, so that trio is passed in rather than duplicated.
     const makeClaimHandler = (claimedSetRef, setClaimedState, storageKey) => (e, key) => {
@@ -199,7 +203,8 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
         // during the fade-out can't make the card claimable again (bug #59).
         localStorage.setItem(storageKey, JSON.stringify([...claimedSetRef.current]))
         const reward = getRandomReward()
-        reward.amount *= getRewardFactor()
+        reward.factor = getRewardFactor()
+        reward.amount *= reward.factor
         const rect = e.currentTarget.getBoundingClientRect()
         const id = Date.now() + Math.random()
         setFloats(prev => [...prev, { id, reward, x: rect.left + rect.width / 2, y: rect.top }])
@@ -255,7 +260,7 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
         if (count === 0) return
         if (cash > 0) { playFarewellAcceptSound(); onCollectReward({ type: 'cash', amount: cash }) }
         if (rep > 0) { playReputationWorkBonusSound(); onCollectReward({ type: 'rep', amount: rep }) }
-        setClaimedSummary({ cash, rep, count, label: title })
+        setClaimedSummary({ cash, rep, count, label: title, boosts: getRewardBoosts() })
     }
 
     const antarcticaUnlocked = purchasedCities.some(p => p.continent === 'Antarctica') || (unlockedCities || []).some(p => p.continent === 'Antarctica')
@@ -803,7 +808,8 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
                     animation: 'progress-float-up 1.5s ease-out forwards',
                     display: 'flex', alignItems: 'center', gap: '4px',
                     fontFamily: 'Courier New, monospace', fontWeight: 'bold',
-                    fontSize: '1rem', color: f.reward.type === 'cash' ? 'var(--ui-accent-readable, var(--ui-accent, #f5a623))' : '#e74c3c',
+                    // Green with its multiplier when Viral Superstar or Expanded Duty-Free boosted it
+                    fontSize: '1rem', color: f.reward.factor > 1 ? '#4cd964' : f.reward.type === 'cash' ? 'var(--ui-accent-readable, var(--ui-accent, #f5a623))' : '#e74c3c',
                     background: 'rgba(0,0,0,0.75)', borderRadius: '20px', padding: '4px 12px',
                     whiteSpace: 'nowrap',
                 }}>
@@ -811,6 +817,7 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
                         ? <><img src={cashIcon} alt="£" style={{ width: '14px', height: '14px', border: 'none', borderRadius: '0' }} />+{f.reward.amount.toLocaleString('en-GB', { maximumFractionDigits: 0 })}</>
                         : <><img src={reputationIcon} alt="rep" style={{ width: '14px', height: '14px', border: 'none', borderRadius: '0' }} />+{f.reward.amount}</>
                     }
+                    {f.reward.factor > 1 && <span style={{ fontSize: '0.85em', opacity: 0.9 }}>(×{f.reward.factor})</span>}
                 </div>
             ))}
         </>
