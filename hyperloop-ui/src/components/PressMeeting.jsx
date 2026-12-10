@@ -353,9 +353,9 @@ function ChoiceQuestion({ index, question, answer, city, cities, meeting, update
                     <div className={`pm-feedback pm-feedback-${tone}`}>
                         <p className="pm-result">
                             {answer.correct ? <>Correct! <span className="pm-rep pm-rep-after">+{QUESTION_REP} <img src={reputationIcon} alt="Reputation" /></span></>
-                                : answer.skipped ? `Skipped: the answer is ${question.answer}.`
-                                : answer.timedOut ? `Out of time: the answer is ${question.answer}.`
-                                : `Not quite: the answer is ${question.answer}.`}
+                                : answer.skipped ? `Skipped. The answer is ${question.answer}.`
+                                : answer.timedOut ? `Out of time! The answer is ${question.answer}.`
+                                : `Not quite. The answer is ${question.answer}.`}
                         </p>
                         <p className="pm-fact">{fact}</p>
                     </div>
