@@ -13,20 +13,19 @@
 //   {hemisphere}  "Northern" or "Southern"
 //   {direction}   "north", "south", "east" or "west"; {directionly} is "northerly" and so on
 
-// Invented people at invented outlets
-export const REPORTERS = [
-    { name: 'Priya Shah', outlet: 'The Daily Loop' },
-    { name: 'Tom Okafor', outlet: 'Hyperloop Herald' },
-    { name: 'Elena Marsh', outlet: 'Transit Times' },
-    { name: 'Kenji Watanabe', outlet: 'The Morning Platform' },
-    { name: 'Siobhán Doyle', outlet: 'Terminal Tribune' },
-    { name: 'Marcus Bell', outlet: 'Network Weekly' },
-    { name: 'Amara Nwosu', outlet: 'Capsule News' },
-    { name: 'Lucía Ortega', outlet: 'The Global Gazette' },
-    { name: 'Hannah Kowalski', outlet: 'The Daily Loop' },
-    { name: 'Omar Haddad', outlet: 'Transit Times' },
-    { name: 'Grace Liu', outlet: 'The Morning Platform' },
-    { name: 'Felix Brandt', outlet: 'Hyperloop Herald' },
+// The (invented) newspapers. Each has two or three journalists of its own, made once for a save (utils/pressCorps.js)
+export const OUTLETS = [
+    'The Daily Loop', 'Hyperloop Herald', 'Transit Times', 'The Morning Platform',
+    'Terminal Tribune', 'Network Weekly', 'Capsule News', 'The Global Gazette',
+]
+
+// What the Journalist from the emails says first when she turns up at the press conference (now and then, as a
+// freelancer): it goes in front of the question's usual line
+export const CAMEO_OPENERS = [
+    'You never did answer my email. Anyway.',
+    "I'm freelance today, so I can ask what I like.",
+    "We've emailed, but I prefer to ask in person.",
+    "Don't worry, this one isn't going in an email.",
 ]
 
 export const REPORTER_LINES = {

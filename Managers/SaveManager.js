@@ -37,7 +37,7 @@ const currentName = name => RENAMES[name] ?? name
 // Names of developments and cities stored outside the save itself, brought up to date on load along with it. Without
 // this a renamed city lost its loop on the timetable, its claimed Progress card could be claimed again, and so on.
 //   lists of names ("dev:"/"city:" in front for the Progress cards)
-const SIDE_NAME_LISTS = ['hyperloop_shown_reveals', 'hyperloop_progress_rewards', 'hyperloop_removed_developments',
+const SIDE_NAME_LISTS = ['hyperloop_shown_reveals', 'hyperloop_seen_unlocks', 'hyperloop_progress_rewards', 'hyperloop_removed_developments',
     'hyperloop_hyperlink_fired_dev_upgrades', 'hyperloop_granted_cities', 'hyperloop_opening_party_cities']
 //   tables keyed by name ({ Rome: 3 })
 const SIDE_NAME_MAPS = ['hyperloop_lifetime_city_claims', 'hyperloop_lifetime_city_skips', 'hyperloop_loop_arr_numbers']
@@ -79,6 +79,10 @@ function renameSideData() {
 
 const AUX_KEYS = [
     'hyperloop_shown_reveals',
+    // The unlocked cities and developments the player has looked at, for the NEW tags (utils/newUnlocks.js); wiped by a prestige
+    'hyperloop_seen_unlocks',
+    // Set once the "first new city" nudge has been dealt with (FirstUnlockModal); kept across a retire
+    'hyperloop_first_unlock_nudge',
     'hyperloop_claimed_milestones',
     // The highest development-count milestone paid in each category this run ({ Food: 5, ... }); wiped by a prestige
     'hyperloop_dev_milestones',
@@ -107,6 +111,8 @@ const AUX_KEYS = [
     'hyperloop_email_meta',
     // The recurring email characters: their names and how you last answered each. Kept across a retire (PRESTIGE_KEEP_KEYS)
     'hyperloop_email_cast',
+    // The press conference's journalists (utils/pressCorps.js): made once and kept for good, across a retire too
+    'hyperloop_press_corps',
     // Which hand-written emails have been sent, so they aren't repeated until all have been (kept across a retire)
     'hyperloop_email_used',
     'hyperloop_hyperlink_used_month_posts',
@@ -376,6 +382,8 @@ const PRESTIGE_KEEP_KEYS = [
     // When each Hyper-Link profile picture was last shown (kept for good, so every picture comes round before any repeats)
     'hyperloop_hyperlink_pfp_shown',
     'hyperloop_email_cast',
+    'hyperloop_first_unlock_nudge',
+    'hyperloop_press_corps',
     'hyperloop_email_used',
     'hyperloop_lifetime_cash_earned',
     'hyperloop_lifetime_reputation_earned',

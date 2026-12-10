@@ -9,7 +9,8 @@
 // of them and none have to be written by hand. Plain data in and out, so it can be tested without the game. `random` is Math.random
 // unless a test passes its own.
 
-import { REPORTERS, REPORTER_LINES } from '../data/pressReporters.js'
+import { REPORTER_LINES, CAMEO_OPENERS } from '../data/pressReporters.js'
+import { makeCorps, CAMEO_CHANCE } from './pressCorps.js'
 
 export const QUESTION_REP = 5
 // The map question's pay: [within this many km, this much Reputation], closest first; anything further is 0
@@ -642,24 +643,27 @@ function reporterVars(key, q) {
         default: return {}
     }
 }
-function reporterFor(key, q, random, taken) {
+function reporterFor(key, q, random, taken, corps) {
     const lines = REPORTER_LINES[key]
-    if (!lines?.length) return null
+    if (!lines?.length || !corps?.length) return null
     const vars = reporterVars(key, q)
     const line = pick(lines, random).replace(/\{(\w+)\}/g, (all, name) => vars[name] ?? all)
     // A placeholder the question couldn't fill would show as "{city}": no reporter rather than that
     if (/\{\w+\}/.test(line)) return null
-    // A different reporter for each question, as far as there are enough of them
-    const free = REPORTERS.filter(r => !taken.has(r.name))
-    const reporter = pick(free.length ? free : REPORTERS, random)
-    taken.add(reporter.name)
-    return { name: reporter.name, outlet: reporter.outlet, line }
+    // A different journalist for each question, as far as there are enough of them
+    const free = corps.filter(r => !taken.has(r.id))
+    const reporter = pick(free.length ? free : corps, random)
+    taken.add(reporter.id)
+    return { id: reporter.id, name: reporter.name, gender: reporter.gender, outlet: reporter.outlet, look: reporter.look, line }
 }
 
 // A whole meeting: four questions of different kinds in a random order, then the map question. No city comes up twice,
 // and no country is asked about twice.
 // unit: how distances are written in its questions ('km' or 'mi')
-export function makeMeeting(cities, random = Math.random, unit = 'km') {
+// press: who asks the questions. corps is this save's journalists (utils/pressCorps.js loadPressCorps), and cameo the
+// Journalist from the emails (cameoReporter), who now and then takes one of the first four questions herself
+export function makeMeeting(cities, random = Math.random, unit = 'km', press = {}) {
+    const corps = press.corps?.length ? press.corps : makeCorps(random)
     const used = new Set()
     const reporters = new Set()
     const questions = []
@@ -672,15 +676,22 @@ export function makeMeeting(cities, random = Math.random, unit = 'km') {
         if (q.city) used.add(q.city)
         if (q.target) used.add(q.target)
         if (q.country) used.add(countryKey(q.country))
-        const asker = reporterFor(key === 'population' && q.kind !== 'trueFalse' ? 'populationChoice' : key, q, random, reporters)
+        const asker = reporterFor(key === 'population' && q.kind !== 'trueFalse' ? 'populationChoice' : key, q, random, reporters, corps)
         if (asker) q.reporter = asker
         questions.push(q)
     }
     const target = pick(cities.filter(c => !used.has(c.name) && !NOT_FOR_THE_MAP.has(c.name)), random)
     const mapQuestion = { kind: 'map', text: mapQuestionText(target), city: target.name, start: startingView(target, random) }
-    const asker = reporterFor('map', mapQuestion, random, reporters)
+    const asker = reporterFor('map', mapQuestion, random, reporters, corps)
     if (asker) mapQuestion.reporter = asker
     questions.push(mapQuestion)
+    // Now and then, the Journalist from the emails asks one of the first four, with a word about the emails first
+    const cameo = press.cameo
+    const asked = questions.slice(0, 4).filter(q => q.reporter)
+    if (cameo && asked.length && random() < CAMEO_CHANCE) {
+        const q = pick(asked, random)
+        q.reporter = { ...cameo, line: `${pick(CAMEO_OPENERS, random)} ${q.reporter.line}` }
+    }
     return { questions, answers: [] }
 }
 // "Find Miami on the map!", or "Find Perth, Australia on the map!" when another well-known Perth is elsewhere

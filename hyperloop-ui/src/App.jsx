@@ -21,6 +21,8 @@ import { recordStreakDay } from './utils/dailyStreak.js'
 import { clearMeeting, MAX_REP as PRESS_MAX_REP } from './utils/pressMeeting.js'
 import FirstLoopModal from './components/FirstLoopModal.jsx'
 import FeatureUnlockModal from './components/FeatureUnlockModal.jsx'
+import FirstUnlockModal from './components/FirstUnlockModal.jsx'
+import { useSeenUnlocks, primeSeenUnlocks, isNewUnlock, cityKey, devKey } from './utils/newUnlocks.js'
 import { isFeatureUnlocked, takeNewlyUnlocked } from './utils/featureUnlocks.js'
 import { ensureDepartures, departuresForDay, readTimetable, dropCityFromTimetable, autoScheduleExisting, markTimetableAutofilled, numberUnnumberedLoops, GATE_COOLDOWN } from './utils/timetable.js'
 import { useKeepFocusInPagePopups } from './utils/pagePopupFocus.js'
@@ -134,6 +136,7 @@ const OFFLINE_RATE = 1.0;
 // picked, so reloading the page can't swap the offer for a fresh, free one. Anything that no longer matches
 // what can be unlocked is dropped.
 const CITY_OFFER_KEY = 'hyperloop_rankup_offer';
+const FIRST_UNLOCK_KEY = 'hyperloop_first_unlock_nudge';
 function readSavedCityOffer(progressionManager, waitingRankUps) {
   if (!(waitingRankUps > 0)) return null;
   let saved;
@@ -536,6 +539,21 @@ function App() {
   const [reputation, setReputation] = useState(() => progressionManager.reputation);
   const [purchasedCitiesCount, setPurchasedCitiesCount] = useState(() => progressionManager.purchasedCities.length);
   const [activeTab, setActiveTab] = useState("Home");
+  // The once-a-game "Congratulations on your first new city!" nudge (FirstUnlockModal): done once it's been answered,
+  // the Cities page has been visited with a city waiting, or a second city is connected. Kept across a retire
+  const [firstUnlockDone, setFirstUnlockDone] = useState(() => localStorage.getItem(FIRST_UNLOCK_KEY) === '1');
+  const markFirstUnlockDone = () => { try { localStorage.setItem(FIRST_UNLOCK_KEY, '1') } catch { /* storage full: it may show once more */ } };
+  const finishFirstUnlock = () => { markFirstUnlockDone(); setFirstUnlockDone(true); };
+  // What's been seen of the unlocked cities and developments, for the NEW counts on the tabs (utils/newUnlocks.js). A save
+  // with no list yet (from before this, or a new run) counts what's already unlocked as seen
+  const seenUnlocks = useSeenUnlocks();
+  useEffect(() => {
+    if (seenUnlocks !== null) return;
+    primeSeenUnlocks([
+      ...progressionManager.unlockedCities.map(c => cityKey(c.name)),
+      ...[...progressionManager.unlockedDevelopments, ...progressionManager.unlockedUpgrades].map(d => devKey(d.name)),
+    ]);
+  }, [seenUnlocks]); // eslint-disable-line react-hooks/exhaustive-deps
   const [pickedCity, setPickedCity] = useState(null);
   // Forces a re-render once pickedCity's construction timer (started by startTutorialConstruction) elapses, so
   // the Construction screen's isComplete prop (read fresh each render from purchasedCities.length) picks the
@@ -2580,7 +2598,26 @@ function App() {
   // later, and the feature popup used to slip into that gap)
   const showFeatureUnlock = featureUnlockQueue.length > 0 && hasEnteredRef.current && !otherPopupOpenBase && !(showEventModal && !!activeEvent)
     && !cityClaimPending && !showCityPicker && !(cityChoices && pendingRankUps > 0 && !autoClaimOn)
-  const otherPopupOpen = otherPopupOpenBase || showFeatureUnlock
+  // After the first city is unlocked, before it's connected: where to go next (FirstUnlockModal). Only in a first game
+  // (no runs retired), never on the Cities page itself, and after every other popup
+  const showFirstUnlock = !firstUnlockDone && localStorage.getItem(FIRST_UNLOCK_KEY) !== '1' && hasEnteredRef.current && PrestigeManager.getHistory().length === 0
+    && progressionManager.purchasedCities.length === 1 && progressionManager.unlockedCities.length > 0 && activeTab !== 'Cities'
+    && !otherPopupOpenBase && !showFeatureUnlock && !(showEventModal && !!activeEvent) && !cityClaimPending && !showCityPicker
+    && !(cityChoices && pendingRankUps > 0 && !autoClaimOn)
+  useEffect(() => {
+    if (firstUnlockDone) return;
+    const pm = progressionManager;
+    // Only the stored flag here (showFirstUnlock reads it too): setting state in an effect would draw everything twice
+    if (pm.purchasedCities.length > 1 || (activeTab === 'Cities' && pm.unlockedCities.length > 0)) markFirstUnlockDone();
+  });
+  // How many unlocked cities and developments the player hasn't looked at yet: the counts on the Cities and Development tabs
+  const purchasedDevNames = new Set([...progressionManager.purchasedDevelopments, ...progressionManager.purchasedUpgrades].map(d => d.name));
+  const newCityCount = progressionManager.unlockedCities.filter(c => isNewUnlock(seenUnlocks, cityKey(c.name))
+    && !progressionManager.purchasedCities.some(p => p.name === c.name)).length;
+  const newDevelopmentCount = [...progressionManager.unlockedDevelopments, ...progressionManager.unlockedUpgrades]
+    .filter(d => isNewUnlock(seenUnlocks, devKey(d.name)) && !purchasedDevNames.has(d.name)
+      && !progressionManager.developmentsUnderConstruction.some(u => u.name === d.name)).length;
+  const otherPopupOpen = otherPopupOpenBase || showFeatureUnlock || showFirstUnlock
   const popupOpen = otherPopupOpen || (showEventModal && !!activeEvent)
   // The big popups that wait for a click (and mostly bring their own fanfare) fade the ambient music right out while
   // they're up, and it fades back in a moment after they close (utils/ambient.js). Quick toasts only dip it (sound.js).
@@ -3169,7 +3206,7 @@ function App() {
       }} />}
       <div className="behind-popups" style={BEHIND_POPUPS_STYLE} inert={popupCoversApp}>
       <TickerBar terminalName={terminalName} purchasedCities={progressionManager.purchasedCities} />
-      <BottomNav activeTab={activeTab} showPrestige={featureOn('prestige')} onSelect={(tab) => {
+      <BottomNav activeTab={activeTab} showPrestige={featureOn('prestige')} newCities={newCityCount} newDevelopments={newDevelopmentCount} onSelect={(tab) => {
         if (departureBoardAudioRef.current) {
           departureBoardAudioRef.current.pause();
           departureBoardAudioRef.current.currentTime = 0;
@@ -3220,6 +3257,22 @@ function App() {
               if (localStorage.getItem('hyperloop_last_login') === new Date().toDateString()) localStorage.removeItem('hyperloop_last_login');
               setTimeout(() => checkDailyLogin(), 0);
             }
+          }}
+        />
+      )}
+
+      {showFirstUnlock && (
+        <FirstUnlockModal
+          onLater={finishFirstUnlock}
+          onGo={() => {
+            finishFirstUnlock();
+            if (departureBoardAudioRef.current) {
+              departureBoardAudioRef.current.pause();
+              departureBoardAudioRef.current.currentTime = 0;
+              departureBoardAudioRef.current = null;
+            }
+            setShowDepartureBoard(false);
+            setActiveTab('Cities');
           }}
         />
       )}

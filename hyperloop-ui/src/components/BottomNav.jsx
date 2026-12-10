@@ -7,7 +7,13 @@ import {
 
 import './BottomNav.css'
 
-function BottomNav({ activeTab, onSelect, showPrestige = true }) {
+// How many new cities or developments wait on a page (utils/newUnlocks.js): a small red count beside its name
+function NewCount({ count }) {
+    if (!(count > 0)) return null
+    return <span className="nav-new-count" title={`${count} new`}>{count > 99 ? '99+' : count}</span>
+}
+
+function BottomNav({ activeTab, onSelect, showPrestige = true, newCities = 0, newDevelopments = 0 }) {
     const targetCities = activeTab === "Cities" ? "Home" : "Cities"
     const targetDevelopment = activeTab === "Development" ? "Home" : "Development"
     const targetProgress = activeTab === "Progress" ? "Home" : "Progress"
@@ -33,6 +39,7 @@ function BottomNav({ activeTab, onSelect, showPrestige = true }) {
                 onClick={() => handleClick("Cities", targetCities)}
             >
                 Cities
+                <NewCount count={newCities} />
             </button>
 
             <button
@@ -42,6 +49,7 @@ function BottomNav({ activeTab, onSelect, showPrestige = true }) {
                 onClick={() => handleClick("Development", targetDevelopment)}
             >
                 Development
+                <NewCount count={newDevelopments} />
             </button>
 
             <button

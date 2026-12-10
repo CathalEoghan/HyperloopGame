@@ -88,6 +88,7 @@ export const SOUND_CATEGORIES = [
     { key: 'event', label: 'Event Notification' },
     { key: 'dailyBonus', label: 'Daily Bonus Notification' },
     { key: 'quizClock', label: 'Press Conference Ticking Clock' },
+    { key: 'pressCrowd', label: 'Press Conference Cameras & Crowd' },
     { key: 'rankUp', label: 'Rank-Up Notification' },
     { key: 'developmentMilestone', label: 'Development Milestone Notification' },
     { key: 'reputation', label: 'Reputation Awarded' },
@@ -512,4 +513,37 @@ export function stopClockTicking() {
     clockAudio.pause()
     playingSounds.delete(clockAudio)
     clockAudio = null
+}
+
+// ---- the press conference's cameras and crowd ------------------------------------------------------------------------
+// The clips go in src/assets/press/sounds and are picked up by the build on their own (mp3, wav or ogg), by name:
+//   photos           cameras going off, after each question (on Continue)
+//   bigApplause      the end, for a perfect 50 (falls back to applause)
+//   applause         the end, for 35 or more
+//   politeApplause   the end, for 15 to 34 (falls back to applause, played quieter)
+//   scatteredClaps   the end, for 1 to 14
+//   sniggering       the end, for nothing at all
+// A clip that isn't there yet just doesn't play.
+const PRESS_SOUNDS = Object.fromEntries(Object.entries(
+    import.meta.glob('../assets/press/sounds/*.{mp3,wav,ogg}', { eager: true, import: 'default' }),
+).map(([path, src]) => [path.split('/').pop().replace(/\.\w+$/, ''), src]))
+
+function playPress(name, volumeScale = 1) {
+    const src = PRESS_SOUNDS[name]
+    if (!src) return false
+    const audio = play(src, 'pressCrowd')
+    if (audio && volumeScale !== 1) audio.volume = Math.max(0, Math.min(1, audio.volume * volumeScale))
+    return true
+}
+export function playPressPhotosSound() { playPress('photos') }
+// face: the journalists' reaction on the summary (reactionFor in utils/pressMeeting.js)
+export function playPressReactionSound(face) {
+    switch (face) {
+        case 'overjoyed': if (!playPress('bigApplause')) playPress('applause'); break
+        case 'happy': playPress('applause'); break
+        case 'pleased': if (!playPress('politeApplause')) playPress('applause', 0.55); break
+        case 'meh': playPress('scatteredClaps'); break
+        case 'unhappy': playPress('sniggering'); break
+        default: break
+    }
 }

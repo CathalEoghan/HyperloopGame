@@ -10,6 +10,8 @@ import ConnectedCityModal from '../components/ConnectedCityModal.jsx'
 import LevelUpModal from '../components/LevelUpModal.jsx'
 import UnderConstructionModal from '../components/UnderConstructionModal.jsx'
 import PageIntroModal from '../components/PageIntroModal.jsx'
+import NewTag from '../components/NewTag.jsx'
+import { useSeenUnlocks, isNewUnlock, cityKey } from '../utils/newUnlocks.js'
 import AbbreviatedNumber from '../components/AbbreviatedNumber.jsx'
 import './CitiesPage.css'
 import './CardGrid.css'
@@ -206,6 +208,13 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
     const builtNames = new Set(purchased.map(c => c.name))
     const filteredBuilt = filteredPurchased.filter(c => builtNames.has(c.name))
     const filteredAvailable = applyFilters(available)
+    // Cities unlocked since the player last looked (utils/newUnlocks.js) wear a NEW tag, and the ones that were new when the
+    // page opened come first in "Ready to connect". That order is kept for the whole visit, so cards don't jump as their
+    // tags fade. Only the grid is reordered: "Connect all affordable" still goes by its own order
+    const seenUnlocks = useSeenUnlocks()
+    const [newWhenOpened] = useState(() => new Set(available.filter(c => isNewUnlock(seenUnlocks, cityKey(c.name))).map(c => c.name)))
+    const shownAvailable = newWhenOpened.size === 0 ? filteredAvailable
+        : [...filteredAvailable.filter(c => newWhenOpened.has(c.name)), ...filteredAvailable.filter(c => !newWhenOpened.has(c.name))]
 
     // The summary on the right (cities, countries, income) covers the continent picked, like its "x / y cities", and not
     // the search: searching for one city used to leave "15 / 400 cities" beside "0 countries" and nothing an hour
@@ -269,6 +278,7 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                 <div className="cg-photo">
                     <img src={cityThumbnails[city.name] || cityImages[city.name]} alt="" loading="lazy" />
                     {city.tier > 0 && <span className="cg-tier">T{city.tier}</span>}
+                    {isAvailable && isNewUnlock(seenUnlocks, cityKey(city.name)) && <NewTag seenKey={cityKey(city.name)} />}
                     {!isUnderConstruction && !isAvailable && lineLevel > 0 && <span className="cg-lvl">LVL {lineLevel}</span>}
                     {isUnderConstruction && (
                         <div className="cg-building">
@@ -517,7 +527,7 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                                 <BoostTooltip anchor={showBulkBuyTip} lines={connectAllLines} liftTo={connectAllPlan.toBuy.length > 0 ? 1 : 0} />
                             </button>
                         </div>
-                        <div className="cg-grid">{(showAllReady ? filteredAvailable : filteredAvailable.slice(0, gridColumns * 2)).map(city => renderCityCard(city, true))}</div>
+                        <div className="cg-grid">{(showAllReady ? shownAvailable : shownAvailable.slice(0, gridColumns * 2)).map(city => renderCityCard(city, true))}</div>
                         {filteredAvailable.length > gridColumns * 2 && (
                             <button className="cg-more" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setShowAllReady(v => !v) }}>
                                 {showAllReady ? 'Show less' : `Show all ${filteredAvailable.length}`}

@@ -36,6 +36,8 @@ import { planBulkBuy } from '../utils/bulkBuy.js'
 import { fallbackTo, thumbnailOf } from '../utils/cloudinaryImage.js'
 import { useHoverTip } from '../components/useHoverTip.jsx'
 import { useDoubleClickGuard } from '../utils/doubleClick.js'
+import NewTag from '../components/NewTag.jsx'
+import { useSeenUnlocks, isNewUnlock, devKey } from '../utils/newUnlocks.js'
 
 // Experimental Technology doubles in price every claim, so its cost climbs into the billions and beyond: costs from a
 // billion up are shown as "1.28 billion" etc. instead of a row of digits that overflows the button. Everything
@@ -155,6 +157,11 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
 
     const sortedPurchased = filterAndSort([...purchased, ...underConstruction], d => economyManager.getEffectiveDevIncomeWithBoosts(d))
     const sortedAvailable = filterAndSort([...available])
+    // New since the player last looked (utils/newUnlocks.js): a NEW tag, and first in the grid for this visit (see Cities)
+    const seenUnlocks = useSeenUnlocks()
+    const [newWhenOpened] = useState(() => new Set(available.filter(d => isNewUnlock(seenUnlocks, devKey(d.name))).map(d => d.name)))
+    const shownAvailable = newWhenOpened.size === 0 ? sortedAvailable
+        : [...sortedAvailable.filter(d => newWhenOpened.has(d.name)), ...sortedAvailable.filter(d => !newWhenOpened.has(d.name))]
 
     // What a cost looks like right now - cash for almost everything, Reputation only for Early Retirement (the
     // one upgrade bought with it instead). Used to plan both "Develop all" buttons; see utils/bulkBuy.js.
@@ -278,6 +285,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                     <img src={developmentThumbnails[development.name] || developmentImages[development.name]} alt="" loading="lazy" />
                     <span className={`cg-tier${isUpgrade ? ' cg-tier-upgrade' : ''}`}>{isUpgrade ? 'UPGRADE' : development.category.toUpperCase()}</span>
                     {level > 0 && !isUnderConstruction && <span className="cg-lvl">LVL {level}</span>}
+                    {isAvailable && isNewUnlock(seenUnlocks, devKey(development.name)) && <NewTag seenKey={devKey(development.name)} />}
                     {isAvailable && !isUpgrade && (
                         <span className="cg-earns"><AbbreviatedNumber value={perHour(development.revenue)} icon={cashIcon} iconAlt="£" iconSize={11} prefix="+" suffix="/hr" /></span>
                     )}
@@ -771,7 +779,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                                 <BoostTooltip anchor={showDevelopAllExclTip} lines={developAllExcludingUpgradesLines} liftTo={developAllExcludingUpgradesPlan.toBuy.length > 0 ? 1 : 0} />
                             </button>
                         </div>
-                        <div className="cg-grid">{(showAllReady ? sortedAvailable : sortedAvailable.slice(0, gridColumns * 2)).map(d => renderDevCard(d, true))}</div>
+                        <div className="cg-grid">{(showAllReady ? shownAvailable : shownAvailable.slice(0, gridColumns * 2)).map(d => renderDevCard(d, true))}</div>
                         {sortedAvailable.length > gridColumns * 2 && (
                             <button className="cg-more" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setShowAllReady(v => !v) }}>
                                 {showAllReady ? 'Show less' : `Show all ${sortedAvailable.length}`}

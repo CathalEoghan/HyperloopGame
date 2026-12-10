@@ -11,10 +11,13 @@ import {
 } from '../utils/pressMeeting.js'
 import {
     playClickSound2, playHoverSound, playRequestDoneSound, playRequestFailedSound, playClockTicking, stopClockTicking, CLOCK_TICKING_SECONDS,
+    playPressPhotosSound, playPressReactionSound,
 } from '../utils/sound.js'
 import MapQuizGlobe from './MapQuizGlobe.jsx'
 import { reduceMotion } from '../utils/reduceMotion.js'
 import { cameraFlashesOn } from '../utils/cameraFlashes.js'
+import { loadPressCorps, cameoReporter } from '../utils/pressCorps.js'
+import { avatarSrc } from '../utils/pressAvatars.js'
 import { useDoubleClickGuard } from '../utils/doubleClick.js'
 import { getDistanceUnit } from '../utils/units.js'
 import reputationIcon from '../assets/misc/reputation.png'
@@ -82,7 +85,7 @@ export default function PressMeeting({ onEarnRep, onDone, onLeave, live = true, 
         const saved = loadMeeting()
         // A saved meeting carries on, unless one of its cities has since gone from the game
         if (saved?.questions?.length === 5 && saved.questions.every(q => !q.city || byName[q.city]) && saved.questions.every(q => (q.kind !== 'flag' || LARGE_FLAGS[q.flag]) && Object.values(q.optionFlags || {}).every(f => LARGE_FLAGS[f]))) return saved
-        const fresh = makeMeeting(cities, Math.random, getDistanceUnit())
+        const fresh = makeMeeting(cities, Math.random, getDistanceUnit(), { corps: loadPressCorps(), cameo: cameoReporter() })
         saveMeeting(fresh)
         return fresh
     })
@@ -96,11 +99,12 @@ export default function PressMeeting({ onEarnRep, onDone, onLeave, live = true, 
         return <Intro live={live} onStart={() => { playClickSound2(); update({ ...meeting, started: true }) }} onLeave={onLeave && (() => { playClickSound2(); onLeave() })} />
     }
 
-    if (showing >= 5) return <Summary meeting={meeting} live={live} stats={stats} onBack={(earned) => { playClickSound2(); update({ ...meeting, done: true }); onDone(earned) }} />
+    if (showing >= 5) return <Summary meeting={meeting} live={live} stats={stats} onReacted={() => update({ ...meeting, reacted: true })} onBack={(earned) => { playClickSound2(); update({ ...meeting, done: true }); onDone(earned) }} />
 
     const question = meeting.questions[showing]
     const answer = meeting.answers[showing]
-    const next = () => { playClickSound2(); update({ ...meeting, reviewing: undefined }) }
+    // The press take their photos after every answer, as the player moves on
+    const next = () => { playClickSound2(); playPressPhotosSound(); update({ ...meeting, reviewing: undefined }) }
 
     if (question.kind === 'map') {
         return <MapQuestion key={showing} question={question} answer={answer} target={byName[question.city]} meeting={meeting} update={update} onEarnRep={onEarnRep} onNext={next} live={live} />
@@ -189,18 +193,12 @@ function Studio() {
 
 // The journalist asking: their own question about the network, in a speech bubble (data/pressReporters.js). The quiz question
 // under it is the knowledge needed to answer them, not what they said. A press conference saved before reporters were added
-// has none, and shows just the question as before.
-function reporterHue(name) {
-    let h = 0
-    for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 360
-    return h
-}
+// has none, and shows just the question as before. Their face comes from utils/pressAvatars.js.
 function Reporter({ reporter, compact = false }) {
     if (!reporter) return null
-    const initials = reporter.name.split(' ').map(w => w[0]).slice(0, 2).join('')
     return (
         <div className={`pm-reporter${compact ? ' pm-reporter-compact' : ''}`}>
-            <span className="pm-reporter-avatar" style={{ background: `hsl(${reporterHue(reporter.name)} 42% 40%)` }} aria-hidden="true">{initials}</span>
+            <img className="pm-reporter-avatar" src={avatarSrc(reporter)} alt="" aria-hidden="true" draggable="false" />
             <div className="pm-reporter-bubble">
                 <span className="pm-reporter-who"><b>{reporter.name}</b> · {reporter.outlet}</span>
                 <p className="pm-reporter-line">“{reporter.line}”</p>
@@ -485,9 +483,17 @@ const bandText = (km, unit) => {
     return band ? `within ${bandLabel(band[0], unit)}` : `over ${bandLabel(bands[bands.length - 1][0], unit)}`
 }
 
-function Summary({ meeting, onBack, live, stats }) {
+function Summary({ meeting, onBack, onReacted, live, stats }) {
     const earned = earnedSoFar(meeting)
     const reaction = reactionFor(earned)
+    // The room reacts once, as the front page comes up: applause down to sniggering (and not again after a reload)
+    const reactedRef = useRef(!!meeting.reacted)
+    useEffect(() => {
+        if (!live || reactedRef.current) return
+        reactedRef.current = true
+        playPressReactionSound(reaction.face)
+        onReacted?.()
+    }, [live]) // eslint-disable-line react-hooks/exhaustive-deps
     const [faceSrc, faceName] = FACES[reaction.face]
     // Once only: a double click (or Enter as well as a click) mustn't count the press conference twice for the achievements
     const leftRef = useRef(false)
