@@ -35,6 +35,8 @@ import splitFlapLong from '../assets/sounds/splitFlapLong.wav'
 import splitFlapShort from '../assets/sounds/splitFlapShort.wav'
 import bigMomentSound from '../assets/sounds/bigMoment.mp3'
 import clockTickingSound from '../assets/sounds/clockTicking.mp3'
+import cameraShuttersSound from '../assets/sounds/cameraShutters.mp3'
+import goodApplauseSound from '../assets/sounds/goodApplause.mp3'
 import { getEquippedItem } from './cosmetics.js'
 import { startAmbient, duckAmbient } from './ambient.js'
 
@@ -516,24 +518,15 @@ export function stopClockTicking() {
 }
 
 // ---- the press conference's cameras and crowd ------------------------------------------------------------------------
-// The clips go in src/assets/press/sounds and are picked up by the build on their own (mp3, wav or ogg), by name (any case):
-//   cameraShutters   cameras going off after every question (on Continue), so each answer feels documented
-//   goodApplause     the end, when the press were pleased: 15 Reputation or more (quieter below 35)
-// There's no sound for a poor showing (under 15): the room just stays quiet. A clip that isn't there just doesn't play.
-const PRESS_SOUNDS = Object.fromEntries(Object.entries(
-    import.meta.glob('../assets/press/sounds/*.{mp3,wav,ogg}', { eager: true, import: 'default' }),
-).map(([path, src]) => [path.split('/').pop().replace(/\.\w+$/, '').toLowerCase(), src]))
-
-function playPress(name, volumeScale = 1) {
-    const src = PRESS_SOUNDS[name.toLowerCase()]
-    if (!src) return false
+// cameraShutters: cameras going off after every question (on Continue), so each answer feels documented
+// goodApplause: the end, when the press were pleased: 15 Reputation or more (quieter below 35). A poor showing gets no sound
+function playPress(src, volumeScale = 1) {
     const audio = play(src, 'pressCrowd')
     if (audio && volumeScale !== 1) audio.volume = Math.max(0, Math.min(1, audio.volume * volumeScale))
-    return true
 }
-export function playPressPhotosSound() { playPress('cameraShutters') }
+export function playPressPhotosSound() { playPress(cameraShuttersSound) }
 // face: the journalists' reaction on the summary (reactionFor in utils/pressMeeting.js)
 export function playPressReactionSound(face) {
-    if (face === 'overjoyed' || face === 'happy') playPress('goodApplause')
-    else if (face === 'pleased') playPress('goodApplause', 0.6)
+    if (face === 'overjoyed' || face === 'happy') playPress(goodApplauseSound)
+    else if (face === 'pleased') playPress(goodApplauseSound, 0.6)
 }
