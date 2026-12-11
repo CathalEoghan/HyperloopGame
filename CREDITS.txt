@@ -936,6 +936,9 @@ requestDone.mp3 - Sound by Universfield (Pixabay Content License)
 requestFailed.mp3 - Sound by Universfield (Pixabay Content License)
 hyperLinkPostUpdate.mp3 - Sound by Universfield (Pixabay Content License)
 clockTicking.mp3 - Sound by DRAGON_sTUDIO (Pixabay Content License)
+cameraShutters.mp3 - Sound by ALEXIS_GAMING_CAM (Pixabay Content License)
+goodAppluase.mp3 - Sound by vvqne (Pixabay Content License)
+
 
 ACHIEVEMENT LOGOS
 
