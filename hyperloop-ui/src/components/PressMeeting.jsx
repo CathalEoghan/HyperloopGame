@@ -505,7 +505,7 @@ function Summary({ meeting, onBack, onReacted, live, stats }) {
     const tooSoon = useArrivalGuard()
     return (
         <div className="pm pm-summary pm-paper">
-            {/* Tomorrow's front page: the masthead, a headline that depends on the score, and the journalists' verdict */}
+            {/* Tomorrow's front page: the masthead, a headline and subheading that depend on the score */}
             <div className="pm-paper-masthead">
                 <span className="pm-paper-name">The Daily Loop</span>
                 <span className="pm-paper-meta"><span>{todayLine()}</span><span>Morning edition</span><span>Free to passengers</span></span>

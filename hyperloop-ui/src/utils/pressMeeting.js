@@ -726,9 +726,8 @@ export function distanceKm(a, b) {
 export const mapReputation = (km, unit = 'km') => (km == null ? 0 : mapBands(unit).find(([within]) => inUnit(km, unit) <= within)?.[1] ?? 0)
 
 // How the journalists took it, for the summary: their face (one of overjoyed, happy, pleased, meh, unhappy, the pictures in
-// assets/misc), what they made of it, and the headline on the next morning's front page. Out of 50: a perfect score is
-// overjoyed; 35-45 happy; 15-30 pleased; 5-10 meh; nothing unhappy. Five headlines for each, so it isn't the same paper
-// every day
+// assets/misc), and the headline and subheading on the next morning's front page. Out of 50: a perfect score is
+// overjoyed; 35-45 happy; 15-30 pleased; 5-10 meh; nothing unhappy. Several of each, so it isn't the same paper every day
 const HEADLINES = {
     overjoyed: [
         'Flawless! Manager leaves the press speechless',
@@ -767,19 +766,56 @@ const HEADLINES = {
     ],
 }
 
+// The line under the headline: how the Manager did, as the paper tells it. Picked like the headline, but separately, so
+// the two don't always come in the same pairs
+const SUBHEADINGS = {
+    overjoyed: [
+        'The Manager delivered a flawless performance, answering every question without breaking a sweat.',
+        'Not a single question went unanswered as the Manager dazzled the press.',
+        'Reporters were left lost for words by the Manager’s command of world geography.',
+        'A faultless display from the Manager had the press pack nodding in admiration.',
+    ],
+    happy: [
+        'The Manager delivered a confident performance, with only the odd slip.',
+        'Quick, assured answers from the Manager impressed the assembled reporters.',
+        'The Manager handled the press with ease and left on a high.',
+        'A strong showing from the Manager, who answered most questions with confidence.',
+    ],
+    pleased: [
+        'The Manager delivered a stable performance under questioning.',
+        'A steady, if unremarkable, outing for the Manager in front of the press.',
+        'The Manager got through the questions with a respectable showing.',
+        'Some good answers and a few misses made for a fair morning for the Manager.',
+    ],
+    meh: [
+        'The Manager struggled to find answers, leaving reporters unconvinced.',
+        'Long pauses and wrong answers made for an uncomfortable morning for the Manager.',
+        'The Manager managed a few answers, but the press were far from impressed.',
+        'Reporters exchanged glances as the Manager fumbled through their questions.',
+    ],
+    unhappy: [
+        'The Manager failed to answer a single question correctly. Some reporters were even sniggering.',
+        'A morning to forget as the Manager drew a blank on every question.',
+        'Reporters struggled to hide their laughter as the Manager missed question after question.',
+        'Not one right answer from the Manager, and the press noticed.',
+    ],
+}
+
 // How the journalists took it, from the Reputation earned out of MAX_REP. seed picks which headline runs: the same seed
 // always gives the same one, so a meeting's front page doesn't change when it's reopened (the summary passes its questions)
 export function reactionFor(rep, seed = '') {
-    let reaction
-    if (rep >= MAX_REP) reaction = { face: 'overjoyed', verdict: 'Wow, the journalists were really impressed with your quick geography knowledge!' }
-    else if (rep >= 35) reaction = { face: 'happy', verdict: 'Good job! The journalists are impressed.' }
-    else if (rep >= 15) reaction = { face: 'pleased', verdict: 'Not bad at all. The journalists seem fairly pleased.' }
-    else if (rep > 0) reaction = { face: 'meh', verdict: "You did alright. The journalists aren't particularly impressed." }
-    else reaction = { face: 'unhappy', verdict: 'Ouch. Your lack of basic geography is showing. Some of the journalists were even sniggering...' }
-    const headlines = HEADLINES[reaction.face]
+    let face
+    if (rep >= MAX_REP) face = 'overjoyed'
+    else if (rep >= 35) face = 'happy'
+    else if (rep >= 15) face = 'pleased'
+    else if (rep > 0) face = 'meh'
+    else face = 'unhappy'
     let hash = 0
     for (const ch of String(seed)) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0
-    return { ...reaction, headline: headlines[hash % headlines.length] }
+    const headlines = HEADLINES[face]
+    const subheadings = SUBHEADINGS[face]
+    // The subheading goes by a different part of the number, so it doesn't follow the headline
+    return { face, headline: headlines[hash % headlines.length], verdict: subheadings[Math.floor(hash / 7) % subheadings.length] }
 }
 
 // Whether the player has started the press conference (pressed Start on its intro), as opposed to only having opened it.
