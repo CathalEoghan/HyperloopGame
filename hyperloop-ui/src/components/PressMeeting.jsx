@@ -487,7 +487,8 @@ const bandText = (km, unit) => {
 
 function Summary({ meeting, onBack, onReacted, live, stats }) {
     const earned = earnedSoFar(meeting)
-    const reaction = reactionFor(earned)
+    // Seeded by the day's questions, so the headline differs from day to day but stays put when the page is reopened
+    const reaction = reactionFor(earned, meeting.questions.map(q => q.text).join('|'))
     // The room reacts once, as the front page comes up: applause down to sniggering (and not again after a reload)
     const reactedRef = useRef(!!meeting.reacted)
     useEffect(() => {
