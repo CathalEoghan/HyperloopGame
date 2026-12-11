@@ -8,11 +8,10 @@ import { FIRST_NAMES_MALE, FIRST_NAMES_FEMALE, SURNAMES } from '../data/hyperLin
 import { OUTLETS } from '../data/pressReporters.js'
 
 export const PRESS_CORPS_KEY = 'hyperloop_press_corps'
-// How many different looks there are for each gender. A journalist's look is a number below this, and each journalist of a
-// gender gets a different one; utils/pressAvatars.js turns it into a picture
-export const LOOKS_PER_GENDER = 30
-// The email Journalist's own look, which never changes so she is always recognisable
-export const CAMEO_LOOK = 'cameo'
+// How many different looks there are for each gender: the number of faces of each in src/assets/press/journalists (15 men,
+// 15 women). A journalist's look is a number below this, and each journalist of a gender gets a different one, so no two
+// share a face; utils/pressAvatars.js turns it into a picture. Raise it when more faces are added
+export const LOOKS_PER_GENDER = 15
 export const CAMEO_ID = 'email-journalist'
 export const FREELANCE = 'Freelance'
 // How often she asks one of the day's questions
@@ -56,11 +55,31 @@ function emailCast() {
     } catch { return {} }
 }
 
+// A corps made when there were more looks than now (30, before the real faces), or with two journalists of a gender on
+// the same look: those journalists get a free look instead, and the corps is stored again. Everyone else keeps theirs
+function withDistinctLooks(corps) {
+    const used = { m: new Set(), f: new Set() }
+    let changed = false
+    const fixed = corps.map(member => {
+        const taken = used[member.gender]
+        let look = member.look
+        if (look >= LOOKS_PER_GENDER || taken.has(look)) {
+            const free = [...Array(LOOKS_PER_GENDER).keys()].filter(n => !taken.has(n))
+            look = free.length ? free[Math.floor(Math.random() * free.length)] : look % LOOKS_PER_GENDER
+            changed = true
+        }
+        taken.add(look)
+        return look === member.look ? member : { ...member, look }
+    })
+    if (changed) try { localStorage.setItem(PRESS_CORPS_KEY, JSON.stringify(fixed)) } catch { /* storage full: fixed again next time */ }
+    return fixed
+}
+
 // This save's press corps, made and stored the first time it's needed
 export function loadPressCorps() {
     try {
         const saved = JSON.parse(localStorage.getItem(PRESS_CORPS_KEY))
-        if (validCorps(saved)) return saved
+        if (validCorps(saved)) return withDistinctLooks(saved)
     } catch { /* none yet, or unreadable: make a new one */ }
     const avoid = Object.values(emailCast()).map(c => c?.name).filter(Boolean)
     const corps = makeCorps(Math.random, avoid)
@@ -68,8 +87,21 @@ export function loadPressCorps() {
     return corps
 }
 
-// The Journalist from the emails, as a freelance reporter, or null until the emails have given her a name
+// The Journalist from the emails, as a freelance reporter, or null until the emails have given her a name. Her face is one
+// of the women's, picked once (one no journalist in the corps has, where there's one free) and then kept for good
+export const CAMEO_LOOK_KEY = 'hyperloop_press_cameo_look'
 export function cameoReporter() {
     const name = emailCast().journalist?.name
-    return typeof name === 'string' && name ? { id: CAMEO_ID, name, gender: 'f', outlet: FREELANCE, look: CAMEO_LOOK } : null
+    if (typeof name !== 'string' || !name) return null
+    let look = null
+    try { look = JSON.parse(localStorage.getItem(CAMEO_LOOK_KEY)) } catch { /* none yet */ }
+    if (!Number.isInteger(look) || look < 0 || look >= LOOKS_PER_GENDER) {
+        const taken = new Set(loadPressCorps().filter(m => m.gender === 'f').map(m => m.look))
+        const free = [...Array(LOOKS_PER_GENDER).keys()].filter(n => !taken.has(n))
+        look = free.length ? free[Math.floor(Math.random() * free.length)] : Math.floor(Math.random() * LOOKS_PER_GENDER)
+        try { localStorage.setItem(CAMEO_LOOK_KEY, JSON.stringify(look)) } catch { /* storage full: picked again next time */ }
+    }
+    // How the player last answered one of her emails, for what she says first (CAMEO_OPENERS in data/pressReporters.js)
+    const last = emailCast().journalist?.last
+    return { id: CAMEO_ID, name, gender: 'f', outlet: FREELANCE, look, last: typeof last === 'string' ? last : null }
 }

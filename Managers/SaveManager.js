@@ -113,6 +113,7 @@ const AUX_KEYS = [
     'hyperloop_email_cast',
     // The press conference's journalists (utils/pressCorps.js): made once and kept for good, across a retire too
     'hyperloop_press_corps',
+    'hyperloop_press_cameo_look',
     // Which hand-written emails have been sent, so they aren't repeated until all have been (kept across a retire)
     'hyperloop_email_used',
     'hyperloop_hyperlink_used_month_posts',
@@ -384,6 +385,7 @@ const PRESTIGE_KEEP_KEYS = [
     'hyperloop_email_cast',
     'hyperloop_first_unlock_nudge',
     'hyperloop_press_corps',
+    'hyperloop_press_cameo_look',
     'hyperloop_email_used',
     'hyperloop_lifetime_cash_earned',
     'hyperloop_lifetime_reputation_earned',

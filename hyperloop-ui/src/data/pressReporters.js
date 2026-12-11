@@ -20,13 +20,31 @@ export const OUTLETS = [
 ]
 
 // What the Journalist from the emails says first when she turns up at the press conference (now and then, as a
-// freelancer): it goes in front of the question's usual line
-export const CAMEO_OPENERS = [
-    'You never did answer my email. Anyway.',
-    "I'm freelance today, so I can ask what I like.",
-    "We've emailed, but I prefer to ask in person.",
-    "Don't worry, this one isn't going in an email.",
-]
+// freelancer): it goes in front of the question's usual line, and always ends "Anyway." so any question can follow. Which ones she picks from depends on how the player last
+// answered one of her emails (the email cast's "last": did it, agreed but it didn't happen, said no, or never replied),
+// and "none" is for when she hasn't emailed yet
+export const CAMEO_OPENERS = {
+    fulfilled: [
+        'You came through on my last email. Anyway.',
+        'Thanks for answering my email, by the way. Anyway.',
+    ],
+    failed: [
+        'You said yes to my last email, then nothing happened. Anyway.',
+        'Still waiting on what you promised me by email. Anyway.',
+    ],
+    refused: [
+        'You turned me down by email. Anyway.',
+        'You said no to my last email. Anyway.',
+    ],
+    ignored: [
+        'You never did answer my email. Anyway.',
+        'Still no reply to my email. Anyway.',
+    ],
+    none: [
+        "I'm freelance today, so I can ask what I like. Anyway.",
+        "Don't worry, this one isn't going in an email. Anyway.",
+    ],
+}
 
 export const REPORTER_LINES = {
     // "Asunción is in the Northern Hemisphere. True or false?"

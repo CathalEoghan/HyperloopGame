@@ -690,7 +690,9 @@ export function makeMeeting(cities, random = Math.random, unit = 'km', press = {
     const asked = questions.slice(0, 4).filter(q => q.reporter)
     if (cameo && asked.length && random() < CAMEO_CHANCE) {
         const q = pick(asked, random)
-        q.reporter = { ...cameo, line: `${pick(CAMEO_OPENERS, random)} ${q.reporter.line}` }
+        const openers = CAMEO_OPENERS[cameo.last] || CAMEO_OPENERS.none
+        const { last, ...asker } = cameo // eslint-disable-line no-unused-vars
+        q.reporter = { ...asker, line: `${pick(openers, random)} ${q.reporter.line}` }
     }
     return { questions, answers: [] }
 }

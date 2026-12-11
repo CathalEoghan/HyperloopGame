@@ -209,7 +209,7 @@ function Reporter({ reporter, compact = false }) {
 // Over the quiz question, when a reporter asked: says the question is what you need to know, not what they said
 const NeedToKnow = ({ reporter }) => (reporter ? <span className="pm-need">To answer, you need to know</span> : null)
 
-// Camera flashes for a right answer. Kept safe for photosensitive players whatever the setting: two small, soft glints near the
+// Camera flashes for every answer. Kept safe for photosensitive players whatever the setting: two small, soft glints near the
 // popup's edge (never the whole screen), each fading out in about a third of a second, 0.45 seconds apart, so well under the
 // three-flashes-a-second limit in the accessibility guidelines (WCAG 2.3.1). None at all with Reduce Motion or with Camera
 // Flashes switched off in Settings (utils/cameraFlashes.js).
@@ -296,7 +296,7 @@ function ChoiceQuestion({ index, question, answer, city, cities, meeting, update
     const zoomOpen = zoomFor === 'after' || (zoomFor === 'before' && !answer)
     const setZoom = (on) => { if (on) playClickSound2(); setZoomFor(on ? (answer ? 'after' : 'before') : null) }
 
-    // Counts up each time a right answer sets off the camera flashes, which play once for it (and not again after a reload)
+    // Counts up each time an answer sets off the camera flashes, which play once for it (and not again after a reload)
     const [flashKey, setFlashKey] = useState(0)
 
     // Answered already: a second key or click in the same moment (before the screen has caught up) mustn't count again,
@@ -312,7 +312,9 @@ function ChoiceQuestion({ index, question, answer, city, cities, meeting, update
         if (answer || settledRef.current) return
         const correct = option === question.answer
         const rep = correct ? QUESTION_REP : 0
-        if (correct) { playRequestDoneSound(); onEarnRep(rep); if (cameraFlashesOn()) setFlashKey(k => k + 1) } else playRequestFailedSound()
+        if (correct) { playRequestDoneSound(); onEarnRep(rep) } else playRequestFailedSound()
+        // The press snap every answer, right or wrong
+        if (cameraFlashesOn()) setFlashKey(k => k + 1)
         settle({ choice: option, correct, rep })
     }
     const skip = () => {
@@ -706,7 +708,7 @@ function MapQuestion({ question, answer, target, meeting, update, onEarnRep, onN
     useEffect(() => {
         if (live && globe === 'ready' && !meeting.mapStartedAt && !answer) update({ ...meeting, mapStartedAt: Date.now() })
     }, [live, globe])   // eslint-disable-line react-hooks/exhaustive-deps
-    // The camera flashes for a pin that scores (see ChoiceQuestion)
+    // The camera flashes for a pin that's dropped, scoring or not (see ChoiceQuestion)
     const [flashKey, setFlashKey] = useState(0)
     // As with the other questions, only the first answer counts, however quickly a second one follows
     const finishedRef = useRef(!!answer)
@@ -715,7 +717,8 @@ function MapQuestion({ question, answer, target, meeting, update, onEarnRep, onN
         finishedRef.current = true
         const km = pin ? distanceKm(pin, target) : null
         const rep = skipped ? 0 : mapReputation(km, unit)
-        if (rep > 0) { playRequestDoneSound(); onEarnRep(rep); if (cameraFlashesOn()) setFlashKey(k => k + 1) } else if (!skipped) playRequestFailedSound()
+        if (rep > 0) { playRequestDoneSound(); onEarnRep(rep) } else if (!skipped) playRequestFailedSound()
+        if (!skipped && cameraFlashesOn()) setFlashKey(k => k + 1)
         const answers = [...meeting.answers]
         answers[4] = { guess: pin, km, unit, rep, skipped, timedOut: !skipped && !pin, msLeft: msLeft ?? null }
         update({ ...meeting, answers, reviewing: 4 })
