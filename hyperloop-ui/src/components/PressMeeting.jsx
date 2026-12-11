@@ -523,7 +523,7 @@ function Summary({ meeting, onBack, onReacted, live, stats }) {
                 </div>
                 {earned >= MAX_REP && <span className="pm-perfect">Perfect!</span>}
             </div>
-            <p className="pm-paper-section">How the manager answered</p>
+            <p className="pm-paper-section">How the Manager answered</p>
             <ol className="pm-breakdown">
                 {meeting.questions.map((q, i) => {
                     const a = meeting.answers[i] || {}
@@ -535,7 +535,7 @@ function Summary({ meeting, onBack, onReacted, live, stats }) {
                         detail = a.skipped ? 'Skipped' : a.km == null ? 'Out of time, no pin' : `${distanceText(a.km, unit)} away (${bandText(a.km, unit)})`
                     } else {
                         // A right answer on its own; otherwise what was said, then the answer, labelled
-                        const said = a.skipped ? 'Skipped' : a.timedOut ? 'Out of time' : a.correct ? null : `You said ${a.choice}`
+                        const said = a.skipped ? 'Skipped' : a.timedOut ? 'Out of time' : a.correct ? null : `Manager said ${a.choice}`
                         detail = said ? <>{said} · Answer: <b>{q.answer}</b></> : <b>{q.answer}</b>
                     }
                     // The photo or flag the question showed, small, to jog the memory
