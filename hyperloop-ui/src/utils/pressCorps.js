@@ -101,5 +101,7 @@ export function cameoReporter() {
         look = free.length ? free[Math.floor(Math.random() * free.length)] : Math.floor(Math.random() * LOOKS_PER_GENDER)
         try { localStorage.setItem(CAMEO_LOOK_KEY, JSON.stringify(look)) } catch { /* storage full: picked again next time */ }
     }
-    return { id: CAMEO_ID, name, gender: 'f', outlet: FREELANCE, look }
+    // How the player last answered one of her emails, for what she says first (CAMEO_OPENERS in data/pressReporters.js)
+    const last = emailCast().journalist?.last
+    return { id: CAMEO_ID, name, gender: 'f', outlet: FREELANCE, look, last: typeof last === 'string' ? last : null }
 }

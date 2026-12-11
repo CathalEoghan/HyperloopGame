@@ -345,7 +345,7 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
         setReduceMotionOn(on)
     }
 
-    // Camera Flashes: the press conference's soft flashes on a right answer (utils/cameraFlashes.js)
+    // Camera Flashes: the press conference's soft flashes on every answer (utils/cameraFlashes.js)
     const [cameraFlashesOnState, setCameraFlashesOnState] = useState(() => cameraFlashesSetting())
     const handleCameraFlashesToggle = (on) => {
         setCameraFlashes(on)
@@ -706,7 +706,7 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
                         <span className="settings-label-title">Camera Flashes</span>
-                        <span className="settings-label-desc">Two soft flashes at the edge of the press conference when you get an answer right. Never shown while motion is reduced.</span>
+                        <span className="settings-label-desc">Two soft flashes at the edge of the press conference each time you answer. Never shown while motion is reduced.</span>
                     </div>
                     <div className="settings-options">
                         <OptionBtn active={cameraFlashesOnState} onClick={() => handleCameraFlashesToggle(true)}>On</OptionBtn>
