@@ -1,8 +1,8 @@
 // The journalists' faces at the press conference. A journalist has a gender and a look number (utils/pressCorps.js);
 // this turns them into a picture.
 //
-// The real icons go in src/assets/press/journalists, named by gender: m01.png, m02.png ... for men and f01.png, f02.png ...
-// for women (png, webp, jpg or svg), plus journalist.png for the Journalist from the emails. They're picked up by the build
+// The real icons go in src/assets/press/journalists, named by gender: m01.png, m02.png ... for men and w01.png, w02.png ...
+// (or f01.png ...) for women (png, webp, jpg or svg), plus journalist.png for the Journalist from the emails. They're picked up by the build
 // on their own: nothing else needs changing. A look number picks one of that gender's icons, so any number of icons works,
 // and journalists keep their face for good as long as icons are only ever added (adding new ones may give some journalists
 // a new face once, which is harmless). Until there are icons, or for a gender with none yet, a simple drawn placeholder
@@ -15,7 +15,7 @@ for (const [path, src] of Object.entries(ICONS).sort(([a], [b]) => a.localeCompa
     const name = path.split('/').pop().replace(/\.\w+$/, '').toLowerCase()
     if (name === 'journalist') cameoIcon = src
     else if (/^m\d+$/.test(name)) byGender.m.push(src)
-    else if (/^f\d+$/.test(name)) byGender.f.push(src)
+    else if (/^[fw]\d+$/.test(name)) byGender.f.push(src)
 }
 
 // ---- placeholders ----------------------------------------------------------------------------------------------------
@@ -64,7 +64,10 @@ function placeholderSrc(gender, look) {
 export function avatarSrc(reporter) {
     if (!reporter) return null
     const gender = reporter.gender === 'm' || reporter.gender === 'f' ? reporter.gender : 'f'
-    if (reporter.look === 'cameo') return cameoIcon || placeholderSrc('f', 'cameo')
+    // The Journalist from the emails: her own picture if there is one, then her look from the women's faces. ('cameo' is
+    // the fixed look she had before she picked one, on a press conference saved then)
+    if (cameoIcon && reporter.id === 'email-journalist') return cameoIcon
+    if (reporter.look === 'cameo') return placeholderSrc('f', 'cameo')
     const look = Number.isInteger(reporter.look) ? reporter.look : [...String(reporter.name || '')].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % 30
     const icons = byGender[gender]
     return icons.length ? icons[look % icons.length] : placeholderSrc(gender, look)

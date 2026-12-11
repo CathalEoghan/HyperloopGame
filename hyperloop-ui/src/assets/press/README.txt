@@ -1,8 +1,10 @@
 Press conference art and sounds. Files dropped in these folders are picked up by the build on their own.
 
 journalists/  The journalists' faces (png, webp, jpg or svg), square, about 128x128 or bigger.
-              m01.png, m02.png ... for men, f01.png, f02.png ... for women (up to 30 each is used: m01-m30, f01-f30).
-              journalist.png is the Journalist from the emails, who now and then turns up as a freelancer.
+              m01.png, m02.png ... for men, w01.png, w02.png ... (or f01.png ...) for women. With more than 15 of
+              either, raise LOOKS_PER_GENDER in utils/pressCorps.js so the new ones get used.
+              The Journalist from the emails (now and then a freelancer at the conference) picks one of the women's
+              faces and keeps it. A journalist.png here would give her a face of her own instead.
               Until a gender has icons, its journalists get a simple drawn placeholder (utils/pressAvatars.js).
 
 sounds/       mp3, wav or ogg, named:
