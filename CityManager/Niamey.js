@@ -1,12 +1,12 @@
 
 // Niamey
 import { City } from "./City.js";
-import { complementaryOnboardCoffee } from "../UpgradeManager/ComplementaryOnboardCoffee.js";
+import { complimentaryOnboardCoffee } from "../UpgradeManager/ComplimentaryOnboardCoffee.js";
 
 export const Niamey = new City(
     "Niamey",
     1600000,
-    [complementaryOnboardCoffee],
+    [complimentaryOnboardCoffee],
     "Niger",
     "Africa",
     2,

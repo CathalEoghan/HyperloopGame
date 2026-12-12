@@ -551,8 +551,9 @@ html.reduce-motion .pm-zoom { animation: none; }
 .pm-map-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 12px; flex-wrap: wrap; }
 .pm-map-foot .pm-feedback { flex: 1; min-width: 240px; margin: 0; }
 .pm-hint { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 220px; font-size: 0.8rem; font-weight: 600; color: #666; line-height: 1.45; }
-.pm-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.pm-chip { padding: 2px 9px; border: 1.5px solid #ddcfbf; border-radius: 999px; background: #fff; font-size: 0.75rem; color: #555; }
+.pm-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+/* Tight enough that all five chips, "600+ miles" included, fit on one line beside Skip and Confirm pin */
+.pm-chip { padding: 2px 8px; border: 1.5px solid #ddcfbf; border-radius: 999px; background: #fff; font-size: 0.75rem; color: #555; }
 .pm-chip b { color: #4a8f3c; }
 /* After the pin: the band it landed in lit up, the others faded */
 .pm-map-foot .pm-feedback .pm-chips { margin-top: 8px; }

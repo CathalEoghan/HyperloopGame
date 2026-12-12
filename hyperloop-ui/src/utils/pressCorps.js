@@ -90,9 +90,21 @@ export function loadPressCorps() {
 // The Journalist from the emails, as a freelance reporter, or null until the emails have given her a name. Her face is one
 // of the women's, picked once (one no journalist in the corps has, where there's one free) and then kept for good
 export const CAMEO_LOOK_KEY = 'hyperloop_press_cameo_look'
+// She only turns up once she has emailed the player herself: the email cast names every character at the first email of
+// all, so a name alone doesn't mean the player has met her. "met" is set when her first email arrives; a save from before
+// that flag counts her as met if she's in the inbox or the player has answered one of hers ("last")
+function journalistHasWritten(journalist) {
+    if (journalist.met === true || typeof journalist.last === 'string') return true
+    try {
+        const emails = JSON.parse(localStorage.getItem('hyperloop_emails'))
+        return Array.isArray(emails) && emails.some(e => e?.character === 'journalist')
+    } catch { return false }
+}
+
 export function cameoReporter() {
-    const name = emailCast().journalist?.name
-    if (typeof name !== 'string' || !name) return null
+    const journalist = emailCast().journalist
+    const name = journalist?.name
+    if (typeof name !== 'string' || !name || !journalistHasWritten(journalist)) return null
     let look = null
     try { look = JSON.parse(localStorage.getItem(CAMEO_LOOK_KEY)) } catch { /* none yet */ }
     if (!Number.isInteger(look) || look < 0 || look >= LOOKS_PER_GENDER) {

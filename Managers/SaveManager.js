@@ -31,6 +31,10 @@ const RENAMES = {
     'Route Improvements': 'Map Room',
     // Listed by the island everyone knows rather than its capital
     'Denpasar': 'Bali',
+    // Misspelt: they are free (complimentary), not something that completes a set (complementary). The photos keep
+    // their old file names, the same as Bali's
+    'Complementary Onboard Coffee': 'Complimentary Onboard Coffee',
+    'Complementary Afternoon Staff Meals': 'Complimentary Afternoon Staff Meals',
 }
 const currentName = name => RENAMES[name] ?? name
 // Lists of names stored outside the save itself, brought up to date on load along with it (see loadGame)

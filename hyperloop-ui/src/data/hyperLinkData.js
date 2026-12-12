@@ -1846,9 +1846,9 @@ export const POSTS = {
         'I like the new uniforms! And they actually got my size right 😊',
     ],
 
-    complementaryOnboardCoffee: [
+    complimentaryOnboardCoffee: [
         'The new coffees onboard are delish - and free! #blessed',
-        'complementary coffee? does it give u compliments??',
+        'complimentary coffee? does it give u compliments??',
         'It\'s the small things that matter. The free coffees onboard elevate the overall experience in a minor but meaningful way #GoodManagement ☕️',
     ],
 
@@ -2118,7 +2118,7 @@ export const POSTS = {
         'whats on in the staff cafeteria today? have a spare evening ticket here',
     ],
 
-    complementaryAfternoonStaffMeals: [
+    complimentaryAfternoonStaffMeals: [
         'What\'s the verdict on the afternoon staff meals? Have a ticket unsure if I should use it or just buy food elsewhere',
         'The salad bar in the afternoon cafeteria is insane so good 🥗',
         'Like working here - saving money on lunches is another reason #freemeals',

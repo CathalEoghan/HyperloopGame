@@ -122,7 +122,7 @@ import { marchTicketDeals } from './MarchTicketDeals.js'
 import { februaryTicketDeals } from './FebruaryTicketDeals.js'
 import { eveningStaffMealTickets } from './EveningStaffMealTickets.js'
 import { weekendGetawayDeals } from './WeekendGetawayDeals.js'
-import { complementaryAfternoonStaffMeals } from './ComplementaryAfternoonStaffMeals.js'
+import { complimentaryAfternoonStaffMeals } from './ComplimentaryAfternoonStaffMeals.js'
 import { freeStaffBreakfasts } from './FreeStaffBreakfasts.js'
 import { plushTerminalSeating } from './PlushTerminalSeating.js'
 import { advertisingCampaignTurkey } from './AdvertisingCampaignTurkey.js'
@@ -164,7 +164,7 @@ import { cargoOfficeExpansion } from './CargoOfficeExpansion.js'
 import { workersSolidarityFund } from './WorkersSolidarityFund.js'
 import { currencyExchangeCentre } from './CurrencyExchangeCentre.js'
 import { trafficManagementStrategy } from './TrafficManagementStrategy.js'
-import { complementaryOnboardCoffee } from './ComplementaryOnboardCoffee.js'
+import { complimentaryOnboardCoffee } from './ComplimentaryOnboardCoffee.js'
 import { julyTicketDeals } from './JulyTicketDeals.js'
 import { foundersHall } from './FoundersHall.js'
 import { vipPods } from './VIPPods.js'
@@ -284,7 +284,7 @@ export const allUpgrades = [
     februaryTicketDeals,
     weekendGetawayDeals,
     advertisingCampaignNewZealand,
-    complementaryAfternoonStaffMeals,
+    complimentaryAfternoonStaffMeals,
     advertisingCampaignGermany,
     augustTicketDeals,
     advertisingCampaignChina,
@@ -332,7 +332,7 @@ export const allUpgrades = [
     workersSolidarityFund,
     currencyExchangeCentre,
     trafficManagementStrategy,
-    complementaryOnboardCoffee,
+    complimentaryOnboardCoffee,
     julyTicketDeals,
     foundersHall,
     vipPods,

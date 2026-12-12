@@ -322,6 +322,8 @@ export function ensureCast(cast, rnd = Math.random) {
 // A character only refers back to their previous request once, and only if it was settled recently (so "last time" is true)
 const MEMORY_MS = 3 * 24 * HOUR
 export const noteOutcome = (cast, characterId, state, now = Date.now()) => (cast[characterId] ? { ...cast, [characterId]: { ...cast[characterId], last: state, lastAt: now } } : cast)
+// A character has sent their first email (met: true). Unchanged if they already had, or for public emails (no character)
+export const noteMet = (cast, characterId) => (cast[characterId] && !cast[characterId].met ? { ...cast, [characterId]: { ...cast[characterId], met: true } } : cast)
 export const forgetOutcome = (cast, characterId) => (cast[characterId] ? { ...cast, [characterId]: { ...cast[characterId], last: null, lastAt: 0 } } : cast)
 
 // ---- hand-written emails (data/emailText.js) ---------------------------------------------------------------------

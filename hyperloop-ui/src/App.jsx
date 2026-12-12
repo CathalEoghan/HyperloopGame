@@ -648,7 +648,7 @@ function App() {
       const arrivalCity = allCities.find(c => c.name === dep.name);
       const greetCash = arrivalCity ? economyManager.getFarewellCityIncomeBonus(arrivalCity) : 0;
       if (greetCash > 0) {
-        progressionManager.addCash(greetCash);
+        progressionManager.addBonusCash(greetCash);
         setBalance(progressionManager.balance);
       }
       achievements.addCounter('greetings');
@@ -661,11 +661,12 @@ function App() {
       return;
     }
     progressionManager.addReputation(repGain ?? 5);
-    // Personal Image Branding: +10% of the departing city's daily income per farewell.
+    // Personal Image Branding: +10% of the departing city's daily income per farewell. A bonus rather than income, so it
+    // goes in as bonus cash and doesn't count towards XP (several farewells a day were a steady extra source of ranks).
     const farewellCity = allCities.find(c => c.name === dep?.name);
     const farewellCash = farewellCity ? economyManager.getFarewellCityIncomeBonus(farewellCity) : 0;
     if (farewellCash > 0) {
-      progressionManager.addCash(farewellCash);
+      progressionManager.addBonusCash(farewellCash);
       setBalance(progressionManager.balance);
     }
     const newCount = farewellsRef.current + 1;
@@ -1086,8 +1087,12 @@ function App() {
         emailEngine.writeCast(cast)
         const email = emailEngine.generateEmail(emailContext(snap), { now, playerName: playerName(), playerTitle: playerTitle(), cast, used: emailEngine.readUsed(), today: meta.senders || [], open: list.filter(emailEngine.isOpen).map(e => e.templateKey).filter(Boolean) })
         if (email) {
+          // The cast names every character at the first email, so a character's first email of their own is noted: the
+          // press conference's Journalist cameo (pressCorps.js cameoReporter) waits until she has actually written
+          const metCast = emailEngine.noteMet(cast, email.character)
+          if (metCast !== cast) emailEngine.writeCast(metCast)
           // Having mentioned how they were last treated, the character doesn't say it again
-          if (email.referredBack) emailEngine.writeCast(emailEngine.forgetOutcome(cast, email.character))
+          if (email.referredBack) emailEngine.writeCast(emailEngine.forgetOutcome(metCast, email.character))
           // Remembered as sent; when every email that could be done had been sent, the list starts again from this one
           if (email.templateKey) emailEngine.writeUsed(email.usedRestart ? [email.templateKey] : emailEngine.markUsed(emailEngine.readUsed(), email.templateKey, email.templateGroup))
           list = [...list, email]

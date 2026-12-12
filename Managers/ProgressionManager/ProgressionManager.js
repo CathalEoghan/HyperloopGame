@@ -173,7 +173,8 @@ export class ProgressionManager {
         if (!this.unlockedCities.includes(city)) this.unlockedCities.push(city);
     }
 
-    // Cash that is handed over rather than earned: Progress page rewards and the lump sum of a positive event. It goes into
+    // Cash that is handed over rather than earned: Progress page rewards, the lump sum of a positive event and Personal
+    // Image Branding's farewell and greeting cash. It goes into
     // the balance only, so it can't count towards XP (a single payout used to skip several ranks), the Prestige cash points or
     // the cash-earned totals. Same as the Sign-On Bonus, which also goes straight into the balance.
     addBonusCash(amount) {

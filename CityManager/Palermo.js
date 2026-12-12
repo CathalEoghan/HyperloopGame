@@ -1,12 +1,12 @@
 
 // Palermo
 import { City } from "./City.js";
-import { complementaryAfternoonStaffMeals } from "../UpgradeManager/ComplementaryAfternoonStaffMeals.js";
+import { complimentaryAfternoonStaffMeals } from "../UpgradeManager/ComplimentaryAfternoonStaffMeals.js";
 
 export const Palermo = new City(
     "Palermo",
     1195000,
-    [complementaryAfternoonStaffMeals],
+    [complimentaryAfternoonStaffMeals],
     "Italy",
     "Europe",
     2,

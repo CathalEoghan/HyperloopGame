@@ -674,7 +674,7 @@ function PictureZoom({ src, zoomSrc, timer, title, onClose }) {
     )
 }
 
-// How the map question pays (within 50, 100, 500 and 1,000 km, or 30, 60, 300 and 600 miles, or further). Before the pin is
+// How the map question pays (within 50, 100, 500 and 1,000 km, or 30, 60, 300 and 600 miles, or over the last of those). Before the pin is
 // dropped, all of them; after it, the one it landed in lit up (`km`: how far off it was, or null for no pin at all, which
 // counts as further).
 function MapBands({ km, unit }) {
@@ -688,7 +688,8 @@ function MapBands({ km, unit }) {
     return (
         <span className="pm-chips">
             {bands.map(([within, rep], i) => chip(i, bandLabel(within, unit), `+${rep}`))}
-            {chip(bands.length, 'Further', '0')}
+            {/* "600+ miles 0" rather than "Further 0", which didn't say further than what ("Over 600 miles" wrapped the row) */}
+            {chip(bands.length, bandLabel(bands[bands.length - 1][0], unit).replace(' ', '+ '), '0')}
         </span>
     )
 }

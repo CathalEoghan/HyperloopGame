@@ -22,7 +22,7 @@ export const OUTLETS = [
 // What the Journalist from the emails says first when she turns up at the press conference (now and then, as a
 // freelancer): it goes in front of the question's usual line, and always ends "Anyway." so any question can follow. Which ones she picks from depends on how the player last
 // answered one of her emails (the email cast's "last": did it, agreed but it didn't happen, said no, or never replied),
-// and "none" is for when she hasn't emailed yet
+// and "none" is for when nothing of hers has been settled yet (she only comes once she has emailed: cameoReporter)
 export const CAMEO_OPENERS = {
     fulfilled: [
         'You came through on my last email. Anyway.',
