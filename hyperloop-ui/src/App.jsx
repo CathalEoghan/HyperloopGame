@@ -18,7 +18,7 @@ import ProgressPage from './pages/ProgressPage.jsx'
 import DepartureBoard from "./pages/DepartureBoard"
 import EventTint from './components/EventTint.jsx'
 import { recordStreakDay } from './utils/dailyStreak.js'
-import { clearMeeting, MAX_REP as PRESS_MAX_REP } from './utils/pressMeeting.js'
+import { clearMeeting, loadMeeting, MAX_REP as PRESS_MAX_REP } from './utils/pressMeeting.js'
 import FirstLoopModal from './components/FirstLoopModal.jsx'
 import FeatureUnlockModal from './components/FeatureUnlockModal.jsx'
 import FirstUnlockModal from './components/FirstUnlockModal.jsx'
@@ -264,6 +264,20 @@ const socialPostDelay = () => Date.now() + 60000 + Math.floor(Math.random() * 24
 // 50 on offer counts as a poor showing
 const PRESS_POST_DELAY_MS = 270000
 const PRESS_POOR_REP = 15
+// After Collect, how long before the press conference's Reputation (and the Daily Bonus's own) lands on the counter with
+// the Reputation sound: long enough that it follows the collect sound and the popup closing, rather than playing over them
+const DAILY_REP_ARRIVAL_MS = 700
+
+// Press conference Reputation already won for a Daily Bonus that hasn't been collected yet: the answers so far of the
+// saved meeting, while a bonus is waiting. Only read as the game opens (a reload part-way through), to keep it off the
+// counter until Collect, the same as it is when it's won
+function pendingPressRep() {
+  try {
+    if (!localStorage.getItem('hyperloop_pending_daily')) return 0;
+    const meeting = loadMeeting();
+    return Array.isArray(meeting?.answers) ? meeting.answers.reduce((sum, a) => sum + (Number.isFinite(a?.rep) && a.rep > 0 ? a.rep : 0), 0) : 0;
+  } catch { return 0; }
+}
 
 function App() {
     // One id per page. It's kept on window rather than in state, so a hot reload while developing
@@ -295,6 +309,9 @@ function App() {
     if (!blockedByOtherTab) numberUnnumberedLoops(progressionManager.purchasedCities);
     return data;
   });
+  // The press conference's Reputation is saved as each answer is won, but held off the counter until the Daily Bonus
+  // is collected, when it arrives all at once with the Reputation sound (pressHeldRef, below)
+  const [initialPressRep] = useState(() => pendingPressRep());
 
   // The terminal's own lifetime creation date - unlike createdAt below (this run's own start, reset by every
   // prestige), this never resets, so Founders' Hall and the Progress page's Terminal Age stat both read this
@@ -536,7 +553,7 @@ function App() {
   // The "You've unlocked ...!" popups waiting to be shown (each entry is the features one rank-up opened). The first read
   // also marks what this save has already reached as announced, so loading an old save shows nothing (see takeNewlyUnlocked).
   const [featureUnlockQueue, setFeatureUnlockQueue] = useState(() => { takeNewlyUnlocked(rankManager.rank); return []; });
-  const [reputation, setReputation] = useState(() => progressionManager.reputation);
+  const [reputation, setReputation] = useState(() => progressionManager.reputation - initialPressRep);
   const [purchasedCitiesCount, setPurchasedCitiesCount] = useState(() => progressionManager.purchasedCities.length);
   const [activeTab, setActiveTab] = useState("Home");
   // The once-a-game "Congratulations on your first new city!" nudge (FirstUnlockModal): done once it's been answered,
@@ -597,7 +614,11 @@ function App() {
   const paBonusPending = useRef(null);
   // Reputation already in the save for an upgrade bonus whose banner hasn't shown yet. The counter leaves it out
   // (the game loop re-syncs the counter every tick, so it would otherwise pay out before the banner says so).
-  const heldRepRef = useRef(0);
+  // Also the press conference's Reputation until its Daily Bonus is collected (pressHeldRef is how much of this is that).
+  const heldRepRef = useRef(initialPressRep);
+  const pressHeldRef = useRef(initialPressRep);
+  // The same, for the Daily Bonus popup: Double can still be paid for with what the press conference has won
+  const [pressHeld, setPressHeld] = useState(initialPressRep);
   const shownReputation = () => progressionManager.reputation - heldRepRef.current;
   // Set after "Claim all developments": the list of everything that was waiting in the reveal queue
   const [claimAllDevs, setClaimAllDevs] = useState(null);
@@ -3295,11 +3316,14 @@ function App() {
           interestBoosted={dailyLoginData.interestBoosted ?? PrestigeManager.owns('betterInterestRates')}
           basis={dailyLoginData.basis ?? null}
           day={typeof dailyLoginData.day === 'string' ? dailyLoginData.day : null}
-          reputation={reputation}
+          reputation={reputation + pressHeld}
           onSpendRep={(amount) => { dailyDoubleRep.current = amount; }}
           onEarnRep={(amount) => {
+            // Saved now, so a reload can't lose it, but kept off the counter until Collect (see onCollect)
             progressionManager.addReputation(amount);
-            setReputation(shownReputation());
+            heldRepRef.current += amount;
+            pressHeldRef.current += amount;
+            setPressHeld(pressHeldRef.current);
             triggerSave();
           }}
           live={!coverUp}
@@ -3344,7 +3368,18 @@ function App() {
             achievements.addCounter('dailyBonus');
             // Straight into the balance: the daily bonus doesn't count towards XP or the cash-earned totals
             progressionManager.addBonusCash(finalBonus);
-            if (dailyLoginData.repBonus > 0) progressionManager.addReputation(dailyLoginData.repBonus);
+            // The Daily Bonus's own Reputation and what the press conference won arrive together once the popup has
+            // gone: onto the counter, with the Reputation sound
+            const repBonus = dailyLoginData.repBonus > 0 ? dailyLoginData.repBonus : 0;
+            if (repBonus > 0) { progressionManager.addReputation(repBonus); heldRepRef.current += repBonus; }
+            const arriving = pressHeldRef.current + repBonus;
+            pressHeldRef.current = 0;
+            setPressHeld(0);
+            if (arriving > 0) setTimeout(() => {
+              heldRepRef.current = Math.max(0, heldRepRef.current - arriving);
+              setReputation(shownReputation());
+              playReputationWorkBonusSound();
+            }, DAILY_REP_ARRIVAL_MS);
             setDailyLoginData(null);
             lastModalClearedAt.current = Date.now() + 180000;
             triggerSave();

@@ -77,7 +77,8 @@ function useCountUp(target, ms = 700) {
 }
 
 // repSources: the names of the owned upgrades that pay the daily Reputation (bug #154)
-// onEarnRep: Reputation won at the press conference, added as each answer is given; onFinishMeeting(earned): the
+// onEarnRep: Reputation won at the press conference, saved as each answer is given (App keeps it off the counter until
+// Collect, then lands it with the Reputation sound); reputation includes it, so it can pay for Double; onFinishMeeting(earned): the
 // press conference is over (counted for the achievements); onQuizChange(on): it has started or stopped, so the game can
 // hold its notifications until it's over; live: the player is in the game, past the Loading screen (the quiz's clocks wait for it);
 // pressStats: { attended, perfect }, the lifetime press conference counts, for the summary's last line; day: the date the
