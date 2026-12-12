@@ -50,7 +50,7 @@ export const REPORTER_LINES = {
     // "Asunción is in the Northern Hemisphere. True or false?"
     hemisphereTrueFalse: [
         'Has the loop decided to invest further in the {hemisphere} Hemisphere? What is the plan for {city}?',
-        'Your {hemisphere} Hemisphere investments are booming. Does {city} count towards that?',
+        'Your proposed {hemisphere} Hemisphere investments are interesting. Is {city} being considered for investment?',
         "Critics say you've neglected the {hemisphere} Hemisphere. Isn't {city} proof they're wrong?",
     ],
     // "Which of these cities is in Europe?"
@@ -97,7 +97,7 @@ export const REPORTER_LINES = {
     ],
     // "What's the national currency of Bolivia?"
     currency: [
-        'Will passengers heading to {country} be able to pay in the local currency on board?',
+        'Will passengers heading to {country} be able to pay in the local currency onboard?',
         'We hear ticket prices to {country} are going up. In what currency, exactly?',
         'Your bureau de change wants to stock the money they use in {country}. How will you approach this?',
     ],
@@ -145,7 +145,7 @@ export const REPORTER_LINES = {
     ],
     // "Which pin is Madrid?"
     pins: [
-        'Your new route map has a typo somewhere. Can you point to {city} on it?',
+        'Your proposed route map has a typo somewhere. Can you point to {city} on it?',
         'Show our readers where {city} is on your network map, and what your plans are for it.',
         'Is the {city} pin on your new investment map in the right place?',
     ],
