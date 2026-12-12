@@ -331,7 +331,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
             {showIntro && (
                 <PageIntroModal title="Developments" onClose={closeIntro} points={[
                     { icon: constructionIcon, text: <>Develop your terminal for <strong>extra income</strong> or <strong>handy boosts</strong>.</> },
-                    { icon: crowdIcon, text: <>They earn more <strong>when the terminal is busy</strong>, around departures and arrivals.</> },
+                    { icon: crowdIcon, text: <>They earn more <strong>when the terminal is busy</strong> (around departures and arrivals).</> },
                     { icon: growthIcon, text: <>Upgrade income developments to <strong>earn even more</strong>.</> },
                 ]} />
             )}
