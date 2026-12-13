@@ -1082,6 +1082,9 @@ fiveMinutesOfFame.png - <a href="https://www.flaticon.com/free-icons/viral" titl
 pressChampion.png - <a href="https://www.flaticon.com/free-icons/public-speaking" title="public speaking icons">Public speaking icons created by Iconjam - Flaticon</a>
 topOfTheClass.png - <a href="https://www.flaticon.com/free-icons/apple" title="apple icons">Apple icons created by Magnific - Flaticon</a>
 pressureCooker.png - <a href="https://www.flaticon.com/free-icons/household" title="household icons">Household icons created by Sumitsaengtong - Flaticon</a>
+disaster.png - <a href="https://www.flaticon.com/free-icons/earthquake" title="earthquake icons">Earthquake icons created by GOWI - Flaticon</a>
+happyDays.png - <a href="https://www.flaticon.com/free-icons/smile" title="smile icons">Smile icons created by Magnific - Flaticon</a>
+theWorldKeepsSpinning - <a href="https://www.flaticon.com/free-icons/regression" title="regression icons">Regression icons created by Parzival’ 1997 - Flaticon</a>
 
 MISC ICONS
 
@@ -1314,3 +1317,10 @@ transitStrikes.png - <a href="https://www.flaticon.com/free-icons/strike" title=
 techOutage - <a href="https://www.flaticon.com/free-icons/error" title="error icons">Error icons created by Magnific - Flaticon</a>
 sicknessOutbreak.png - <a href="https://www.flaticon.com/free-icons/sick-person" title="sick person icons">Sick person icons created by justicon - Flaticon</a>
 bombScare.png - <a href="https://www.flaticon.com/free-icons/bomb" title="bomb icons">Bomb icons created by Magnific - Flaticon</a>
+foodFestival.png - <a href="https://www.flaticon.com/free-icons/fair-stand" title="fair stand icons">Fair stand icons created by noomtah - Flaticon</a>
+lightFestival.png - <a href="https://www.flaticon.com/free-icons/fairy-light" title="fairy light icons">Fairy light icons created by Vector Squad - Flaticon</a>
+grandPrix.png - <a href="https://www.flaticon.com/free-icons/car" title="car icons">Car icons created by Smashicons - Flaticon</a>
+fuelShortage.png - <a href="https://www.flaticon.com/free-icons/fuel" title="fuel icons">Fuel icons created by Magnific - Flaticon</a>
+travelAdvisory.png - <a href="https://www.flaticon.com/free-icons/warning" title="warning icons">Warning icons created by Andrean Prabowo - Flaticon</a>
+comedyFestival.png - <a href="https://www.flaticon.com/free-icons/comedy" title="comedy icons">Comedy icons created by Magnific - Flaticon</a>
+smogAlert.png - <a href="https://www.flaticon.com/free-icons/smoky" title="smoky icons">Smoky icons created by gravisio - Flaticon</a>
