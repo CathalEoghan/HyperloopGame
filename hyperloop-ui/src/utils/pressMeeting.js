@@ -1,5 +1,5 @@
 // The daily press conference: an optional geography quiz in the Daily Bonus popup. Four questions (5 Reputation each for
-// a right answer, 10 seconds each, 15 for a photo, flag or pins, 20 for a fact to read), each a different kind picked from the
+// a right answer, 15 seconds each, 20 for a photo, flag or pins, 25 for a fact to read), each a different kind picked from the
 // seventeen below, then
 // "Find <city> on the map!" on a globe against a 30-second clock (30 Reputation within 50 km, 20 within 100 km, 10 within
 // 500 km, 5 within 1,000 km; or, for a player who shows distances in miles, within 30, 60, 300 and 600 miles). Any question
@@ -32,9 +32,9 @@ export function distanceText(km, unit) {
 // A band's edge: "500 km", "300 miles"
 export const bandLabel = (within, unit) => `${within.toLocaleString('en-GB')} ${unit === 'mi' ? 'miles' : 'km'}`
 export const MAP_SECONDS = 30
-export const QUESTION_SECONDS = 10           // each of the first four questions...
-export const PICTURE_QUESTION_SECONDS = 15   //   ...but a photo, flag or map of pins, which takes longer to look at (and zoom in on)
-export const READING_QUESTION_SECONDS = 20   //   ...or a "Did you know?" fact to read first
+export const QUESTION_SECONDS = 15           // each of the first four questions...
+export const PICTURE_QUESTION_SECONDS = 20   //   ...but a photo, flag or map of pins, which takes longer to look at (and zoom in on)
+export const READING_QUESTION_SECONDS = 25   //   ...or a "Did you know?" fact to read first
 // How long a question gives
 export const questionSeconds = (q) => (q.quote ? READING_QUESTION_SECONDS
     : q.kind === 'photo' || q.kind === 'flag' || q.kind === 'pins' ? PICTURE_QUESTION_SECONDS : QUESTION_SECONDS)

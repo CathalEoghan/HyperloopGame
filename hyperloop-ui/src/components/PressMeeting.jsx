@@ -264,7 +264,7 @@ function useQuizKeys(handler, live = true) {
 const optionKeys = (options) => (options.length === 2 && options[0] === 'True' ? ['t', 'f'] : options.map((_, i) => String(i + 1)))
 const Kbd = ({ children }) => <kbd className="pm-kbd" aria-hidden="true">{children}</kbd>
 
-// One of the four questions: pick an answer (or skip) within 10 seconds (15 for a photo, flag or map of pins, 20 for a fact
+// One of the four questions: pick an answer (or skip) within 15 seconds (20 for a photo, flag or map of pins, 25 for a fact
 // to read). The clock starts when the question shows, or once its picture or map has loaded.
 function ChoiceQuestion({ index, question, answer, city, cities, meeting, update, onEarnRep, onNext, live }) {
     const hasPicture = question.kind === 'photo' || question.kind === 'flag'
