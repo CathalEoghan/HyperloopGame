@@ -3,9 +3,9 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
     GLOBAL_EVENT_COUNT, MIN_DURATION_MS, MAX_DURATION_MS,
-    ensureGlobalEvents, currentGlobalEvents, globalEventAt, formatEventTimeLeft, resetGlobalEventsCache,
+    ensureGlobalEvents, currentGlobalEvents, globalEventAt, globalEventCountAt, formatEventTimeLeft, resetGlobalEventsCache,
 } from './globalEvents.js'
-import { GLOBAL_EVENT_TYPES, GLOBAL_EVENT_BY_ID, GLOBAL_EVENT_ERAS, formatEventEffect } from '../data/globalEvents.js'
+import { GLOBAL_EVENT_TYPES, GLOBAL_EVENT_BY_ID, GLOBAL_EVENT_ERAS, maxAtOnce, formatEventEffect } from '../data/globalEvents.js'
 import { CITY_POOLS } from '../data/globalEventCities.js'
 
 const HOUR = 3600000
@@ -16,15 +16,41 @@ const T0 = Date.UTC(2027, 2, 1, 9, 30)
 beforeEach(() => resetGlobalEventsCache())
 
 describe('the events on at any moment', () => {
-    it('are always ten, each in a different city, none of them twice', () => {
+    it('before 20 December 2026: always ten, each in a different city, none of them twice', () => {
+        const until = GLOBAL_EVENT_ERAS[1].from
+        const state = ensureGlobalEvents(until)
+        // (from 3 December: in the first day and a half, before every slot's first event had begun, a kind could show twice)
+        for (let t = Date.UTC(2026, 11, 3); t < until; t += HOUR) {
+            const events = currentGlobalEvents(state, t)
+            expect(events).toHaveLength(10)
+            expect(new Set(events.map(e => e.city)).size).toBe(10)
+            expect(new Set(events.map(e => e.type)).size).toBe(10)
+        }
+    })
+
+    it('from a day after 20 December: always 25, each in a different city, a boost at most twice (a Papal Visit once), a cut any number of times', () => {
         const state = ensureGlobalEvents(T0 + 365 * DAY)
+        let repeatedCut = false
         for (let t = T0; t < T0 + 365 * DAY; t += HOUR) {
             const events = currentGlobalEvents(state, t)
             expect(events).toHaveLength(GLOBAL_EVENT_COUNT)
             expect(new Set(events.map(e => e.city)).size).toBe(GLOBAL_EVENT_COUNT)
-            // never two of the same kind at once (no two Papal Visits)
-            expect(new Set(events.map(e => e.type)).size).toBe(GLOBAL_EVENT_COUNT)
+            const onNow = {}
+            events.forEach(e => { onNow[e.type] = (onNow[e.type] || 0) + 1 })
+            for (const [id, n] of Object.entries(onNow)) {
+                expect(n).toBeLessThanOrEqual(maxAtOnce(GLOBAL_EVENT_BY_ID[id]))
+                if (n > 1 && GLOBAL_EVENT_BY_ID[id].multiplier < 1) repeatedCut = true
+            }
         }
+        expect(GLOBAL_EVENT_COUNT).toBe(25)
+        expect(repeatedCut).toBe(true)
+    })
+
+    it('the extra fifteen arrive through the first day after 20 December', () => {
+        const from = GLOBAL_EVENT_ERAS[1].from
+        expect(globalEventCountAt(from - HOUR)).toBe(10)
+        expect(globalEventCountAt(from + 12 * HOUR)).toBeGreaterThan(10)
+        expect(globalEventCountAt(from + DAY)).toBe(25)
     })
 
     it('last 24 to 48 hours, and are all on at that moment', () => {
@@ -92,17 +118,22 @@ describe('looking up one city', () => {
 })
 
 describe('over a year', () => {
-    it('mixes boosts and cuts about as often as the list of kinds does, across many cities', () => {
+    it('is about half boosts and half cuts (each a coin flip), sometimes very lucky or unlucky, across many cities', () => {
         const state = ensureGlobalEvents(T0 + 365 * DAY)
         const seen = new Map()
+        let fewest = 25, most = 0
         for (let t = T0; t < T0 + 365 * DAY; t += 12 * HOUR) {
-            for (const e of currentGlobalEvents(state, t)) seen.set(`${e.city}@${e.start}`, e)
+            const events = currentGlobalEvents(state, t)
+            const boostsNow = events.filter(e => e.multiplier >= 1).length
+            fewest = Math.min(fewest, boostsNow); most = Math.max(most, boostsNow)
+            for (const e of events) seen.set(`${e.city}@${e.start}`, e)
         }
         const events = [...seen.values()]
         const boosts = events.filter(e => e.multiplier >= 1).length / events.length
-        const boostKinds = GLOBAL_EVENT_TYPES.filter(t => t.multiplier >= 1).length / GLOBAL_EVENT_TYPES.length
-        expect(Math.abs(boosts - boostKinds)).toBeLessThan(0.08)
-        expect(new Set(events.map(e => e.city)).size).toBeGreaterThan(200)
+        expect(Math.abs(boosts - 0.5)).toBeLessThan(0.04)
+        expect(fewest).toBeLessThan(9)
+        expect(most).toBeGreaterThan(16)
+        expect(new Set(events.map(e => e.city)).size).toBeGreaterThan(300)
     })
 })
 

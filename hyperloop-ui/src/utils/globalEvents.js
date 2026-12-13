@@ -1,20 +1,22 @@
-// Global Events: ten events running at once in cities around the world (data/globalEvents.js), each lasting 24 to 48
-// hours and multiplying that one city's income while it lasts.
+// Global Events: events running at once in cities around the world (data/globalEvents.js; ten at first, 25 from 20
+// December 2026), each lasting 24 to 48 hours and multiplying that one city's income while it lasts.
 //
 // Shared by every player: nothing is stored or random. The events are worked out from the time with a fixed formula,
-// so every copy of the game, online or not, has the same ten on at the same moment, and can say what was on at any
+// so every copy of the game, online or not, has the same ones on at the same moment, and can say what was on at any
 // moment since they began (which is how offline earnings are priced: EconomyManager reads cityEventAt through its clock).
 //
-// How: ten "slots", each a chain of events running back to back from EPOCH. An event's length, kind and city come from a
-// hash of its slot and its place in the chain. Its city is picked from the fixed list in data/globalEventCities.js (the
-// one in force when it starts). A kind of event or a city already taken by an earlier slot at the same time is passed
-// over for the next one in its list, so no city has two events at once and no event (a Papal Visit, say) is on in two
-// places at once. Everything the formula reads must stay as it is - the epoch,
+// How: "slots", each a chain of events running back to back (the first ten from EPOCH; the rest from the date their
+// GLOBAL_EVENT_ERAS line adds them, starting through their first day). An event's length, kind and city come from a hash
+// of its slot and its place in the chain. Its city is picked from the fixed list in data/globalEventCities.js (the one
+// in force when it starts). A city already taken by an earlier slot at the same time is passed over for the next one in
+// the list, so no city has two events at once; the same goes for a kind already on as often as it may be (see
+// GLOBAL_EVENT_ERAS for the rules of each period). Everything the formula reads must stay as it is - the epoch,
 // the hash, the order of data/globalEvents.js and of the city lists - or the events everyone is in the middle of would change.
-import { GLOBAL_EVENT_TYPES, GLOBAL_EVENT_BY_ID, GLOBAL_EVENT_ERAS } from '../data/globalEvents.js'
+import { GLOBAL_EVENT_TYPES, GLOBAL_EVENT_BY_ID, GLOBAL_EVENT_ERAS, maxAtOnce } from '../data/globalEvents.js'
 import { CITY_POOLS } from '../data/globalEventCities.js'
 
-export const GLOBAL_EVENT_COUNT = 10
+// The most events there will be at once (the last GLOBAL_EVENT_ERAS line's), and when each slot begins
+export const GLOBAL_EVENT_COUNT = GLOBAL_EVENT_ERAS.at(-1).events
 const HOUR = 3600000
 export const MIN_DURATION_MS = 24 * HOUR
 export const MAX_DURATION_MS = 48 * HOUR
@@ -33,11 +35,23 @@ function hash(a, b, c) {
     return (h >>> 0) / 4294967296
 }
 
-// The kinds an event starting at `ms` can be: data/globalEvents.js GLOBAL_EVENT_ERAS
-const typesAt = (ms) => {
-    let count = GLOBAL_EVENT_ERAS[0].count
-    for (const era of GLOBAL_EVENT_ERAS) if (ms >= era.from) count = era.count
-    return GLOBAL_EVENT_TYPES.slice(0, count)
+// The GLOBAL_EVENT_ERAS line in force for an event starting at `ms`
+const eraAt = (ms) => {
+    let era = GLOBAL_EVENT_ERAS[0]
+    for (const e of GLOBAL_EVENT_ERAS) if (ms >= e.from) era = e
+    return era
+}
+// When slot i begins: EPOCH for the first line's slots, a later line's date for the slots it adds
+const slotFrom = (i) => {
+    for (const era of GLOBAL_EVENT_ERAS) if (era.events > i) return Math.max(era.from, EPOCH)
+    return EPOCH
+}
+
+// How many events are on at `ms` (ten at first, more as GLOBAL_EVENT_ERAS adds them: the new ones arrive through the
+// first day after their date)
+export function globalEventCountAt(ms) {
+    extend(ms)
+    return slots.filter(s => eventInSlot(s, ms)).length
 }
 
 const poolAt = (ms) => {
@@ -83,13 +97,32 @@ function makeEvent(slotIndex, n, start) {
     const others = overlapping(slotIndex, start, end)
     const takenTypes = new Set(others.map(e => e.type))
     const takenCities = new Set(others.map(e => e.city))
-    // The first kind and city from the hashed starting points that no earlier slot has on at the same time
-    const types = typesAt(start)
-    const firstType = Math.floor(hash(slotIndex, n, 2) * types.length)
-    let type = types[firstType].id
-    for (let k = 0; k < types.length; k++) {
-        type = types[(firstType + k) % types.length].id
-        if (!takenTypes.has(type)) break
+    const era = eraAt(start)
+    const types = GLOBAL_EVENT_TYPES.slice(0, era.count)
+    let type
+    if (era.coinFlip) {
+        // A boost or a cut on a coin flip, then the first kind of that sort from a hashed starting point not already on as
+        // often as it may be (a cut always may). Every boost kind full at once (never, with 22 kinds) turns it into a cut.
+        const onNow = {}
+        others.forEach(e => { onNow[e.type] = (onNow[e.type] || 0) + 1 })
+        const boost = hash(slotIndex, n, 4) < 0.5
+        const pick = (list) => {
+            const first = Math.floor(hash(slotIndex, n, 2) * list.length)
+            for (let k = 0; k < list.length; k++) {
+                const t = list[(first + k) % list.length]
+                if ((onNow[t.id] || 0) < maxAtOnce(t)) return t.id
+            }
+            return null
+        }
+        type = (boost && pick(types.filter(t => t.multiplier >= 1))) || pick(types.filter(t => t.multiplier < 1))
+    } else {
+        // The first kind from the hashed starting point that no earlier slot has on at the same time
+        const firstType = Math.floor(hash(slotIndex, n, 2) * types.length)
+        type = types[firstType].id
+        for (let k = 0; k < types.length; k++) {
+            type = types[(firstType + k) % types.length].id
+            if (!takenTypes.has(type)) break
+        }
     }
     const pool = poolAt(start)
     const first = Math.floor(hash(slotIndex, n, 3) * pool.length)
@@ -108,8 +141,16 @@ function extend(until) {
         const slot = slots[i]
         const horizon = until + (GLOBAL_EVENT_COUNT - i) * MAX_DURATION_MS
         if (slot.length === 0) {
-            const firstLength = MIN_DURATION_MS + hash(i, 0, 1) * (MAX_DURATION_MS - MIN_DURATION_MS)
-            slot.push(makeEvent(i, 0, Math.round((EPOCH - hash(i, 0, 0) * firstLength) / 60000) * 60000))
+            const from = slotFrom(i)
+            if (from === EPOCH) {
+                // already part-way through its first event when the events began
+                const firstLength = MIN_DURATION_MS + hash(i, 0, 1) * (MAX_DURATION_MS - MIN_DURATION_MS)
+                slot.push(makeEvent(i, 0, Math.round((EPOCH - hash(i, 0, 0) * firstLength) / 60000) * 60000))
+            } else {
+                // a slot added later starts its first event some time in the first day from its date, so they don't
+                // all arrive together (and every one of its events follows the new line's rules)
+                slot.push(makeEvent(i, 0, Math.round((from + hash(i, 0, 0) * MIN_DURATION_MS) / 60000) * 60000))
+            }
         }
         while (slot[slot.length - 1].end <= horizon) {
             const last = slot[slot.length - 1]
@@ -120,7 +161,7 @@ function extend(until) {
 
 let current = null   // { at, active } as of the last ensureGlobalEvents
 
-// The events as of `now`: { at, active } - the ten on at that moment. The schedule is worked out as far as needed first.
+// The events as of `now`: { at, active } - the ones on at that moment. The schedule is worked out as far as needed first.
 export function ensureGlobalEvents(now = Date.now()) {
     extend(now)
     current = { at: now, active: slots.map(s => eventInSlot(s, now)).filter(Boolean) }

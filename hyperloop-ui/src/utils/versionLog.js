@@ -7,9 +7,10 @@ export const VERSION_LOG = [
         label: 'Global Events & Daily Press Conference Update',
         date: 'December 2026',
         notes: [
-            'Global Events: ten events always on in cities around the world, the same for every player, from Superstar Concerts (×3 income) to Transit Strikes (-50%), each changing only its own city\'s income for a day or two. Opens at Rank 18, beside Emails',
+            'Global Events: events always on in cities around the world, the same for every player, from Superstar Concerts (×3 income) to Transit Strikes (-50%), each changing only its own city\'s income for a day or two. Opens at Rank 18, beside Emails',
+            'Each boost in one of your connected cities brings in 10 Reputation with a Global Event Campaign, and from 20 December there are 25 events at once, each a boost or a cut on the toss of a coin',
             'The Global Events popup: a world map of every event, your own cities first, how long each has left, and a button to see the city on the globe or connect it',
-            'Green and red rings on the globe over cities with an event, a badge on their city cards, and a toast when one starts in one of your cities',
+            'Green and red rings on the globe over cities with an event, a badge on their city cards, and a toast when one reaches one of your cities',
             'Ten more kinds of Global Event from 20 December, including Grand Prix, Sports Final, Light Festival, Chess Championship, Major Roadworks and Smog Alert',
             'Lifetime stats for Global Events experienced and the income they gained or lost, and three new achievements: Disaster!, Happy Days and The World Keeps Spinning',
             'The Daily Press Conference: an optional geography quiz in the Daily Bonus, with four quick questions on capitals, flags, photos, populations, facts and more, then a bonus map question, for up to 50 Reputation',

@@ -21,7 +21,7 @@ export const GLOBAL_EVENT_TYPES = [
     { id: 'videoGameAwards', name: 'Video Game Awards', multiplier: 1.5 },
     { id: 'airShow', name: 'Air Show', multiplier: 1.5 },
     { id: 'summit', name: 'International Summit', multiplier: 1.5 },
-    { id: 'papalVisit', name: 'Papal Visit', multiplier: 2 },
+    { id: 'papalVisit', name: 'Papal Visit', multiplier: 2, max: 1 },   // there's only one Pope
     // Cuts
     { id: 'protests', name: 'Political Protests', multiplier: 0.75 },
     { id: 'naturalDisaster', name: 'Natural Disaster', multiplier: 0.75 },
@@ -43,16 +43,24 @@ export const GLOBAL_EVENT_TYPES = [
     { id: 'smogAlert', name: 'Smog Alert', multiplier: 0.8 },
 ]
 
-// How many of the kinds above events can be, by when they start. Events that started before a line's `from` keep
-// being picked from the shorter list, so adding kinds never changes an event already on (or already over). To add more:
-// put them on the end of the list, then add a line here with the new length and a `from` at least three days after the
-// update will be live. (Events last up to two days, and one ending after `from` can be nudged to another kind by a new one
-// starting alongside it; so everything on, or already over, when the update arrives must end before `from`.) Lines go in
-// time order.
+// How the events are picked, by when they start (utils/globalEvents.js). Events that started before a line's `from` keep
+// the earlier line's rules, so a change here never alters an event already on (or already over). Each line has:
+//   count   how many of the kinds above events can be (the first `count`): add kinds on the end of the list
+//   events  how many events run at once (more can be added, never fewer)
+//   coinFlip  each event is a boost or a cut on a coin flip, then a kind of that sort: a boost kind no more than `max` at
+//           once (2 unless it says; Papal Visit 1), a cut any number of times (smog is everywhere). Without it, any kind
+//           from the whole list, each kind once at a time.
+// To change anything, add a line with a `from` at least three days after the update will be live. (Events last up to two
+// days, and one ending after `from` can be nudged by a new one starting alongside it; so everything on, or already over,
+// when the update arrives must end before `from`.) Lines go in time order.
 export const GLOBAL_EVENT_ERAS = [
-    { from: 0, count: 23 },
-    { from: Date.UTC(2026, 11, 20), count: 33 },
+    { from: 0, count: 23, events: 10 },
+    // 20 December 2026: ten more kinds, 25 events at once, half boosts and half cuts on average
+    { from: Date.UTC(2026, 11, 20), count: 33, events: 25, coinFlip: true },
 ]
+
+// How many of a kind can be on at once under coinFlip: a boost twice (or its own max), a cut any number of times
+export const maxAtOnce = (type) => type.max ?? (type.multiplier >= 1 ? 2 : Infinity)
 
 export const GLOBAL_EVENT_BY_ID = Object.fromEntries(GLOBAL_EVENT_TYPES.map(t => [t.id, t]))
 

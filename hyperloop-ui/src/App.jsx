@@ -65,7 +65,7 @@ import { CAMEO_PFP_ID } from "./assets/hyperLinkAssets.js"
 import { POSTS } from "./data/hyperLinkData.js"
 import phoneIcon from "./assets/misc/phone.png"
 import { makeManagerPost, isManagerPostId, outcomeOf } from "./utils/hyperLinkProfile.js"
-import { playPhoneNotificationSound, playNewEmailSound, playNotEnoughFundsSound, playRequestDoneSound, playRequestFailedSound, playHyperLinkPostUpdateSound, playDevelopmentUnlockedSound } from "./utils/sound.js"
+import { playPhoneNotificationSound, playNewEmailSound, playNotEnoughFundsSound, playRequestDoneSound, playRequestFailedSound, playHyperLinkPostUpdateSound } from "./utils/sound.js"
 import { formatEventEffect } from "./data/globalEvents.js"
 import requestFailedIcon from './assets/misc/requestFailed.png'
 import { useAttentionAlerts } from "./utils/attentionAlerts.js"
@@ -137,6 +137,8 @@ function recordOpeningPartyCities(cities) {
 }
 
 const OFFLINE_RATE = 1.0;
+// Reputation for each Global Event boost the player has in a connected city (once per event: App's globalEventsExperienceTick)
+const GLOBAL_EVENT_CAMPAIGN_REP = 10;
 
 // The cities a rank-up is offering are kept in storage (with whether its free re-roll is unused) until one is
 // picked, so reloading the page can't swap the offer for a fresh, free one. Anything that no longer matches
@@ -939,19 +941,20 @@ function App() {
     if (since <= 0) { write(); return }
     if (now - state.written > 60000) write()
     const home = progressionManager.purchasedCities[0]?.name
+    // Cuts only: a boost in one of the player's cities has its own toast, with its Reputation (globalEventsExperienceTick)
     const fresh = currentGlobalEvents(globalEventsNow(), now)
-      .filter(e => e.start > since && e.city !== home && progressionManager.purchasedCities.some(c => c.name === e.city))
+      .filter(e => e.multiplier < 1 && e.start > since && e.city !== home && progressionManager.purchasedCities.some(c => c.name === e.city))
       .sort((a, b) => b.start - a.start)
     if (fresh.length === 0) return
     write()
-    // "Street Carnival in Busan" / "×2 income from Busan for the next 1d 20h", with the event's icon and a sound for a
-    // boost or a cut. More than three at once (a long time away) become one toast
+    // "Smog Alert in Busan" / "-20% income from Busan for the next 1d 20h", with the event's icon. More than three at once
+    // (a long time away) become one toast
     const toasts = fresh.length > 3
-      ? [{ key: `global-events-${now}`, label: 'Global Events', icon: planetIcon, sound: playDevelopmentUnlockedSound,
-          title: `${fresh.length} new events in your cities`, subtitle: 'Open Global Events at the top to see them' }]
+      ? [{ key: `global-events-${now}`, label: 'Global Events', icon: planetIcon, sound: playRequestFailedSound,
+          title: `${fresh.length} events are cutting income in your cities`, subtitle: 'Open Global Events at the top to see them' }]
       : fresh.map(e => ({
           key: `global-event-${e.city}-${e.start}`, label: 'Global Event', icon: globalEventIcon(e.type) || planetIcon,
-          sound: e.multiplier >= 1 ? playDevelopmentUnlockedSound : playRequestFailedSound,
+          sound: playRequestFailedSound,
           title: `${e.name} in ${e.city}`,
           subtitle: `${formatEventEffect(e.multiplier)} income from ${e.city} for the next ${formatEventTimeLeft(e.end, now).replace(' left', '')}`,
         }))
@@ -962,6 +965,7 @@ function App() {
   // Called every tick: counts each Global Event the player experiences - one on in a connected city (not the home
   // terminal's, which earns nothing from it), at any point while it's on, once - towards the Progress page's totals and
   // the Global Events achievements (achievement counters positiveGlobalEvents/negativeGlobalEvents, kept for good).
+  // Each boost also pays GLOBAL_EVENT_CAMPAIGN_REP Reputation, with a Global Event Campaign toast (one toast for several).
   // Events in the player's cities while the game was closed count on coming back (looked for hour by hour: every event
   // lasts at least a day). Which have been counted is kept (hyperloop_global_events_experienced) until each one ends,
   // so one counts once even if its city is taken off and put back.
@@ -986,11 +990,32 @@ function App() {
       look(now)
     }
     let changed = false
+    const campaigns = []
     for (const [key, e] of found) {
       if (st.counted.has(key)) continue
       st.counted.add(key)
       achievements.addCounter(e.multiplier >= 1 ? 'positiveGlobalEvents' : 'negativeGlobalEvents')
+      if (e.multiplier >= 1) campaigns.push(e)
       changed = true
+    }
+    if (campaigns.length > 0) {
+      const rep = GLOBAL_EVENT_CAMPAIGN_REP * campaigns.length
+      progressionManager.addReputation(rep)
+      setReputation(shownReputation())
+      triggerSave()
+      // "People travelling to the Grand Prix in Monaco are dying to get on your loops!" / "+10 Reputation · ×2 income from
+      // Monaco for the next 1d 20h". Over three at once (a long time away), one toast for them all
+      const still = (e) => (e.end > now ? ` · ${formatEventEffect(e.multiplier)} income from ${e.city} for the next ${formatEventTimeLeft(e.end, now).replace(' left', '')}` : '')
+      const toasts = campaigns.length > 3
+        ? [{ key: `global-campaigns-${now}`, label: 'Global Event Campaign', icon: planetIcon, sound: playReputationWorkBonusSound,
+            title: `${campaigns.length} events in your cities are bringing travellers to your loops!`, subtitle: `+${rep} Reputation` }]
+        : campaigns.map(e => ({
+            key: `global-campaign-${e.city}-${e.start}`, label: 'Global Event Campaign', icon: globalEventIcon(e.type) || planetIcon,
+            sound: playReputationWorkBonusSound,
+            title: `People travelling to the ${e.name} in ${e.city} are dying to get on your loops!`,
+            subtitle: `+${GLOBAL_EVENT_CAMPAIGN_REP} Reputation${still(e)}`,
+          }))
+      setAchievementQueue(prev => [...prev, ...toasts])
     }
     // Forget the ones that have ended: nothing can find them again
     for (const key of st.counted) if (Number(key.split('@').pop()) <= now) { st.counted.delete(key); changed = true }

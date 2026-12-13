@@ -379,7 +379,7 @@ function TopBanner({ terminalName, balance, rank, activeTab, onSelect, reputatio
                     </button>
                 </div>
             )}
-            {/* Global Events (utils/globalEvents.js): beside Emails, the ten events on around the world right now. A round
+            {/* Global Events (utils/globalEvents.js): beside Emails, the events on around the world right now. A round
                 icon button (named on hover): a third labelled button doesn't fit beside the Work button. Its badge counts the
                 events in the player's own cities */}
             {onOpenGlobalEvents && (

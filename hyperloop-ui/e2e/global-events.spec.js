@@ -2,7 +2,7 @@
 // everywhere it's shown. The events are the same for every player and worked out from the time, so the test asks the
 // game's own schedule (utils/globalEvents.js) which ones are on.
 import { test, expect, enterGame, seedSave, openTab, ADVANCED_GAME } from './helpers.js'
-import { ensureGlobalEvents, currentGlobalEvents } from '../src/utils/globalEvents.js'
+import { ensureGlobalEvents, currentGlobalEvents, globalEventCountAt } from '../src/utils/globalEvents.js'
 
 // The event on now with the most time left (so it can't end during the test), in a city other than the home one
 function eventOnNow() {
@@ -10,7 +10,7 @@ function eventOnNow() {
     return currentGlobalEvents(ensureGlobalEvents(now), now).filter(e => e.city !== 'London').at(-1)
 }
 
-test('the Global Events popup lists all ten, keeps Close in view, and goes to a city on the globe', async ({ page }) => {
+test('the Global Events popup lists them all, keeps Close in view, and goes to a city on the globe', async ({ page }) => {
     await seedSave(page, ADVANCED_GAME.patch, ADVANCED_GAME.storage)
     await enterGame(page)
     await page.locator('.GlobalEventsButton').click()
@@ -18,7 +18,8 @@ test('the Global Events popup lists all ten, keeps Close in view, and goes to a 
     await expect(popup).toBeVisible()
     // A few are shown at first, the rest behind "Show all"
     await popup.locator('.global-events-more').click()
-    await expect(popup.locator('.global-event')).toHaveCount(10)
+    // (ten until 20 December 2026, 25 from the day after)
+    await expect(popup.locator('.global-event')).toHaveCount(globalEventCountAt(Date.now()))
     await expect(popup.locator('.global-events-dot')).not.toHaveCount(0)
     // However long the list, Close stays on screen
     await expect(popup.getByRole('button', { name: 'Close' })).toBeInViewport()
