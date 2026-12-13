@@ -70,6 +70,11 @@
     font-weight: 700;
     pointer-events: none;
 }
+.global-events-dot-label-below { bottom: auto; top: calc(100% + 6px); transform-origin: top center; }
+.global-events-dot-label-start { left: 50%; transform: scale(0.69); transform-origin: bottom left; }
+.global-events-dot-label-end { left: auto; right: 50%; transform: scale(0.69); transform-origin: bottom right; }
+.global-events-dot-label-below.global-events-dot-label-start { transform-origin: top left; }
+.global-events-dot-label-below.global-events-dot-label-end { transform-origin: top right; }
 @keyframes global-events-ping {
     0% { transform: scale(0.6); opacity: 0.7; }
     100% { transform: scale(1.5); opacity: 0; }

@@ -19,8 +19,11 @@ const MAP_NORTH = 75, MAP_SOUTH = -58
 const mapPosition = (name) => {
     const c = cityCoordinates[name]
     if (!c) return null
-    return { left: `${((c.lng + 180) / 360) * 100}%`, top: `${((MAP_NORTH - c.lat) / (MAP_NORTH - MAP_SOUTH)) * 100}%` }
+    return { x: ((c.lng + 180) / 360) * 100, y: ((MAP_NORTH - c.lat) / (MAP_NORTH - MAP_SOUTH)) * 100 }
 }
+// Where a dot's hover label goes, so it isn't cut off: below the dot near the top of the map (Tromsø, Reykjavik), and
+// lined up from the dot's side near the left and right edges (Honolulu, Apia; Suva, Auckland)
+const labelPlace = ({ x, y }) => `${y < 22 ? ' global-events-dot-label-below' : ''}${x < 14 ? ' global-events-dot-label-start' : x > 86 ? ' global-events-dot-label-end' : ''}`
 // Under this long left, an event is "Ending soon"
 const ENDING_SOON_MS = 3 * 3600000
 // When the popup was last opened: an event that started since then is "New"
@@ -119,12 +122,12 @@ export default function GlobalEventsModal({ events, connected, unlocked, homeCit
                         const pos = mapPosition(e.city)
                         if (!pos) return null
                         return (
-                            <button key={`${e.city}-${e.start}`} style={pos}
+                            <button key={`${e.city}-${e.start}`} style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
                                 className={`global-events-dot ${e.multiplier >= 1 ? 'global-events-dot-up' : 'global-events-dot-down'}${mine(e) ? ' global-events-dot-mine' : ''}${hovered === e.city ? ' global-events-dot-hovered' : ''}`}
                                 onMouseEnter={() => { playHoverSound(); setHovered(e.city) }} onMouseLeave={() => setHovered(h => (h === e.city ? null : h))}
                                 onClick={() => { playClickSound2(); onShow(e.city) }}
                                 aria-label={`${e.name} in ${e.city}`}>
-                                {hovered === e.city && <span className="global-events-dot-label">{e.city} {formatEventEffect(e.multiplier)}</span>}
+                                {hovered === e.city && <span className={`global-events-dot-label${labelPlace(pos)}`}>{e.city} {formatEventEffect(e.multiplier)}</span>}
                             </button>
                         )
                     })}
@@ -136,7 +139,10 @@ export default function GlobalEventsModal({ events, connected, unlocked, homeCit
                         ? <ul className="global-events-list">{yours.map(row)}</ul>
                         : <p className="global-events-none">Nothing in your cities right now. An event only changes its own city's income, so a boost elsewhere is a good reason to connect it!</p>}
                     <p className="global-events-heading">Elsewhere</p>
-                    <ul className="global-events-list">{shown.map(row)}</ul>
+                    {/* Only empty with the computer's clock set before the events began (1 December 2026) */}
+                    {elsewhere.length > 0
+                        ? <ul className="global-events-list">{shown.map(row)}</ul>
+                        : <p className="global-events-none">No events on right now.</p>}
                     {hidden > 0 && (
                         <button className="global-events-more" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setShowAll(true) }}>
                             Show all ({hidden} more)

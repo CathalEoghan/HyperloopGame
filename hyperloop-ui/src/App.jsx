@@ -898,18 +898,32 @@ function App() {
   // Called every tick: says so when a Global Event starts in one of the player's cities (sound, and a bubble under the
   // Global Events button). The moment last checked is kept (hyperloop_global_events_announced), so events that started
   // while the game was closed are announced on coming back - the latest one, with how many others came with it
+  // (Kept in memory between ticks and written down only when something was announced, or once a minute: an event that
+  // started in the last minute before the game closed is still announced on coming back, and only once.)
+  const globalEventsAnnounced = useRef(null)
   const globalEventsAnnounceTick = () => {
-    let since
-    try { since = Number(localStorage.getItem('hyperloop_global_events_announced')) } catch { since = 0 }
+    if (globalEventsAnnounced.current === null) {
+      let saved = 0
+      try { saved = Number(localStorage.getItem('hyperloop_global_events_announced')) } catch { /* unreadable: start from now */ }
+      globalEventsAnnounced.current = { since: Number.isFinite(saved) && saved > 0 ? saved : 0, written: 0 }
+    }
+    const state = globalEventsAnnounced.current
+    const since = state.since
     const now = Date.now()
-    try { localStorage.setItem('hyperloop_global_events_announced', String(now)) } catch { /* storage full */ }
+    state.since = now
+    const write = () => {
+      state.written = now
+      try { localStorage.setItem('hyperloop_global_events_announced', String(now)) } catch { /* storage full */ }
+    }
     // The first time: nothing already running is news
-    if (!Number.isFinite(since) || since <= 0) return
+    if (since <= 0) { write(); return }
+    if (now - state.written > 60000) write()
     const home = progressionManager.purchasedCities[0]?.name
     const fresh = currentGlobalEvents(globalEventsNow(), now)
       .filter(e => e.start > since && e.city !== home && progressionManager.purchasedCities.some(c => c.name === e.city))
       .sort((a, b) => b.start - a.start)
     if (fresh.length === 0) return
+    write()
     const e = fresh[0]
     const good = e.multiplier >= 1
     if (good) playDevelopmentUnlockedSound(); else playRequestFailedSound();

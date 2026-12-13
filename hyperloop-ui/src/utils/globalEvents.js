@@ -7,8 +7,9 @@
 //
 // How: ten "slots", each a chain of events running back to back from EPOCH. An event's length, kind and city come from a
 // hash of its slot and its place in the chain. Its city is picked from the fixed list in data/globalEventCities.js (the
-// one in force when it starts); a city already holding an event in an earlier slot at the same time is passed over for
-// the next one in the list, so no city has two at once. Everything the formula reads must stay as it is - the epoch,
+// one in force when it starts). A kind of event or a city already taken by an earlier slot at the same time is passed
+// over for the next one in its list, so no city has two events at once and no event (a Papal Visit, say) is on in two
+// places at once. Everything the formula reads must stay as it is - the epoch,
 // the hash, the order of data/globalEvents.js and of the city lists - or the events everyone is in the middle of would change.
 import { GLOBAL_EVENT_TYPES, GLOBAL_EVENT_BY_ID } from '../data/globalEvents.js'
 import { CITY_POOLS } from '../data/globalEventCities.js'
@@ -54,30 +55,40 @@ function eventInSlot(slot, ms) {
     return null
 }
 
-// A city is busy if an earlier slot has an event there overlapping [start, end)
-function busy(slotIndex, city, start, end) {
+// The events of earlier slots overlapping [start, end)
+function overlapping(slotIndex, start, end) {
+    const found = []
     for (let j = 0; j < slotIndex; j++) {
         const slot = slots[j]
         let e = eventInSlot(slot, start)
         let k = e ? slot.indexOf(e) : -1
         while (e && e.start < end) {
-            if (e.city === city) return true
+            found.push(e)
             e = slot[++k]
         }
     }
-    return false
+    return found
 }
 
 function makeEvent(slotIndex, n, start) {
     const duration = Math.round((MIN_DURATION_MS + hash(slotIndex, n, 1) * (MAX_DURATION_MS - MIN_DURATION_MS)) / 60000) * 60000
     const end = start + duration
-    const type = GLOBAL_EVENT_TYPES[Math.floor(hash(slotIndex, n, 2) * GLOBAL_EVENT_TYPES.length)].id
+    const others = overlapping(slotIndex, start, end)
+    const takenTypes = new Set(others.map(e => e.type))
+    const takenCities = new Set(others.map(e => e.city))
+    // The first kind and city from the hashed starting points that no earlier slot has on at the same time
+    const firstType = Math.floor(hash(slotIndex, n, 2) * GLOBAL_EVENT_TYPES.length)
+    let type = GLOBAL_EVENT_TYPES[firstType].id
+    for (let k = 0; k < GLOBAL_EVENT_TYPES.length; k++) {
+        type = GLOBAL_EVENT_TYPES[(firstType + k) % GLOBAL_EVENT_TYPES.length].id
+        if (!takenTypes.has(type)) break
+    }
     const pool = poolAt(start)
     const first = Math.floor(hash(slotIndex, n, 3) * pool.length)
     let city = pool[first]
     for (let k = 0; k < pool.length; k++) {
         city = pool[(first + k) % pool.length]
-        if (!busy(slotIndex, city, start, end)) break
+        if (!takenCities.has(city)) break
     }
     return { type, city, start, end, n }
 }
