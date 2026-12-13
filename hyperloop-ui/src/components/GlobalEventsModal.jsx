@@ -120,7 +120,7 @@ export default function GlobalEventsModal({ events, connected, unlocked, homeCit
         const left = e.end - now
         const soon = left < ENDING_SOON_MS
         const isNew = seenBefore && e.start > seenBefore
-        const remaining = Math.max(0, Math.min(1, left / (e.end - e.start)))
+        const elapsed = Math.max(0, Math.min(1, 1 - left / (e.end - e.start)))
         const icon = globalEventIcon(e.type)
         return (
             <li key={`${e.city}-${e.start}`}>
@@ -157,8 +157,9 @@ export default function GlobalEventsModal({ events, connected, unlocked, homeCit
                     </span>
                     <span className={`global-event-effect ${isHome ? 'global-event-effect-none' : good ? 'global-event-effect-up' : 'global-event-effect-down'}`}>{isHome ? 'No effect' : formatEventEffect(e.multiplier)}</span>
                     <span className="global-event-chevron" aria-hidden="true">›</span>
-                    {/* How much of the event is left: a thin line along the bottom of the row that empties as it runs out */}
-                    <span className="global-event-bar" aria-hidden="true"><span className={`global-event-bar-fill ${isHome ? 'global-event-bar-none' : good ? 'global-event-bar-up' : 'global-event-bar-down'}`} style={{ width: `${remaining * 100}%` }} /></span>
+                    {/* How far through the event is: a thin line along the bottom that fills left to right (like the XP and loop
+                        bars) and is full when it ends */}
+                    <span className="global-event-bar" aria-hidden="true"><span className={`global-event-bar-fill ${isHome ? 'global-event-bar-none' : good ? 'global-event-bar-up' : 'global-event-bar-down'}`} style={{ width: `${elapsed * 100}%` }} /></span>
                 </button>
             </li>
         )
