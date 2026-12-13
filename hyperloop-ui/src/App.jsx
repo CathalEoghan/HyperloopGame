@@ -176,15 +176,16 @@ const DELAY_COMPENSATION_MULTIPLIER = 2;
 const MIN_DELAY_COMPENSATION = 2500;
 // The Antarctic finale unlocks once every regular city is connected (bug #115).
 const REGULAR_CITY_COUNT = allCities.filter(c => c.continent !== 'Antarctica').length;
-// Global Events can be in any city but the secret one
-const GLOBAL_EVENT_CITIES = allCities.filter(c => c.tier > 0).map(c => c.name);
-// The Global Events now, brought up to date only when one of them is due to end (city income asks for them many times a second)
+// The Global Events now (the same for every player: utils/globalEvents.js), brought up to date only when one of them is
+// due to end (city income asks for them many times a second)
 let globalEventsState = null;
 function globalEventsNow() {
   const now = Date.now();
-  if (!globalEventsState || now >= nextGlobalEventChange()) globalEventsState = ensureGlobalEvents(GLOBAL_EVENT_CITIES, now);
+  if (!globalEventsState || now >= nextGlobalEventChange() || now < globalEventsState.at) globalEventsState = ensureGlobalEvents(now);
   return globalEventsState;
 }
+// Global Events used to be rolled for each player and saved; they're worked out from the time now, so that's not needed
+try { localStorage.removeItem('hyperloop_global_events'); } catch { /* nothing to tidy */ }
 
 // A gap between ticks longer than this (laptop asleep, tab frozen) is treated as offline time.
 // Shorter gaps are normal for background tabs, which browsers slow to about one tick a minute.

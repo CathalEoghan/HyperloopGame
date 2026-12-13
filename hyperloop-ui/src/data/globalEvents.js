@@ -1,5 +1,7 @@
 // Global Events (utils/globalEvents.js): what can be happening in a city somewhere in the world. Each one multiplies that
 // city's income only, for as long as it lasts (24 to 48 hours). A multiplier over 1 is a boost, under 1 a cut.
+// The events are worked out from the time and picked from this list by position, the same for every player: so add new
+// kinds on the end, never in between, and don't remove any (a name or multiplier can be changed freely).
 export const GLOBAL_EVENT_TYPES = [
     // Boosts
     { id: 'royalWedding', name: 'Royal Wedding', multiplier: 1.5 },
