@@ -114,6 +114,8 @@ import gingerbreadOpening from '../assets/opening-intros/gingerbread.mp3'
 import dystopiaOpening from '../assets/opening-intros/dystopia.mp3'
 import auroraOpening from '../assets/opening-intros/aurora.mp3'
 import circusOpening from '../assets/opening-intros/circus.mp3'
+import cloverOpening from '../assets/opening-intros/clover.mp3'
+import greenhouseOpening from '../assets/opening-intros/greenhouse.mp3'
 import princess1 from '../assets/work-click-sounds/princess1.mp3'
 import princess2 from '../assets/work-click-sounds/princess2.mp3'
 import princess3 from '../assets/work-click-sounds/princess3.mp3'
@@ -188,6 +190,13 @@ import circus2 from '../assets/work-click-sounds/circus2.mp3'
 import circus3 from '../assets/work-click-sounds/circus3.mp3'
 import circus4 from '../assets/work-click-sounds/circus4.mp3'
 import circus5 from '../assets/work-click-sounds/circus5.mp3'
+import clover1 from '../assets/work-click-sounds/clover1.mp3'
+import clover2 from '../assets/work-click-sounds/clover2.mp3'
+import clover3 from '../assets/work-click-sounds/clover3.mp3'
+import greenhouse1 from '../assets/work-click-sounds/greenhouse1.mp3'
+import greenhouse2 from '../assets/work-click-sounds/greenhouse2.mp3'
+import greenhouse3 from '../assets/work-click-sounds/greenhouse3.mp3'
+import greenhouse4 from '../assets/work-click-sounds/greenhouse4.mp3'
 // Each theme photo ships as two pre-resized files rather than one full-resolution original scaled down by the
 // browser: a small one for the Shop's own little cards (shop/, ~480px wide) and a bigger one for the Terminal
 // Board's full-bleed, heavily-dimmed background (board/, ~1600px wide) - both already sharp at the size they're
@@ -230,6 +239,10 @@ import auroraThemePicShop from '../assets/theme-pics/shop/aurora.jpg'
 import auroraThemePicBoard from '../assets/theme-pics/board/aurora.jpg'
 import circusThemePicShop from '../assets/theme-pics/shop/circus.jpg'
 import circusThemePicBoard from '../assets/theme-pics/board/circus.jpg'
+import cloverThemePicShop from '../assets/theme-pics/shop/clover.jpg'
+import cloverThemePicBoard from '../assets/theme-pics/board/clover.jpg'
+import greenhouseThemePicShop from '../assets/theme-pics/shop/greenhouse.jpg'
+import greenhouseThemePicBoard from '../assets/theme-pics/board/greenhouse.jpg'
 
 // A theme's photo, shown dimmed in the background of every Shop card for that theme (work click, opening audio,
 // board/Hyper-Link/general theme, cursor...) and, once its General theme is equipped, as the Terminal Board's own
@@ -257,6 +270,8 @@ export const THEME_PICS = {
     dystopia: dystopiaThemePicShop,
     aurora: auroraThemePicShop,
     circus: circusThemePicShop,
+    clover: cloverThemePicShop,
+    greenhouse: greenhouseThemePicShop,
 }
 
 // The bigger variant of the same photos, used only for the Terminal Board's own background (see applyCosmetics()
@@ -281,6 +296,8 @@ export const THEME_PICS_BOARD = {
     dystopia: dystopiaThemePicBoard,
     aurora: auroraThemePicBoard,
     circus: circusThemePicBoard,
+    clover: cloverThemePicBoard,
+    greenhouse: greenhouseThemePicBoard,
 }
 
 // The theme the Shop spotlights each month, in a "Featured" group at the top of every category tab and with a Featured
@@ -458,6 +475,8 @@ export const SHOP_ITEMS = {
         workSound('dystopia', 'Dystopia click', 25, [dystopia1, dystopia2, dystopia3, dystopia4, dystopia5], 'Synthy beats. Part of the Dystopia bundle.'),
         workSound('aurora', 'Aurora click', 25, [aurora1, aurora2, aurora3, aurora4, aurora5], 'Shimmering Arctic chimes. Part of the Aurora bundle.'),
         workSound('circus', 'Circus click', 25, [circus1, circus2, circus3, circus4, circus5], 'Honk honk! Part of the Circus bundle.'),
+        workSound('clover', 'Clover click', 25, [clover1, clover2, clover3], 'A wee tune on the tin whistle. Part of the Clover bundle.'),
+        workSound('greenhouse', 'Greenhouse click', 25, [greenhouse1, greenhouse2, greenhouse3, greenhouse4], 'Tweet tweet. Part of the Greenhouse bundle.'),
     ],
     openingAudio: [
         openingSound('default', 'Classic opening', 0, classicOpeningAudio, 'The original.'),
@@ -485,6 +504,8 @@ export const SHOP_ITEMS = {
         openingSound('dystopia', 'Dystopia opening', 25, dystopiaOpening, 'Straight out of a dystopian future. Part of the Dystopia bundle.'),
         openingSound('aurora', 'Aurora opening', 25, auroraOpening, 'A hush under the northern lights. Part of the Aurora bundle.'),
         openingSound('circus', 'Circus opening', 25, circusOpening, 'Roll up, roll up! Part of the Circus bundle.'),
+        openingSound('clover', 'Clover opening', 25, cloverOpening, 'Strike up a jig! Part of the Clover bundle.'),
+        openingSound('greenhouse', 'Greenhouse opening', 25, greenhouseOpening, 'A morning chorus among the plants. Part of the Greenhouse bundle.'),
     ],
 
     boardTheme: [
@@ -527,6 +548,16 @@ export const SHOP_ITEMS = {
             accent: '#ffc928',
             bgImage: "url(\"data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27360%27%20height=%27104%27%20viewBox=%270%200%20360%20104%27%3E%3Crect%20width=%27360%27%20height=%27104%27%20fill=%27%23f3e3c3%27/%3E%3Cg%20fill=%27%23b31826%27%3E%3Crect%20x=%270.0%27%20width=%2722.5%27%20height=%27104%27/%3E%3Crect%20x=%2745.0%27%20width=%2722.5%27%20height=%27104%27/%3E%3Crect%20x=%2790.0%27%20width=%2722.5%27%20height=%27104%27/%3E%3Crect%20x=%27135.0%27%20width=%2722.5%27%20height=%27104%27/%3E%3Crect%20x=%27180.0%27%20width=%2722.5%27%20height=%27104%27/%3E%3Crect%20x=%27225.0%27%20width=%2722.5%27%20height=%27104%27/%3E%3Crect%20x=%27270.0%27%20width=%2722.5%27%20height=%27104%27/%3E%3Crect%20x=%27315.0%27%20width=%2722.5%27%20height=%27104%27/%3E%3C/g%3E%3Cpath%20d=%27M0%200%20H360%20V16%20Q345.0%2030%20330%2016%20Q315.0%2030%20300%2016%20Q285.0%2030%20270%2016%20Q255.0%2030%20240%2016%20Q225.0%2030%20210%2016%20Q195.0%2030%20180%2016%20Q165.0%2030%20150%2016%20Q135.0%2030%20120%2016%20Q105.0%2030%2090%2016%20Q75.0%2030%2060%2016%20Q45.0%2030%2030%2016%20Q15.0%2030%200%2016%20Z%27%20fill=%27%237a0f1a%27/%3E%3Cg%20fill=%27%23ffd54a%27%3E%3Ccircle%20cx=%2715.0%27%20cy=%279%27%20r=%272.6%27/%3E%3Ccircle%20cx=%2745.0%27%20cy=%279%27%20r=%272.6%27/%3E%3Ccircle%20cx=%2775.0%27%20cy=%279%27%20r=%272.6%27/%3E%3Ccircle%20cx=%27105.0%27%20cy=%279%27%20r=%272.6%27/%3E%3Ccircle%20cx=%27135.0%27%20cy=%279%27%20r=%272.6%27/%3E%3Ccircle%20cx=%27165.0%27%20cy=%279%27%20r=%272.6%27/%3E%3Ccircle%20cx=%27195.0%27%20cy=%279%27%20r=%272.6%27/%3E%3Ccircle%20cx=%27225.0%27%20cy=%279%27%20r=%272.6%27/%3E%3Ccircle%20cx=%27255.0%27%20cy=%279%27%20r=%272.6%27/%3E%3Ccircle%20cx=%27285.0%27%20cy=%279%27%20r=%272.6%27/%3E%3Ccircle%20cx=%27315.0%27%20cy=%279%27%20r=%272.6%27/%3E%3Ccircle%20cx=%27345.0%27%20cy=%279%27%20r=%272.6%27/%3E%3C/g%3E%3C/svg%3E\")",
         }, 'Marquee-gold lettering under the big top. Part of the Circus bundle.'),
+        // Clover: shamrocks scattered on a deep Irish green, with a few flecks of gold
+        boardTheme('clover', 'Clover board', 40, {
+            accent: '#3ddc84',
+            bgImage: "url(\"data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27360%27%20height=%27104%27%20viewBox=%270%200%20360%20104%27%3E%3Crect%20width=%27360%27%20height=%27104%27%20fill=%27%23062a17%27/%3E%3Cg%20fill=%27%231fa85a%27%3E%3Cg%20transform=%27translate(24%2026)%20scale(1.2)%27%20opacity=%270.55%27%3E%3Ccircle%20cx=%270%27%20cy=%27-4.6%27%20r=%274.2%27/%3E%3Ccircle%20cx=%27-4.4%27%20cy=%271%27%20r=%274.2%27/%3E%3Ccircle%20cx=%274.4%27%20cy=%271%27%20r=%274.2%27/%3E%3Cpath%20d=%27M0%202%20Q1%208%203.5%2011%27%20stroke=%27%231fa85a%27%20stroke-width=%271.6%27%20fill=%27none%27/%3E%3C/g%3E%3Cg%20transform=%27translate(78%2070)%20scale(0.9)%27%20opacity=%270.4%27%3E%3Ccircle%20cx=%270%27%20cy=%27-4.6%27%20r=%274.2%27/%3E%3Ccircle%20cx=%27-4.4%27%20cy=%271%27%20r=%274.2%27/%3E%3Ccircle%20cx=%274.4%27%20cy=%271%27%20r=%274.2%27/%3E%3Cpath%20d=%27M0%202%20Q1%208%203.5%2011%27%20stroke=%27%231fa85a%27%20stroke-width=%271.6%27%20fill=%27none%27/%3E%3C/g%3E%3Cg%20transform=%27translate(130%2030)%20scale(1.4)%27%20opacity=%270.6%27%3E%3Ccircle%20cx=%270%27%20cy=%27-4.6%27%20r=%274.2%27/%3E%3Ccircle%20cx=%27-4.4%27%20cy=%271%27%20r=%274.2%27/%3E%3Ccircle%20cx=%274.4%27%20cy=%271%27%20r=%274.2%27/%3E%3Cpath%20d=%27M0%202%20Q1%208%203.5%2011%27%20stroke=%27%231fa85a%27%20stroke-width=%271.6%27%20fill=%27none%27/%3E%3C/g%3E%3Cg%20transform=%27translate(190%2074)%20scale(1.1)%27%20opacity=%270.45%27%3E%3Ccircle%20cx=%270%27%20cy=%27-4.6%27%20r=%274.2%27/%3E%3Ccircle%20cx=%27-4.4%27%20cy=%271%27%20r=%274.2%27/%3E%3Ccircle%20cx=%274.4%27%20cy=%271%27%20r=%274.2%27/%3E%3Cpath%20d=%27M0%202%20Q1%208%203.5%2011%27%20stroke=%27%231fa85a%27%20stroke-width=%271.6%27%20fill=%27none%27/%3E%3C/g%3E%3Cg%20transform=%27translate(240%2024)%20scale(0.9)%27%20opacity=%270.4%27%3E%3Ccircle%20cx=%270%27%20cy=%27-4.6%27%20r=%274.2%27/%3E%3Ccircle%20cx=%27-4.4%27%20cy=%271%27%20r=%274.2%27/%3E%3Ccircle%20cx=%274.4%27%20cy=%271%27%20r=%274.2%27/%3E%3Cpath%20d=%27M0%202%20Q1%208%203.5%2011%27%20stroke=%27%231fa85a%27%20stroke-width=%271.6%27%20fill=%27none%27/%3E%3C/g%3E%3Cg%20transform=%27translate(292%2062)%20scale(1.3)%27%20opacity=%270.55%27%3E%3Ccircle%20cx=%270%27%20cy=%27-4.6%27%20r=%274.2%27/%3E%3Ccircle%20cx=%27-4.4%27%20cy=%271%27%20r=%274.2%27/%3E%3Ccircle%20cx=%274.4%27%20cy=%271%27%20r=%274.2%27/%3E%3Cpath%20d=%27M0%202%20Q1%208%203.5%2011%27%20stroke=%27%231fa85a%27%20stroke-width=%271.6%27%20fill=%27none%27/%3E%3C/g%3E%3Cg%20transform=%27translate(340%2022)%20scale(1)%27%20opacity=%270.45%27%3E%3Ccircle%20cx=%270%27%20cy=%27-4.6%27%20r=%274.2%27/%3E%3Ccircle%20cx=%27-4.4%27%20cy=%271%27%20r=%274.2%27/%3E%3Ccircle%20cx=%274.4%27%20cy=%271%27%20r=%274.2%27/%3E%3Cpath%20d=%27M0%202%20Q1%208%203.5%2011%27%20stroke=%27%231fa85a%27%20stroke-width=%271.6%27%20fill=%27none%27/%3E%3C/g%3E%3Cg%20transform=%27translate(52%2090)%20scale(0.7)%27%20opacity=%270.3%27%3E%3Ccircle%20cx=%270%27%20cy=%27-4.6%27%20r=%274.2%27/%3E%3Ccircle%20cx=%27-4.4%27%20cy=%271%27%20r=%274.2%27/%3E%3Ccircle%20cx=%274.4%27%20cy=%271%27%20r=%274.2%27/%3E%3Cpath%20d=%27M0%202%20Q1%208%203.5%2011%27%20stroke=%27%231fa85a%27%20stroke-width=%271.6%27%20fill=%27none%27/%3E%3C/g%3E%3Cg%20transform=%27translate(318%2096)%20scale(0.7)%27%20opacity=%270.3%27%3E%3Ccircle%20cx=%270%27%20cy=%27-4.6%27%20r=%274.2%27/%3E%3Ccircle%20cx=%27-4.4%27%20cy=%271%27%20r=%274.2%27/%3E%3Ccircle%20cx=%274.4%27%20cy=%271%27%20r=%274.2%27/%3E%3Cpath%20d=%27M0%202%20Q1%208%203.5%2011%27%20stroke=%27%231fa85a%27%20stroke-width=%271.6%27%20fill=%27none%27/%3E%3C/g%3E%3C/g%3E%3Cg%20fill=%27%23ffd24a%27%3E%3Ccircle%20cx=%27160%27%20cy=%2788%27%20r=%271.4%27%20opacity=%270.8%27/%3E%3Ccircle%20cx=%27262%27%20cy=%2744%27%20r=%271.2%27%20opacity=%270.7%27/%3E%3Ccircle%20cx=%27100%27%20cy=%2712%27%20r=%271.1%27%20opacity=%270.6%27/%3E%3C/g%3E%3C/svg%3E\")",
+        }, 'Shamrock-green lettering. Part of the Clover bundle.'),
+        // Greenhouse: leaves on a deep green, with a couple of terracotta pots along the bottom
+        boardTheme('greenhouse', 'Greenhouse board', 40, {
+            accent: '#9ccc65',
+            bgImage: "url(\"data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27360%27%20height=%27104%27%20viewBox=%270%200%20360%20104%27%3E%3Crect%20width=%27360%27%20height=%27104%27%20fill=%27%231d2a19%27/%3E%3Cg%20transform=%27translate(20%2020)%20rotate(-30)%20scale(1.2)%27%20opacity=%270.6%27%3E%3Cpath%20d=%27M0%20-12%20C7%20-6%207%206%200%2012%20C-7%206%20-7%20-6%200%20-12%20Z%27%20fill=%27%237fb35a%27/%3E%3Cpath%20d=%27M0%20-11%20V11%27%20stroke=%27%2322301d%27%20stroke-width=%270.8%27%20opacity=%270.5%27/%3E%3C/g%3E%3Cg%20transform=%27translate(64%2072)%20rotate(40)%20scale(1)%27%20opacity=%270.5%27%3E%3Cpath%20d=%27M0%20-12%20C7%20-6%207%206%200%2012%20C-7%206%20-7%20-6%200%20-12%20Z%27%20fill=%27%239ccc65%27/%3E%3Cpath%20d=%27M0%20-11%20V11%27%20stroke=%27%2322301d%27%20stroke-width=%270.8%27%20opacity=%270.5%27/%3E%3C/g%3E%3Cg%20transform=%27translate(110%2028)%20rotate(15)%20scale(1.4)%27%20opacity=%270.6%27%3E%3Cpath%20d=%27M0%20-12%20C7%20-6%207%206%200%2012%20C-7%206%20-7%20-6%200%20-12%20Z%27%20fill=%27%236a9a4b%27/%3E%3Cpath%20d=%27M0%20-11%20V11%27%20stroke=%27%2322301d%27%20stroke-width=%270.8%27%20opacity=%270.5%27/%3E%3C/g%3E%3Cg%20transform=%27translate(160%2080)%20rotate(-50)%20scale(1.1)%27%20opacity=%270.5%27%3E%3Cpath%20d=%27M0%20-12%20C7%20-6%207%206%200%2012%20C-7%206%20-7%20-6%200%20-12%20Z%27%20fill=%27%237fb35a%27/%3E%3Cpath%20d=%27M0%20-11%20V11%27%20stroke=%27%2322301d%27%20stroke-width=%270.8%27%20opacity=%270.5%27/%3E%3C/g%3E%3Cg%20transform=%27translate(206%2026)%20rotate(60)%20scale(1)%27%20opacity=%270.45%27%3E%3Cpath%20d=%27M0%20-12%20C7%20-6%207%206%200%2012%20C-7%206%20-7%20-6%200%20-12%20Z%27%20fill=%27%239ccc65%27/%3E%3Cpath%20d=%27M0%20-11%20V11%27%20stroke=%27%2322301d%27%20stroke-width=%270.8%27%20opacity=%270.5%27/%3E%3C/g%3E%3Cg%20transform=%27translate(252%2070)%20rotate(-20)%20scale(1.3)%27%20opacity=%270.6%27%3E%3Cpath%20d=%27M0%20-12%20C7%20-6%207%206%200%2012%20C-7%206%20-7%20-6%200%20-12%20Z%27%20fill=%27%236a9a4b%27/%3E%3Cpath%20d=%27M0%20-11%20V11%27%20stroke=%27%2322301d%27%20stroke-width=%270.8%27%20opacity=%270.5%27/%3E%3C/g%3E%3Cg%20transform=%27translate(300%2030)%20rotate(35)%20scale(1.1)%27%20opacity=%270.5%27%3E%3Cpath%20d=%27M0%20-12%20C7%20-6%207%206%200%2012%20C-7%206%20-7%20-6%200%20-12%20Z%27%20fill=%27%237fb35a%27/%3E%3Cpath%20d=%27M0%20-11%20V11%27%20stroke=%27%2322301d%27%20stroke-width=%270.8%27%20opacity=%270.5%27/%3E%3C/g%3E%3Cg%20transform=%27translate(344%2078)%20rotate(-40)%20scale(1.2)%27%20opacity=%270.5%27%3E%3Cpath%20d=%27M0%20-12%20C7%20-6%207%206%200%2012%20C-7%206%20-7%20-6%200%20-12%20Z%27%20fill=%27%239ccc65%27/%3E%3Cpath%20d=%27M0%20-11%20V11%27%20stroke=%27%2322301d%27%20stroke-width=%270.8%27%20opacity=%270.5%27/%3E%3C/g%3E%3Cg%20fill=%27%23c46f45%27%20opacity=%270.55%27%3E%3Cpath%20d=%27M126%20104%20L130%2090%20H146%20L150%20104%20Z%27/%3E%3Cpath%20d=%27M268%20104%20L271%2093%20H283%20L286%20104%20Z%27/%3E%3C/g%3E%3C/svg%3E\")",
+        }, 'Fresh leaf-green lettering. Part of the Greenhouse bundle.'),
     ],
 
     hyperLinkTheme: [
@@ -553,6 +584,8 @@ export const SHOP_ITEMS = {
         hyperLinkTheme('dystopia', 'Dystopia Hyper-Link', 40, { accent: '#ff2fd1', accentDark: '#4b2e83' }, 'Neon pink fading to deep violet. Part of the Dystopia bundle.'),
         hyperLinkTheme('aurora', 'Aurora Hyper-Link', 40, { accent: '#3ee6a0', accentDark: '#6b4fd8' }, 'Aurora green shimmering into violet. Part of the Aurora bundle.'),
         hyperLinkTheme('circus', 'Circus Hyper-Link', 40, { accent: '#ffb627', accentDark: '#d42a3a' }, 'Marquee gold into big-top red. Part of the Circus bundle.'),
+        hyperLinkTheme('clover', 'Clover Hyper-Link', 40, { accent: '#ffcf40', accentDark: '#0f8a46' }, 'A pot of gold into emerald green. Part of the Clover bundle.'),
+        hyperLinkTheme('greenhouse', 'Greenhouse Hyper-Link', 40, { accent: '#8bbf63', accentDark: '#c46f45' }, 'Leaf green into terracotta. Part of the Greenhouse bundle.'),
     ],
 
     generalTheme: [
@@ -658,6 +691,18 @@ export const SHOP_ITEMS = {
             tickerBg: '#2a0a10', tickerText: '#ffc928',
             departureArc: '#ffc928', arrivalArc: '#ff6b78',
         }, 'Big-top red and marquee gold. Part of the Circus bundle.'),
+        // Bold and festive for St Patrick's Day: an emerald bar with gold buttons (Greenhouse is the soft, light green one)
+        generalTheme('clover', 'Clover', 75, {
+            barBg: 'rgb(0, 110, 55)', barText: '#f4fff7', barTextMuted: '#bfe8cc', accent: '#ffcf40',
+            tickerBg: '#062a17', tickerText: '#ffd24a',
+            departureArc: '#3ddc84', arrivalArc: '#ffd24a',
+        }, 'Emerald green and a pot of gold. Part of the Clover bundle.'),
+        // Soft and natural for spring: a pale sage bar with leaf-green buttons and terracotta touches
+        generalTheme('greenhouse', 'Greenhouse', 75, {
+            barBg: 'rgb(232, 241, 225)', barText: '#1f2a1c', barTextMuted: '#5d6b55', accent: '#7aa95a',
+            tickerBg: '#22301d', tickerText: '#e39a6e',
+            departureArc: '#7fb35a', arrivalArc: '#d98b5f',
+        }, 'Sage, leaf green and terracotta. Part of the Greenhouse bundle.'),
     ],
 
     cursorTheme: [
@@ -687,6 +732,8 @@ export const SHOP_ITEMS = {
         // A lighter, baked-biscuit brown than the theme's own #6b3410, so the hand stands out over Gingerbread's brown buttons
         cursorTheme('gingerbread', 'Gingerbread cursor', 20, recolorCursor({ a: '#f0c891', b: '#b5713a', stroke: '#3d1a06', fill: '#b5713a', hilite: '#fff0dc' }), 'Gingerbread brown. Part of the Gingerbread bundle.'),
         cursorTheme('dystopia', 'Dystopia cursor', 20, recolorCursor({ a: '#b06ee0', b: '#4b2e83', stroke: '#0a0612', fill: '#3a3a42', hilite: '#ff2fd1' }), 'Gunmetal with a neon edge. Part of the Dystopia bundle.'),
+        cursorTheme('clover', 'Clover cursor', 20, recolorCursor({ a: '#d9ffe6', b: '#13a052', stroke: '#062a17', fill: '#13a052', hilite: '#ffd24a' }), 'Shamrock green with a gold glint. Part of the Clover bundle.'),
+        cursorTheme('greenhouse', 'Greenhouse cursor', 20, recolorCursor({ a: '#e8f3dc', b: '#6a9a4b', stroke: '#22301d', fill: '#6a9a4b', hilite: '#d98b5f' }), 'Leaf green with a terracotta tip. Part of the Greenhouse bundle.'),
         cursorTheme('circus', 'Circus cursor', 20, recolorCursor({ a: '#fff1d6', b: '#e8323f', stroke: '#3a0a0f', fill: '#e8323f', hilite: '#ffc928' }), 'Big-top red with a gold glint. Part of the Circus bundle.'),
         cursorTheme('aurora', 'Aurora cursor', 20, recolorCursor({ a: '#c9ffe9', b: '#3ee6a0', stroke: '#04111a', fill: '#3ee6a0', hilite: '#e8dcff' }), 'Aurora green with a violet glint. Part of the Aurora bundle.'),
     ],
@@ -735,4 +782,6 @@ export const SHOP_BUNDLES = [
     makeBundle('dystopia', 'Dystopia', { generalTheme: 'dystopia', boardTheme: 'dystopia', hyperLinkTheme: 'dystopia', workSound: 'dystopia', cursorTheme: 'dystopia', openingAudio: 'dystopia' }),
     makeBundle('aurora', 'Aurora', { generalTheme: 'aurora', boardTheme: 'aurora', hyperLinkTheme: 'aurora', workSound: 'aurora', cursorTheme: 'aurora', openingAudio: 'aurora' }),
     makeBundle('circus', 'Circus', { generalTheme: 'circus', boardTheme: 'circus', hyperLinkTheme: 'circus', workSound: 'circus', cursorTheme: 'circus', openingAudio: 'circus' }),
+    makeBundle('clover', 'Clover', { generalTheme: 'clover', boardTheme: 'clover', hyperLinkTheme: 'clover', workSound: 'clover', cursorTheme: 'clover', openingAudio: 'clover' }),
+    makeBundle('greenhouse', 'Greenhouse', { generalTheme: 'greenhouse', boardTheme: 'greenhouse', hyperLinkTheme: 'greenhouse', workSound: 'greenhouse', cursorTheme: 'greenhouse', openingAudio: 'greenhouse' }),
 ]
