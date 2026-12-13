@@ -124,7 +124,7 @@ export default function GlobalEventsModal({ events, connected, unlocked, homeCit
         const icon = globalEventIcon(e.type)
         return (
             <li key={`${e.city}-${e.start}`}>
-                <button className={`global-event${isMine ? ' global-event-mine' : ''}${isHovered(e.city) ? ' global-event-hovered' : ''}`}
+                <button className={`global-event ${isHome ? 'global-event-none' : good ? 'global-event-up' : 'global-event-down'}${isMine ? ' global-event-mine' : ''}${isHovered(e.city) ? ' global-event-hovered' : ''}`}
                     data-city={e.city}
                     onMouseEnter={ev => { playHoverSound(); setHovered([e.city]); tip.enter(ev, `row-${e.city}`) }}
                     onMouseLeave={() => { unhover([e.city]); tip.leave() }}

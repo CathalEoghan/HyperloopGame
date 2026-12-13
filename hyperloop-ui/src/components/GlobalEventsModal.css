@@ -129,7 +129,12 @@
 .global-event:active { transform: translateY(1px); }
 .global-event:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
 .global-event-mine { border-color: var(--ui-accent, #f5a623); }
-.global-event-hovered { border-color: var(--ui-accent, #f5a623); background: #fffaf3; }
+/* A thin outline in the event's colour: green for a boost, red for a cut, grey in the home city (no effect there).
+   Pointing at a row still turns it the accent colour */
+.global-event-up { border-color: #a9d69e; }
+.global-event-down { border-color: #eeaaa2; }
+.global-event-none { border-color: #ddd4cb; }
+.global-event:hover, .global-event-hovered { border-color: var(--ui-accent, #f5a623); background: #fffaf3; }
 .global-event-hovered .global-event-chevron { color: var(--ui-accent, #f5a623); }
 /* The event's icon, in a soft circle tinted by its effect */
 .global-event-badge { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
