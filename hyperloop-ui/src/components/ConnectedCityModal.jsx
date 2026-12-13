@@ -186,9 +186,13 @@ export default function ConnectedCityModal({ city, economyManager, progressionMa
         )
     }
 
+    // A Global Event on in the city: the popup gets a green (boost) or red (cut) outline, like the globe's hover card. Not
+    // the home terminal's, which an event doesn't change
+    const outlineEvent = !isHome && economyManager.getCityEvent(city)
+    const outline = outlineEvent ? (outlineEvent.multiplier >= 1 ? ' pk-event-up' : ' pk-event-down') : ''
     return (
         <div className="modal-overlay" onClick={onClose}>
-            <div className="pk-panel connectcity-panel cityinfo-panel" onClick={e => e.stopPropagation()} role="dialog" aria-label={city.name}>
+            <div className={`pk-panel connectcity-panel cityinfo-panel${outline}`} onClick={e => e.stopPropagation()} role="dialog" aria-label={city.name}>
                 <p className="pk-tag">{isHome ? 'Home terminal' : 'Connected city'}</p>
                 <h2 className="pk-title">{city.name}</h2>
                 <p className="pk-sub">{sub}</p>

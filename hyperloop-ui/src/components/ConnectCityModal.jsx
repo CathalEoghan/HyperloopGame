@@ -27,7 +27,8 @@ export default function ConnectCityModal({ city, cost, balance, onConnect, onClo
     const article = reward && /^[AEIOU]/i.test(reward.category) ? 'an' : 'a'
     return (
         <div className="modal-overlay" onClick={onClose}>
-            <div className="pk-panel connectcity-panel" onClick={e => e.stopPropagation()} role="dialog" aria-label={`Connect ${city.name}`}>
+            {/* With a Global Event on in the city, a green (boost) or red (cut) outline (PopupKit.css) */}
+            <div className={`pk-panel connectcity-panel${cityEvent ? (cityEvent.multiplier >= 1 ? ' pk-event-up' : ' pk-event-down') : ''}`} onClick={e => e.stopPropagation()} role="dialog" aria-label={`Connect ${city.name}`}>
                 <p className="pk-tag">CONNECT CITY</p>
                 <h2 className="pk-title">{city.name}</h2>
                 {/* Written the same way as on the connected city's own popup (ConnectedCityModal): the cards abbreviate, the popups don't */}
