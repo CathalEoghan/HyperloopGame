@@ -1,7 +1,7 @@
 # Global Event icons
 
 Drop an icon in this folder named after an event's id, and the game shows it wherever that event appears: the Global
-Events popup, the badge on the city's card, the globe's hover card, the city popups and the new-event bubble.
+Events popup, the badge on the city's card, the globe's hover card, the city popups and the new-event toast.
 Any of .png, .webp, .svg, .jpg works; square pictures of about 64x64 look best (they're shown at 12 to 24 pixels).
 Events without an icon simply show none, so they can be added one at a time.
 
@@ -30,3 +30,13 @@ Events without an icon simply show none, so they can be added one at a time.
 | `techOutage.png` | Tech Outage | -50% |
 | `sicknessOutbreak.png` | Sickness Outbreak | -25% |
 | `bombScare.png` | Bomb Scare | -20% |
+| `grandPrix.png` | Grand Prix | ×2 |
+| `sportsFinal.png` | Sports Final | ×2.5 |
+| `foodFestival.png` | Food Festival | ×1.5 |
+| `lightFestival.png` | Light Festival | ×1.5 |
+| `comedyFestival.png` | Comedy Festival | ×1.5 |
+| `chessChampionship.png` | Chess Championship | ×1.5 |
+| `majorRoadworks.png` | Major Roadworks | -20% |
+| `fuelShortage.png` | Fuel Shortage | -25% |
+| `travelAdvisory.png` | Travel Advisory | -50% |
+| `smogAlert.png` | Smog Alert | -20% |

@@ -1,7 +1,9 @@
 // Global Events (utils/globalEvents.js): what can be happening in a city somewhere in the world. Each one multiplies that
 // city's income only, for as long as it lasts (24 to 48 hours). A multiplier over 1 is a boost, under 1 a cut.
 // The events are worked out from the time and picked from this list by position, the same for every player: so add new
-// kinds on the end, never in between, and don't remove any (a name or multiplier can be changed freely).
+// kinds on the end, never in between, and don't remove any (a name or multiplier can be changed freely). New kinds also
+// need a line in GLOBAL_EVENT_ERAS below, or every event (the ones on now, and the past ones offline pay is priced at)
+// would change kind the moment the update goes out.
 export const GLOBAL_EVENT_TYPES = [
     // Boosts
     { id: 'royalWedding', name: 'Royal Wedding', multiplier: 1.5 },
@@ -28,6 +30,28 @@ export const GLOBAL_EVENT_TYPES = [
     { id: 'techOutage', name: 'Tech Outage', multiplier: 0.5 },
     { id: 'sicknessOutbreak', name: 'Sickness Outbreak', multiplier: 0.75 },
     { id: 'bombScare', name: 'Bomb Scare', multiplier: 0.8 },
+    // Added December 2026 (from 20 December: GLOBAL_EVENT_ERAS)
+    { id: 'grandPrix', name: 'Grand Prix', multiplier: 2 },
+    { id: 'sportsFinal', name: 'Sports Final', multiplier: 2.5 },
+    { id: 'foodFestival', name: 'Food Festival', multiplier: 1.5 },
+    { id: 'lightFestival', name: 'Light Festival', multiplier: 1.5 },
+    { id: 'comedyFestival', name: 'Comedy Festival', multiplier: 1.5 },
+    { id: 'chessChampionship', name: 'Chess Championship', multiplier: 1.5 },
+    { id: 'majorRoadworks', name: 'Major Roadworks', multiplier: 0.8 },
+    { id: 'fuelShortage', name: 'Fuel Shortage', multiplier: 0.75 },
+    { id: 'travelAdvisory', name: 'Travel Advisory', multiplier: 0.5 },
+    { id: 'smogAlert', name: 'Smog Alert', multiplier: 0.8 },
+]
+
+// How many of the kinds above events can be, by when they start. Events that started before a line's `from` keep
+// being picked from the shorter list, so adding kinds never changes an event already on (or already over). To add more:
+// put them on the end of the list, then add a line here with the new length and a `from` at least three days after the
+// update will be live. (Events last up to two days, and one ending after `from` can be nudged to another kind by a new one
+// starting alongside it; so everything on, or already over, when the update arrives must end before `from`.) Lines go in
+// time order.
+export const GLOBAL_EVENT_ERAS = [
+    { from: 0, count: 23 },
+    { from: Date.UTC(2026, 11, 20), count: 33 },
 ]
 
 export const GLOBAL_EVENT_BY_ID = Object.fromEntries(GLOBAL_EVENT_TYPES.map(t => [t.id, t]))

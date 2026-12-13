@@ -11,7 +11,7 @@
 // over for the next one in its list, so no city has two events at once and no event (a Papal Visit, say) is on in two
 // places at once. Everything the formula reads must stay as it is - the epoch,
 // the hash, the order of data/globalEvents.js and of the city lists - or the events everyone is in the middle of would change.
-import { GLOBAL_EVENT_TYPES, GLOBAL_EVENT_BY_ID } from '../data/globalEvents.js'
+import { GLOBAL_EVENT_TYPES, GLOBAL_EVENT_BY_ID, GLOBAL_EVENT_ERAS } from '../data/globalEvents.js'
 import { CITY_POOLS } from '../data/globalEventCities.js'
 
 export const GLOBAL_EVENT_COUNT = 10
@@ -31,6 +31,13 @@ function hash(a, b, c) {
         h ^= h >>> 16
     }
     return (h >>> 0) / 4294967296
+}
+
+// The kinds an event starting at `ms` can be: data/globalEvents.js GLOBAL_EVENT_ERAS
+const typesAt = (ms) => {
+    let count = GLOBAL_EVENT_ERAS[0].count
+    for (const era of GLOBAL_EVENT_ERAS) if (ms >= era.from) count = era.count
+    return GLOBAL_EVENT_TYPES.slice(0, count)
 }
 
 const poolAt = (ms) => {
@@ -77,10 +84,11 @@ function makeEvent(slotIndex, n, start) {
     const takenTypes = new Set(others.map(e => e.type))
     const takenCities = new Set(others.map(e => e.city))
     // The first kind and city from the hashed starting points that no earlier slot has on at the same time
-    const firstType = Math.floor(hash(slotIndex, n, 2) * GLOBAL_EVENT_TYPES.length)
-    let type = GLOBAL_EVENT_TYPES[firstType].id
-    for (let k = 0; k < GLOBAL_EVENT_TYPES.length; k++) {
-        type = GLOBAL_EVENT_TYPES[(firstType + k) % GLOBAL_EVENT_TYPES.length].id
+    const types = typesAt(start)
+    const firstType = Math.floor(hash(slotIndex, n, 2) * types.length)
+    let type = types[firstType].id
+    for (let k = 0; k < types.length; k++) {
+        type = types[(firstType + k) % types.length].id
         if (!takenTypes.has(type)) break
     }
     const pool = poolAt(start)

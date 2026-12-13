@@ -5,7 +5,7 @@ import {
     GLOBAL_EVENT_COUNT, MIN_DURATION_MS, MAX_DURATION_MS,
     ensureGlobalEvents, currentGlobalEvents, globalEventAt, formatEventTimeLeft, resetGlobalEventsCache,
 } from './globalEvents.js'
-import { GLOBAL_EVENT_TYPES, GLOBAL_EVENT_BY_ID, formatEventEffect } from '../data/globalEvents.js'
+import { GLOBAL_EVENT_TYPES, GLOBAL_EVENT_BY_ID, GLOBAL_EVENT_ERAS, formatEventEffect } from '../data/globalEvents.js'
 import { CITY_POOLS } from '../data/globalEventCities.js'
 
 const HOUR = 3600000
@@ -103,6 +103,30 @@ describe('over a year', () => {
         const boostKinds = GLOBAL_EVENT_TYPES.filter(t => t.multiplier >= 1).length / GLOBAL_EVENT_TYPES.length
         expect(Math.abs(boosts - boostKinds)).toBeLessThan(0.08)
         expect(new Set(events.map(e => e.city)).size).toBeGreaterThan(200)
+    })
+})
+
+describe('kinds added later', () => {
+    it('only turn up in events starting after their date, so no event on (or over) when they arrive changes', () => {
+        for (let i = 1; i < GLOBAL_EVENT_ERAS.length; i++) {
+            const { from } = GLOBAL_EVENT_ERAS[i]
+            const before = new Set(GLOBAL_EVENT_TYPES.slice(0, GLOBAL_EVENT_ERAS[i - 1].count).map(t => t.id))
+            const state = ensureGlobalEvents(from + 60 * DAY)
+            const seen = new Set()
+            for (let t = from - 30 * DAY; t < from + 60 * DAY; t += 6 * HOUR) {
+                for (const e of currentGlobalEvents(state, t)) {
+                    if (e.start < from) expect(before.has(e.type)).toBe(true)
+                    else seen.add(e.type)
+                }
+            }
+            // and after it, every kind of the longer list shows up within two months
+            expect(seen.size).toBe(GLOBAL_EVENT_ERAS[i].count)
+        }
+    })
+
+    it('every kind has a different id, and the eras cover the whole list', () => {
+        expect(new Set(GLOBAL_EVENT_TYPES.map(t => t.id)).size).toBe(GLOBAL_EVENT_TYPES.length)
+        expect(GLOBAL_EVENT_ERAS.at(-1).count).toBe(GLOBAL_EVENT_TYPES.length)
     })
 })
 
