@@ -388,7 +388,7 @@ function TopBanner({ terminalName, balance, rank, activeTab, onSelect, reputatio
                         <img src={globalEventsIcon} alt="" className="ShopButtonIcon" />
                         {/* "Global Events", or "Events" where the bar is short of room (TopBanner.css) */}
                         <span><span className="GlobalEventsLabelFirst">Global </span>Events</span>
-                        {/* How many events are in the player's cities: green if they're all boosts, red if they're all cuts, orange for a mix */}
+                        {/* How many events in the player's cities they haven't seen yet (cleared by opening the popup): green if they're all boosts, red if they're all cuts, orange for a mix */}
                         {globalEventsMine.length > 0 && (() => {
                             const ups = globalEventsMine.filter(e => e.multiplier >= 1).length
                             const mood = ups === globalEventsMine.length ? 'up' : ups === 0 ? 'down' : 'mixed'

@@ -49,6 +49,8 @@ test('an event in a connected city shows on its badge, its card and its popup', 
     const popup = page.getByRole('dialog', { name: 'Global Events' })
     await expect(popup.locator('.global-events-list').first().locator(`[data-city="${event.city}"]`)).toContainText(event.name)
     await popup.getByRole('button', { name: 'Close' }).click()
+    // Seen now: the badge goes until another event reaches one of the player's cities
+    await expect(badge).toBeHidden()
 
     // On the city's card, and in the popup the card opens
     await openTab(page, 'Cities')

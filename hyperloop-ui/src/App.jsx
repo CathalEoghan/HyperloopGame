@@ -927,6 +927,20 @@ function App() {
   // Events in the player's cities while the game was closed count on coming back (looked for hour by hour: every event
   // lasts at least a day). Which have been counted is kept (hyperloop_global_events_experienced) until each one ends,
   // so one counts once even if its city is taken off and put back.
+  // The badge on the Global Events button: events in the player's cities they haven't looked at yet. Opening the popup
+  // marks every one on in their cities as seen (hyperloop_global_events_badge_seen, only those still on are kept), so the
+  // badge goes until another reaches one of their cities - a new event, or a city connected while one is on there.
+  const globalEventKey = (e) => `${e.city}@${e.start}`
+  const myGlobalEvents = () => currentGlobalEvents(globalEventsNow())
+    .filter(e => e.city !== progressionManager.purchasedCities[0]?.name && progressionManager.purchasedCities.some(c => c.name === e.city))
+  const [globalEventsBadgeSeen, setGlobalEventsBadgeSeen] = useState(() => {
+    try { const v = JSON.parse(localStorage.getItem('hyperloop_global_events_badge_seen')); return new Set(Array.isArray(v) ? v : []) } catch { return new Set() }
+  })
+  const markGlobalEventsSeen = () => {
+    const keys = myGlobalEvents().map(globalEventKey)
+    setGlobalEventsBadgeSeen(new Set(keys))
+    try { localStorage.setItem('hyperloop_global_events_badge_seen', JSON.stringify(keys)) } catch { /* storage full: the badge comes back next time */ }
+  }
   const globalEventsExperienced = useRef(null)
   const globalEventsExperienceTick = () => {
     const KEY = 'hyperloop_global_events_experienced'
@@ -2989,8 +3003,8 @@ function App() {
       <TopBanner
         onOpenShop={featureOn('shop') ? () => setShowShop(true) : undefined}
         onOpenEmails={featureOn('emails') ? () => setEmailsOpen(true) : undefined}
-        onOpenGlobalEvents={featureOn('globalEvents') ? () => setShowGlobalEvents(true) : undefined}
-        globalEventsMine={featureOn('globalEvents') ? currentGlobalEvents(globalEventsNow()).filter(e => e.city !== progressionManager.purchasedCities[0]?.name && progressionManager.purchasedCities.some(c => c.name === e.city)) : []}
+        onOpenGlobalEvents={featureOn('globalEvents') ? () => { markGlobalEventsSeen(); setShowGlobalEvents(true) } : undefined}
+        globalEventsMine={featureOn('globalEvents') ? myGlobalEvents().filter(e => !globalEventsBadgeSeen.has(globalEventKey(e))) : []}
         unreadEmails={unreadEmails}
         emailBubble={emailBubble}
         terminalName={terminalName}

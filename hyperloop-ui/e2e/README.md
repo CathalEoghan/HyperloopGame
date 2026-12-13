@@ -43,7 +43,7 @@ npx playwright show-trace test-results/<test>/trace.zip   # step through a faile
 | `shop.spec.js` | Buying a theme equips it and recolours the game; a bundle gets every piece; the bundle preview and Escape |
 | `settings.spec.js` | Reduce Motion stays on after a reload; Delete Save asks first, then starts a new game |
 | `pages.spec.js` | Every page and the main popups open without errors or sideways scrolling, at desktop and tablet size |
-| `global-events.spec.js` | The Global Events popup lists every event with Close in view and a row goes to the city on the globe; an event in a connected city shows on the top bar badge, the popup, the city's card and its own popup |
+| `global-events.spec.js` | The Global Events popup lists every event with Close in view and a row goes to the city on the globe; an event in a connected city shows on the top bar badge (which goes once the popup has been opened), the popup, the city's card and its own popup |
 | `press-conference.spec.js` | The press conference's Reputation stays off the counter until the Daily Bonus is collected |
 | `top-bar.spec.js` | The top bar's buttons don't run into each other or Work, and nothing scrolls sideways, from 1024 to 1920 wide |
 

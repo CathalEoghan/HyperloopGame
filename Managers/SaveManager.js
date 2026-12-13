@@ -120,6 +120,8 @@ const AUX_KEYS = [
     'hyperloop_press_cameo_look',
     // When the Global Events popup was last opened (its "New" tags) and when new events in the player's cities were last checked for
     'hyperloop_global_events_seen',
+    // Which events in the player's cities they've seen, for the Global Events button's badge (App.jsx markGlobalEventsSeen)
+    'hyperloop_global_events_badge_seen',
     // Which Global Events have been counted towards the Progress page's totals and the achievements (App.jsx
     // globalEventsExperienceTick), and the income they've made and cost (ProgressionManager's own keys)
     'hyperloop_global_events_experienced',
@@ -398,6 +400,8 @@ const PRESTIGE_KEEP_KEYS = [
     'hyperloop_press_corps',
     'hyperloop_press_cameo_look',
     'hyperloop_global_events_seen',
+    // Which events in the player's cities they've seen, for the Global Events button's badge (App.jsx markGlobalEventsSeen)
+    'hyperloop_global_events_badge_seen',
     // Which Global Events have been counted towards the Progress page's totals and the achievements (App.jsx
     // globalEventsExperienceTick), and the income they've made and cost (ProgressionManager's own keys)
     'hyperloop_global_events_experienced',
@@ -509,6 +513,7 @@ const AUX_SHAPES = {
     hyperloop_email_used: v => Array.isArray(v) && v.length <= 400 && v.every(k => typeof k === 'string'),
     hyperloop_email_meta: v => isObj(v),
     hyperloop_global_events_seen: v => Number.isFinite(v) && v > 0,
+    hyperloop_global_events_badge_seen: v => Array.isArray(v) && v.every(k => typeof k === 'string'),
     // { since: ms, counted: ['city@start', ...] } - App.jsx globalEventsExperienceTick
     hyperloop_global_events_experienced: v => isObj(v) && Number.isFinite(v.since) && Array.isArray(v.counted) && v.counted.every(k => typeof k === 'string'),
     hyperloop_lifetime_event_income_gained: v => Number.isFinite(v) && v >= 0,
