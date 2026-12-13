@@ -1324,3 +1324,6 @@ fuelShortage.png - <a href="https://www.flaticon.com/free-icons/fuel" title="fue
 travelAdvisory.png - <a href="https://www.flaticon.com/free-icons/warning" title="warning icons">Warning icons created by Andrean Prabowo - Flaticon</a>
 comedyFestival.png - <a href="https://www.flaticon.com/free-icons/comedy" title="comedy icons">Comedy icons created by Magnific - Flaticon</a>
 smogAlert.png - <a href="https://www.flaticon.com/free-icons/smoky" title="smoky icons">Smoky icons created by gravisio - Flaticon</a>
+majorRoadworks.png - <a href="https://www.flaticon.com/free-icons/road-block" title="road block icons">Road block icons created by Smashicons - Flaticon</a>
+sportsFinal.png - <a href="https://www.flaticon.com/free-icons/soccer" title="soccer icons">Soccer icons created by kosonicon - Flaticon</a>
+chessChampionship.png - <a href="https://www.flaticon.com/free-icons/achievement" title="achievement icons">Achievement icons created by andinur - Flaticon</a>
