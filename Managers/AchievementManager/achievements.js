@@ -141,6 +141,10 @@ export const ACHIEVEMENTS = [
     { id: 'favoured', group: 'Events', name: 'Favoured', description: 'Experience a lifetime total of 50 positive events.', check: atLeast('positiveEvents', 50) },
     // Needs Crisis Avoidance Specialists switched off if it is owned (Settings, Terminal), since it stops every negative event
     { id: 'cursed', group: 'Events', name: 'Cursed', description: 'Experience a lifetime total of 50 negative events.', check: atLeast('negativeEvents', 50) },
+    // Global Events in the player's own connected cities (not the home terminal's), each counted once: App.jsx globalEventsExperienceTick
+    { id: 'disaster', group: 'Global Events', name: 'Disaster!', description: 'Experience a negative Global Event in one of your connected cities.', check: atLeast('negativeGlobalEvents', 1) },
+    { id: 'happyDays', group: 'Global Events', name: 'Happy Days', description: 'Experience a positive Global Event in one of your connected cities.', check: atLeast('positiveGlobalEvents', 1) },
+    { id: 'theWorldKeepsSpinning', group: 'Global Events', name: 'The World Keeps Spinning', description: 'Experience a total of 20 Global Events across your connected cities.', check: atLeast('globalEvents', 20) },
 
     // Money
     // Earned, not held: every run starts with 1.5 million in the treasury, so a balance target had to be set at 2 million

@@ -477,6 +477,13 @@ function App() {
     const footfallAt = makeFootfallEstimator(progressionManager.purchasedCities, readTimetable());
     return economyManager.calculateOfflineIncome(startMs, startMs + seconds * 1000, footfallAt, bonusCreatedAt) * OFFLINE_RATE;
   }
+  // What Global Events added to and took from the offline pay just worked out by offlineIncomeFor, kept with the pending
+  // payout and added to the Progress page's lifetime totals when it's collected (so it's counted once, however often the
+  // payout is worked out or merged)
+  function offlineEventEffect() {
+    const effect = economyManager.lastOfflineEventEffect || { gained: 0, lost: 0 };
+    return { eventGained: effect.gained * OFFLINE_RATE, eventLost: effect.lost * OFFLINE_RATE };
+  }
 
   // The loops and passengers that passed through while away, added up across the absences waiting to be collected
   // How long the player was really away. offlineSeconds is only the part that's paid for (it stops at the offline cap),
@@ -534,7 +541,7 @@ function App() {
     // this point (it's declared ahead of offlineData's own useState, unlike createdAt below, which isn't).
     const offlineIncome = offlineIncomeFor(parseInt(hiddenAt), totalSeconds, lifetimeCreatedAt);
     if (offlineIncome < 1) return null;
-    return { offlineSeconds: totalSeconds, awaySeconds, offlineIncome, ...offlineTrafficFor(parseInt(hiddenAt), totalSeconds) };
+    return { offlineSeconds: totalSeconds, awaySeconds, offlineIncome, ...offlineEventEffect(), ...offlineTrafficFor(parseInt(hiddenAt), totalSeconds) };
   }
 
   const [isLoading, setIsLoading] = useState(() => hasSave() && progressionManager.purchasedCities.length > 0);
@@ -952,6 +959,49 @@ function App() {
   }
   const globalEventsAnnounceRef = useRef(null)
   globalEventsAnnounceRef.current = globalEventsAnnounceTick
+  // Called every tick: counts each Global Event the player experiences - one on in a connected city (not the home
+  // terminal's, which earns nothing from it), at any point while it's on, once - towards the Progress page's totals and
+  // the Global Events achievements (achievement counters positiveGlobalEvents/negativeGlobalEvents, kept for good).
+  // Events in the player's cities while the game was closed count on coming back (looked for hour by hour: every event
+  // lasts at least a day). Which have been counted is kept (hyperloop_global_events_experienced) until each one ends,
+  // so one counts once even if its city is taken off and put back.
+  const globalEventsExperienced = useRef(null)
+  const globalEventsExperienceTick = () => {
+    const KEY = 'hyperloop_global_events_experienced'
+    const now = Date.now()
+    if (globalEventsExperienced.current === null) {
+      let saved
+      try { saved = JSON.parse(localStorage.getItem(KEY)) } catch { saved = null }
+      globalEventsExperienced.current = saved && Number.isFinite(saved.since) && Array.isArray(saved.counted)
+        ? { since: Math.min(saved.since, now), counted: new Set(saved.counted), written: now }
+        : { since: now, counted: new Set(), written: 0 }
+    }
+    const st = globalEventsExperienced.current
+    const mine = new Set(progressionManager.purchasedCities.slice(1).map(c => c.name))
+    const found = new Map()
+    if (mine.size > 0) {
+      const schedule = globalEventsNow()
+      const look = (t) => currentGlobalEvents(schedule, t).forEach(e => { if (mine.has(e.city)) found.set(`${e.city}@${e.start}@${e.end}`, e) })
+      for (let t = Math.max(st.since, now - 60 * 86400000); t < now; t += 3600000) look(t)
+      look(now)
+    }
+    let changed = false
+    for (const [key, e] of found) {
+      if (st.counted.has(key)) continue
+      st.counted.add(key)
+      achievements.addCounter(e.multiplier >= 1 ? 'positiveGlobalEvents' : 'negativeGlobalEvents')
+      changed = true
+    }
+    // Forget the ones that have ended: nothing can find them again
+    for (const key of st.counted) if (Number(key.split('@').pop()) <= now) { st.counted.delete(key); changed = true }
+    st.since = now
+    if (changed || now - st.written > 60000) {
+      st.written = now
+      try { localStorage.setItem(KEY, JSON.stringify({ since: now, counted: [...st.counted] })) } catch { /* storage full */ }
+    }
+  }
+  const globalEventsExperienceRef = useRef(null)
+  globalEventsExperienceRef.current = globalEventsExperienceTick
   const emailsOpenRef = useRef(false)
   useEffect(() => { emailsOpenRef.current = emailsOpen }, [emailsOpen])
   const setEmails = (list) => { const kept = emailEngine.writeEmails(list); emailsRef.current = kept; setEmailsState(kept) }
@@ -2035,6 +2085,7 @@ function App() {
         constructionManager.update();
         const offlineSeconds = Math.min(gap, economyManager.calculateOfflineCap());
         const offlineIncome = offlineIncomeFor(now2 - gap * 1000, offlineSeconds, savedCreatedAt);
+        const eventEffect = offlineEventEffect();
         if (offlineIncome >= 1) {
           let pending;
           try { pending = JSON.parse(localStorage.getItem('hyperloop_pending_offline')); } catch { pending = null; }
@@ -2042,6 +2093,8 @@ function App() {
             offlineSeconds: (pending?.offlineSeconds || 0) + offlineSeconds,
             awaySeconds: awaySecondsOf(pending) + gap,
             offlineIncome: (pending?.offlineIncome || 0) + offlineIncome,
+            eventGained: (pending?.eventGained || 0) + eventEffect.eventGained,
+            eventLost: (pending?.eventLost || 0) + eventEffect.eventLost,
             ...mergeTraffic(pending, offlineTrafficFor(now2 - gap * 1000, offlineSeconds)),
           };
           try { localStorage.setItem('hyperloop_pending_offline', JSON.stringify(combined)); } catch { /* storage full */ }
@@ -2053,6 +2106,11 @@ function App() {
       }
       const incomePerSecond = economyManager.calculateDailyIncome(null, savedCreatedAt);
       progressionManager.addCash(incomePerSecond * elapsed);
+      // The share of that which Global Events added or took away, for the Progress page's lifetime totals
+      if (elapsed > 0 && featureOn('globalEvents')) {
+        const eventEffect = economyManager.globalEventEffectPerSecond(savedCreatedAt);
+        progressionManager.recordGlobalEventIncome(eventEffect.gained * elapsed, eventEffect.lost * elapsed);
+      }
       rankManager.convertCashToXP(progressionManager.totalCashEarned);
       const previousRank = rankManager.rank;
       rankManager.verifyRank();
@@ -2224,6 +2282,8 @@ function App() {
       // Every tick (about once a second), so a fulfilled request is announced as soon as it happens
       if (!blockedRef.current && !onboarding && featureOn('emails')) emailTickRef.current?.();
       if (!blockedRef.current && !onboarding && !quizOnRef.current && featureOn('globalEvents')) globalEventsAnnounceRef.current?.();
+      // Counted whatever is on screen (it shows nothing itself; any achievement it brings waits its turn like the rest)
+      if (!onboarding && featureOn('globalEvents')) globalEventsExperienceRef.current?.();
 
       // Hyper-Link post generation every 1-3 minutes, from the first connected city on (it used to wait for a second city,
       // which left a one-city network with only the official account's posts)
@@ -3544,6 +3604,7 @@ function App() {
             setReputation(shownReputation());
             localStorage.removeItem('hyperloop_pending_offline');
             progressionManager.addCash(finalIncome);
+            progressionManager.recordGlobalEventIncome(offlineData.eventGained || 0, offlineData.eventLost || 0);
             setShowOfflineModal(false);
             lastModalClearedAt.current = Date.now() + 180000;
             triggerSave();

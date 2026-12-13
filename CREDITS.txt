@@ -1084,7 +1084,7 @@ topOfTheClass.png - <a href="https://www.flaticon.com/free-icons/apple" title="a
 pressureCooker.png - <a href="https://www.flaticon.com/free-icons/household" title="household icons">Household icons created by Sumitsaengtong - Flaticon</a>
 disaster.png - <a href="https://www.flaticon.com/free-icons/earthquake" title="earthquake icons">Earthquake icons created by GOWI - Flaticon</a>
 happyDays.png - <a href="https://www.flaticon.com/free-icons/smile" title="smile icons">Smile icons created by Magnific - Flaticon</a>
-theWorldKeepsSpinning - <a href="https://www.flaticon.com/free-icons/regression" title="regression icons">Regression icons created by Parzival’ 1997 - Flaticon</a>
+theWorldKeepsSpinning.png - <a href="https://www.flaticon.com/free-icons/regression" title="regression icons">Regression icons created by Parzival’ 1997 - Flaticon</a>
 
 MISC ICONS
 
@@ -1314,7 +1314,7 @@ protests.png - <a href="https://www.flaticon.com/free-icons/protest" title="prot
 naturalDisaster.png - <a href="https://www.flaticon.com/free-icons/volcano" title="volcano icons">Volcano icons created by Magnific - Flaticon</a>
 socialUnrest.png - <a href="https://www.flaticon.com/free-icons/riot" title="riot icons">Riot icons created by Magnific - Flaticon</a>
 transitStrikes.png - <a href="https://www.flaticon.com/free-icons/strike" title="strike icons">Strike icons created by Flat Icons - Flaticon</a>
-techOutage - <a href="https://www.flaticon.com/free-icons/error" title="error icons">Error icons created by Magnific - Flaticon</a>
+techOutage.png - <a href="https://www.flaticon.com/free-icons/error" title="error icons">Error icons created by Magnific - Flaticon</a>
 sicknessOutbreak.png - <a href="https://www.flaticon.com/free-icons/sick-person" title="sick person icons">Sick person icons created by justicon - Flaticon</a>
 bombScare.png - <a href="https://www.flaticon.com/free-icons/bomb" title="bomb icons">Bomb icons created by Magnific - Flaticon</a>
 foodFestival.png - <a href="https://www.flaticon.com/free-icons/fair-stand" title="fair stand icons">Fair stand icons created by noomtah - Flaticon</a>

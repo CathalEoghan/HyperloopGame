@@ -447,6 +447,11 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
         { label: 'Hyper-Link posts', value: (achievementManager?.counter('posts') ?? 0).toLocaleString('en-GB') },
         { label: 'Hyper-Link posts liked', value: likedCount },
         { label: 'Hyper-Link semi-viral moments', value: (achievementManager?.counter('postVirals') ?? 0).toLocaleString('en-GB') },
+        // Global Events (in connected cities, home terminal aside): what they've added to and taken from income, across
+        // every run (ProgressionManager.recordGlobalEventIncome), and how many of each the player has had (App.jsx
+        // globalEventsExperienceTick)
+        { label: 'Income gained through positive Global Events', value: <CashValue amount={economyManager.progressionManager.lifetimeEventIncomeGained || 0} /> },
+        { label: 'Income lost through negative Global Events', value: <CashValue amount={economyManager.progressionManager.lifetimeEventIncomeLost || 0} /> },
         // Which city gets picked/passed over most - see recordCityClaim/recordCitySkip in ProgressionManager.js.
         // A rank-up's randomized offer of several cities bumps the one picked and skips the rest; Lobbying
         // Suavity's direct search-picker has nothing to skip from, so it only ever bumps a claim. Neither "Claim
@@ -456,8 +461,10 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
         { label: 'Most claimed city', value: mostClaimedCity ? `${mostClaimedCity.name} (${mostClaimedCity.count.toLocaleString('en-GB')})` : '—' },
         { label: 'Most skipped city', value: mostSkippedCity ? `${mostSkippedCity.name} (${mostSkippedCity.count.toLocaleString('en-GB')})` : '—' },
         { label: 'Negative events experienced', value: (achievementManager?.counter('negativeEvents') ?? 0).toLocaleString('en-GB') },
+        { label: 'Negative Global Events experienced', value: (achievementManager?.counter('negativeGlobalEvents') ?? 0).toLocaleString('en-GB') },
         { label: 'Perfect daily press conference scores', value: (achievementManager?.counter('perfectPressConferences') ?? 0).toLocaleString('en-GB') },
         { label: 'Positive events experienced', value: (achievementManager?.counter('positiveEvents') ?? 0).toLocaleString('en-GB') },
+        { label: 'Positive Global Events experienced', value: (achievementManager?.counter('positiveGlobalEvents') ?? 0).toLocaleString('en-GB') },
         { label: 'Retirement count', value: PrestigeManager.getHistory().length },
         // How long the terminal itself has existed - unlike Run age in Current Run Stats above, a prestige never
         // resets this (see App.jsx's lifetimeCreatedAt, which this reads).

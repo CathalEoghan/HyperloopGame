@@ -893,6 +893,24 @@ export class EconomyManager {
             .reduce((sum, city) => sum + this.calculateCityEarning(city, coordinates), 0);
     }
 
+    // What Global Events are adding to (gained) and taking from (lost) the terminal's income right now, per second: for
+    // each earning city with one on, the difference between what it earns and what it would without the event, scaled
+    // the same way calculateDailyIncome scales everything (Founders' Hall, and a running income event). Both are >= 0.
+    // For the Progress page's lifetime totals (ProgressionManager.recordGlobalEventIncome).
+    globalEventEffectPerSecond(createdAt = null) {
+        let gained = 0, lost = 0;
+        for (const city of this.progressionManager.purchasedCities) {
+            const event = this.getCityEvent(city);
+            if (!event || event.multiplier === 1 || !this.isCityEarning(city)) continue;
+            const earning = this.calculateCityEarning(city);
+            const difference = earning - earning / event.multiplier;
+            if (difference > 0) gained += difference; else lost -= difference;
+        }
+        let scale = this.getFoundersHallMultiplier(createdAt) / SECONDS_IN_A_DAY;
+        if (this.activeEvent?.effectType === 'passiveBoost' || this.activeEvent?.effectType === 'passivePenalty') scale *= this.activeEvent.effect.multiplier;
+        return { gained: gained * scale, lost: lost * scale };
+    }
+
     calculateDailyIncome(coordinates = null, createdAt = null) {
         const base = (this.calculateDevelopmentIncome() + this.calculatePopulationIncome(coordinates)) / SECONDS_IN_A_DAY;
         const foundersMultiplier = this.getFoundersHallMultiplier(createdAt);
@@ -907,7 +925,9 @@ export class EconomyManager {
     // supplies since the schedules live there) for the developments, and that day's own capacity roll for each
     // connection - both are things a live session would have changed through the absence. The terminal's own event
     // effects are left out, as for every other offline payout; Global Events count, priced hour by hour like the rest.
+    // What Global Events added and took away within that total is left in lastOfflineEventEffect ({ gained, lost }).
     calculateOfflineIncome(startMs, endMs, footfallAt, createdAt = null) {
+        this.lastOfflineEventEffect = { gained: 0, lost: 0 };
         if (!(endMs > startMs)) return 0;
         const savedEvent = this.activeEvent;
         this.activeEvent = null;
@@ -925,6 +945,7 @@ export class EconomyManager {
             // A connection's capacity only changes from one day to the next (its scheduled hour is fixed)
             const capacityByDay = new Map();
             let total = 0;
+            let eventGained = 0, eventLost = 0;
             try {
                 for (let t = startMs; t < endMs; t += stepMs) {
                     const stepSeconds = Math.min(stepMs, endMs - t) / 1000;
@@ -935,10 +956,16 @@ export class EconomyManager {
                     let hourly = incomeByHour.get(hourKey);
                     if (!hourly) {
                         this._clockMs = mid;
-                        hourly = { dev: this.calculateDevelopmentIncome() / busyNow, cities: cities.map(city => this.calculateCityIncome(city)) };
+                        // with each city's Global Event multiplier that hour (1 for none), to split out what the events made
+                        hourly = {
+                            dev: this.calculateDevelopmentIncome() / busyNow,
+                            cities: cities.map(city => this.calculateCityIncome(city)),
+                            events: cities.map(city => this.getCityEvent(city)?.multiplier ?? 1),
+                        };
                         incomeByHour.set(hourKey, hourly);
                     }
                     let perDay = hourly.dev * (this.getDevelopmentBusyPercent(footfallAt(mid)) / 100);
+                    let eventDifference = 0;
                     cities.forEach((city, i) => {
                         const key = `${city.name}|${day}`;
                         let multiplier = capacityByDay.get(key);
@@ -947,13 +974,21 @@ export class EconomyManager {
                             capacityByDay.set(key, multiplier);
                         }
                         perDay += hourly.cities[i] * multiplier;
+                        const m = hourly.events[i];
+                        if (m !== 1) {
+                            const difference = hourly.cities[i] * multiplier * (1 - 1 / m);
+                            if (difference > 0) eventGained += difference / SECONDS_IN_A_DAY * stepSeconds;
+                            else eventLost -= difference / SECONDS_IN_A_DAY * stepSeconds;
+                        }
                     });
                     total += perDay / SECONDS_IN_A_DAY * stepSeconds;
                 }
             } finally {
                 this._clockMs = null;
             }
-            return total * this.getFoundersHallMultiplier(createdAt);
+            const founders = this.getFoundersHallMultiplier(createdAt);
+            this.lastOfflineEventEffect = { gained: eventGained * founders, lost: eventLost * founders };
+            return total * founders;
         } finally {
             this.activeEvent = savedEvent;
         }

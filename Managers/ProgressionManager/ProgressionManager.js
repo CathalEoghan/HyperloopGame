@@ -72,6 +72,10 @@ const LIFETIME_EXPTECH_CLAIMS_KEY = 'hyperloop_lifetime_exptech_claims';
 // there is a claim with no corresponding skip. "Claim all" (either kind) shows no choice at all, so it counts
 // towards neither.
 const LIFETIME_CITY_CLAIMS_KEY = 'hyperloop_lifetime_city_claims';
+// What Global Events have added to and taken away from the terminal's income, across every run: see
+// recordGlobalEventIncome below, and EconomyManager.globalEventEffectPerSecond / lastOfflineEventEffect for how it's worked out
+const LIFETIME_EVENT_GAINED_KEY = 'hyperloop_lifetime_event_income_gained';
+const LIFETIME_EVENT_LOST_KEY = 'hyperloop_lifetime_event_income_lost';
 const LIFETIME_CITY_SKIPS_KEY = 'hyperloop_lifetime_city_skips';
 function loadLifetimeNumber(key) {
     try {
@@ -140,6 +144,8 @@ export class ProgressionManager {
         this.lifetimeExperimentalTechClaims = loadLifetimeNumber(LIFETIME_EXPTECH_CLAIMS_KEY);
         this.lifetimeCityClaims = loadLifetimeMap(LIFETIME_CITY_CLAIMS_KEY);
         this.lifetimeCitySkips = loadLifetimeMap(LIFETIME_CITY_SKIPS_KEY);
+        this.lifetimeEventIncomeGained = loadLifetimeNumber(LIFETIME_EVENT_GAINED_KEY);
+        this.lifetimeEventIncomeLost = loadLifetimeNumber(LIFETIME_EVENT_LOST_KEY);
     }
 
     // Bumps Experimental Technology's lifetime claim count - see purchaseDevelopment below, the only place
@@ -179,6 +185,21 @@ export class ProgressionManager {
     // the cash-earned totals. Same as the Sign-On Bonus, which also goes straight into the balance.
     addBonusCash(amount) {
         if (Number.isFinite(amount) && amount > 0) { this.balance += amount; this.bonusCashEarned += amount; }
+    }
+
+    // Adds to the lifetime totals of income Global Events have brought in and cost (each >= 0). Saved only when a total
+    // has grown by a whole pound or more, as it's called every second with small amounts
+    recordGlobalEventIncome(gained, lost) {
+        if (Number.isFinite(gained) && gained > 0) {
+            const before = Math.round(this.lifetimeEventIncomeGained);
+            this.lifetimeEventIncomeGained += gained;
+            if (Math.round(this.lifetimeEventIncomeGained) !== before) saveLifetimeNumber(LIFETIME_EVENT_GAINED_KEY, this.lifetimeEventIncomeGained);
+        }
+        if (Number.isFinite(lost) && lost > 0) {
+            const before = Math.round(this.lifetimeEventIncomeLost);
+            this.lifetimeEventIncomeLost += lost;
+            if (Math.round(this.lifetimeEventIncomeLost) !== before) saveLifetimeNumber(LIFETIME_EVENT_LOST_KEY, this.lifetimeEventIncomeLost);
+        }
     }
 
     addCash(amount) {

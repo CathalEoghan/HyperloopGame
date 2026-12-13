@@ -9,6 +9,7 @@ import { ProgressionManager } from 'Managers/ProgressionManager/ProgressionManag
 import { RankManager } from 'Managers/RankManager/RankManager.js'
 import { EconomyManager } from 'Managers/EconomyManager/EconomyManager.js'
 import { PrestigeManager } from 'Managers/PrestigeManager/PrestigeManager.js'
+import { AchievementManager } from 'Managers/AchievementManager/AchievementManager.js'
 
 const HOUR = 3600000
 const DAY = 24 * HOUR
@@ -89,5 +90,69 @@ describe('the feature', () => {
         } finally {
             PrestigeManager.getHistory = original
         }
+    })
+})
+
+describe('what events add and take away (the Progress page\'s lifetime totals)', () => {
+    // A terminal with one boosted and one cut city, priced at T0
+    function twoEvents() {
+        const up = eventAtT0(true), down = eventAtT0(false)
+        const economy = makeEconomy(['London', up.city, down.city])
+        economy._now = () => new Date(T0)
+        return { economy, on: () => { economy.cityEventAt = (name, ms) => globalEventAt(ensureGlobalEvents(T0), name, ms) } }
+    }
+
+    it('live, is the difference events make to the income per second, split into boosts and cuts', () => {
+        const { economy, on } = twoEvents()
+        const without = economy.calculateDailyIncome()
+        on()
+        const { gained, lost } = economy.globalEventEffectPerSecond()
+        expect(gained).toBeGreaterThan(0)
+        expect(lost).toBeGreaterThan(0)
+        expect(economy.calculateDailyIncome() - without).toBeCloseTo(gained - lost, 6)
+    })
+
+    it('offline, is the difference events made to the offline pay', () => {
+        const { economy, on } = twoEvents()
+        const from = T0 - 2 * HOUR, to = T0 + 2 * HOUR
+        const without = economy.calculateOfflineIncome(from, to, () => 1)
+        expect(economy.lastOfflineEventEffect).toEqual({ gained: 0, lost: 0 })
+        on()
+        const withEvents = economy.calculateOfflineIncome(from, to, () => 1)
+        const { gained, lost } = economy.lastOfflineEventEffect
+        expect(withEvents - without).toBeCloseTo(gained - lost, 3)
+    })
+
+    it('adds up across every run, kept in the browser', () => {
+        const progression = new ProgressionManager(new RankManager())
+        progression.recordGlobalEventIncome(1500.4, 0)
+        progression.recordGlobalEventIncome(0, 200)
+        progression.recordGlobalEventIncome(-5, Number.NaN)   // ignored
+        const later = new ProgressionManager(new RankManager())
+        expect(later.lifetimeEventIncomeGained).toBe(1500)
+        expect(later.lifetimeEventIncomeLost).toBe(200)
+    })
+})
+
+describe('the Global Events achievements', () => {
+    // A fresh player each time, with just these counts
+    const unlockedWith = (counters) => {
+        localStorage.clear()
+        const achievements = new AchievementManager()
+        Object.entries(counters).forEach(([k, v]) => achievements.addCounter(k, v))
+        const rank = new RankManager()
+        achievements.evaluate(new ProgressionManager(rank), rank)
+        return ['disaster', 'happyDays', 'theWorldKeepsSpinning'].filter(id => achievements.has(id))
+    }
+
+    it('Disaster! and Happy Days come with the first cut and the first boost', () => {
+        expect(unlockedWith({})).toEqual([])
+        expect(unlockedWith({ negativeGlobalEvents: 1 })).toEqual(['disaster'])
+        expect(unlockedWith({ positiveGlobalEvents: 1 })).toEqual(['happyDays'])
+    })
+
+    it('The World Keeps Spinning needs 20 of either kind together', () => {
+        expect(unlockedWith({ positiveGlobalEvents: 12, negativeGlobalEvents: 7 })).not.toContain('theWorldKeepsSpinning')
+        expect(unlockedWith({ positiveGlobalEvents: 12, negativeGlobalEvents: 8 })).toContain('theWorldKeepsSpinning')
     })
 })

@@ -121,6 +121,11 @@ const AUX_KEYS = [
     // When the Global Events popup was last opened (its "New" tags) and when new events in the player's cities were last checked for
     'hyperloop_global_events_seen',
     'hyperloop_global_events_announced',
+    // Which Global Events have been counted towards the Progress page's totals and the achievements (App.jsx
+    // globalEventsExperienceTick), and the income they've made and cost (ProgressionManager's own keys)
+    'hyperloop_global_events_experienced',
+    'hyperloop_lifetime_event_income_gained',
+    'hyperloop_lifetime_event_income_lost',
     // Which hand-written emails have been sent, so they aren't repeated until all have been (kept across a retire)
     'hyperloop_email_used',
     'hyperloop_hyperlink_used_month_posts',
@@ -395,6 +400,11 @@ const PRESTIGE_KEEP_KEYS = [
     'hyperloop_press_cameo_look',
     'hyperloop_global_events_seen',
     'hyperloop_global_events_announced',
+    // Which Global Events have been counted towards the Progress page's totals and the achievements (App.jsx
+    // globalEventsExperienceTick), and the income they've made and cost (ProgressionManager's own keys)
+    'hyperloop_global_events_experienced',
+    'hyperloop_lifetime_event_income_gained',
+    'hyperloop_lifetime_event_income_lost',
     'hyperloop_email_used',
     'hyperloop_lifetime_cash_earned',
     'hyperloop_lifetime_reputation_earned',
@@ -502,6 +512,10 @@ const AUX_SHAPES = {
     hyperloop_email_meta: v => isObj(v),
     hyperloop_global_events_seen: v => Number.isFinite(v) && v > 0,
     hyperloop_global_events_announced: v => Number.isFinite(v) && v > 0,
+    // { since: ms, counted: ['city@start', ...] } - App.jsx globalEventsExperienceTick
+    hyperloop_global_events_experienced: v => isObj(v) && Number.isFinite(v.since) && Array.isArray(v.counted) && v.counted.every(k => typeof k === 'string'),
+    hyperloop_lifetime_event_income_gained: v => Number.isFinite(v) && v >= 0,
+    hyperloop_lifetime_event_income_lost: v => Number.isFinite(v) && v >= 0,
     hyperloop_cities_intro_seen: v => typeof v === 'boolean',
     hyperloop_development_intro_seen: v => typeof v === 'boolean',
     hyperloop_progress_intro_seen: v => typeof v === 'boolean',

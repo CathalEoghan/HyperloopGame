@@ -202,6 +202,10 @@ export class AchievementManager {
             greetings: this.counter('greetings'),
             farewellsAndGreetings: this.counter('farewells') + this.counter('greetings'),
             work: this.counter('work'),
+            // Global Events in the player's connected cities, ever (App.jsx globalEventsExperienceTick)
+            positiveGlobalEvents: this.counter('positiveGlobalEvents'),
+            negativeGlobalEvents: this.counter('negativeGlobalEvents'),
+            globalEvents: this.counter('positiveGlobalEvents') + this.counter('negativeGlobalEvents'),
             // Work presses in this run only (cleared by a new game or a prestige). Best P.A. Ever's automatic presses count
             // too, since this is the Livestream click counter, so Couch Potato needs Best P.A. Ever switched off
             runWork: readLivestreamClicks(),
