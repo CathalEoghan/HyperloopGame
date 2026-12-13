@@ -2329,7 +2329,7 @@ export const POSTS = {
 
     wineShop: [
         'how many wine bottles is too many wine bottles for a loop? one? two? fifteen?',
-        'is it acceptable to wine-taste at 9am if your loop leaves at 10? asking for me',
+        'is it acceptable to wine-taste at 9am if your loop leaves at 10?',
         'Cracking open a bottle of wine before this loop. How is this even allowed?? 🍷',
     ],
 
@@ -2807,7 +2807,7 @@ export const POSTS = {
         'New York terminal energy: loud, fast, and somehow it works',
         'saw a pigeon with more confidence than me. only in New York 🐦',
         'bagel with cream cheese for breakfast again. no regrets 🥯',
-        'where can i find a yellow cab?? asking for me 🚕',
+        'where can i find a yellow cab?? 🚕',
         'first time in New York and the first thing i want is a hot dog from a street cart 🌭',
         'Times Square tonight. i have been told to keep walking and not stop in the middle. noted 🌃',
         'Central Park picnic tomorrow if the weather holds 🌳',
@@ -2914,7 +2914,7 @@ export const POSTS = {
         'black friday has me weak. my bank account has already left the chat 💸',
         'telling myself i only need one thing from the Black Friday sales. i do not need one thing 😅',
         'who else is "just browsing" the Black Friday deals on the loop?',
-        'is it really a deal if you werent going to buy it?? asking for me 🤔',
+        'is it really a deal if you werent going to buy it?? 🤔',
         'Black Friday and Cyber Monday should come with a spending warning 😂',
         'hope everyone grabbing a Black Friday bargain finds exactly what they were after 🛍️',
         'my wishlist is longer than my loop journey. Black Friday is not helping 📝',
@@ -2999,7 +2999,7 @@ export const POSTS = {
         'Happy easter!! 🐣',
         'already eaten more chocolate eggs this weekend than i care to admit 🍫',
         'easter egg hunt rules: finders keepers, right?? 🥚',
-        'how many mini eggs is too many mini eggs. asking for me 🐣',
+        'how many mini eggs is too many mini eggs x 🐣',
         'travelling for easter. hope someone is saving me an egg 🐇',
         'happy Easter to everyone celebrating! 🌷',
         'hot cross buns: toasted or not. i need answers 🥯',
