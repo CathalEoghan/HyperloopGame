@@ -1,13 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { allCities } from '../../../CityManager/CityRegistry.js'
-import cityCoordinates from '../data/cityCoordinates.js'
 import cityThumbnails from '../data/cityThumbnails.js'
-import countryFlags from '../data/countryFlags.js'
 import { cityZoomPicture } from '../data/cityZoom.js'
 import {
     QUESTION_REP, QUESTION_SECONDS, MAP_SECONDS, MAP_REP_BEST, MAX_REP, questionSeconds,
-    quizCities, makeMeeting, startingView, distanceKm, mapReputation, mapBands, inUnit, distanceText, bandLabel, reactionFor, countryName, loadMeeting, saveMeeting, meetingStarted,
+    startingView, distanceKm, mapReputation, mapBands, inUnit, distanceText, bandLabel, reactionFor, countryName, saveMeeting, meetingStarted,
 } from '../utils/pressMeeting.js'
 import {
     playClickSound2, playHoverSound, playRequestDoneSound, playRequestFailedSound, playClockTicking, stopClockTicking, CLOCK_TICKING_SECONDS,
@@ -16,7 +13,6 @@ import {
 import MapQuizGlobe from './MapQuizGlobe.jsx'
 import { reduceMotion } from '../utils/reduceMotion.js'
 import { cameraFlashesOn } from '../utils/cameraFlashes.js'
-import { loadPressCorps, cameoReporter } from '../utils/pressCorps.js'
 import { avatarSrc } from '../utils/pressAvatars.js'
 import { useDoubleClickGuard } from '../utils/doubleClick.js'
 import { getDistanceUnit } from '../utils/units.js'
@@ -38,9 +34,8 @@ const FACES = {
 }
 
 
-// The large flags for the flag questions, each its own file, downloaded only when it shows
-const LARGE_FLAGS = Object.fromEntries(Object.entries(import.meta.glob('../assets/flags-large/*.png', { eager: true, import: 'default' }))
-    .map(([path, url]) => [path.split('/').pop().replace('.png', ''), url]))
+// The large flags for the flag questions (utils/pressPreload.js downloads the ones a press conference uses beforehand)
+import { LARGE_FLAGS, pressCities, prepareMeeting } from '../utils/pressPreload.js'
 
 // The clock on a question: how many milliseconds are left, counted from `startedAt` (saved with the meeting, so a reload
 // doesn't give the time back). Null until the clock has started.
@@ -79,16 +74,11 @@ function listCities(names) {
 // live: the player is in the game (not still on the Loading screen, behind which this can already be showing after a reload),
 // so a question's clock doesn't start, nor its ticking play, until they can see it
 export default function PressMeeting({ onEarnRep, onDone, onLeave, live = true, stats = null }) {
-    const cities = useMemo(() => quizCities(allCities, cityCoordinates, { photos: cityThumbnails, flags: countryFlags }), [])
+    const cities = pressCities()
     const byName = useMemo(() => Object.fromEntries(cities.map(c => [c.name, c])), [cities])
-    const [meeting, setMeeting] = useState(() => {
-        const saved = loadMeeting()
-        // A saved meeting carries on, unless one of its cities has since gone from the game
-        if (saved?.questions?.length === 5 && saved.questions.every(q => !q.city || byName[q.city]) && saved.questions.every(q => (q.kind !== 'flag' || LARGE_FLAGS[q.flag]) && Object.values(q.optionFlags || {}).every(f => LARGE_FLAGS[f]))) return saved
-        const fresh = makeMeeting(cities, Math.random, getDistanceUnit(), { corps: loadPressCorps(), cameo: cameoReporter() })
-        saveMeeting(fresh)
-        return fresh
-    })
+    // Usually picked (and its pictures downloaded) already, while the game was loading: utils/pressPreload.js. A saved
+    // meeting carries on, unless one of its cities has since gone from the game
+    const [meeting, setMeeting] = useState(prepareMeeting)
     const update = (next) => { saveMeeting(next); setMeeting(next) }
 
     // The question on screen: the first unanswered one, or the last answered one while its result shows

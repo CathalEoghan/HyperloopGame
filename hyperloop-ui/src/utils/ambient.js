@@ -164,6 +164,8 @@ export function setAmbientHeld(isHeld) {
 }
 
 // The daily press conference has started (true) or finished (false): its own music instead of the soundtrack
+// Whether the press conference is on (its music playing or about to), for sounds that mustn't play over it
+export const quizMusicOn = () => quizOn
 export function setQuizMusic(on) {
     quizOn = !!on
     if (on) heldReleasedAt = 0

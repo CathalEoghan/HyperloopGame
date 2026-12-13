@@ -448,11 +448,6 @@ html.reduce-motion .MysterySpot:hover::before { transform: none; }
 .GlobalEventsBadge { background: var(--ui-accent, #f5a623); color: var(--ui-accent-contrast, #222); }
 .GlobalEventsBadge-up { background: #3d9a36; color: #fff; }
 .GlobalEventsBadge-down { background: #e74c3c; color: #fff; }
-.GlobalEventsBubble { display: flex; align-items: center; gap: 6px; }
-.GlobalEventsBubble img { width: 16px; height: 16px; object-fit: contain; border: none; border-radius: 0; }
-/* The new-event bubble: the "New email!" bubble, green for a boost and red for a cut */
-.GlobalEventsBubble-up { background: #3d7a31; }
-.GlobalEventsBubble-down { background: #c0392b; }
 @media (max-width: 1400px) { .ShopButton.GlobalEventsButton { margin: 0; } }
 
 /* With all three buttons (once Global Events opens) the bar runs short of room sooner, so - only then - it steps down

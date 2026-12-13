@@ -52,7 +52,9 @@ const SOUNDS = [
 
 
 // welcome: { terminalName, managerName, city, country, rank } for the "Welcome back" panel (left out when unknown)
-function LoadingScreen({ onComplete, globeReady = true, welcome = null }) {
+// prepare(onProgress): something else the game needs before it's entered (today's press conference, App.jsx), returning a
+// promise; null when there's nothing
+function LoadingScreen({ onComplete, globeReady = true, welcome = null, prepare = null }) {
     const [progress, setProgress] = useState(0)
     const [fading, setFading] = useState(false)
     const [statusText, setStatusText] = useState('Loading terminal systems...')
@@ -68,6 +70,8 @@ function LoadingScreen({ onComplete, globeReady = true, welcome = null }) {
     const imagesDoneRef = useRef(false)
     const globeReadyRef = useRef(globeReady)
     const markReadyRef = useRef(() => {})
+    // Read once, when loading starts
+    const prepareRef = useRef(prepare)
 
     useEffect(() => {
         const quality = getGlobeQuality()
@@ -124,6 +128,9 @@ function LoadingScreen({ onComplete, globeReady = true, welcome = null }) {
         // The Cloudinary photos (city and development details) load when first opened.
         // Flags are inside the game's script itself (src/data/flagImages.js), so there is nothing to wait for.
         let lastPct = -1
+        // Today's press conference (if a Daily Bonus is due): its pictures, map and sounds, alongside the globe's
+        let preparing = null
+        try { preparing = prepareRef.current ? Promise.resolve(prepareRef.current()).catch(() => {}) : null } catch { preparing = null }
         preloadImages(imageSrcs, (loaded) => {
             if (cancelled || done.current) return
             const pct = total ? loaded / total : 1
@@ -135,8 +142,13 @@ function LoadingScreen({ onComplete, globeReady = true, welcome = null }) {
             // false 100% while still waiting on it.
             setProgress(pct * IMAGES_SHARE)
             setStatusText(`Loading the globe... (${loaded}/${total})`)
-        }).then(() => {
+        }).then(async () => {
             if (cancelled) return
+            if (preparing) {
+                setStatusText("Getting today's press conference ready...")
+                await preparing
+                if (cancelled) return
+            }
             imagesDoneRef.current = true
             if (!done.current && !globeReadyRef.current) { setStatusText('Building the globe...'); setBuildingGlobe(true) }
             if (!slowConnection) startBackground()

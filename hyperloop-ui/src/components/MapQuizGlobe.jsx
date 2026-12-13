@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
-import { getGlobeQuality } from '../utils/globeQuality.js'
 
 // The globe for the press conference's "Find <city> on the map!": a plain daylit Earth (no flags, routes, clouds or night side
 // to give the answer away or hide it) with faint country borders to find your way by, turned by dragging and zoomed with the wheel or a pinch, close enough to place a
@@ -23,12 +22,8 @@ function toLatLng(v) {
     return { lat, lng }
 }
 
-// The day picture at the player's globe quality, but no larger than 8K: this is a second copy of it, and 16K is too much
-// memory to hold twice
-function dayMapUrl() {
-    const quality = getGlobeQuality() === '2k' ? '2k' : '8k'
-    return new URL(`../assets/misc/${quality}_earth_daymap.jpg`, import.meta.url).href
-}
+// The day picture: utils/pressPreload.js (at most 8K, and downloaded with the rest of the press conference beforehand)
+import { quizDayMapUrl as dayMapUrl } from '../utils/pressPreload.js'
 
 // The day picture's sea is one flat blue (30, 59, 117) everywhere, which looks like clip-art beside the photographic land. The
 // globe's shader finds it by that colour and paints a deeper sea instead, lit from the upper left with a soft highlight, so

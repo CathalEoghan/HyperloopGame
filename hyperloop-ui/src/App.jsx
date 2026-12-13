@@ -35,6 +35,7 @@ import DelayModal from "./components/DelayModal"
 import OfflineModal from "./components/OfflineModal"
 import ConstructionScreen from "./components/ConstructionScreen"
 import LoadingScreen from "./components/LoadingScreen"
+import { preparePressConference } from "./utils/pressPreload.js"
 import DevelopmentRevealModal from "./components/DevelopmentRevealModal"
 import FarewellModal from "./components/FarewellModal"
 import VideoMessageToast from "./components/VideoMessageToast"
@@ -53,7 +54,9 @@ import { DEVELOPMENT_MILESTONES, MILESTONE_CATEGORIES, CITY_MILESTONES, CONTINEN
 import HyperLinkModal, { HyperLinkButton } from "./components/HyperLink.jsx"
 import EmailsModal from "./components/Emails.jsx"
 import GlobalEventsModal from "./components/GlobalEventsModal.jsx"
-import { ensureGlobalEvents, nextGlobalEventChange, globalEventAt, currentGlobalEvents } from "./utils/globalEvents.js"
+import { ensureGlobalEvents, nextGlobalEventChange, globalEventAt, currentGlobalEvents, formatEventTimeLeft } from "./utils/globalEvents.js"
+import { globalEventIcon } from "./utils/globalEventIcons.js"
+import planetIcon from "./assets/misc/planet-earth.png"
 import * as emailEngine from "./utils/emailEngine.js"
 import { SHOP_ITEMS } from "./data/shopCatalog.js"
 import { pickDelayReason } from "./data/delayReasons.js"
@@ -565,6 +568,17 @@ function App() {
   const [rankSet, setRankSet] = useState(() => rankManager.rank);
   // Features that open up with rank (utils/featureUnlocks.js): read live, so the tick's closures always see the current rank
   const featureOn = (id) => isFeatureUnlocked(id, rankManager.rank);
+  // Whether a press conference will be waiting once the game is entered: a Daily Bonus still to collect whose press
+  // conference isn't over, or today's bonus not given yet. Its questions are then picked, and everything they show and
+  // play downloaded, while the Loading screen is up (utils/pressPreload.js)
+  const pressConferenceDue = () => {
+    try {
+      if (localStorage.getItem('hyperloop_pending_daily')) return !loadMeeting()?.done;
+      if (!featureOn('dailyBonus') || !hasSave()) return false;
+      const lastLogin = localStorage.getItem('hyperloop_last_login');
+      return lastLogin !== new Date().toDateString() && !(Date.parse(lastLogin) > Date.parse(new Date().toDateString()));
+    } catch { return false; }
+  };
   // The "You've unlocked ...!" popups waiting to be shown (each entry is the features one rank-up opened). The first read
   // also marks what this save has already reached as announced, so loading an old save shows nothing (see takeNewlyUnlocked).
   const [featureUnlockQueue, setFeatureUnlockQueue] = useState(() => { takeNewlyUnlocked(rankManager.rank); return []; });
@@ -891,13 +905,12 @@ function App() {
   const emailsRef = useRef(emails)
   const [emailsOpen, setEmailsOpen] = useState(false)
   const [emailBubble, setEmailBubble] = useState(false)
-  // Global Events: a new one in one of the player's cities, shown for a few seconds under the Global Events button
-  const [globalEventBubble, setGlobalEventBubble] = useState(null)
   // From the Global Events popup: { city, nonce } for the Home page to turn the globe to the city and open it
   const [globeFocus, setGlobeFocus] = useState(null)
-  // Called every tick: says so when a Global Event starts in one of the player's cities (sound, and a bubble under the
-  // Global Events button). The moment last checked is kept (hyperloop_global_events_announced), so events that started
-  // while the game was closed are announced on coming back - the latest one, with how many others came with it
+  // Called every tick: says so when a Global Event starts in one of the player's cities, with a toast like an
+  // achievement's or a Hyper-Link post's (not on the ticker: the terminal's announcements are for passengers, and income
+  // is no business of theirs). The moment last checked is kept (hyperloop_global_events_announced), so events that
+  // started while the game was closed are announced on coming back - each one, or one toast for a lot at once
   // (Kept in memory between ticks and written down only when something was announced, or once a minute: an event that
   // started in the last minute before the game closed is still announced on coming back, and only once.)
   const globalEventsAnnounced = useRef(null)
@@ -924,11 +937,18 @@ function App() {
       .sort((a, b) => b.start - a.start)
     if (fresh.length === 0) return
     write()
-    const e = fresh[0]
-    const good = e.multiplier >= 1
-    if (good) playDevelopmentUnlockedSound(); else playRequestFailedSound();
-    setGlobalEventBubble({ text: `${e.name} in ${e.city}: ${formatEventEffect(e.multiplier)}${fresh.length > 1 ? ` (+${fresh.length - 1} more)` : ''}`, good, type: e.type, id: now })
-    setTimeout(() => setGlobalEventBubble(b => (b?.id === now ? null : b)), 5000)
+    // "Street Carnival in Busan" / "×2 income from Busan for the next 1d 20h", with the event's icon and a sound for a
+    // boost or a cut. More than three at once (a long time away) become one toast
+    const toasts = fresh.length > 3
+      ? [{ key: `global-events-${now}`, label: 'Global Events', icon: planetIcon, sound: playDevelopmentUnlockedSound,
+          title: `${fresh.length} new events in your cities`, subtitle: 'Open Global Events at the top to see them' }]
+      : fresh.map(e => ({
+          key: `global-event-${e.city}-${e.start}`, label: 'Global Event', icon: globalEventIcon(e.type) || planetIcon,
+          sound: e.multiplier >= 1 ? playDevelopmentUnlockedSound : playRequestFailedSound,
+          title: `${e.name} in ${e.city}`,
+          subtitle: `${formatEventEffect(e.multiplier)} income from ${e.city} for the next ${formatEventTimeLeft(e.end, now).replace(' left', '')}`,
+        }))
+    setAchievementQueue(prev => [...prev, ...toasts])
   }
   const globalEventsAnnounceRef = useRef(null)
   globalEventsAnnounceRef.current = globalEventsAnnounceTick
@@ -1626,7 +1646,9 @@ function App() {
     // A bonus offered on an earlier load but never collected is still owed (bug #84).
     let pendingDaily;
     try { pendingDaily = JSON.parse(localStorage.getItem('hyperloop_pending_daily')); } catch { pendingDaily = null; }
-    if (pendingDaily) { setDailyLoginData(pendingDaily); return; }
+    // Its press conference gets ready in the background too (already done behind the Loading screen when the game opens
+    // with a bonus due; this covers one that comes due while the game is open, when the date changes)
+    if (pendingDaily) { setDailyLoginData(pendingDaily); preparePressConference(); return; }
     // Not until the Daily Bonus has opened up (and the day isn't marked as paid, so the first one comes the moment it does)
     if (!featureOn('dailyBonus')) return;
     const today = new Date().toDateString();
@@ -1660,6 +1682,7 @@ function App() {
     // The day it's for goes with it: if it's still waiting the next day, the popup says it's yesterday's
     localStorage.setItem('hyperloop_pending_daily', JSON.stringify({ cashBonus, repBonus, interestBoosted, basis, day: today }));
     setDailyLoginData({ cashBonus, repBonus, interestBoosted, basis, day: today });
+    preparePressConference();
   }
   useEffect(() => { checkDailyLogin(); }, []);
 
@@ -2927,7 +2950,6 @@ function App() {
         globalEventsMine={featureOn('globalEvents') ? currentGlobalEvents(globalEventsNow()).filter(e => e.city !== progressionManager.purchasedCities[0]?.name && progressionManager.purchasedCities.some(c => c.name === e.city)) : []}
         unreadEmails={unreadEmails}
         emailBubble={emailBubble}
-        globalEventBubble={globalEventBubble}
         terminalName={terminalName}
         balance={balance}
         rank={rankSet}
@@ -3003,6 +3025,7 @@ function App() {
       {isLoading && (
         <LoadingScreen
           globeReady={globeBuilt}
+          prepare={pressConferenceDue() ? preparePressConference : null}
           welcome={{
             terminalName,
             managerName: emailEngine.getPlayerName(),
@@ -3294,8 +3317,7 @@ function App() {
         setAchievementsOpen(true);
       }} />}
       <div className="behind-popups" style={BEHIND_POPUPS_STYLE} inert={popupCoversApp}>
-      <TickerBar terminalName={terminalName} purchasedCities={progressionManager.purchasedCities}
-        globalEvents={featureOn('globalEvents') ? currentGlobalEvents(globalEventsNow()).filter(e => e.city !== progressionManager.purchasedCities[0]?.name && progressionManager.purchasedCities.some(c => c.name === e.city)) : []} />
+      <TickerBar terminalName={terminalName} purchasedCities={progressionManager.purchasedCities} />
       <BottomNav activeTab={activeTab} showPrestige={featureOn('prestige')} newCities={newCityCount} newDevelopments={newDevelopmentCount} onSelect={(tab) => {
         if (departureBoardAudioRef.current) {
           departureBoardAudioRef.current.pause();

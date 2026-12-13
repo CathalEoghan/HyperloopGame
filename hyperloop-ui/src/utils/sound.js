@@ -38,7 +38,7 @@ import clockTickingSound from '../assets/sounds/clockTicking.mp3'
 import cameraShuttersSound from '../assets/sounds/cameraShutters.mp3'
 import goodApplauseSound from '../assets/sounds/goodApplause.mp3'
 import { getEquippedItem } from './cosmetics.js'
-import { startAmbient, duckAmbient } from './ambient.js'
+import { startAmbient, duckAmbient, quizMusicOn } from './ambient.js'
 
 let audioUnlocked = false
 
@@ -367,6 +367,9 @@ export function warmOpeningAudio() {
 // The Opening audio playing now (it can run for half a minute), so the press conference can stop it
 let openingPlaying = null
 export function playOpeningAudio() {
+    // Not over the press conference: a reload part-way through one opens straight back into it, behind the Loading
+    // screen, so its music is already on by the time Enter is clicked
+    if (quizMusicOn()) return
     const item = getEquippedItem('openingAudio')
     openingPlaying = play(item?.src ?? openingAudio, 'opening')
 }

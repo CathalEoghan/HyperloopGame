@@ -8,7 +8,6 @@ import cashIcon from '../assets/misc/cash.png'
 import shoppingIcon from '../assets/misc/shopping.png'
 import emailIcon from '../assets/misc/email.png'
 import globalEventsIcon from '../assets/misc/planet-earth.png'
-import { globalEventIcon } from '../utils/globalEventIcons.js'
 import starIcon from '../assets/misc/star.png'
 import reputationIcon from '../assets/misc/reputation.png'
 import pinIcon from '../assets/misc/pin.png'
@@ -115,7 +114,7 @@ const formatWorkAmount = (value) => {
     return `${scaled.toFixed(1)}${suffix}`
 }
 
-function TopBanner({ terminalName, balance, rank, activeTab, onSelect, reputation, onWork, autoWork, autoWorkTick, workRange, hasFarewellPending, activeEvent, onEventExpire, homeCity, onOpenShop, onOpenEmails, onOpenGlobalEvents, globalEventsMine = [], globalEventBubble = null, unreadEmails = 0, emailBubble = false, workDisabled = false }) {
+function TopBanner({ terminalName, balance, rank, activeTab, onSelect, reputation, onWork, autoWork, autoWorkTick, workRange, hasFarewellPending, activeEvent, onEventExpire, homeCity, onOpenShop, onOpenEmails, onOpenGlobalEvents, globalEventsMine = [], unreadEmails = 0, emailBubble = false, workDisabled = false }) {
     const tip = useHoverTip()   // the game's own tooltips, in place of the browser's plain ones
     // Sizes the terminal name to fit (see fitTerminalName): again whenever the name changes, the room for it changes
     // (the window, or the buttons and counters beside it growing or shrinking), or the font finishes loading
@@ -385,8 +384,6 @@ function TopBanner({ terminalName, balance, rank, activeTab, onSelect, reputatio
                 events in the player's own cities */}
             {onOpenGlobalEvents && (
                 <div className="EmailsButtonWrap GlobalEventsButtonWrap">
-                    {/* A new event in one of the player's cities, for a few seconds (App.jsx globalEventsAnnounceTick) */}
-                    {globalEventBubble && <div key={globalEventBubble.id} className={`EmailsBubble GlobalEventsBubble ${globalEventBubble.good ? 'GlobalEventsBubble-up' : 'GlobalEventsBubble-down'}`}>{globalEventIcon(globalEventBubble.type) && <img src={globalEventIcon(globalEventBubble.type)} alt="" />}{globalEventBubble.text}</div>}
                     <button className="ShopButton GlobalEventsButton" onClick={() => { playClickSound2(); onOpenGlobalEvents() }} onMouseEnter={() => playHoverSound()} aria-label="Open Global Events">
                         <img src={globalEventsIcon} alt="" className="ShopButtonIcon" />
                         {/* "Global Events", or "Events" where the bar is short of room (TopBanner.css) */}
