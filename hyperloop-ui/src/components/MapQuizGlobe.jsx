@@ -226,7 +226,9 @@ export default function MapQuizGlobe({ start, guess, reveal, onGuess, onReady, o
         let labelsOn = false
         // The numbered pins, each with its label always on
         let markerPins = []
-        const MARKER_COLOURS = { number: 0xf5a623, right: 0x2ecc71, wrong: 0xe53935, faded: 0x9a9a9a }
+        // A numbered pin takes the equipped theme's accent, like its label (DailyLoginModal.css .pm-pin-label-number)
+        const accent = getComputedStyle(document.documentElement).getPropertyValue('--ui-accent').trim()
+        const MARKER_COLOURS = { number: /^#[0-9a-f]{6}$/i.test(accent) ? parseInt(accent.slice(1), 16) : 0xf5a623, right: 0x2ecc71, wrong: 0xe53935, faded: 0x9a9a9a }
         const towardCamera = new THREE.Vector3()
         const placeLabels = () => {
             const w = mount.clientWidth, h = mount.clientHeight

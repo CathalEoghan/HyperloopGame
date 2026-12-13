@@ -344,9 +344,10 @@ html.reduce-motion .pm-timebar-fill { transition: none; }
     transition: background 0.15s;
 }
 .pm-flag-frame .pm-picture-zoom { right: -10px; bottom: -10px; }
-.pm-picture:hover .pm-picture-zoom, .pm-picture:focus-visible .pm-picture-zoom { background: #f5a623; color: #111; }
+/* The theme's accent, like the rest of the press conference's highlights */
+.pm-picture:hover .pm-picture-zoom, .pm-picture:focus-visible .pm-picture-zoom { background: var(--ui-accent, #f5a623); color: var(--ui-accent-contrast, #111); }
 .pm-picture:focus { outline: none; }
-.pm-picture:focus-visible { outline: 3px solid #f5a623; outline-offset: 3px; border-radius: 10px; }
+.pm-picture:focus-visible { outline: 3px solid var(--ui-accent, #f5a623); outline-offset: 3px; border-radius: 10px; }
 
 /* The picture opened large */
 .pm-zoom {
@@ -404,10 +405,10 @@ html.reduce-motion .pm-zoom { animation: none; }
 .pm-zoom-back {
     margin-left: 10px;
     padding: 8px 16px;
-    border: 2px solid #f5a623;
+    border: 2px solid var(--ui-accent, #f5a623);
     border-radius: 999px;
-    background: #f5a623;
-    color: #111;
+    background: var(--ui-accent, #f5a623);
+    color: var(--ui-accent-contrast, #111);
     font-family: 'Inter', sans-serif;
     font-size: 0.9rem;
     font-weight: 800;
@@ -733,7 +734,7 @@ html.reduce-motion .pm-zoom { animation: none; }
 /* "Which pin is Madrid?": numbered pins, then each named once answered */
 .pm-pins-map { margin: -6px 0 16px; }
 .pm-pins-map .pm-globe { height: min(300px, 34vh); min-height: 200px; cursor: var(--cursor-pointer, grab); }
-.pm-pin-label-number { background: #f5a623; color: #111; font-size: 0.85rem; }
+.pm-pin-label-number { background: var(--ui-accent, #f5a623); color: var(--ui-accent-contrast, #111); font-size: 0.85rem; }
 .pm-pin-label-right { background: #1f9d55; }
 .pm-pin-label-wrong { background: #c62828; }
 .pm-pin-label-faded { background: rgba(60, 60, 60, 0.85); }
