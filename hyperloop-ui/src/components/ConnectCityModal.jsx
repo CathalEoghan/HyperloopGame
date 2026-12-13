@@ -8,13 +8,18 @@ import { flagSrc } from '../utils/flagSrc.js'
 import cashIcon from '../assets/misc/cash.png'
 import boardIcon from '../assets/misc/board.png'
 import constructionIcon from '../assets/misc/construction.png'
+import planetIcon from '../assets/misc/planet-earth.png'
+import { formatEventEffect } from '../data/globalEvents.js'
+import { formatEventTimeLeft } from '../utils/globalEvents.js'
+import { globalEventIcon } from '../utils/globalEventIcons.js'
 
 // "Connect Kraków?" - the one popup for connecting a city, from the globe and from the Cities page alike (they used to
 // be two separate copies that had drifted apart). The city's photo with its flag, a one-line summary, what connecting
 // it brings, and the Connect button with its cost: in red, with how much more is needed, when it can't be afforded yet.
 // `onConnect` is the caller's own connect (each checks the real balance itself); `balance` is only for what's shown.
 // Escape is handled by the page that opens it, as before.
-export default function ConnectCityModal({ city, cost, balance, onConnect, onClose }) {
+// `cityEvent`: the Global Event on in the city right now (EconomyManager.getCityEvent), if any
+export default function ConnectCityModal({ city, cost, balance, onConnect, onClose, cityEvent = null }) {
     const close = () => { playClickSound2(); onClose() }
     const canAfford = balance >= cost
     const short = Math.max(0, Math.ceil(cost - balance))
@@ -36,6 +41,9 @@ export default function ConnectCityModal({ city, cost, balance, onConnect, onClo
                         <div className="pk-point"><img src={constructionIcon} alt="" /><p>Unlocks {article} <strong>{reward.category}</strong> {reward.revenue ? 'development' : 'upgrade'}.</p></div>
                     )}
                     <div className="pk-point"><img src={boardIcon} alt="" /><p>Starts earning once a <strong>loop is scheduled</strong> for it.</p></div>
+                    {cityEvent && (
+                        <div className="pk-point"><img src={globalEventIcon(cityEvent.type) || planetIcon} alt="" /><p><strong>{cityEvent.name}</strong> on now: <strong style={{ color: cityEvent.multiplier >= 1 ? '#3d7a31' : '#c0392b' }}>{formatEventEffect(cityEvent.multiplier)}</strong> income here ({formatEventTimeLeft(cityEvent.end)}).</p></div>
+                    )}
                 </div>
                 <div className="pk-actions">
                     <button

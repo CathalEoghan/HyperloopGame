@@ -596,3 +596,10 @@
     color: #ccc;
     margin-top: 2px;
 }
+
+/* A Global Event on in the hovered city (utils/globalEvents.js) */
+.city-hover-event { margin: 6px 0 2px; padding: 3px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 800; color: #fff; text-align: center; }
+.city-hover-event { display: flex; align-items: center; justify-content: center; gap: 5px; }
+.city-hover-event img { width: 14px; height: 14px; object-fit: contain; border: none; border-radius: 0; }
+.city-hover-event-up { background: #3d7a31; }
+.city-hover-event-down { background: #c0392b; }

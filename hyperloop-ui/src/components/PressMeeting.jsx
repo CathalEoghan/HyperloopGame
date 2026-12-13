@@ -683,12 +683,12 @@ function MapBands({ km, unit }) {
     const hit = !after ? -1 : km == null ? bands.length : bands.findIndex(([within]) => inUnit(km, unit) <= within)
     const landed = hit === -1 && after ? bands.length : hit
     const chip = (i, label, rep) => (
-        <span key={i} className={`pm-chip${landed === i ? ` pm-chip-hit pm-chip-hit-${i < bands.length ? 'close' : 'far'}` : after ? ' pm-chip-dim' : ''}`}>{label} <b>{rep}</b></span>
+        <span key={i} className={`pm-chip${landed === i ? ` pm-chip-hit pm-chip-hit-${i < bands.length ? 'close' : 'far'}` : after ? ' pm-chip-dim' : ''}`}>{label} <b>({rep})</b></span>
     )
     return (
         <span className="pm-chips">
             {bands.map(([within, rep], i) => chip(i, bandLabel(within, unit), `+${rep}`))}
-            {/* "600+ miles 0" rather than "Further 0", which didn't say further than what ("Over 600 miles" wrapped the row) */}
+            {/* "600+ miles (0)" rather than "Further (0)", which didn't say further than what ("Over 600 miles" wrapped the row) */}
             {chip(bands.length, bandLabel(bands[bands.length - 1][0], unit).replace(' ', '+ '), '0')}
         </span>
     )

@@ -104,6 +104,26 @@
     color: #fff;
 }
 .cg-tier { left: 6px; }
+/* A Global Event on in the city: bottom-left of its photo, green for a boost, red for a cut */
+.cg-event {
+    position: absolute;
+    left: 6px;
+    bottom: 6px;
+    max-width: calc(100% - 12px);
+    box-sizing: border-box;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.65rem;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 6px;
+    color: #fff;
+}
+.cg-event { display: inline-flex; align-items: center; gap: 4px; }
+.cg-event img { width: 12px; height: 12px; object-fit: contain; border: none; border-radius: 0; flex-shrink: 0; }
+.cg-event-up { background: rgba(61, 122, 49, 0.92); }
+.cg-event-down { background: rgba(192, 57, 43, 0.92); }
 .cg-lvl { right: 6px; background: var(--ui-accent, #f5a623); color: var(--ui-accent-contrast, #222222); }
 .cg-card-maxed .cg-lvl { background: #D4AF37; color: #222; }
 .cg-building {

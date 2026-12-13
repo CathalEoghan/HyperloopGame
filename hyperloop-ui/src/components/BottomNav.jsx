@@ -32,6 +32,17 @@ function BottomNav({ activeTab, onSelect, showPrestige = true, newCities = 0, ne
 
     return (
         <div className="bottomNav">
+            {/* A way home you can see: before this, the only ways back were clicking the tab you were on again, or Escape,
+                and new players didn't find either. Both still work */}
+            <button
+                className={`Home ${activeTab === "Home" ? "active" : ""}`}
+                aria-current={activeTab === "Home" ? "page" : undefined}
+                onMouseEnter={playBottomNavbarHoverSound}
+                onClick={() => { if (activeTab !== "Home") handleClick("Home", "Home") }}
+            >
+                Home
+            </button>
+
             <button
                 className={`Cities ${activeTab === "Cities" ? "active" : ""}`}
                 aria-current={activeTab === "Cities" ? "page" : undefined}

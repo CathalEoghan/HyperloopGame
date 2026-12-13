@@ -118,6 +118,12 @@ const AUX_KEYS = [
     // The press conference's journalists (utils/pressCorps.js): made once and kept for good, across a retire too
     'hyperloop_press_corps',
     'hyperloop_press_cameo_look',
+    // Global Events (utils/globalEvents.js): the ten on around the world and the ones that ended lately. The world's, not
+    // the run's, so a retire keeps them (PRESTIGE_KEEP_KEYS)
+    'hyperloop_global_events',
+    // When the Global Events popup was last opened (its "New" tags) and when new events in the player's cities were last checked for
+    'hyperloop_global_events_seen',
+    'hyperloop_global_events_announced',
     // Which hand-written emails have been sent, so they aren't repeated until all have been (kept across a retire)
     'hyperloop_email_used',
     'hyperloop_hyperlink_used_month_posts',
@@ -390,6 +396,9 @@ const PRESTIGE_KEEP_KEYS = [
     'hyperloop_first_unlock_nudge',
     'hyperloop_press_corps',
     'hyperloop_press_cameo_look',
+    'hyperloop_global_events',
+    'hyperloop_global_events_seen',
+    'hyperloop_global_events_announced',
     'hyperloop_email_used',
     'hyperloop_lifetime_cash_earned',
     'hyperloop_lifetime_reputation_earned',
@@ -495,6 +504,11 @@ const AUX_SHAPES = {
     hyperloop_email_cast: v => isObj(v) && Object.values(v).every(c => isObj(c) && typeof c.name === 'string' && c.name.length <= 60),
     hyperloop_email_used: v => Array.isArray(v) && v.length <= 400 && v.every(k => typeof k === 'string'),
     hyperloop_email_meta: v => isObj(v),
+    hyperloop_global_events_seen: v => Number.isFinite(v) && v > 0,
+    hyperloop_global_events_announced: v => Number.isFinite(v) && v > 0,
+    // { active: [...], past: [...] } of { type, city, start, end } (utils/globalEvents.js)
+    hyperloop_global_events: v => isObj(v) && Array.isArray(v.active) && Array.isArray(v.past) && v.active.length <= 20 && v.past.length <= 400
+        && [...v.active, ...v.past].every(e => isObj(e) && typeof e.city === 'string' && typeof e.type === 'string' && Number.isFinite(e.start) && Number.isFinite(e.end)),
     hyperloop_cities_intro_seen: v => typeof v === 'boolean',
     hyperloop_development_intro_seen: v => typeof v === 'boolean',
     hyperloop_progress_intro_seen: v => typeof v === 'boolean',

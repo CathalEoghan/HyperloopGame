@@ -112,6 +112,16 @@ export class EconomyManager {
         // it happens to be when the player looks: unlike developments (whose footfall is genuinely live), a city's
         // own timetabled slot is what decides how many people turn up for it.
         this.cityScheduleHours = {};
+        // Global Events (utils/globalEvents.js): (cityName, ms) => the event on in that city at that moment, or null. Set by
+        // the UI, which holds the events and knows whether the feature has opened. An event multiplies its own city's
+        // income only; read through _now(), so an offline payout is priced at the events that were on at each moment.
+        this.cityEventAt = null;
+    }
+
+    // The Global Event on in a city right now (or at the moment being priced offline), or null
+    getCityEvent(city) {
+        if (typeof this.cityEventAt !== 'function' || !city) return null;
+        try { return this.cityEventAt(city.name, this._now().getTime()) || null; } catch { return null; }
     }
 
     setBoardLoopCount(count, breakdown = null) {
@@ -211,17 +221,21 @@ export class EconomyManager {
 
     // The breakdown popups: a "Modifiers:" heading, the + lines (added together), then the x lines (multiplied), then the
     // total, which is the (+X%) shown beside the income. The symbols and the order carry the maths.
+    // extra: one more × line ({ mult, label }) or a list of them (a city's line upgrade and its Global Event); a total
+    // that comes out below the base (a Global Event cut) is written "-20%"
     finishBreakdown(lines, additive, kind, extra = null) {
+        const extras = (Array.isArray(extra) ? extra : [extra]).filter(x => x?.label);
         const mults = this.prestigeBoostLines(kind);
         const founders = this.foundersHallLine();
         if (founders) mults.push(founders);
-        if (extra?.label) mults.push(extra.label);
+        extras.forEach(x => mults.push(x.label));
         const prestige = kind === 'dev' ? this.getPrestigeDevMultiplier() : this.getPrestigeCityMultiplier();
-        const extraMult = extra?.mult ?? 1;
+        const extraMult = extras.reduce((m, x) => m * (x.mult ?? 1), 1);
         const totalBoost = (1 + additive) * prestige * extraMult * this.getFoundersHallMultiplier() - 1;
         const out = [...lines, ...mults];
         if (out.length === 0) return { lines: out, totalBoost };
-        return { lines: ['Modifiers:', ...out, ...(out.length > 1 ? [`Total: +${Math.round(totalBoost * 100).toLocaleString('en-GB')}%`] : [])], totalBoost };
+        const pct = Math.round(totalBoost * 100);
+        return { lines: ['Modifiers:', ...out, ...(out.length > 1 ? [`Total: ${pct < 0 ? '-' : '+'}${Math.abs(pct).toLocaleString('en-GB')}%`] : [])], totalBoost };
     }
 
     // Lines for the boost breakdown popups.
@@ -744,8 +758,14 @@ export class EconomyManager {
             ? { mult: this.getCityLineMultiplier(city), label: `Line upgrade (Lv.${lineLevel}): ×${this.getCityLineMultiplier(city).toFixed(2).replace(/0$/, '').replace(/\.$/, '')}` }
             : null;
 
+        // A Global Event in the city, last of the × lines ("Superstar Concert: ×3", "Political Protests: -25%")
+        const cityEvent = this.getCityEvent(city);
+        const eventExtra = cityEvent
+            ? { mult: cityEvent.multiplier, label: `${cityEvent.name}: ${cityEvent.multiplier >= 1 ? `×${String(+cityEvent.multiplier.toFixed(2))}` : `-${Math.round((1 - cityEvent.multiplier) * 100)}%`}` }
+            : null;
+
         // totalBoost covers everything paid over the base, Founders' Hall included, as shown next to the income
-        return this.finishBreakdown(lines, totalBoost, 'city', lineExtra);
+        return this.finishBreakdown(lines, totalBoost, 'city', [lineExtra, eventExtra]);
     }
 
     calculateDevelopmentIncome() {
@@ -861,6 +881,10 @@ export class EconomyManager {
 
         income *= (1 + totalBoost) * this.getPrestigeCityMultiplier() * this.getCityLineMultiplier(city);
 
+        // A Global Event in this city: a ×3 Superstar Concert triples it, a -25% Political Protests takes a quarter off
+        const cityEvent = this.getCityEvent(city);
+        if (cityEvent) income *= cityEvent.multiplier;
+
         return income;
     }
 
@@ -881,8 +905,8 @@ export class EconomyManager {
     // What the terminal would have earned between two moments, built up in short steps instead of from the single
     // moment the player came back: each step takes the footfall at that point (footfallAt(ms), which the UI layer
     // supplies since the schedules live there) for the developments, and that day's own capacity roll for each
-    // connection - both are things a live session would have changed through the absence. Event effects are left
-    // out, as for every other offline payout.
+    // connection - both are things a live session would have changed through the absence. The terminal's own event
+    // effects are left out, as for every other offline payout; Global Events count, priced hour by hour like the rest.
     calculateOfflineIncome(startMs, endMs, footfallAt, createdAt = null) {
         if (!(endMs > startMs)) return 0;
         const savedEvent = this.activeEvent;

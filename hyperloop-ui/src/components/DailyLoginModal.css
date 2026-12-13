@@ -552,7 +552,7 @@ html.reduce-motion .pm-zoom { animation: none; }
 .pm-map-foot .pm-feedback { flex: 1; min-width: 240px; margin: 0; }
 .pm-hint { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 220px; font-size: 0.8rem; font-weight: 600; color: #666; line-height: 1.45; }
 .pm-chips { display: flex; flex-wrap: wrap; gap: 4px; }
-/* Tight enough that all five chips, "600+ miles" included, fit on one line beside Skip and Confirm pin */
+/* Tight enough that all five chips, "600+ miles (0)" included, fit on one line beside Skip and Confirm pin */
 .pm-chip { padding: 2px 8px; border: 1.5px solid #ddcfbf; border-radius: 999px; background: #fff; font-size: 0.75rem; color: #555; }
 .pm-chip b { color: #4a8f3c; }
 /* After the pin: the band it landed in lit up, the others faded */
@@ -695,7 +695,8 @@ html.reduce-motion .pm-zoom { animation: none; }
     white-space: nowrap;
     pointer-events: none;
 }
-.pm-hint.pm-hint-scoring { flex-direction: row; align-items: center; gap: 10px; }
+/* The label sits above the chips rather than beside them, so all five fit on one line with their Reputation in brackets */
+.pm-hint.pm-hint-scoring { flex-direction: column; align-items: flex-start; gap: 4px; }
 .pm-scoring-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #8a7a6a; }
 
 /* After the answer, each pin's name beside it on the map */

@@ -37,6 +37,9 @@ import UnderConstructionModal from '../components/UnderConstructionModal.jsx'
 import { getArcColors, COSMETICS_EVENT } from '../utils/cosmetics.js'
 import { fallbackTo, thumbnailOf } from '../utils/cloudinaryImage.js'
 import { useHoverTip } from '../components/useHoverTip.jsx'
+import { formatEventEffect } from '../data/globalEvents.js'
+import { formatEventTimeLeft } from '../utils/globalEvents.js'
+import { globalEventIcon } from '../utils/globalEventIcons.js'
 
 // Departures are drawn in the game's gold, arrivals in blue
 // Every route is white; the ones being pointed at (on the globe or in the list) light up: gold for a departure, blue for an arrival
@@ -240,7 +243,7 @@ function markMoreLoops(list) {
     list.classList.toggle('loops-list-more', list.scrollTop + list.clientHeight < list.scrollHeight - 4)
 }
 
-function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disabled, economyManager, balance, constructionManager, terminalName, onConnectCity, onSave, onUpgradeCityLine, active = true, onGlobeReady, onOpenCities }) {
+function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disabled, economyManager, balance, constructionManager, terminalName, onConnectCity, onSave, onUpgradeCityLine, active = true, onGlobeReady, onOpenCities, globalEvents = null, focusRequest = null }) {
     const tip = useHoverTip()   // the game's own tooltips, in place of the browser's plain ones
     const mountRef = useRef(null)
     // Chrome (and some other browsers) can drop the WebGL context entirely on certain GPU/compositor transitions -
@@ -330,6 +333,35 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
     const [globeHint, setGlobeHint] = useState(() => (readGlobeDrags() < GLOBE_DRAGS_TO_HIDE_HINT ? 'shown' : 'gone'))
     // Turns the globe to face a loop; set up with the scene
     const focusLoopRef = useRef(null)
+    // Global Events (utils/globalEvents.js): the ones on now (null before the feature opens), drawn as a pulsing ring under
+    // each event city's flag. setEventMarkersRef redraws the rings (set up with the scene); focusCityRef turns the globe to a city
+    const globalEventsRef = useRef(globalEvents)
+    const setEventMarkersRef = useRef(null)
+    const focusCityRef = useRef(null)
+    const eventsKey = (globalEvents || []).map(e => `${e.city}:${e.start}`).join('|')
+    useEffect(() => {
+        globalEventsRef.current = globalEvents
+        setEventMarkersRef.current?.(globalEvents || [])
+    }, [eventsKey]) // eslint-disable-line react-hooks/exhaustive-deps
+    // From the Global Events popup ({ city, nonce }): turn the globe to the city, then open its popup - the connected
+    // city's own, or Connect for one that's unlocked. A locked city is just shown. Waits for the globe if it's still being built.
+    useEffect(() => {
+        if (!focusRequest?.city) return undefined
+        const name = focusRequest.city
+        let timer = null
+        let tries = 0
+        const go = () => {
+            if (!focusCityRef.current?.(name)) { if (tries++ < 40) timer = setTimeout(go, 250); return }
+            timer = setTimeout(() => {
+                const owned = purchasedCitiesRef.current.find(c => c.name === name)
+                const unlocked = (unlockedCitiesRef.current || []).find(c => c.name === name)
+                if (owned) setSelectedGlobeCity(owned)
+                else if (unlocked) setSelectedUnlockedCity(unlocked)
+            }, 800)
+        }
+        go()
+        return () => clearTimeout(timer)
+    }, [focusRequest?.nonce]) // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => {
         const update = () => {
@@ -840,6 +872,43 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
         })
         spritesRef.current = sprites
 
+        // ---- Global Events: a ring pulsing out from under each event city's flag, green for a boost and red for a cut ----
+        const ringTexture = (() => {
+            const c = document.createElement('canvas')
+            c.width = c.height = 128
+            const g = c.getContext('2d')
+            g.strokeStyle = '#fff'
+            g.lineWidth = 9
+            g.shadowColor = '#fff'
+            g.shadowBlur = 12
+            g.beginPath(); g.arc(64, 64, 46, 0, Math.PI * 2); g.stroke()
+            const t = new THREE.CanvasTexture(c)
+            t.colorSpace = THREE.SRGBColorSpace
+            return t
+        })()
+        const eventMarkers = []
+        setEventMarkersRef.current = (events) => {
+            eventMarkers.splice(0).forEach(m => { scene.remove(m); m.material.dispose() })
+            events.forEach((e, i) => {
+                const coords = cityCoordinates[e.city]
+                if (!coords) return
+                const marker = new THREE.Sprite(new THREE.SpriteMaterial({ map: ringTexture, color: e.multiplier >= 1 ? 0x5fd35a : 0xff5a4a, transparent: true, depthTest: true, depthWrite: false }))
+                marker.position.copy(latLngToVector3(coords.lat, coords.lng, globeRadius + 0.03))
+                marker.userData = { surfaceNormal: latLngToVector3(coords.lat, coords.lng, 1), phase: i / 7 }
+                scene.add(marker)
+                eventMarkers.push(marker)
+            })
+        }
+        setEventMarkersRef.current(globalEventsRef.current || [])
+        // Turns the globe to face a city (the same easing as focusLoopRef below)
+        focusCityRef.current = (name) => {
+            const coords = cityCoordinates[name]
+            if (!coords) return false
+            const p = latLngToVector3(coords.lat, coords.lng, 1).normalize()
+            camTarget = { lon: THREE.MathUtils.radToDeg(Math.atan2(p.x, p.z)), lat: THREE.MathUtils.radToDeg(Math.asin(p.y)) }
+            return true
+        }
+
         // ---- Active loops: an arc per route and a pod travelling along it ----
         const loopGroup = new THREE.Group()
         scene.add(loopGroup)
@@ -1255,6 +1324,18 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                 }
                 if (glow) { glow.visible = lit; if (lit) glow.material.color.setHex(glowHex) }
             })
+            // Global Event rings: hidden on the far side of the globe and in the Active Loops view; they grow and fade out on
+            // a loop (still, with Reduce Motion)
+            const ringNow = performance.now() / 1800
+            const stillRings = reduceMotion()
+            eventMarkers.forEach(m => {
+                m.visible = !loopsView && m.userData.surfaceNormal.dot(camPos) > 0.1
+                if (!m.visible) return
+                const t = stillRings ? 0.45 : (ringNow + m.userData.phase) % 1
+                const size = 0.035 + t * 0.06
+                m.scale.set(size, size, 1)
+                m.material.opacity = stillRings ? 0.85 : 0.95 * (1 - t)
+            })
             loopGroup.visible = loopsView
             if (loopsView) {
                 if (syncedLoops !== loopsRef.current) syncLoops()
@@ -1320,6 +1401,8 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
             // every visit to Home kept the old globe's renderer in memory, about 100 KB each (bug #183).
             disposed = true
             focusLoopRef.current = null
+            focusCityRef.current = null
+            setEventMarkersRef.current = null
             scene.traverse(obj => {
                 obj.geometry?.dispose()
                 const materials = Array.isArray(obj.material) ? obj.material : obj.material ? [obj.material] : []
@@ -1667,6 +1750,7 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                     // The same "Connect Kraków?" popup as the Cities page (components/ConnectCityModal.jsx)
                     <ConnectCityModal
                         city={selectedUnlockedCity}
+                        cityEvent={economyManager?.getCityEvent(selectedUnlockedCity)}
                         cost={constructionManager.calculateTierConnectionCost(selectedUnlockedCity)}
                         balance={balance}
                         onClose={() => setSelectedUnlockedCity(null)}
@@ -1714,6 +1798,16 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                                 ? <>{flag && <img className="city-hover-flag" src={flag} alt="" />}{city.country} · {formatPopulation(city.population)}</>
                                 : 'Rank up to unlock new cities'}
                         </div>
+                        {(() => {
+                            // A Global Event on in the city
+                            const ev = (globalEvents || []).find(e => e.city === city.name)
+                            return ev && (
+                                <div className={`city-hover-event ${ev.multiplier >= 1 ? 'city-hover-event-up' : 'city-hover-event-down'}`}>
+                                    {globalEventIcon(ev.type) && <img src={globalEventIcon(ev.type)} alt="" />}
+                                    {ev.name} · {formatEventEffect(ev.multiplier)} income · {formatEventTimeLeft(ev.end)}
+                                </div>
+                            )
+                        })()}
                         <div className="city-hover-divider"><span>DID YOU KNOW?</span></div>
                         <p className={`city-hover-fact${isPurchased ? '' : ' city-hover-fact-hidden'}`}>
                             {isPurchased

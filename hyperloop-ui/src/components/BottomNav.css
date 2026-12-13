@@ -72,7 +72,7 @@ font-family: 'Inter', sans-serif;
 }
 
 
-/* Five tabs have to fit on a narrow screen */
+/* Up to six tabs (Home to Settings) have to fit on a narrow screen */
 @media (max-width: 600px) {
     .bottomNav button {
         font-size: 0.72rem;

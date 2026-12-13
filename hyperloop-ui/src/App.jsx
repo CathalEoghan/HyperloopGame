@@ -52,6 +52,8 @@ import DevelopmentMilestoneModal from "./components/DevelopmentMilestoneModal"
 import { DEVELOPMENT_MILESTONES, MILESTONE_CATEGORIES, CITY_MILESTONES, CONTINENT_MILESTONES, builtCount } from "./data/developmentMilestones.js"
 import HyperLinkModal, { HyperLinkButton } from "./components/HyperLink.jsx"
 import EmailsModal from "./components/Emails.jsx"
+import GlobalEventsModal from "./components/GlobalEventsModal.jsx"
+import { ensureGlobalEvents, nextGlobalEventChange, globalEventAt, currentGlobalEvents } from "./utils/globalEvents.js"
 import * as emailEngine from "./utils/emailEngine.js"
 import { SHOP_ITEMS } from "./data/shopCatalog.js"
 import { pickDelayReason } from "./data/delayReasons.js"
@@ -60,7 +62,8 @@ import { CAMEO_PFP_ID } from "./assets/hyperLinkAssets.js"
 import { POSTS } from "./data/hyperLinkData.js"
 import phoneIcon from "./assets/misc/phone.png"
 import { makeManagerPost, isManagerPostId, outcomeOf } from "./utils/hyperLinkProfile.js"
-import { playPhoneNotificationSound, playNewEmailSound, playNotEnoughFundsSound, playRequestDoneSound, playRequestFailedSound, playHyperLinkPostUpdateSound } from "./utils/sound.js"
+import { playPhoneNotificationSound, playNewEmailSound, playNotEnoughFundsSound, playRequestDoneSound, playRequestFailedSound, playHyperLinkPostUpdateSound, playDevelopmentUnlockedSound } from "./utils/sound.js"
+import { formatEventEffect } from "./data/globalEvents.js"
 import requestFailedIcon from './assets/misc/requestFailed.png'
 import { useAttentionAlerts } from "./utils/attentionAlerts.js"
 import { useEscapeToClose } from "./utils/useEscapeToClose.js"
@@ -173,6 +176,15 @@ const DELAY_COMPENSATION_MULTIPLIER = 2;
 const MIN_DELAY_COMPENSATION = 2500;
 // The Antarctic finale unlocks once every regular city is connected (bug #115).
 const REGULAR_CITY_COUNT = allCities.filter(c => c.continent !== 'Antarctica').length;
+// Global Events can be in any city but the secret one
+const GLOBAL_EVENT_CITIES = allCities.filter(c => c.tier > 0).map(c => c.name);
+// The Global Events now, brought up to date only when one of them is due to end (city income asks for them many times a second)
+let globalEventsState = null;
+function globalEventsNow() {
+  const now = Date.now();
+  if (!globalEventsState || now >= nextGlobalEventChange()) globalEventsState = ensureGlobalEvents(GLOBAL_EVENT_CITIES, now);
+  return globalEventsState;
+}
 
 // A gap between ticks longer than this (laptop asleep, tab frozen) is treated as offline time.
 // Shorter gaps are normal for background tabs, which browsers slow to about one tick a minute.
@@ -296,6 +308,8 @@ function App() {
   const [economyManager] = useState(() => {
     const em = new EconomyManager(progressionManager);
     em.coordinates = cityCoordinates;
+    // Global Events (utils/globalEvents.js): a city's own event multiplies its income once the feature has opened
+    em.cityEventAt = (name, ms) => (isFeatureUnlocked('globalEvents', rankManager.rank) ? globalEventAt(globalEventsNow(), name, ms) : null);
     return em;
   });
   const [timeManager] = useState(() => new TimeManager());
@@ -748,6 +762,7 @@ function App() {
   }, []);
   // The Shop (opened from the top bar) and what the player owns and has equipped from it
   const [showShop, setShowShop] = useState(false);
+  const [showGlobalEvents, setShowGlobalEvents] = useState(false);
   const [cosmetics, setCosmetics] = useState(() => readCosmetics());
   const [revealedUpgradeQueue, setRevealedUpgradeQueue] = useState([]);
   // The bonus banner due next: a milestone's waits until the upgrade reveal queue is empty
@@ -875,6 +890,33 @@ function App() {
   const emailsRef = useRef(emails)
   const [emailsOpen, setEmailsOpen] = useState(false)
   const [emailBubble, setEmailBubble] = useState(false)
+  // Global Events: a new one in one of the player's cities, shown for a few seconds under the Global Events button
+  const [globalEventBubble, setGlobalEventBubble] = useState(null)
+  // From the Global Events popup: { city, nonce } for the Home page to turn the globe to the city and open it
+  const [globeFocus, setGlobeFocus] = useState(null)
+  // Called every tick: says so when a Global Event starts in one of the player's cities (sound, and a bubble under the
+  // Global Events button). The moment last checked is kept (hyperloop_global_events_announced), so events that started
+  // while the game was closed are announced on coming back - the latest one, with how many others came with it
+  const globalEventsAnnounceTick = () => {
+    let since
+    try { since = Number(localStorage.getItem('hyperloop_global_events_announced')) } catch { since = 0 }
+    const now = Date.now()
+    try { localStorage.setItem('hyperloop_global_events_announced', String(now)) } catch { /* storage full */ }
+    // The first time: nothing already running is news
+    if (!Number.isFinite(since) || since <= 0) return
+    const home = progressionManager.purchasedCities[0]?.name
+    const fresh = currentGlobalEvents(globalEventsNow(), now)
+      .filter(e => e.start > since && e.city !== home && progressionManager.purchasedCities.some(c => c.name === e.city))
+      .sort((a, b) => b.start - a.start)
+    if (fresh.length === 0) return
+    const e = fresh[0]
+    const good = e.multiplier >= 1
+    if (good) playDevelopmentUnlockedSound(); else playRequestFailedSound();
+    setGlobalEventBubble({ text: `${e.name} in ${e.city}: ${formatEventEffect(e.multiplier)}${fresh.length > 1 ? ` (+${fresh.length - 1} more)` : ''}`, good, type: e.type, id: now })
+    setTimeout(() => setGlobalEventBubble(b => (b?.id === now ? null : b)), 5000)
+  }
+  const globalEventsAnnounceRef = useRef(null)
+  globalEventsAnnounceRef.current = globalEventsAnnounceTick
   const emailsOpenRef = useRef(false)
   useEffect(() => { emailsOpenRef.current = emailsOpen }, [emailsOpen])
   const setEmails = (list) => { const kept = emailEngine.writeEmails(list); emailsRef.current = kept; setEmailsState(kept) }
@@ -2143,6 +2185,7 @@ function App() {
       // Emails: new requests, and progress on the ones the player agreed to
       // Every tick (about once a second), so a fulfilled request is announced as soon as it happens
       if (!blockedRef.current && !onboarding && featureOn('emails')) emailTickRef.current?.();
+      if (!blockedRef.current && !onboarding && !quizOnRef.current && featureOn('globalEvents')) globalEventsAnnounceRef.current?.();
 
       // Hyper-Link post generation every 1-3 minutes, from the first connected city on (it used to wait for a second city,
       // which left a one-city network with only the official account's posts)
@@ -2616,7 +2659,7 @@ function App() {
     || milestoneQueue.length > 0 || devMilestoneQueue.length > 0 || showSecretCityModal
     // The Achievements panel and the Hyper-Link phone sit above the event popup, so an event fired while either was
     // open ran its course hidden (and Escape closed the hidden event instead of the panel or phone)
-    || achievementsOpen || hyperLinkOpen
+    || achievementsOpen || hyperLinkOpen || showGlobalEvents
     // The inbox too: an event fired while it was open ran its course behind it
     || emailsOpen
   // A "You've unlocked ...!" popup waits its turn behind every other popup (and the rank-up's own city choice)
@@ -2865,8 +2908,11 @@ function App() {
       <TopBanner
         onOpenShop={featureOn('shop') ? () => setShowShop(true) : undefined}
         onOpenEmails={featureOn('emails') ? () => setEmailsOpen(true) : undefined}
+        onOpenGlobalEvents={featureOn('globalEvents') ? () => setShowGlobalEvents(true) : undefined}
+        globalEventsMine={featureOn('globalEvents') ? currentGlobalEvents(globalEventsNow()).filter(e => e.city !== progressionManager.purchasedCities[0]?.name && progressionManager.purchasedCities.some(c => c.name === e.city)) : []}
         unreadEmails={unreadEmails}
         emailBubble={emailBubble}
+        globalEventBubble={globalEventBubble}
         terminalName={terminalName}
         balance={balance}
         rank={rankSet}
@@ -2935,6 +2981,8 @@ function App() {
         onUpgradeCityLine={upgradeCityLine}
         onGlobeReady={() => setGlobeBuilt(true)}
         onOpenCities={() => setActiveTab('Cities')}
+        globalEvents={featureOn('globalEvents') ? currentGlobalEvents(globalEventsNow()) : null}
+        focusRequest={globeFocus}
       />
       </div>
       {isLoading && (
@@ -3231,7 +3279,8 @@ function App() {
         setAchievementsOpen(true);
       }} />}
       <div className="behind-popups" style={BEHIND_POPUPS_STYLE} inert={popupCoversApp}>
-      <TickerBar terminalName={terminalName} purchasedCities={progressionManager.purchasedCities} />
+      <TickerBar terminalName={terminalName} purchasedCities={progressionManager.purchasedCities}
+        globalEvents={featureOn('globalEvents') ? currentGlobalEvents(globalEventsNow()).filter(e => e.city !== progressionManager.purchasedCities[0]?.name && progressionManager.purchasedCities.some(c => c.name === e.city)) : []} />
       <BottomNav activeTab={activeTab} showPrestige={featureOn('prestige')} newCities={newCityCount} newDevelopments={newDevelopmentCount} onSelect={(tab) => {
         if (departureBoardAudioRef.current) {
           departureBoardAudioRef.current.pause();
@@ -3709,6 +3758,17 @@ function App() {
           onSeen={markAchievementSeen}
           onSeenAll={() => { achievements.markAllSeen(); setUnseenAchievements(achievements.unseenCount); }}
           onClose={() => setAchievementsOpen(false)}
+        />
+      )}
+
+      {showGlobalEvents && (
+        <GlobalEventsModal
+          events={globalEventsNow()}
+          connected={new Set(progressionManager.purchasedCities.map(c => c.name))}
+          unlocked={new Set(progressionManager.unlockedCities.map(c => c.name))}
+          homeCity={progressionManager.purchasedCities[0]?.name}
+          onShow={(city) => { setShowGlobalEvents(false); setActiveTab('Home'); setGlobeFocus({ city, nonce: Date.now() }); }}
+          onClose={() => setShowGlobalEvents(false)}
         />
       )}
 

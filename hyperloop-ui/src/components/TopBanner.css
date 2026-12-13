@@ -442,6 +442,20 @@ html.reduce-motion .MysterySpot:hover::before { transform: none; }
 .work-divider + .EmailsButtonWrap { margin-left: 16px; }
 @media (max-width: 1400px) { .work-divider + .EmailsButtonWrap { margin-left: 8px; } }
 
+/* Global Events: a round icon button after Emails (TopBanner.jsx), as tall as the others; its badge counts the events in
+   the player's own cities, in the accent colour rather than the unread-email red */
+.ShopButton.GlobalEventsButton { min-width: 0; width: 58px; padding: 0; gap: 0; margin: 0; position: relative; }
+.GlobalEventsButton .ShopButtonIcon { width: 30px; height: 30px; }
+.GlobalEventsBadge { background: var(--ui-accent, #f5a623); color: var(--ui-accent-contrast, #222); }
+.GlobalEventsBadge-up { background: #3d9a36; color: #fff; }
+.GlobalEventsBadge-down { background: #e74c3c; color: #fff; }
+.GlobalEventsBubble { display: flex; align-items: center; gap: 6px; }
+.GlobalEventsBubble img { width: 16px; height: 16px; object-fit: contain; border: none; border-radius: 0; }
+/* The new-event bubble: the "New email!" bubble, green for a boost and red for a cut */
+.GlobalEventsBubble-up { background: #3d7a31; }
+.GlobalEventsBubble-down { background: #c0392b; }
+@media (max-width: 1400px) { .ShopButton.GlobalEventsButton { width: 46px; padding: 0; margin: 0; } .GlobalEventsButton .ShopButtonIcon { width: 24px; height: 24px; } }
+
 /* On a very narrow window there is no room for three labelled buttons: Shop and Emails keep their icons and lose the text (they keep their aria-labels) */
 @media (max-width: 1100px) {
     .ShopButton > span:not(.EmailsBadge) { display: none; }

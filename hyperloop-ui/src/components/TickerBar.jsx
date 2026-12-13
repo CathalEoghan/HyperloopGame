@@ -5,8 +5,10 @@ import { departuresForDay } from '../utils/timetable.js'
 import { loopCode } from '../utils/loopCodes.js'
 import { specialDayWishes } from '../utils/hyperLinkEngine.js'
 import tickerStar from '../assets/misc/tickerStar.png'
+import { formatEventEffect } from '../data/globalEvents.js'
 
-function TickerBar({ terminalName, purchasedCities }) {
+// globalEvents: the Global Events on now in the player's own cities, announced after the loops (utils/globalEvents.js)
+function TickerBar({ terminalName, purchasedCities, globalEvents = [] }) {
     const [messages, setMessages] = useState([])
     // What the terminal wishes everyone today, if it's a special day (see specialDayWishes)
     const [wishes, setWishes] = useState(() => specialDayWishes())
@@ -110,9 +112,12 @@ function TickerBar({ terminalName, purchasedCities }) {
 
     // Special-day greetings come after the announcements, but ahead of the "updates will display here" line
     const greetings = wishes.map(w => `From everyone here at ${terminalName}, we wish you ${w}`)
+    const eventNotices = globalEvents.map(e => e.multiplier >= 1
+        ? `Notice: ${e.name} in ${e.city}. Expect busy services to ${e.city} (${formatEventEffect(e.multiplier)} income).`
+        : `Notice: ${e.name} in ${e.city}. Services to ${e.city} may be quieter than usual (${formatEventEffect(e.multiplier)} income).`)
     const displayMessages = messages.length > 0
-        ? [...messages, ...greetings]
-        : [...idleMessages.slice(0, -1), ...greetings, idleMessages[idleMessages.length - 1]]
+        ? [...messages, ...eventNotices, ...greetings]
+        : [...idleMessages.slice(0, -1), ...eventNotices, ...greetings, idleMessages[idleMessages.length - 1]]
     const text = displayMessages.join('     ✦     ') + '     ✦     '
     // The text moves at the same speed however long it is: a busy timetable can have a dozen announcements at once,
     // and squeezing them all into the usual 60 seconds made them race past too fast to read

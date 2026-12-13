@@ -1,4 +1,6 @@
 import ConnectCityModal from '../components/ConnectCityModal.jsx'
+import { formatEventEffect } from '../data/globalEvents.js'
+import { globalEventIcon } from '../utils/globalEventIcons.js'
 import NotEnoughFundsModal from '../components/NotEnoughFundsModal.jsx'
 import { formatCompact } from '../utils/formatCompact.js'
 import { refuseForReputation } from '../utils/notEnoughRep.js'
@@ -280,6 +282,11 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                     {city.tier > 0 && <span className="cg-tier">T{city.tier}</span>}
                     {isAvailable && isNewUnlock(seenUnlocks, cityKey(city.name)) && <NewTag seenKey={cityKey(city.name)} />}
                     {!isUnderConstruction && !isAvailable && lineLevel > 0 && <span className="cg-lvl">LVL {lineLevel}</span>}
+                    {/* A Global Event on in the city (utils/globalEvents.js): its effect in the photo's bottom corner, named on hover */}
+                    {(() => {
+                        const ev = economyManager.getCityEvent(city)
+                        return ev && <span className={`cg-event ${ev.multiplier >= 1 ? 'cg-event-up' : 'cg-event-down'}`} title={`${ev.name}: ${formatEventEffect(ev.multiplier)} income while it lasts`}>{globalEventIcon(ev.type) && <img src={globalEventIcon(ev.type)} alt="" />}{ev.name} {formatEventEffect(ev.multiplier)}</span>
+                    })()}
                     {isUnderConstruction && (
                         <div className="cg-building">
                             <b>BUILDING</b>
@@ -408,6 +415,7 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                 {selectedCity && available.includes(selectedCity) && !underConstruction.some(c => c.name === selectedCity.name) && (
                     <ConnectCityModal
                         city={selectedCity}
+                        cityEvent={economyManager.getCityEvent(selectedCity)}
                         cost={constructionManager.calculateTierConnectionCost(selectedCity)}
                         balance={balance}
                         onClose={closeModal}

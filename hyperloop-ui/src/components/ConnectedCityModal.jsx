@@ -16,6 +16,9 @@ import { playClickSound2, playHoverSound } from '../utils/sound.js'
 import { useDoubleClickGuard } from '../utils/doubleClick.js'
 import cashIcon from '../assets/misc/cash.png'
 import reputationIcon from '../assets/misc/reputation.png'
+import { formatEventEffect } from '../data/globalEvents.js'
+import { formatEventTimeLeft } from '../utils/globalEvents.js'
+import { globalEventIcon } from '../utils/globalEventIcons.js'
 
 // A connected city (or the home terminal), opened from its card on the Cities page or from the globe - one popup for
 // both, as with ConnectCityModal for connecting one. The same frame as the Connect popup: its photo with the flag in
@@ -54,6 +57,8 @@ export default function ConnectedCityModal({ city, economyManager, progressionMa
         if (isHome) return <p className="devbuild-effect">This is your home terminal. It earns no departure income.</p>
         const { lines, totalBoost } = economyManager.getCityBoostBreakdown(city, coordsMap)
         const boostPct = Math.round(totalBoost * 100)
+        // A Global Event on in the city: said above the figures, and in the breakdown as one of its × lines
+        const cityEvent = economyManager.getCityEvent(city)
         return (
             <div className="devinfo-stats">
                 {!earning ? (
@@ -65,15 +70,22 @@ export default function ConnectedCityModal({ city, economyManager, progressionMa
                         Running at <strong>{Math.round(capacity.percent)}% capacity</strong> ({capacity.band}) · <span style={{ whiteSpace: 'nowrap' }}>about <strong>{capacity.passengers.toLocaleString('en-GB')} / {capacity.capacity.toLocaleString('en-GB')}</strong> passengers</span>
                     </p>
                 )}
+                {cityEvent && (
+                    <p className="devinfo-status" style={{ color: cityEvent.multiplier >= 1 ? '#3d7a31' : '#c0392b' }}>
+                        {globalEventIcon(cityEvent.type) && <img src={globalEventIcon(cityEvent.type)} alt="" style={{ width: 16, height: 16, objectFit: 'contain', verticalAlign: '-3px', marginRight: 5, border: 'none', borderRadius: 0 }} />}
+                        <strong>{cityEvent.name}</strong> on now: {formatEventEffect(cityEvent.multiplier)} income here ({formatEventTimeLeft(cityEvent.end)})
+                    </p>
+                )}
                 <IncomeRow label="Base income" amount={economyManager.getCityBaseIncome(city)} />
-                {boostPct > 0 && (
-                    <IncomeRow label="Boosted income" amount={economyManager.withFoundersHall(economyManager.calculateCityIncome(city, coordsMap))}>
+                {/* Shown for a net cut too (a Global Event can take a city below its base), as "(-25%)" in red */}
+                {boostPct !== 0 && (
+                    <IncomeRow label={boostPct < 0 ? 'Reduced income' : 'Boosted income'} amount={economyManager.withFoundersHall(economyManager.calculateCityIncome(city, coordsMap))}>
                         <span
-                            style={{ color: 'var(--ui-accent-on-light, var(--ui-accent, #f5a623))', fontSize: '0.78rem', fontWeight: 'bold', cursor: 'var(--cursor-help, help)', position: 'relative' }}
+                            style={{ color: boostPct < 0 ? '#c0392b' : 'var(--ui-accent-on-light, var(--ui-accent, #f5a623))', fontSize: '0.78rem', fontWeight: 'bold', cursor: 'var(--cursor-help, help)', position: 'relative' }}
                             onMouseEnter={(e) => setBoostTip(e.currentTarget)}
                             onMouseLeave={() => setBoostTip(null)}
                         >
-                            (+{boostPct.toLocaleString('en-GB')}%)
+                            ({boostPct < 0 ? '-' : '+'}{Math.abs(boostPct).toLocaleString('en-GB')}%)
                             <BoostTooltip anchor={boostTip} lines={lines} />
                         </span>
                     </IncomeRow>

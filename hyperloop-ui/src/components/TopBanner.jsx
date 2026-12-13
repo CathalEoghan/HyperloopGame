@@ -7,6 +7,8 @@ import clockIcon from '../assets/misc/clock.png'
 import cashIcon from '../assets/misc/cash.png'
 import shoppingIcon from '../assets/misc/shopping.png'
 import emailIcon from '../assets/misc/email.png'
+import globalEventsIcon from '../assets/misc/planet-earth.png'
+import { globalEventIcon } from '../utils/globalEventIcons.js'
 import starIcon from '../assets/misc/star.png'
 import reputationIcon from '../assets/misc/reputation.png'
 import pinIcon from '../assets/misc/pin.png'
@@ -113,7 +115,7 @@ const formatWorkAmount = (value) => {
     return `${scaled.toFixed(1)}${suffix}`
 }
 
-function TopBanner({ terminalName, balance, rank, activeTab, onSelect, reputation, onWork, autoWork, autoWorkTick, workRange, hasFarewellPending, activeEvent, onEventExpire, homeCity, onOpenShop, onOpenEmails, unreadEmails = 0, emailBubble = false, workDisabled = false }) {
+function TopBanner({ terminalName, balance, rank, activeTab, onSelect, reputation, onWork, autoWork, autoWorkTick, workRange, hasFarewellPending, activeEvent, onEventExpire, homeCity, onOpenShop, onOpenEmails, onOpenGlobalEvents, globalEventsMine = [], globalEventBubble = null, unreadEmails = 0, emailBubble = false, workDisabled = false }) {
     const tip = useHoverTip()   // the game's own tooltips, in place of the browser's plain ones
     // Sizes the terminal name to fit (see fitTerminalName): again whenever the name changes, the room for it changes
     // (the window, or the buttons and counters beside it growing or shrinking), or the font finishes loading
@@ -359,7 +361,7 @@ function TopBanner({ terminalName, balance, rank, activeTab, onSelect, reputatio
             </div>
             {/* The divider after the terminal name comes with whichever of Shop and Emails is unlocked first: Emails can
                 arrive before the Shop, and used to sit right up against the name without one */}
-            {(onOpenShop || onOpenEmails) && <div className="work-divider" />}
+            {(onOpenShop || onOpenEmails || onOpenGlobalEvents) && <div className="work-divider" />}
             {onOpenShop && (
                 <>
                     <button className="ShopButton" onClick={() => { playClickSound2(); onOpenShop() }} onMouseEnter={() => playHoverSound()} aria-label="Open the Shop">
@@ -375,6 +377,24 @@ function TopBanner({ terminalName, balance, rank, activeTab, onSelect, reputatio
                         <img src={emailIcon} alt="" className="ShopButtonIcon" />
                         <span>Emails</span>
                         {unreadEmails > 0 && <span className="EmailsBadge">{unreadEmails > 9 ? '9+' : unreadEmails}</span>}
+                    </button>
+                </div>
+            )}
+            {/* Global Events (utils/globalEvents.js): beside Emails, the ten events on around the world right now. A round
+                icon button (named on hover): a third labelled button doesn't fit beside the Work button. Its badge counts the
+                events in the player's own cities */}
+            {onOpenGlobalEvents && (
+                <div className="EmailsButtonWrap GlobalEventsButtonWrap">
+                    {/* A new event in one of the player's cities, for a few seconds (App.jsx globalEventsAnnounceTick) */}
+                    {globalEventBubble && <div key={globalEventBubble.id} className={`EmailsBubble GlobalEventsBubble ${globalEventBubble.good ? 'GlobalEventsBubble-up' : 'GlobalEventsBubble-down'}`}>{globalEventIcon(globalEventBubble.type) && <img src={globalEventIcon(globalEventBubble.type)} alt="" />}{globalEventBubble.text}</div>}
+                    <button className="ShopButton GlobalEventsButton" onClick={() => { playClickSound2(); onOpenGlobalEvents() }} onMouseEnter={() => playHoverSound()} aria-label="Open Global Events" title="Global Events">
+                        <img src={globalEventsIcon} alt="" className="ShopButtonIcon" />
+                        {/* How many events are in the player's cities: green if they're all boosts, red if they're all cuts, orange for a mix */}
+                        {globalEventsMine.length > 0 && (() => {
+                            const ups = globalEventsMine.filter(e => e.multiplier >= 1).length
+                            const mood = ups === globalEventsMine.length ? 'up' : ups === 0 ? 'down' : 'mixed'
+                            return <span className={`EmailsBadge GlobalEventsBadge GlobalEventsBadge-${mood}`}>{globalEventsMine.length}</span>
+                        })()}
                     </button>
                 </div>
             )}

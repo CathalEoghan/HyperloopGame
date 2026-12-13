@@ -7,6 +7,7 @@ export const VERSION_LOG = [
         label: 'Atmosphere & Polish Update',
         date: 'December 2026',
         notes: [
+            'Global Events: ten events always on in cities around the world, from Superstar Concerts (×3 income) to Transit Strikes (-50%), each changing only its own city\'s income for a day or two. Opens at Rank 18, beside Emails',
             '20 new cities, bringing the total to 400, each with a new development, including Luxor, Ushuaia, Zanzibar City, Queenstown, Hallstatt, Rovaniemi, Tromsø, AlUla, Fez, Valparaíso, Cartagena and Iquitos. Denpasar is now Bali',
             'An ambient soundtrack: rotating tracks with gaps between them, their own volume slider, and quieter under popups and notifications',
             'A real night sky behind the globe on the 8K and 16K settings, with the Milky Way, turning as you drag the globe',
