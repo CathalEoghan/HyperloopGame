@@ -387,8 +387,10 @@ function TopBanner({ terminalName, balance, rank, activeTab, onSelect, reputatio
                 <div className="EmailsButtonWrap GlobalEventsButtonWrap">
                     {/* A new event in one of the player's cities, for a few seconds (App.jsx globalEventsAnnounceTick) */}
                     {globalEventBubble && <div key={globalEventBubble.id} className={`EmailsBubble GlobalEventsBubble ${globalEventBubble.good ? 'GlobalEventsBubble-up' : 'GlobalEventsBubble-down'}`}>{globalEventIcon(globalEventBubble.type) && <img src={globalEventIcon(globalEventBubble.type)} alt="" />}{globalEventBubble.text}</div>}
-                    <button className="ShopButton GlobalEventsButton" onClick={() => { playClickSound2(); onOpenGlobalEvents() }} onMouseEnter={() => playHoverSound()} aria-label="Open Global Events" title="Global Events">
+                    <button className="ShopButton GlobalEventsButton" onClick={() => { playClickSound2(); onOpenGlobalEvents() }} onMouseEnter={() => playHoverSound()} aria-label="Open Global Events">
                         <img src={globalEventsIcon} alt="" className="ShopButtonIcon" />
+                        {/* "Global Events", or "Events" where the bar is short of room (TopBanner.css) */}
+                        <span><span className="GlobalEventsLabelFirst">Global </span>Events</span>
                         {/* How many events are in the player's cities: green if they're all boosts, red if they're all cuts, orange for a mix */}
                         {globalEventsMine.length > 0 && (() => {
                             const ups = globalEventsMine.filter(e => e.multiplier >= 1).length

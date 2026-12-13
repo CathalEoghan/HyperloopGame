@@ -442,10 +442,9 @@ html.reduce-motion .MysterySpot:hover::before { transform: none; }
 .work-divider + .EmailsButtonWrap { margin-left: 16px; }
 @media (max-width: 1400px) { .work-divider + .EmailsButtonWrap { margin-left: 8px; } }
 
-/* Global Events: a round icon button after Emails (TopBanner.jsx), as tall as the others; its badge counts the events in
+/* Global Events: a third labelled button after Emails (TopBanner.jsx), sized by its label; its badge counts the events in
    the player's own cities, in the accent colour rather than the unread-email red */
-.ShopButton.GlobalEventsButton { min-width: 0; width: 58px; padding: 0; gap: 0; margin: 0; position: relative; }
-.GlobalEventsButton .ShopButtonIcon { width: 30px; height: 30px; }
+.ShopButton.GlobalEventsButton { min-width: 0; margin: 0; position: relative; }
 .GlobalEventsBadge { background: var(--ui-accent, #f5a623); color: var(--ui-accent-contrast, #222); }
 .GlobalEventsBadge-up { background: #3d9a36; color: #fff; }
 .GlobalEventsBadge-down { background: #e74c3c; color: #fff; }
@@ -454,7 +453,41 @@ html.reduce-motion .MysterySpot:hover::before { transform: none; }
 /* The new-event bubble: the "New email!" bubble, green for a boost and red for a cut */
 .GlobalEventsBubble-up { background: #3d7a31; }
 .GlobalEventsBubble-down { background: #c0392b; }
-@media (max-width: 1400px) { .ShopButton.GlobalEventsButton { width: 46px; padding: 0; margin: 0; } .GlobalEventsButton .ShopButtonIcon { width: 24px; height: 24px; } }
+@media (max-width: 1400px) { .ShopButton.GlobalEventsButton { margin: 0; } }
+
+/* With all three buttons (once Global Events opens) the bar runs short of room sooner, so - only then - it steps down
+   earlier: the smaller button size from 1600px rather than 1400px, "Events" for "Global Events" below 1300px, and icons
+   only below 1250px rather than 1100px. Measured against the Work button at 768 to 1920px. Each step only covers the
+   widths the bar's own rules don't already (the 1400px, 1100px and 860px ones below and above), so those keep the say there. */
+@media (min-width: 1401px) and (max-width: 1600px) {
+    .TopBanner:has(.GlobalEventsButton) .work-banner-btn,
+    .TopBanner:has(.GlobalEventsButton) .ShopButton { height: 46px; font-size: 1rem; margin: 0 8px; }
+    .TopBanner:has(.GlobalEventsButton) .work-banner-btn { min-width: 130px; padding: 0 18px; }
+    .TopBanner:has(.GlobalEventsButton) .ShopButton { gap: 6px; min-width: 0; padding: 0 12px; font-size: 0.9rem; }
+    .TopBanner:has(.GlobalEventsButton) .ShopButtonIcon { width: 20px; height: 20px; }
+    .TopBanner:has(.GlobalEventsButton) .EmailsButtonWrap { margin: 0 8px 0 -4px; }
+    .TopBanner:has(.GlobalEventsButton) .ShopButton.GlobalEventsButton { margin: 0; }
+}
+@media (max-width: 1300px) {
+    .GlobalEventsLabelFirst { display: none; }
+}
+@media (min-width: 1101px) and (max-width: 1250px) {
+    .TopBanner:has(.GlobalEventsButton) .ShopButton > span:not(.EmailsBadge) { display: none; }
+    .TopBanner:has(.GlobalEventsButton) .ShopButton { padding: 0 14px; gap: 0; }
+    .TopBanner:has(.GlobalEventsButton) .ShopButtonIcon { width: 24px; height: 24px; }
+    .TopBanner:has(.GlobalEventsButton) .work-banner-btn { margin: 0 8px; padding: 0 14px; min-width: 0; }
+}
+/* Icon-only, the Earth button is a round 46px, as it was before it had a label */
+@media (max-width: 1250px) {
+    .TopBanner:has(.GlobalEventsButton) .ShopButton.GlobalEventsButton { width: 46px; padding: 0; }
+}
+/* 861-1000px with all three: the name and its buttons keep the room they need (the 1000px rule), so the rest of the bar
+   tightens as it does below 860px - otherwise the bar ran wider than the window and the page scrolled sideways */
+@media (min-width: 861px) and (max-width: 1000px) {
+    .TopBanner:has(.GlobalEventsButton) .work-banner-btn { margin: 0 6px; padding: 0 10px; }
+    .TopBanner:has(.GlobalEventsButton) .MysterySpot { flex: 0 1 130px; min-width: 80px; }
+    .TopBanner:has(.GlobalEventsButton) .rightSideDetails { padding: 8px 6px; }
+}
 
 /* On a very narrow window there is no room for three labelled buttons: Shop and Emails keep their icons and lose the text (they keep their aria-labels) */
 @media (max-width: 1100px) {
@@ -468,6 +501,9 @@ html.reduce-motion .MysterySpot:hover::before { transform: none; }
 @media (max-width: 1000px) {
     .MysterySpot { flex-basis: 170px; }
     .TerminalNameBlock { min-width: 130px; }
+    /* Around 900px the name and its buttons were squeezed until the last button slid under the Work button: the group
+       keeps the room its contents need from here down (as below 860px), taking it from the rest of the bar */
+    .TopBannerLeft { min-width: min-content; }
 }
 /* Narrower still (a tablet, or a half-screen window): the name, Shop and Emails group used to keep shrinking after its
    two buttons had run out of room, and they slid underneath the Work button (half of Emails hidden at 820px, both
