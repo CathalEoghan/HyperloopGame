@@ -285,6 +285,8 @@ export function playWorkPreviewSound(src) {
     const now = performance.now()
     if (now - lastWorkPreviewAt < WORK_CLICK_MIN_GAP_MS) return null
     lastWorkPreviewAt = now
+    // A preview is heard on its own: the opening audio, if it's still going from stepping in, fades out for good
+    fadeOutOpeningAudio()
     const pool = Array.isArray(src) ? src : [src]
     const choices = pool.length > 1 ? pool.filter(s => s !== lastWorkPreview.src) : pool
     const pick = choices[Math.floor(Math.random() * choices.length)]
@@ -311,6 +313,8 @@ export function playPreviewSound(src) {
     const volume = categoryMultiplier(null)
     if (volume <= 0) return null
     if (previewAudio) { previewAudio.pause(); previewAudio.currentTime = 0 }
+    // A preview is heard on its own: the opening audio, if it's still going from stepping in, fades out for good
+    fadeOutOpeningAudio()
     previewAudio = new Audio(Array.isArray(src) ? src[Math.floor(Math.random() * src.length)] : src)
     previewAudio.volume = volume
     previewAudio.play().catch(() => {})
