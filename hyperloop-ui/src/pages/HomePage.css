@@ -598,7 +598,8 @@
 }
 
 /* A Global Event on in the hovered city (utils/globalEvents.js) */
-.city-hover-event { margin: 6px 0 2px; padding: 3px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 800; color: #fff; text-align: center; }
+/* A small pill only as wide as its words, centred under the city's details (not a bar across the whole card) */
+.city-hover-event { width: fit-content; max-width: calc(100% - 32px); box-sizing: border-box; margin: 6px auto 2px; padding: 3px 10px; border-radius: 999px; font-family: 'Inter', sans-serif; font-size: 0.72rem; font-weight: 700; color: #fff; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .city-hover-event { display: flex; align-items: center; justify-content: center; gap: 5px; }
 .city-hover-event img { width: 14px; height: 14px; object-fit: contain; border: none; border-radius: 0; }
 .city-hover-event-up { background: #3d7a31; }
