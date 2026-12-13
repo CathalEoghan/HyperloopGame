@@ -1085,6 +1085,7 @@ pressureCooker.png - <a href="https://www.flaticon.com/free-icons/household" tit
 disaster.png - <a href="https://www.flaticon.com/free-icons/earthquake" title="earthquake icons">Earthquake icons created by GOWI - Flaticon</a>
 happyDays.png - <a href="https://www.flaticon.com/free-icons/smile" title="smile icons">Smile icons created by Magnific - Flaticon</a>
 theWorldKeepsSpinning.png - <a href="https://www.flaticon.com/free-icons/regression" title="regression icons">Regression icons created by Parzival’ 1997 - Flaticon</a>
+tooMuchScreamtime.png - <a href="https://www.flaticon.com/free-icons/phone" title="phone icons">Phone icons created by Magnific - Flaticon</a>
 
 MISC ICONS
 
