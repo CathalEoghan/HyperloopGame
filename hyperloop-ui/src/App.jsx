@@ -961,12 +961,13 @@ function App() {
       progressionManager.addReputation(rep)
       setReputation(shownReputation())
       triggerSave()
-      // "People travelling to the Grand Prix in Monaco are dying to get on your loops!" / "+10 Reputation · ×2 income from
-      // Monaco for the next 1d 20h". Over three at once (a long time away), one toast for them all
+      // One: "People travelling to the Grand Prix in Monaco are dying to get on your loops!" / "+10 Reputation · ×2 income
+      // from Monaco for the next 1d 20h". Two or more at once (several starting together, or on coming back): one toast
+      // for them all
       const still = (e) => (e.end > now ? ` · ${formatEventEffect(e.multiplier)} income from ${e.city} for the next ${formatEventTimeLeft(e.end, now).replace(' left', '')}` : '')
-      const toasts = campaigns.length > 3
-        ? [{ key: `global-campaigns-${now}`, label: 'Global Event Campaign', icon: planetIcon, sound: playGlobalEventSound,
-            title: `${campaigns.length} events in your cities are bringing travellers to your loops!`, subtitle: `+${rep} Reputation` }]
+      const toasts = campaigns.length > 1
+        ? [{ key: `global-campaigns-${now}`, label: 'Global Event Campaigns', icon: planetIcon, sound: playGlobalEventSound,
+            title: 'Your terminal is bustling with so many active global event campaigns!', subtitle: `+${rep} Reputation` }]
         : campaigns.map(e => ({
             key: `global-campaign-${e.city}-${e.start}`, label: 'Global Event Campaign', icon: globalEventIcon(e.type) || planetIcon,
             sound: playGlobalEventSound,
