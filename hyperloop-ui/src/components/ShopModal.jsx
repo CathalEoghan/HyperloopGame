@@ -6,7 +6,7 @@ import departureBoardImg from '../assets/misc/DepartureBoard.jpg'
 import { useState, useEffect } from 'react'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 import { createPortal } from 'react-dom'
-import { SHOP_CATEGORIES, SHOP_ITEMS, SHOP_BUNDLES, TIERS, fullVarsFor, THEME_PICS, FEATURED_THEME_ID, FEATURED_TAGLINE } from '../data/shopCatalog.js'
+import { SHOP_CATEGORIES, SHOP_ITEMS, SHOP_BUNDLES, TIERS, fullVarsFor, THEME_PICS, getFeaturedTheme } from '../data/shopCatalog.js'
 import { isOwned, isBundleOwned, isBundleEquipped, bundlePieces, bundlePrice, getEquippedItem, readableAccentVars } from '../utils/cosmetics.js'
 import { playClickSound2, playHoverSound, playPreviewSound, playWorkPreviewSound, stopPreviewSound } from '../utils/sound.js'
 import { refuseForReputation } from '../utils/notEnoughRep.js'
@@ -101,7 +101,7 @@ const PIECE_LABELS = { generalTheme: 'General theme', boardTheme: 'Board theme',
 // Supporter's Set bundle "Supporter", and Classic "Free". Every other bundle is an ordinary Reputation bundle, so
 // a tag on each one ("Special") told the player nothing.
 function bundleTag(bundle) {
-    if (bundle.id === FEATURED_THEME_ID) return { kind: 'featured', label: 'Featured' }
+    if (bundle.id === getFeaturedTheme()?.id) return { kind: 'featured', label: 'Featured' }
     if (bundle.tier === 'premium') return { kind: 'premium', label: 'Supporter' }
     if (bundle.id === 'default') return { kind: 'free', label: 'Free' }
     return null
@@ -213,9 +213,10 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
     const category = isBundlesTab ? BUNDLES_TAB : SHOP_CATEGORIES.find(c => c.id === categoryId)
     const items = SHOP_ITEMS[categoryId] || []
     const equippedId = cosmetics.equipped[categoryId] && isOwned(cosmetics, categoryId, cosmetics.equipped[categoryId]) ? cosmetics.equipped[categoryId] : 'default'
-    // The Featured group at the top of each category tab (see FEATURED_THEME_ID in shopCatalog.js) - still shown
-    // in its own normal tier group too below, the same item just spotlighted a second time.
-    const featuredItem = !isBundlesTab ? items.find(item => item.id === FEATURED_THEME_ID) : null
+    // The Featured group at the top of each category tab (this month's: getFeaturedTheme in shopCatalog.js) - still
+    // shown in its own normal tier group too below, the same item just spotlighted a second time.
+    const featured = getFeaturedTheme()
+    const featuredItem = !isBundlesTab && featured ? items.find(item => item.id === featured.id) : null
 
     // Search box + Shop/Owned toggle, shared by every tab. A name match is enough for search (the catalogue is
     // small - no need for anything fancier), and the Owned view just hides anything not already owned so this
@@ -484,7 +485,7 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
                             {featuredVisible && (
                                 <div className="shop-tier-group shop-featured-group">
                                     <div className="shop-tier-heading shop-tier-heading-featured">Featured</div>
-                                    {FEATURED_TAGLINE && <p className="shop-featured-tagline">{FEATURED_TAGLINE}</p>}
+                                    {featured?.tagline && <p className="shop-featured-tagline">{featured.tagline}</p>}
                                     <div className="shop-grid">
                                         {renderItemCard(featuredVisible, { featured: true })}
                                     </div>

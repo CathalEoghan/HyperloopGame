@@ -273,14 +273,31 @@ export const THEME_PICS_BOARD = {
     aurora: auroraThemePicBoard,
 }
 
-// The theme id the Shop spotlights in a "Featured" group at the top of every category tab (see ShopModal.jsx) -
-// one setting to change for a future promo rather than anything in the component itself. Only meaningful for an
-// id that actually has a piece in every category, so the Featured group has something to show on every tab.
-// null means no Featured group is shown at all. Poltergeist was here for Halloween; that's passed. Gingerbread
-// (fully built out - all six categories plus its own bundle) is the Christmas one this was left waiting for.
-export const FEATURED_THEME_ID = 'gingerbread'
-// The short line shown under the "★ Featured" heading.
-export const FEATURED_TAGLINE = 'Deck your terminal for the holidays! 🎄'
+// The theme the Shop spotlights each month, in a "Featured" group at the top of every category tab and with a Featured
+// tag in Bundles (ShopModal.jsx), with the short line shown under the "★ Featured" heading. It changes by itself at
+// midnight on the 1st, by the player's own clock. A month whose theme isn't finished yet - no bundle of that id in
+// SHOP_BUNDLES below, so nothing to show on every tab (Clover and Greenhouse until they're added) - has no Featured
+// group, and starts showing it the moment the bundle exists. One line per month, January first.
+const FEATURED_BY_MONTH = [
+    { id: 'aurora', tagline: 'Light up the long winter nights ✨' },                // January: winter
+    { id: 'princess', tagline: 'Fall in love with your terminal 💕' },             // February: Valentine's Day
+    { id: 'clover', tagline: 'Feeling lucky? 🍀' },                                // March: St Patrick's Day
+    { id: 'circus', tagline: 'Roll up, roll up, the fools are in town! 🤡' },      // April: April Fools
+    { id: 'greenhouse', tagline: 'Everything is blooming 🌱' },                    // May: spring
+    { id: 'ocean', tagline: 'Summer holidays are on the horizon 🌊' },            // June: warming up to summer
+    { id: 'paradise', tagline: 'Out of office, into paradise 🌺' },                // July: summer holidays
+    { id: 'rockstar', tagline: "It's festival season 🎸" },                        // August: summer concerts
+    { id: 'playroom', tagline: 'Back to school! ✏️' },                             // September: back to school
+    { id: 'poltergeist', tagline: 'Spooky season is here 👻' },                    // October: Halloween
+    { id: 'jazz', tagline: 'Cosy up for autumn 🎷' },                              // November: chilly autumn
+    { id: 'gingerbread', tagline: 'Deck your terminal for the holidays! 🎄' },     // December: Christmas
+]
+
+// This month's featured theme, { id, tagline }, or null when there isn't one ready
+export function getFeaturedTheme(date = new Date()) {
+    const pick = FEATURED_BY_MONTH[date.getMonth()]
+    return pick && SHOP_BUNDLES.some(b => b.id === pick.id) ? pick : null
+}
 
 // Listed alphabetically by name, so the sidebar order matches what the player reads top to bottom -
 // Bundles is appended separately in ShopModal and stays last, since it isn't really a category of its own.
