@@ -1289,3 +1289,28 @@ w12.png - <a href="https://www.flaticon.com/free-icons/female" title="female ico
 w13.png - <a href="https://www.flaticon.com/free-icons/user" title="user icons">User icons created by Magnific - Flaticon</a>
 w14.png - <a href="https://www.flaticon.com/free-icons/grandma" title="grandma icons">Grandma icons created by Magnific - Flaticon</a>
 w15.png - <a href="https://www.flaticon.com/free-icons/woman" title="woman icons">Woman icons created by dDara - Flaticon</a>
+
+GLOBAL EVENT ICONS
+royalWedding.png - <a href="https://www.flaticon.com/free-icons/wedding" title="wedding icons">Wedding icons created by Magnific - Flaticon</a>
+superstarConcert.png - <a href="https://www.flaticon.com/free-icons/concert" title="concert icons">Concert icons created by Magnific - Flaticon</a>
+filmFestival.png - <a href="https://www.flaticon.com/free-icons/director-chair" title="director chair icons">Director chair icons created by Eucalyp - Flaticon</a>
+religiousFestival.png - <a href="https://www.flaticon.com/free-icons/thank-you" title="thank you icons">Thank you icons created by Aranagraphics - Flaticon</a>
+nerdConvention.png - <a href="https://www.flaticon.com/free-icons/manga" title="manga icons">Manga icons created by Magnific - Flaticon</a>
+fashionWeekOpening.png - <a href="https://www.flaticon.com/free-icons/magazine" title="magazine icons">Magazine icons created by Magnific - Flaticon</a>
+techFair.png - <a href="https://www.flaticon.com/free-icons/technology" title="technology icons">Technology icons created by zero_wing - Flaticon</a>
+internationalMarathon.png - <a href="https://www.flaticon.com/free-icons/marathon" title="marathon icons">Marathon icons created by Magnific - Flaticon</a>
+streetCarnival.png - <a href="https://www.flaticon.com/free-icons/carnival" title="carnival icons">Carnival icons created by Magnific - Flaticon</a>
+filmAwards.png - <a href="https://www.flaticon.com/free-icons/cinema" title="cinema icons">Cinema icons created by iconixar - Flaticon</a>
+musicFestival.png - <a href="https://www.flaticon.com/free-icons/dj" title="DJ icons">DJ icons created by Magnific - Flaticon</a>
+royalCoronation.png - <a href="https://www.flaticon.com/free-icons/crown" title="crown icons">Crown icons created by Magnific - Flaticon</a>
+videoGameAwards.png - <a href="https://www.flaticon.com/free-icons/laurel" title="laurel icons">Laurel icons created by Magnific - Flaticon</a>
+airShow.png - <a href="https://www.flaticon.com/free-icons/plane" title="plane icons">Plane icons created by Magnific - Flaticon</a>
+papalVisit.png - <a href="https://www.flaticon.com/free-icons/pope" title="pope icons">Pope icons created by Magnific - Flaticon</a>
+summit.png - <a href="https://www.flaticon.com/free-icons/professions-and-jobs" title="professions and jobs icons">Professions and jobs icons created by Assia Benkerroum  - Flaticon</a>
+protests.png - <a href="https://www.flaticon.com/free-icons/protest" title="protest icons">Protest icons created by Magnific - Flaticon</a>
+naturalDisaster.png - <a href="https://www.flaticon.com/free-icons/volcano" title="volcano icons">Volcano icons created by Magnific - Flaticon</a>
+socialUnrest.png - <a href="https://www.flaticon.com/free-icons/riot" title="riot icons">Riot icons created by Magnific - Flaticon</a>
+transitStrikes.png - <a href="https://www.flaticon.com/free-icons/strike" title="strike icons">Strike icons created by Flat Icons - Flaticon</a>
+techOutage - <a href="https://www.flaticon.com/free-icons/error" title="error icons">Error icons created by Magnific - Flaticon</a>
+sicknessOutbreak.png - <a href="https://www.flaticon.com/free-icons/sick-person" title="sick person icons">Sick person icons created by justicon - Flaticon</a>
+bombScare.png - <a href="https://www.flaticon.com/free-icons/bomb" title="bomb icons">Bomb icons created by Magnific - Flaticon</a>
