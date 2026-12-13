@@ -2519,13 +2519,13 @@ export const POSTS = {
             'Famous faces on the platform today! Thanks for choosing {terminalName} for your travel 📸',
         ],
         tourism_surge: [
-            'Welcome to all visitors travelling through {terminalName} for the {occasion} this week! We\'re delighted to have you 🌍',
-            'Huge numbers travelling through {terminalName} today — welcome to everyone in town for the {occasion}! 🚄',
-            'The energy at {terminalName} is electric today! Sending a warm welcome to everyone here for the {occasion} 🎉',
-            'So many new faces at {terminalName}! If you\'re arriving for the {occasion}, we hope you have an unforgettable time 🥳',
-            '{terminalName} is buzzing! It\'s amazing to see so many travellers coming together for the {occasion} 🗺️',
-            'Welcome to the city! Starting your trip at {terminalName} for the {occasion}? Ask our team if you need directions! 🧭',
-            'Packed concourses and bright smiles — welcome to everyone enjoying the {occasion} and passing through {terminalName}! ✨',
+            'Welcome to all the visitors travelling through {terminalName} this week! We\'re delighted to have you 🌍',
+            'Huge numbers travelling through {terminalName} today — welcome to everyone visiting the city! 🚄',
+            'The energy at {terminalName} is electric today! Sending a warm welcome to all our visitors 🎉',
+            'So many new faces at {terminalName}! If you\'re visiting, we hope you have an unforgettable time 🥳',
+            '{terminalName} is buzzing! It\'s amazing to see so many travellers passing through today 🗺️',
+            'Welcome to the city! Starting your trip at {terminalName}? Ask our team if you need directions! 🧭',
+            'Packed concourses and bright smiles — welcome to everyone passing through {terminalName}! ✨',
         ],
         record_day: [
             'Today is shaping up to be a record-breaking day at {terminalName}! Thank you to every single passenger 🎉',
@@ -2661,11 +2661,11 @@ export const POSTS = {
             'security detail surrounding someone big today... who is it??',
         ],
     event_tourism_surge: [
-            'anyone else in town for {occasion}?? this place is packed',
-            'Thought I\'d beat the crowds getting away for {occasion}. Did not expect this many people at {terminalName}',
-            'queue for the loop is insane today. turns out there\'s {occasion} on 😅',
+            'anyone else visiting this week?? this place is packed',
+            'Thought I\'d beat the crowds. Did not expect this many people at {terminalName}',
+            'queue for the loop is insane today. where did all these tourists come from 😅',
             'Is it a holiday or something? Why is everyone travelling today? #OutOfTheLoop',
-            'Holiday? What holiday? Why is it so busy?'
+            'Why is it so busy today?? Did I miss something?'
         ],
     event_record_day: [
         'this place is CRAMMED.',

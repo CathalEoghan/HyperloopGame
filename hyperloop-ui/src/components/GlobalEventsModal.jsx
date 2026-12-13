@@ -180,9 +180,9 @@ export default function GlobalEventsModal({ events, connected, unlocked, homeCit
                         const counted = dot.events.filter(e => e.city !== homeCity)
                         const ups = counted.filter(e => e.multiplier >= 1).length
                         const tone = counted.length === 0 ? 'none' : ups === counted.length ? 'up' : ups === 0 ? 'down' : 'mixed'
-                        const effect = e => (e.city === homeCity ? 'no effect' : formatEventEffect(e.multiplier))
-                        // The label: "Bath ×2" for one; "Bath ×2 · Bristol -25%" for a shared dot (the first two, then "+N more")
-                        const label = dot.events.slice(0, 2).map(e => `${e.city} ${effect(e)}`).join(' · ')
+                        const effect = e => (e.city === homeCity ? 'No effect' : formatEventEffect(e.multiplier))
+                        // The label: "Bath (×2)" for one; "Bath (×2) · Bristol (-25%)" for a shared dot (the first two, then "+N more")
+                        const label = dot.events.slice(0, 2).map(e => `${e.city} (${effect(e)})`).join(' · ')
                             + (dot.events.length > 2 ? ` · +${dot.events.length - 2} more` : '')
                         // A shared dot can't go to one city, so it brings their rows into view instead
                         const pick = () => {

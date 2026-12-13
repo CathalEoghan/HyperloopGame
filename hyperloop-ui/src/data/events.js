@@ -1,16 +1,3 @@
-// Why everyone is travelling during a Tourism Surge (reads as "With ___ under way"). Kept to holidays and time off,
-// never a named event: concerts, festivals, summits and the like are Global Events now (data/globalEvents.js), and a
-// Tourism Surge naming one would read as if one were on when it isn't. Each starts "a"/"an", which the official posts
-// drop ("for the long weekend").
-export const TOURISM_OCCASIONS = [
-    'a bank holiday weekend',
-    'a long weekend',
-    'a national holiday',
-    'a half-term break',
-    'a school holiday',
-    'a summer holiday',
-    'an Easter break',
-]
 
 export const EVENTS = [
 
@@ -73,7 +60,7 @@ export const EVENTS = [
         type: 'positive',
         effectType: 'passiveBoost',
         title: 'Tourism Surge',
-        description: (terminalName, event) => `With ${event?.occasion || TOURISM_OCCASIONS[0]} under way, huge numbers of holidaymakers are travelling through ${terminalName}. Earnings are significantly elevated.`,
+        description: (terminalName) => `Word has got around that the city is the place to be right now, and visitors are pouring through ${terminalName}. Earnings are significantly elevated.`,
         effect: { target: 'passive', multiplier: 6.0 },
         duration: () => Math.floor(Math.random() * 150 + 30),
     },
@@ -223,7 +210,5 @@ export const EVENTS = [
 export function getRandomEvent(isPositiveOnly = false) {
     const pool = isPositiveOnly ? EVENTS.filter(e => e.type === 'positive') : EVENTS
     const event = pool[Math.floor(Math.random() * pool.length)]
-    // Tourism Surge picks why everyone is travelling once, so the popup and the Hyper-Link post agree
-    if (event.id === 'tourism_surge') return { ...event, occasion: TOURISM_OCCASIONS[Math.floor(Math.random() * TOURISM_OCCASIONS.length)] }
     return event
 }
