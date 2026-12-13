@@ -1,4 +1,4 @@
-// What Global Events keep in the browser (which events the player has seen, and up to when arrivals were announced)
+// What Global Events keep in the browser (which events the player has seen, and the income they've made and cost)
 // survives a retire and comes across with an imported save, and a new game starts without it.
 import { describe, expect, it } from 'vitest'
 import { startPrestigeRun, clearGameState, buildSave, importSave } from 'Managers/SaveManager.js'
@@ -6,7 +6,7 @@ import { ProgressionManager } from 'Managers/ProgressionManager/ProgressionManag
 import { RankManager } from 'Managers/RankManager/RankManager.js'
 import { allCities } from 'CityManager/CityRegistry.js'
 
-const KEYS = ['hyperloop_global_events_seen', 'hyperloop_global_events_announced']
+const KEYS = ['hyperloop_global_events_seen', 'hyperloop_lifetime_event_income_gained', 'hyperloop_lifetime_event_income_lost']
 const T0 = String(Date.UTC(2027, 2, 1, 9, 30))
 
 // Node has no FileReader; importSave only needs readAsText and onload

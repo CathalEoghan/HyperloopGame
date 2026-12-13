@@ -14,6 +14,7 @@ import bottomNavbarHover from '../assets/sounds/bottomNavbarHover.mp3'
 import openingAudio from '../assets/sounds/openingAudio.mp3'
 import automatedScheduleSound from '../assets/sounds/automatedSchedule.mp3'
 import developmentUnlocked from '../assets/sounds/developmentUnlocked.mp3'
+import newGlobalEvent from '../assets/sounds/newGlobalEvent.mp3'
 import eventSound from '../assets/sounds/eventSound.mp3'
 import diceRollSound from '../assets/sounds/diceRoll.mp3'
 import tier3CitySound from '../assets/sounds/tier3City.mp3'
@@ -88,6 +89,7 @@ export const SOUND_CATEGORIES = [
     { key: 'typing', label: 'Typing' },
     { key: 'departureBoard', label: 'Terminal Board Flaps' },
     { key: 'event', label: 'Event Notification' },
+    { key: 'globalEvent', label: 'Global Event Campaign' },
     { key: 'dailyBonus', label: 'Daily Bonus Notification' },
     { key: 'quizClock', label: 'Press Conference Ticking Clock' },
     { key: 'pressCrowd', label: 'Press Conference Cameras & Crowd' },
@@ -234,6 +236,8 @@ function playHover(src = hoverSound) {
 }
 
 export const playEventSound = () => play(eventSound, 'event')
+// A Global Event Campaign: a boost in one of the player's cities, and the Reputation it brings (App.jsx)
+export const playGlobalEventSound = () => play(newGlobalEvent, 'globalEvent')
 export const playDiceRollSound = () => play(diceRollSound, 'clickSounds')
 // Picks a random sample from a pool, excluding whichever one `lastRef` says played last time (unless the pool
 // is down to one sample), plays it, and updates `lastRef`. Used for any click sound that's meant to be mashed

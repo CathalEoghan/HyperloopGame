@@ -94,7 +94,7 @@ import { departureTimestamp, minutesUntilDeparture, skipMissingMinutes } from '.
 import { pickCelebrityDeparture } from './utils/celebrity.js'
 import { NUM_GATES, ensureSchedules, tallyLoops, injectCityIntoSchedules, pruneSchedules, arrivalsKey, departuresKey, shiftDays, readSchedule, writeSchedule, entryTimestamp, entryDuration, farewellWindowMinutes, ARRIVAL_DELAY_MAX_MINUTES, getActiveLoops, getTerminalFootfallBreakdown, makeFootfallEstimator, distanceMiles, trafficBetween } from './utils/loops.js'
 import { readStoredList, readPfpShown, PFP_SHOWN_KEY } from './utils/storedList.js'
-import { playRankUpSound, playReputationWorkBonusSound, playEventSound, playDepartureBoardSound, playClickSound2, playClickSound3, playHoverSound, playOpeningAudio, resetSoundSettings, setEntered } from './utils/sound.js'
+import { playRankUpSound, playReputationWorkBonusSound, playGlobalEventSound, playEventSound, playDepartureBoardSound, playClickSound2, playClickSound3, playHoverSound, playOpeningAudio, resetSoundSettings, setEntered } from './utils/sound.js'
 import { saveGame, buildSave, loadGame, hasSave, deleteSave, exportSave, importSave, clearGameState, clearSettings, startPrestigeRun, readRunStart, getLifetimeCreatedAt } from 'Managers/SaveManager.js'
 import { getRandomEvent } from "./data/events.js"
 import cityCoordinates from "./data/cityCoordinates.js"
@@ -191,6 +191,9 @@ function globalEventsNow() {
 }
 // Global Events used to be rolled for each player and saved; they're worked out from the time now, so that's not needed
 try { localStorage.removeItem('hyperloop_global_events'); } catch { /* nothing to tidy */ }
+// And when new events were last announced, from when every event starting in your cities had a toast (only boosts do now,
+// with their Reputation)
+try { localStorage.removeItem('hyperloop_global_events_announced'); } catch { /* nothing to tidy */ }
 
 // A gap between ticks longer than this (laptop asleep, tab frozen) is treated as offline time.
 // Shorter gaps are normal for background tabs, which browsers slow to about one tick a minute.
@@ -916,56 +919,11 @@ function App() {
   const [emailBubble, setEmailBubble] = useState(false)
   // From the Global Events popup: { city, nonce } for the Home page to turn the globe to the city and open it
   const [globeFocus, setGlobeFocus] = useState(null)
-  // Called every tick: says so when a Global Event starts in one of the player's cities, with a toast like an
-  // achievement's or a Hyper-Link post's (not on the ticker: the terminal's announcements are for passengers, and income
-  // is no business of theirs). The moment last checked is kept (hyperloop_global_events_announced), so events that
-  // started while the game was closed are announced on coming back - each one, or one toast for a lot at once
-  // (Kept in memory between ticks and written down only when something was announced, or once a minute: an event that
-  // started in the last minute before the game closed is still announced on coming back, and only once.)
-  const globalEventsAnnounced = useRef(null)
-  const globalEventsAnnounceTick = () => {
-    if (globalEventsAnnounced.current === null) {
-      let saved = 0
-      try { saved = Number(localStorage.getItem('hyperloop_global_events_announced')) } catch { /* unreadable: start from now */ }
-      globalEventsAnnounced.current = { since: Number.isFinite(saved) && saved > 0 ? saved : 0, written: 0 }
-    }
-    const state = globalEventsAnnounced.current
-    const since = state.since
-    const now = Date.now()
-    state.since = now
-    const write = () => {
-      state.written = now
-      try { localStorage.setItem('hyperloop_global_events_announced', String(now)) } catch { /* storage full */ }
-    }
-    // The first time: nothing already running is news
-    if (since <= 0) { write(); return }
-    if (now - state.written > 60000) write()
-    const home = progressionManager.purchasedCities[0]?.name
-    // Cuts only: a boost in one of the player's cities has its own toast, with its Reputation (globalEventsExperienceTick)
-    const fresh = currentGlobalEvents(globalEventsNow(), now)
-      .filter(e => e.multiplier < 1 && e.start > since && e.city !== home && progressionManager.purchasedCities.some(c => c.name === e.city))
-      .sort((a, b) => b.start - a.start)
-    if (fresh.length === 0) return
-    write()
-    // "Smog Alert in Busan" / "-20% income from Busan for the next 1d 20h", with the event's icon. More than three at once
-    // (a long time away) become one toast
-    const toasts = fresh.length > 3
-      ? [{ key: `global-events-${now}`, label: 'Global Events', icon: planetIcon, sound: playRequestFailedSound,
-          title: `${fresh.length} events are cutting income in your cities`, subtitle: 'Open Global Events at the top to see them' }]
-      : fresh.map(e => ({
-          key: `global-event-${e.city}-${e.start}`, label: 'Global Event', icon: globalEventIcon(e.type) || planetIcon,
-          sound: playRequestFailedSound,
-          title: `${e.name} in ${e.city}`,
-          subtitle: `${formatEventEffect(e.multiplier)} income from ${e.city} for the next ${formatEventTimeLeft(e.end, now).replace(' left', '')}`,
-        }))
-    setAchievementQueue(prev => [...prev, ...toasts])
-  }
-  const globalEventsAnnounceRef = useRef(null)
-  globalEventsAnnounceRef.current = globalEventsAnnounceTick
   // Called every tick: counts each Global Event the player experiences - one on in a connected city (not the home
   // terminal's, which earns nothing from it), at any point while it's on, once - towards the Progress page's totals and
   // the Global Events achievements (achievement counters positiveGlobalEvents/negativeGlobalEvents, kept for good).
-  // Each boost also pays GLOBAL_EVENT_CAMPAIGN_REP Reputation, with a Global Event Campaign toast (one toast for several).
+  // Each boost also pays GLOBAL_EVENT_CAMPAIGN_REP Reputation, with a Global Event Campaign toast and its own sound (one
+  // toast for several). That's the only toast events have: one for every event starting would be too many.
   // Events in the player's cities while the game was closed count on coming back (looked for hour by hour: every event
   // lasts at least a day). Which have been counted is kept (hyperloop_global_events_experienced) until each one ends,
   // so one counts once even if its city is taken off and put back.
@@ -1007,11 +965,11 @@ function App() {
       // Monaco for the next 1d 20h". Over three at once (a long time away), one toast for them all
       const still = (e) => (e.end > now ? ` · ${formatEventEffect(e.multiplier)} income from ${e.city} for the next ${formatEventTimeLeft(e.end, now).replace(' left', '')}` : '')
       const toasts = campaigns.length > 3
-        ? [{ key: `global-campaigns-${now}`, label: 'Global Event Campaign', icon: planetIcon, sound: playReputationWorkBonusSound,
+        ? [{ key: `global-campaigns-${now}`, label: 'Global Event Campaign', icon: planetIcon, sound: playGlobalEventSound,
             title: `${campaigns.length} events in your cities are bringing travellers to your loops!`, subtitle: `+${rep} Reputation` }]
         : campaigns.map(e => ({
             key: `global-campaign-${e.city}-${e.start}`, label: 'Global Event Campaign', icon: globalEventIcon(e.type) || planetIcon,
-            sound: playReputationWorkBonusSound,
+            sound: playGlobalEventSound,
             title: `People travelling to the ${e.name} in ${e.city} are dying to get on your loops!`,
             subtitle: `+${GLOBAL_EVENT_CAMPAIGN_REP} Reputation${still(e)}`,
           }))
@@ -2306,7 +2264,6 @@ function App() {
       // Emails: new requests, and progress on the ones the player agreed to
       // Every tick (about once a second), so a fulfilled request is announced as soon as it happens
       if (!blockedRef.current && !onboarding && featureOn('emails')) emailTickRef.current?.();
-      if (!blockedRef.current && !onboarding && !quizOnRef.current && featureOn('globalEvents')) globalEventsAnnounceRef.current?.();
       // Counted whatever is on screen (it shows nothing itself; any achievement it brings waits its turn like the rest)
       if (!onboarding && featureOn('globalEvents')) globalEventsExperienceRef.current?.();
 
