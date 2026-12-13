@@ -148,9 +148,10 @@
 .global-event-place { font-size: 0.75rem; color: #777; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .global-event-unlocked { color: #3d7a31; font-weight: 700; }
 .global-event-home { color: #888; font-weight: 700; }
-.global-event-soon { color: #a35a00; font-weight: 700; }
 .global-event-tag { font-size: 0.6rem; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; padding: 1px 6px; border-radius: 999px; }
 .global-event-tag-new { background: #e74c3c; color: #fff; }
+/* In its last few hours: the game's orange, with dark text to stay readable */
+.global-event-tag-soon { background: var(--ui-accent, #f5a623); color: #3a2a10; }
 /* The effect as coloured text rather than a filled chip: quieter, still easy to pick out */
 .global-event-effect { font-size: 0.95rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .global-event-effect-up { color: #3d8a33; }
@@ -159,7 +160,6 @@
 /* The effect with the time left under it, right-aligned */
 .global-event-side { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; }
 .global-event-left { font-size: 0.68rem; font-weight: 600; color: #999; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.global-event-left-soon { color: #a35a00; font-weight: 700; }
 .global-event-chevron { font-size: 1.2rem; line-height: 1; color: #bbb; transition: color 0.15s, transform 0.15s; }
 .global-event:hover .global-event-chevron { color: var(--ui-accent, #f5a623); transform: translateX(2px); }
 .global-event-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #f1e7dc; }

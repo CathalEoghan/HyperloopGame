@@ -145,19 +145,19 @@ export default function GlobalEventsModal({ events, connected, unlocked, homeCit
                         <span className="global-event-name">
                             {e.name}
                             {isNew && <span className="global-event-tag global-event-tag-new">New</span>}
+                            {soon && <span className="global-event-tag global-event-tag-soon">Ending soon</span>}
                         </span>
                         <span className="global-event-place">
                             {icon && city && <img src={flagSrc(countryFlags[city.country])} alt="" className="global-event-flag" />}
                             {e.city}{city ? `, ${city.country}` : ''}
                             {isHome && <span className="global-event-home"> · Home terminal</span>}
                             {isUnlocked && <span className="global-event-unlocked"> · Unlocked</span>}
-                            {soon && <span className="global-event-soon"> · Ending soon</span>}
                         </span>
                     </span>
-                    {/* The effect, and under it how long is left ("1d 4h"), orange in the last few hours */}
+                    {/* The effect, and under it how long is left ("1d 4h") */}
                     <span className="global-event-side">
                         <span className={`global-event-effect ${isHome ? 'global-event-effect-none' : good ? 'global-event-effect-up' : 'global-event-effect-down'}`}>{isHome ? 'No effect' : formatEventEffect(e.multiplier)}</span>
-                        <span className={`global-event-left${soon ? ' global-event-left-soon' : ''}`}>{timeLeft(e.end, now).replace(' left', '')}</span>
+                        <span className="global-event-left">{timeLeft(e.end, now).replace(' left', '')}</span>
                     </span>
                     <span className="global-event-chevron" aria-hidden="true">›</span>
                     {/* How far through the event is: a thin line along the bottom that fills left to right (like the XP and loop
