@@ -3,11 +3,33 @@
 // read from here, so the two can never drift out of sync with each other.
 export const VERSION_LOG = [
     {
+        version: 'v4.3',
+        label: 'Global Events & Daily Press Conference Update',
+        date: 'December 2026',
+        notes: [
+            'Global Events: ten events always on in cities around the world, the same for every player, from Superstar Concerts (×3 income) to Transit Strikes (-50%), each changing only its own city\'s income for a day or two. Opens at Rank 18, beside Emails',
+            'The Global Events popup: a world map of every event, your own cities first, how long each has left, and a button to see the city on the globe or connect it',
+            'Green and red rings on the globe over cities with an event, a badge on their city cards, and a toast when one starts in one of your cities',
+            'Ten more kinds of Global Event from 20 December, including Grand Prix, Sports Final, Light Festival, Chess Championship, Major Roadworks and Smog Alert',
+            'Lifetime stats for Global Events experienced and the income they gained or lost, and three new achievements: Disaster!, Happy Days and The World Keeps Spinning',
+            'The Daily Press Conference: an optional geography quiz in the Daily Bonus, with four quick questions on capitals, flags, photos, populations, facts and more, then a bonus map question, for up to 50 Reputation',
+            'A live press room with journalists\' faces and questions, camera flashes, applause, quiz music, a ticking clock and a front-page summary of how you did',
+            'The map question on a lit globe, scored by distance: +30 within 50 km, down to +5 within 1,000 km',
+            'Three press conference achievements, press conference lifetime stats, and a daily streak for checking in every day',
+            'A redesigned Achievements page with groups, search, filters, progress bars on counting achievements and unlock dates',
+            'New Loading and Construction screens with real progress, city facts and an Enter button, and everything (today\'s press conference included) ready before you go in',
+            'A Home tab on the bottom bar, the highest globe quality your computer can handle chosen automatically, and new cities and developments shown in black and white until connected or built',
+            'Tourism Surge no longer mentions an event nearby, the terminal\'s Sickness Outbreak is now Staff Sickness, cash from farewells no longer counts towards XP, and Complementary is now spelled Complimentary (old saves carried over)',
+            'City facts corrected for 28 cities and populations for 10, and the Guide rewritten for accuracy',
+            'Many bug fixes, wording corrections and UI polish',
+        ]
+    },
+
+    {
         version: 'v4.2',
         label: 'Atmosphere & Polish Update',
         date: 'December 2026',
         notes: [
-            'Global Events: ten events always on in cities around the world, the same for every player, from Superstar Concerts (×3 income) to Transit Strikes (-50%), each changing only its own city\'s income for a day or two. Opens at Rank 18, beside Emails',
             '20 new cities, bringing the total to 400, each with a new development, including Luxor, Ushuaia, Zanzibar City, Queenstown, Hallstatt, Rovaniemi, Tromsø, AlUla, Fez, Valparaíso, Cartagena and Iquitos. Denpasar is now Bali',
             'An ambient soundtrack: rotating tracks with gaps between them, their own volume slider, and quieter under popups and notifications',
             'A real night sky behind the globe on the 8K and 16K settings, with the Milky Way, turning as you drag the globe',
