@@ -919,14 +919,17 @@ function App() {
   const [emailBubble, setEmailBubble] = useState(false)
   // From the Global Events popup: { city, nonce } for the Home page to turn the globe to the city and open it
   const [globeFocus, setGlobeFocus] = useState(null)
-  // Called every tick: counts each Global Event the player experiences - one on in a connected city (not the home
-  // terminal's, which earns nothing from it), at any point while it's on, once - towards the Progress page's totals and
+  // Called every tick: counts each Global Event the player experiences - one on in a city they have loops running to (on
+  // the timetable: an active connection, so not the home terminal, or a city connected but not scheduled, which earn
+  // nothing from it), at any point while it's on, once - towards the Progress page's totals and
   // the Global Events achievements (achievement counters positiveGlobalEvents/negativeGlobalEvents, kept for good).
   // Each boost also pays GLOBAL_EVENT_CAMPAIGN_REP Reputation, with a Global Event Campaign toast and its own sound (one
   // toast for several). That's the only toast events have: one for every event starting would be too many.
   // Events in the player's cities while the game was closed count on coming back (looked for hour by hour: every event
-  // lasts at least a day). Which have been counted is kept (hyperloop_global_events_experienced) until each one ends,
-  // so one counts once even if its city is taken off and put back.
+  // lasts at least a day), for as long a stretch as offline earnings cover. Which have been counted is kept (hyperloop_global_events_experienced) until each one ends,
+  // so one counts once even if its city is taken off and put back. The moment counted up to only ever moves forward: with
+  // the computer's clock put back, nothing more is counted until it's past that moment again (the events come from the
+  // time, so winding the clock back and forward would otherwise pay for the same ones twice).
   // The badge on the Global Events button: events in the player's cities they haven't looked at yet. Opening the popup
   // marks every one on in their cities as seen (hyperloop_global_events_badge_seen, only those still on are kept), so the
   // badge goes until another reaches one of their cities - a new event, or a city connected while one is on there.
@@ -949,16 +952,20 @@ function App() {
       let saved
       try { saved = JSON.parse(localStorage.getItem(KEY)) } catch { saved = null }
       globalEventsExperienced.current = saved && Number.isFinite(saved.since) && Array.isArray(saved.counted)
-        ? { since: Math.min(saved.since, now), counted: new Set(saved.counted), written: now }
+        ? { since: saved.since, counted: new Set(saved.counted), written: now }
         : { since: now, counted: new Set(), written: 0 }
     }
     const st = globalEventsExperienced.current
-    const mine = new Set(progressionManager.purchasedCities.slice(1).map(c => c.name))
+    if (now < st.since) return
+    const mine = new Set(progressionManager.purchasedCities.filter(c => economyManager.isCityEarning(c)).map(c => c.name))
     const found = new Map()
     if (mine.size > 0) {
       const schedule = globalEventsNow()
       const look = (t) => currentGlobalEvents(schedule, t).forEach(e => { if (mine.has(e.city)) found.set(`${e.city}@${e.start}@${e.end}`, e) })
-      for (let t = Math.max(st.since, now - 60 * 86400000); t < now; t += 3600000) look(t)
+      // While away, only as long as offline earnings would count (the first stretch of the absence, up to the offline
+      // limit: two days to start with), so a long absence - or a clock wound forward - pays no more than that
+      const until = Math.min(now, st.since + Math.min(economyManager.calculateOfflineCap() * 1000, 60 * 86400000))
+      for (let t = st.since; t < until; t += 3600000) look(t)
       look(now)
     }
     let changed = false

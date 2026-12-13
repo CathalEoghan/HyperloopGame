@@ -514,3 +514,13 @@ html.reduce-motion .MysterySpot:hover::before { transform: none; }
     .EmailsButtonWrap { margin: 0 6px 0 -2px; }
     .MysterySpot { flex: 0 1 130px; min-width: 80px; }
 }
+/* With Global Events too, a balance in the hundreds of millions still left the bar 18px over at 768px: the gaps between the
+   icon buttons, around Work and between the four readouts close up a little more */
+@media (max-width: 860px) {
+    .TopBanner:has(.GlobalEventsButton) .TopBannerLeft > .ShopButton { margin: 0 4px; }
+    .TopBanner:has(.GlobalEventsButton) .EmailsButtonWrap { margin: 0 4px 0 -2px; }
+    .TopBanner:has(.GlobalEventsButton) .work-banner-btn { margin: 0 4px; }
+    .TopBanner:has(.GlobalEventsButton) .TerminalNameBlock { padding: 0 8px; }
+    .TopBanner:has(.GlobalEventsButton) .rightSideDetails { gap: 6px 5px; padding: 8px 4px; }
+    .TopBanner:has(.GlobalEventsButton) .rightSideDetails > * { padding-left: 6px; padding-right: 6px; }
+}
