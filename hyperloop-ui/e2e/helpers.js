@@ -96,13 +96,13 @@ export const INTROS_SEEN = {
     hyperloop_first_unlock_nudge: '1',
 }
 
-// A terminal well into the game (Rank 33: Hyper-Link, Mail and the Shop open), with the popups those features and
+// A terminal well into the game (Rank 33: Hyper-Link, Mail, Global Events and the Shop open), with the popups those features and
 // pages would show on a first visit already seen
 export const ADVANCED_GAME = {
     patch: { rank: 33, totalCashEarned: 30e6, balance: 5e6, reputation: 500 },
     storage: {
         ...INTROS_SEEN,
-        hyperloop_features_announced: JSON.stringify(['hyperlink', 'dailyBonus', 'delays', 'hyperlinkPosting', 'vip', 'emails', 'shop']),
+        hyperloop_features_announced: JSON.stringify(['hyperlink', 'dailyBonus', 'delays', 'hyperlinkPosting', 'vip', 'emails', 'globalEvents', 'shop']),
         hyperloop_auto_claim_rankups: 'true',
     },
 }

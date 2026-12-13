@@ -43,3 +43,17 @@ npx playwright show-trace test-results/<test>/trace.zip   # step through a faile
 | `shop.spec.js` | Buying a theme equips it and recolours the game; a bundle gets every piece; the bundle preview and Escape |
 | `settings.spec.js` | Reduce Motion stays on after a reload; Delete Save asks first, then starts a new game |
 | `pages.spec.js` | Every page and the main popups open without errors or sideways scrolling, at desktop and tablet size |
+| `global-events.spec.js` | The Global Events popup lists all ten with Close in view and a row goes to the city on the globe; an event in a connected city shows on the top bar badge, the popup, the city's card and its own popup |
+| `press-conference.spec.js` | The press conference's Reputation stays off the counter until the Daily Bonus is collected |
+| `top-bar.spec.js` | The top bar's buttons don't run into each other or Work, and nothing scrolls sideways, from 1024 to 1920 wide |
+
+## Unit tests
+
+Logic that doesn't need a browser is tested with [Vitest](https://vitest.dev) in a couple of seconds: `npm test` (or
+`npm run test:watch` to re-run on every change). The tests sit beside the code as `*.test.js`:
+
+| File | What it checks |
+| --- | --- |
+| `src/utils/globalEvents.test.js` | Always ten Global Events, in ten cities, never the same kind twice; 24-48 hours long; the same for every player however the schedule was worked out; past events known for offline pay; the wording of effects and time left |
+| `src/utils/globalEventsEconomy.test.js` | An event multiplies only its own city's income; the home terminal earns nothing from one; offline time is paid at the events that were on; the feature opens at Rank 18 and stays open after a retire |
+| `src/utils/saveCarryOver.test.js` | What Global Events store survives a retire and an imported save, and is cleared for a new game |
