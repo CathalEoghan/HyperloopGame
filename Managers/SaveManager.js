@@ -273,7 +273,6 @@ const SETTINGS_KEYS = [
     'cameraFlashes',
     'hyperloop_notifications',
     'terminalBoardTab',
-    'hyperloop_shop_last_category',
     // The Cities and Development pages' sort order and filter tab, and the Achievements panel's
     'citiesContinent',
     'citiesSort',

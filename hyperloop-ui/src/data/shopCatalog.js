@@ -113,6 +113,7 @@ import wartimeOpening from '../assets/opening-intros/wartime.mp3'
 import gingerbreadOpening from '../assets/opening-intros/gingerbread.mp3'
 import dystopiaOpening from '../assets/opening-intros/dystopia.mp3'
 import auroraOpening from '../assets/opening-intros/aurora.mp3'
+import circusOpening from '../assets/opening-intros/circus.mp3'
 import princess1 from '../assets/work-click-sounds/princess1.mp3'
 import princess2 from '../assets/work-click-sounds/princess2.mp3'
 import princess3 from '../assets/work-click-sounds/princess3.mp3'
@@ -182,6 +183,11 @@ import aurora2 from '../assets/work-click-sounds/aurora2.mp3'
 import aurora3 from '../assets/work-click-sounds/aurora3.mp3'
 import aurora4 from '../assets/work-click-sounds/aurora4.mp3'
 import aurora5 from '../assets/work-click-sounds/aurora5.mp3'
+import circus1 from '../assets/work-click-sounds/circus1.mp3'
+import circus2 from '../assets/work-click-sounds/circus2.mp3'
+import circus3 from '../assets/work-click-sounds/circus3.mp3'
+import circus4 from '../assets/work-click-sounds/circus4.mp3'
+import circus5 from '../assets/work-click-sounds/circus5.mp3'
 // Each theme photo ships as two pre-resized files rather than one full-resolution original scaled down by the
 // browser: a small one for the Shop's own little cards (shop/, ~480px wide) and a bigger one for the Terminal
 // Board's full-bleed, heavily-dimmed background (board/, ~1600px wide) - both already sharp at the size they're
@@ -222,6 +228,8 @@ import dystopiaThemePicShop from '../assets/theme-pics/shop/dystopia.jpg'
 import dystopiaThemePicBoard from '../assets/theme-pics/board/dystopia.jpg'
 import auroraThemePicShop from '../assets/theme-pics/shop/aurora.jpg'
 import auroraThemePicBoard from '../assets/theme-pics/board/aurora.jpg'
+import circusThemePicShop from '../assets/theme-pics/shop/circus.jpg'
+import circusThemePicBoard from '../assets/theme-pics/board/circus.jpg'
 
 // A theme's photo, shown dimmed in the background of every Shop card for that theme (work click, opening audio,
 // board/Hyper-Link/general theme, cursor...) and, once its General theme is equipped, as the Terminal Board's own
@@ -248,6 +256,7 @@ export const THEME_PICS = {
     gingerbread: gingerbreadThemePicShop,
     dystopia: dystopiaThemePicShop,
     aurora: auroraThemePicShop,
+    circus: circusThemePicShop,
 }
 
 // The bigger variant of the same photos, used only for the Terminal Board's own background (see applyCosmetics()
@@ -271,6 +280,7 @@ export const THEME_PICS_BOARD = {
     gingerbread: gingerbreadThemePicBoard,
     dystopia: dystopiaThemePicBoard,
     aurora: auroraThemePicBoard,
+    circus: circusThemePicBoard,
 }
 
 // The theme the Shop spotlights each month, in a "Featured" group at the top of every category tab and with a Featured
@@ -447,6 +457,7 @@ export const SHOP_ITEMS = {
         workSound('gingerbread', 'Gingerbread click', 25, [gingerbread1, gingerbread2, gingerbread3, gingerbread4, gingerbread5], 'Christmas magic! Part of the Gingerbread bundle.'),
         workSound('dystopia', 'Dystopia click', 25, [dystopia1, dystopia2, dystopia3, dystopia4, dystopia5], 'Synthy beats. Part of the Dystopia bundle.'),
         workSound('aurora', 'Aurora click', 25, [aurora1, aurora2, aurora3, aurora4, aurora5], 'Shimmering Arctic chimes. Part of the Aurora bundle.'),
+        workSound('circus', 'Circus click', 25, [circus1, circus2, circus3, circus4, circus5], 'Honk honk! Part of the Circus bundle.'),
     ],
     openingAudio: [
         openingSound('default', 'Classic opening', 0, classicOpeningAudio, 'The original.'),
@@ -473,6 +484,7 @@ export const SHOP_ITEMS = {
         openingSound('gingerbread', 'Gingerbread opening', 25, gingerbreadOpening, 'Festive cheer! Part of the Gingerbread bundle.'),
         openingSound('dystopia', 'Dystopia opening', 25, dystopiaOpening, 'Straight out of a dystopian future. Part of the Dystopia bundle.'),
         openingSound('aurora', 'Aurora opening', 25, auroraOpening, 'A hush under the northern lights. Part of the Aurora bundle.'),
+        openingSound('circus', 'Circus opening', 25, circusOpening, 'Roll up, roll up! Part of the Circus bundle.'),
     ],
 
     boardTheme: [
@@ -722,4 +734,5 @@ export const SHOP_BUNDLES = [
     makeBundle('gingerbread', 'Gingerbread', { generalTheme: 'gingerbread', boardTheme: 'gingerbread', hyperLinkTheme: 'gingerbread', workSound: 'gingerbread', cursorTheme: 'gingerbread', openingAudio: 'gingerbread' }),
     makeBundle('dystopia', 'Dystopia', { generalTheme: 'dystopia', boardTheme: 'dystopia', hyperLinkTheme: 'dystopia', workSound: 'dystopia', cursorTheme: 'dystopia', openingAudio: 'dystopia' }),
     makeBundle('aurora', 'Aurora', { generalTheme: 'aurora', boardTheme: 'aurora', hyperLinkTheme: 'aurora', workSound: 'aurora', cursorTheme: 'aurora', openingAudio: 'aurora' }),
+    makeBundle('circus', 'Circus', { generalTheme: 'circus', boardTheme: 'circus', hyperLinkTheme: 'circus', workSound: 'circus', cursorTheme: 'circus', openingAudio: 'circus' }),
 ]

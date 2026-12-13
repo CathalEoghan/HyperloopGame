@@ -5,15 +5,19 @@ const cosmetics = (page) => page.evaluate(() => JSON.parse(localStorage.getItem(
 const reputation = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('hyperloop_save')).reputation)
 
 test.beforeEach(async ({ page }) => {
-    await seedSave(page, ADVANCED_GAME.patch, { ...ADVANCED_GAME.storage, hyperloop_shop_last_category: 'generalTheme' })
+    await seedSave(page, ADVANCED_GAME.patch, ADVANCED_GAME.storage)
     await enterGame(page)
     await page.getByRole('button', { name: 'Open the Shop' }).click()
     await expect(page.locator('.shop-modal')).toBeVisible()
+    // It always opens on Bundles, the first tab
+    await expect(page.locator('.shop-nav-item').first()).toHaveClass(/shop-nav-item-active/)
+    await expect(page.locator('.shop-tab-title')).toHaveText('Bundles')
 })
 
 test('buying a theme spends Reputation, equips it and recolours the game', async ({ page }) => {
     const accentBefore = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--ui-accent'))
     const repBefore = await reputation(page)
+    await page.locator('.shop-nav-item', { hasText: 'General themes' }).click()
     const card = page.locator('.shop-item', { has: page.locator('.shop-item-name', { hasText: /^Ocean$/ }) }).last()
 
     await card.locator('.shop-btn-buy').click()

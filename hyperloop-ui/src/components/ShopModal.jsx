@@ -3,7 +3,7 @@ import playIcon from '../assets/misc/play.png'
 import stopIcon from '../assets/misc/stop.png'
 import openEyeIcon from '../assets/misc/open-eye.png'
 import departureBoardImg from '../assets/misc/DepartureBoard.jpg'
-import { useState, useEffect } from 'react'
+import { Fragment, useState, useEffect } from 'react'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 import { createPortal } from 'react-dom'
 import { SHOP_CATEGORIES, SHOP_ITEMS, SHOP_BUNDLES, TIERS, fullVarsFor, THEME_PICS, getFeaturedTheme } from '../data/shopCatalog.js'
@@ -144,15 +144,8 @@ function shortfall(reputation, cost) {
 //   onEquipBundle(bundle)
 function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquipBundle, onClose }) {
     const tip = useHoverTip()   // the game's own tooltips, in place of the browser's plain ones
-    // Remembers whatever tab was open last time, so reopening the Shop doesn't always land back on the first
-    // one. Hardcoded as the fallback rather than SHOP_CATEGORIES[0].id, so a never-opened Shop (or a stored id
-    // for a category that no longer exists) doesn't silently change tab whenever that list's order does (it's
-    // sorted alphabetically for the sidebar, not for this).
-    const [categoryId, setCategoryId] = useState(() => {
-        const stored = localStorage.getItem('hyperloop_shop_last_category')
-        return stored && (stored === 'bundles' || SHOP_CATEGORIES.some(c => c.id === stored)) ? stored : 'workSound'
-    })
-    useEffect(() => { localStorage.setItem('hyperloop_shop_last_category', categoryId) }, [categoryId])
+    // The Shop always opens on Bundles: the whole themes, this month's featured one among them, come first
+    const [categoryId, setCategoryId] = useState('bundles')
     const [shaking, setShaking] = useState(null)
     const [search, setSearch] = useState('')
     const [viewMode, setViewMode] = useState('shop') // 'shop' (everything) or 'owned' (collection only)
@@ -402,10 +395,12 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
 
                 <div className="shop-body">
                     <nav className="shop-sidebar" aria-label="Shop categories">
-                        {[...SHOP_CATEGORIES, BUNDLES_TAB].map(c => {
+                        {/* Bundles first (whole themes), a thin line, then the six kinds of piece (SHOP_CATEGORIES, alphabetical) */}
+                        {[BUNDLES_TAB, ...SHOP_CATEGORIES].map(c => {
                             const subtitle = navSubtitle(c.id)
                             return (
-                                <button key={c.id} className={`shop-nav-item${c.id === categoryId ? ' shop-nav-item-active' : ''}`}
+                                <Fragment key={c.id}>
+                                <button className={`shop-nav-item${c.id === categoryId ? ' shop-nav-item-active' : ''}`}
                                     onClick={() => { if (c.id !== categoryId) { playClickSound2(); changeCategory(c.id) } }}
                                     onMouseEnter={() => playHoverSound()}>
                                     <span className="shop-nav-item-icon-box"><img src={NAV_ICONS[c.id]} alt="" /></span>
@@ -415,6 +410,8 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
                                         {subtitle.line2 && <span className="shop-nav-item-sub">{subtitle.line2}</span>}
                                     </span>
                                 </button>
+                                {c.id === 'bundles' && <hr className="shop-nav-divider" aria-hidden="true" />}
+                                </Fragment>
                             )
                         })}
                     </nav>
