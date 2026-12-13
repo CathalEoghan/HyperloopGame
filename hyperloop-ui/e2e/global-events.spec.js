@@ -18,7 +18,6 @@ test('the Global Events popup lists them all, keeps Close in view, and goes to a
     await expect(popup).toBeVisible()
     // A few are shown at first, the rest behind "Show all"
     await popup.locator('.global-events-more').click()
-    // (ten until 20 December 2026, 25 from the day after)
     await expect(popup.locator('.global-event')).toHaveCount(globalEventCountAt(Date.now()))
     await expect(popup.locator('.global-events-dot')).not.toHaveCount(0)
     // However long the list, Close stays on screen

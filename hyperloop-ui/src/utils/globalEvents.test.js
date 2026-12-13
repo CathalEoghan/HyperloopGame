@@ -16,22 +16,11 @@ const T0 = Date.UTC(2027, 2, 1, 9, 30)
 beforeEach(() => resetGlobalEventsCache())
 
 describe('the events on at any moment', () => {
-    it('before 20 December 2026: always ten, each in a different city, none of them twice', () => {
-        const until = GLOBAL_EVENT_ERAS[1].from
-        const state = ensureGlobalEvents(until)
-        // (from 3 December: in the first day and a half, before every slot's first event had begun, a kind could show twice)
-        for (let t = Date.UTC(2026, 11, 3); t < until; t += HOUR) {
-            const events = currentGlobalEvents(state, t)
-            expect(events).toHaveLength(10)
-            expect(new Set(events.map(e => e.city)).size).toBe(10)
-            expect(new Set(events.map(e => e.type)).size).toBe(10)
-        }
-    })
-
-    it('from a day after 20 December: always 25, each in a different city, a boost at most twice (a Papal Visit once), a cut any number of times', () => {
+    it('are always 25, each in a different city, a boost at most twice (a Papal Visit once), a cut any number of times', () => {
         const state = ensureGlobalEvents(T0 + 365 * DAY)
         let repeatedCut = false
-        for (let t = T0; t < T0 + 365 * DAY; t += HOUR) {
+        // from the very first hour the events began
+        for (let t = Date.UTC(2026, 11, 1); t < T0 + 365 * DAY; t += HOUR) {
             const events = currentGlobalEvents(state, t)
             expect(events).toHaveLength(GLOBAL_EVENT_COUNT)
             expect(new Set(events.map(e => e.city)).size).toBe(GLOBAL_EVENT_COUNT)
@@ -43,14 +32,8 @@ describe('the events on at any moment', () => {
             }
         }
         expect(GLOBAL_EVENT_COUNT).toBe(25)
+        expect(globalEventCountAt(T0)).toBe(25)
         expect(repeatedCut).toBe(true)
-    })
-
-    it('the extra fifteen arrive through the first day after 20 December', () => {
-        const from = GLOBAL_EVENT_ERAS[1].from
-        expect(globalEventCountAt(from - HOUR)).toBe(10)
-        expect(globalEventCountAt(from + 12 * HOUR)).toBeGreaterThan(10)
-        expect(globalEventCountAt(from + DAY)).toBe(25)
     })
 
     it('last 24 to 48 hours, and are all on at that moment', () => {
@@ -137,27 +120,17 @@ describe('over a year', () => {
     })
 })
 
-describe('kinds added later', () => {
-    it('only turn up in events starting after their date, so no event on (or over) when they arrive changes', () => {
-        for (let i = 1; i < GLOBAL_EVENT_ERAS.length; i++) {
-            const { from } = GLOBAL_EVENT_ERAS[i]
-            const before = new Set(GLOBAL_EVENT_TYPES.slice(0, GLOBAL_EVENT_ERAS[i - 1].count).map(t => t.id))
-            const state = ensureGlobalEvents(from + 60 * DAY)
-            const seen = new Set()
-            for (let t = from - 30 * DAY; t < from + 60 * DAY; t += 6 * HOUR) {
-                for (const e of currentGlobalEvents(state, t)) {
-                    if (e.start < from) expect(before.has(e.type)).toBe(true)
-                    else seen.add(e.type)
-                }
-            }
-            // and after it, every kind of the longer list shows up within two months
-            expect(seen.size).toBe(GLOBAL_EVENT_ERAS[i].count)
-        }
-    })
-
-    it('every kind has a different id, and the eras cover the whole list', () => {
+describe('the list of kinds', () => {
+    it('every kind has a different id, and the rules cover the whole list', () => {
         expect(new Set(GLOBAL_EVENT_TYPES.map(t => t.id)).size).toBe(GLOBAL_EVENT_TYPES.length)
         expect(GLOBAL_EVENT_ERAS.at(-1).count).toBe(GLOBAL_EVENT_TYPES.length)
+    })
+
+    it('every kind turns up within a few months', () => {
+        const state = ensureGlobalEvents(T0 + 120 * DAY)
+        const seen = new Set()
+        for (let t = T0; t < T0 + 120 * DAY; t += 6 * HOUR) currentGlobalEvents(state, t).forEach(e => seen.add(e.type))
+        expect(seen.size).toBe(GLOBAL_EVENT_TYPES.length)
     })
 })
 

@@ -30,7 +30,7 @@ export const GLOBAL_EVENT_TYPES = [
     { id: 'techOutage', name: 'Tech Outage', multiplier: 0.5 },
     { id: 'sicknessOutbreak', name: 'Sickness Outbreak', multiplier: 0.75 },
     { id: 'bombScare', name: 'Bomb Scare', multiplier: 0.8 },
-    // Added December 2026 (from 20 December: GLOBAL_EVENT_ERAS)
+    // Added December 2026
     { id: 'grandPrix', name: 'Grand Prix', multiplier: 2 },
     { id: 'sportsFinal', name: 'Sports Final', multiplier: 2.5 },
     { id: 'foodFestival', name: 'Food Festival', multiplier: 1.5 },
@@ -54,9 +54,9 @@ export const GLOBAL_EVENT_TYPES = [
 // days, and one ending after `from` can be nudged by a new one starting alongside it; so everything on, or already over,
 // when the update arrives must end before `from`.) Lines go in time order.
 export const GLOBAL_EVENT_ERAS = [
-    { from: 0, count: 23, events: 10 },
-    // 20 December 2026: ten more kinds, 25 events at once, half boosts and half cuts on average
-    { from: Date.UTC(2026, 11, 20), count: 33, events: 25, coinFlip: true },
+    // From the start (the schedule was redone on 13 December 2026, before anyone was relying on it): every kind above,
+    // 25 events at once, half boosts and half cuts on average
+    { from: 0, count: 33, events: 25, coinFlip: true },
 ]
 
 // How many of a kind can be on at once under coinFlip: a boost twice (or its own max), a cut any number of times

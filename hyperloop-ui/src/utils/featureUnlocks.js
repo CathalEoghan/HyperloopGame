@@ -12,7 +12,7 @@ export const FEATURES = [
     { id: 'hyperlinkPosting', rank: 10, name: 'Hyper-Link posting', title: "You've unlocked the Hyper-Link posting feature!", text: 'Post from your own Hyper-Link account for extra Reputation! Careful though - not every post gets the attention you want.' },
     { id: 'vip', rank: 12, name: 'VIP passengers', title: "You've unlocked the VIP passengers feature!", text: 'Now and then a VIP passes through your terminal. Give them a farewell or greeting for 5x the usual Reputation!' },
     { id: 'emails', rank: 15, name: 'Emails', title: "You've unlocked Emails!", text: 'Tackle up to three requests a day to earn extra Reputation!' },
-    { id: 'globalEvents', rank: 18, name: 'Global Events', title: "You've unlocked Global Events!", text: 'Events are always happening in cities around the world. Each one boosts or cuts that city\'s income while it lasts, and a boost in one of your cities brings in Reputation too, so keep an eye out for them!' },
+    { id: 'globalEvents', rank: 18, name: 'Global Events', title: "You've unlocked Global Events!", text: '25 events are always happening in cities around the world. Each one boosts or cuts that city\'s income while it lasts, and a boost in one of your cities brings in Reputation too, so keep an eye out for them!' },
     { id: 'shop', rank: 20, name: 'Shop', title: "You've unlocked the Shop!", text: 'Spend your additional Reputation on cool cosmetics!' },
     { id: 'prestige', rank: 40, name: 'Prestige', title: "You've unlocked the Prestige tab!", text: 'Retire at Rank 50 to start spending your Prestige Points.' },
 ]

@@ -1,12 +1,12 @@
-// Global Events: events running at once in cities around the world (data/globalEvents.js; ten at first, 25 from 20
-// December 2026), each lasting 24 to 48 hours and multiplying that one city's income while it lasts.
+// Global Events: 25 events running at once in cities around the world (data/globalEvents.js), each lasting 24 to 48
+// hours and multiplying that one city's income while it lasts.
 //
 // Shared by every player: nothing is stored or random. The events are worked out from the time with a fixed formula,
 // so every copy of the game, online or not, has the same ones on at the same moment, and can say what was on at any
 // moment since they began (which is how offline earnings are priced: EconomyManager reads cityEventAt through its clock).
 //
-// How: "slots", each a chain of events running back to back (the first ten from EPOCH; the rest from the date their
-// GLOBAL_EVENT_ERAS line adds them, starting through their first day). An event's length, kind and city come from a hash
+// How: "slots", each a chain of events running back to back from EPOCH (and any added later by a GLOBAL_EVENT_ERAS line,
+// from its date, starting through their first day). An event's length, kind and city come from a hash
 // of its slot and its place in the chain. Its city is picked from the fixed list in data/globalEventCities.js (the one
 // in force when it starts). A city already taken by an earlier slot at the same time is passed over for the next one in
 // the list, so no city has two events at once; the same goes for a kind already on as often as it may be (see
@@ -47,8 +47,8 @@ const slotFrom = (i) => {
     return EPOCH
 }
 
-// How many events are on at `ms` (ten at first, more as GLOBAL_EVENT_ERAS adds them: the new ones arrive through the
-// first day after their date)
+// How many events are on at `ms` (GLOBAL_EVENT_COUNT, unless a later GLOBAL_EVENT_ERAS line has added slots that are
+// still arriving)
 export function globalEventCountAt(ms) {
     extend(ms)
     return slots.filter(s => eventInSlot(s, ms)).length
@@ -83,6 +83,8 @@ function overlapping(slotIndex, start, end) {
         const slot = slots[j]
         let e = eventInSlot(slot, start)
         let k = e ? slot.indexOf(e) : -1
+        // nothing of that slot's on at `start` (it hasn't begun yet): its first event, if it begins before `end`
+        if (!e && slot.length && slot[0].start > start) { e = slot[0]; k = 0 }
         while (e && e.start < end) {
             found.push(e)
             e = slot[++k]

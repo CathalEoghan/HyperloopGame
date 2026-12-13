@@ -54,7 +54,7 @@ Logic that doesn't need a browser is tested with [Vitest](https://vitest.dev) in
 
 | File | What it checks |
 | --- | --- |
-| `src/utils/globalEvents.test.js` | Ten Global Events until 20 December 2026 (never the same kind twice), then 25 (a boost at most twice, a Papal Visit once, a cut any number of times, about half and half), never two in one city; 24-48 hours long; the same for every player however the schedule was worked out; past events known for offline pay; the wording of effects and time left |
+| `src/utils/globalEvents.test.js` | Always 25 Global Events, never two in one city, a boost at most twice at once (a Papal Visit once) and a cut any number of times, about half and half; 24-48 hours long; the same for every player however the schedule was worked out; past events known for offline pay; the wording of effects and time left |
 | `src/utils/globalEventsEconomy.test.js` | An event multiplies only its own city's income; the home terminal earns nothing from one; offline time is paid at the events that were on; what events add and take away (live and offline) for the lifetime totals; the Global Events achievements; the feature opens at Rank 18 and stays open after a retire |
 | `src/utils/saveCarryOver.test.js` | What Global Events store survives a retire and an imported save, and is cleared for a new game |
 | `src/utils/pressPreload.test.js` | Today's press conference is picked ahead of time without ever replacing one under way or finished, and is picked again if the distance unit changed before it started |

@@ -60,7 +60,7 @@ function readSeen() {
     try { const v = Number(localStorage.getItem(SEEN_KEY)); return Number.isFinite(v) && v > 0 ? v : null } catch { return null }
 }
 
-// Global Events (utils/globalEvents.js), opened from the button beside Emails: the events on around the world right
+// Global Events (utils/globalEvents.js), opened from the button beside Emails: the 25 events on around the world right
 // now. Kept plain: the player's own cities first, then a few of the rest (the ones they can connect first, then the
 // biggest boosts) with the others behind "Show all". Each row is one button: it turns the globe to the city and opens
 // a connected city's popup, or Connect for an unlocked one (a locked one is just shown). The time left is on hover, and
