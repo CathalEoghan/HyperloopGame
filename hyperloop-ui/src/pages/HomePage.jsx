@@ -1781,8 +1781,13 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                 const known = isPurchased || isUnlocked || connecting
                 const status = isPurchased ? ['connected', 'Connected'] : connecting ? ['connecting', 'Connecting'] : isUnlocked ? ['unlocked', 'Unlocked'] : ['locked', 'Locked']
                 const flag = known && flagSrc(countryFlags[city.country])
+                // A Global Event on in the city gives the card a faint green (boost) or red (cut) outline. Not in the
+                // home terminal's city, where it changes nothing
+                const outlineEvent = (globalEvents || []).find(e => e.city === city.name)
+                const outline = outlineEvent && !economyManager?.isHomeCity(city)
+                    ? (outlineEvent.multiplier >= 1 ? ' city-hover-panel-up' : ' city-hover-panel-down') : ''
                 return (
-                    <div className="city-hover-panel" key={city.name}>
+                    <div className={`city-hover-panel${outline}`} key={city.name}>
                         <div className={`city-hover-photo${isPurchased ? '' : ' city-hover-photo-grey'}${known ? '' : ' city-hover-photo-locked'}`}>
                             <img
                                 className="city-hover-image"

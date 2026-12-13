@@ -109,6 +109,9 @@
     /* A gentle fade for each city (the card is keyed by city in HomePage.jsx) */
     animation: city-hover-in 0.18s ease-out;
 }
+/* A Global Event on in the city: a faint glow round the card in the event's colour */
+.city-hover-panel-up { box-shadow: 0 0 0 3px rgba(95, 211, 90, 0.5), 0 0 18px rgba(95, 211, 90, 0.35), 0 8px 24px rgba(0, 0, 0, 0.35); }
+.city-hover-panel-down { box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.45), 0 0 18px rgba(231, 76, 60, 0.35), 0 8px 24px rgba(0, 0, 0, 0.35); }
 @keyframes city-hover-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
 /* The photo, with what the city is to the player in its corner */
