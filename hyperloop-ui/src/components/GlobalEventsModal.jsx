@@ -132,7 +132,6 @@ export default function GlobalEventsModal({ events, connected, unlocked, homeCit
                     onClick={() => { playClickSound2(); tip.leave(); onShow(e.city) }}
                     aria-label={`${e.name} in ${e.city}, ${isHome ? 'no effect in your home terminal' : `${formatEventEffect(e.multiplier)} income`}, ${timeLeft(e.end, now)}. ${action}`}>
                     {tip.show(`row-${e.city}`, [
-                        timeLeft(e.end, now),
                         isHome ? 'No effect here: your home terminal earns no income of its own'
                             : action === 'View' ? 'Click to see it on the globe'
                             : action === 'Connect' ? 'Click to connect this city'
@@ -152,10 +151,14 @@ export default function GlobalEventsModal({ events, connected, unlocked, homeCit
                             {e.city}{city ? `, ${city.country}` : ''}
                             {isHome && <span className="global-event-home"> · Home terminal</span>}
                             {isUnlocked && <span className="global-event-unlocked"> · Unlocked</span>}
-                            {soon && <span className="global-event-soon"> · Ending soon ({timeLeft(e.end, now).replace(' left', '')})</span>}
+                            {soon && <span className="global-event-soon"> · Ending soon</span>}
                         </span>
                     </span>
-                    <span className={`global-event-effect ${isHome ? 'global-event-effect-none' : good ? 'global-event-effect-up' : 'global-event-effect-down'}`}>{isHome ? 'No effect' : formatEventEffect(e.multiplier)}</span>
+                    {/* The effect, and under it how long is left ("1d 4h"), orange in the last few hours */}
+                    <span className="global-event-side">
+                        <span className={`global-event-effect ${isHome ? 'global-event-effect-none' : good ? 'global-event-effect-up' : 'global-event-effect-down'}`}>{isHome ? 'No effect' : formatEventEffect(e.multiplier)}</span>
+                        <span className={`global-event-left${soon ? ' global-event-left-soon' : ''}`}>{timeLeft(e.end, now).replace(' left', '')}</span>
+                    </span>
                     <span className="global-event-chevron" aria-hidden="true">›</span>
                     {/* How far through the event is: a thin line along the bottom that fills left to right (like the XP and loop
                         bars) and is full when it ends */}
