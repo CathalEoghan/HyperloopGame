@@ -104,7 +104,7 @@
     color: #fff;
 }
 .cg-tier { left: 6px; }
-/* A Global Event on in the city: bottom-left of its photo, green for a boost, red for a cut */
+/* A Global Event on in the city: bottom-left of its photo, green for a boost, red for a cut, grey in the home city */
 .cg-event {
     position: absolute;
     left: 6px;
@@ -124,6 +124,8 @@
 .cg-event img { width: 12px; height: 12px; object-fit: contain; border: none; border-radius: 0; flex-shrink: 0; }
 .cg-event-up { background: rgba(61, 122, 49, 0.92); }
 .cg-event-down { background: rgba(192, 57, 43, 0.92); }
+/* In the home terminal's city: it earns nothing, so the event changes nothing there */
+.cg-event-none { background: rgba(110, 104, 98, 0.92); }
 .cg-lvl { right: 6px; background: var(--ui-accent, #f5a623); color: var(--ui-accent-contrast, #222222); }
 .cg-card-maxed .cg-lvl { background: #D4AF37; color: #222; }
 .cg-building {

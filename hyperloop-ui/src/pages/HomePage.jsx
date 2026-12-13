@@ -38,7 +38,6 @@ import { getArcColors, COSMETICS_EVENT } from '../utils/cosmetics.js'
 import { fallbackTo, thumbnailOf } from '../utils/cloudinaryImage.js'
 import { useHoverTip } from '../components/useHoverTip.jsx'
 import { formatEventEffect } from '../data/globalEvents.js'
-import { formatEventTimeLeft } from '../utils/globalEvents.js'
 import { globalEventIcon } from '../utils/globalEventIcons.js'
 
 // Departures are drawn in the game's gold, arrivals in blue
@@ -887,14 +886,15 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
             return t
         })()
         const eventMarkers = []
+        const spriteByName = new Map(sprites.map(sp => [sp.userData.city.name, sp]))
         setEventMarkersRef.current = (events) => {
             eventMarkers.splice(0).forEach(m => { scene.remove(m); m.material.dispose() })
             events.forEach((e, i) => {
                 const coords = cityCoordinates[e.city]
                 if (!coords) return
-                const marker = new THREE.Sprite(new THREE.SpriteMaterial({ map: ringTexture, color: e.multiplier >= 1 ? 0x5fd35a : 0xff5a4a, transparent: true, depthTest: true, depthWrite: false }))
+                const marker = new THREE.Sprite(new THREE.SpriteMaterial({ map: ringTexture, color: e.city === purchasedCitiesRef.current[0]?.name ? 0xb8b0a8 : e.multiplier >= 1 ? 0x5fd35a : 0xff5a4a, transparent: true, depthTest: true, depthWrite: false }))
                 marker.position.copy(latLngToVector3(coords.lat, coords.lng, globeRadius + 0.03))
-                marker.userData = { surfaceNormal: latLngToVector3(coords.lat, coords.lng, 1), phase: i / 7 }
+                marker.userData = { surfaceNormal: latLngToVector3(coords.lat, coords.lng, 1), phase: i / 7, city: e.city }
                 scene.add(marker)
                 eventMarkers.push(marker)
             })
@@ -1329,7 +1329,10 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
             const ringNow = performance.now() / 1800
             const stillRings = reduceMotion()
             eventMarkers.forEach(m => {
-                m.visible = !loopsView && m.userData.surfaceNormal.dot(camPos) > 0.1
+                // A ring shows only while its city's flag does, so the All / Owned only / Available to connect filter hides
+                // it along with the flag (and the far side of the globe, and the Active Loops view, as before)
+                const flag = spriteByName.get(m.userData.city)
+                m.visible = !loopsView && (flag ? flag.visible : m.userData.surfaceNormal.dot(camPos) > 0.1)
                 if (!m.visible) return
                 const t = stillRings ? 0.45 : (ringNow + m.userData.phase) % 1
                 const size = 0.035 + t * 0.06
@@ -1801,10 +1804,12 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                         {(() => {
                             // A Global Event on in the city
                             const ev = (globalEvents || []).find(e => e.city === city.name)
+                            // "Air Show (×1.5 income)": short, as the card is small. The home terminal earns nothing from it
+                            const home = economyManager?.isHomeCity(city)
                             return ev && (
-                                <div className={`city-hover-event ${ev.multiplier >= 1 ? 'city-hover-event-up' : 'city-hover-event-down'}`}>
+                                <div className={`city-hover-event ${home ? 'city-hover-event-none' : ev.multiplier >= 1 ? 'city-hover-event-up' : 'city-hover-event-down'}`}>
                                     {globalEventIcon(ev.type) && <img src={globalEventIcon(ev.type)} alt="" />}
-                                    {ev.name} · {formatEventEffect(ev.multiplier)} income · {formatEventTimeLeft(ev.end)}
+                                    {ev.name} ({home ? 'no effect here' : `${formatEventEffect(ev.multiplier)} income`})
                                 </div>
                             )
                         })()}

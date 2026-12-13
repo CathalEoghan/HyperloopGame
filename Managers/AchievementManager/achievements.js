@@ -219,7 +219,7 @@ export const ACHIEVEMENTS = [
     { id: '343GuiltyBark', group: 'Combinations', name: '343 Guilty Bark', description: 'Have Gaming Arcade developed and the Woof general theme purchased at once.', check: developedWithTheme('Gaming Arcade', 'woof') },
     // No check: event achievements, unlocked in App.jsx the moment a build starts (see startedBuildAchievements below)
     { id: 'priorities', group: 'Combinations', name: 'Priorities', description: 'Build a Dance Studio while a Security Incident event is active.' },
-    { id: 'makesSense', group: 'Combinations', name: 'Makes Sense', description: 'Build a Health Clinic while a Sickness Outbreak event is active.' },
+    { id: 'makesSense', group: 'Combinations', name: 'Makes Sense', description: 'Build a Health Clinic while a Staff Sickness event is active.' },
     { id: 'biggerBoat', group: 'Combinations', name: 'Gonna Need a Bigger Boat', description: 'Develop Water Taxi Transfers or Ferry Terminal while a Record Passenger Day event is active.' },
     { id: 'poolsClosed', group: 'Combinations', name: 'Pool\'s Closed', description: 'Develop Swimming Pool while a Severe Weather event is active.' },
     { id: 'hungerGames', group: 'Combinations', name: 'Hunger Games', description: 'With no Food developments constructed, build a Gaming Arcade.' },

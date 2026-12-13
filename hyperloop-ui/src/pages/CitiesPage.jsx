@@ -1,5 +1,6 @@
 import ConnectCityModal from '../components/ConnectCityModal.jsx'
 import { formatEventEffect } from '../data/globalEvents.js'
+import { formatEventTimeLeft } from '../utils/globalEvents.js'
 import { globalEventIcon } from '../utils/globalEventIcons.js'
 import NotEnoughFundsModal from '../components/NotEnoughFundsModal.jsx'
 import { formatCompact } from '../utils/formatCompact.js'
@@ -285,7 +286,18 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                     {/* A Global Event on in the city (utils/globalEvents.js): its effect in the photo's bottom corner, named on hover */}
                     {(() => {
                         const ev = economyManager.getCityEvent(city)
-                        return ev && <span className={`cg-event ${ev.multiplier >= 1 ? 'cg-event-up' : 'cg-event-down'}`} title={`${ev.name}: ${formatEventEffect(ev.multiplier)} income while it lasts`}>{globalEventIcon(ev.type) && <img src={globalEventIcon(ev.type)} alt="" />}{ev.name} {formatEventEffect(ev.multiplier)}</span>
+                        if (!ev) return null
+                        const home = economyManager.isHomeCity(city)
+                        const tipId = `event-${city.name}`
+                        return (
+                            <span className={`cg-event ${home ? 'cg-event-none' : ev.multiplier >= 1 ? 'cg-event-up' : 'cg-event-down'}`}
+                                onMouseEnter={e => tip.enter(e, tipId)} onMouseLeave={tip.leave}>
+                                {globalEventIcon(ev.type) && <img src={globalEventIcon(ev.type)} alt="" />}{ev.name}{!home && ` ${formatEventEffect(ev.multiplier)}`}
+                                {tip.show(tipId, home
+                                    ? [`${ev.name}, ${formatEventTimeLeft(ev.end)}`, 'No effect here: your home terminal earns no income of its own']
+                                    : [`${ev.name}, ${formatEventTimeLeft(ev.end)}`, `${formatEventEffect(ev.multiplier)} income from this city while it lasts`])}
+                            </span>
+                        )
                     })()}
                     {isUnderConstruction && (
                         <div className="cg-building">

@@ -1,19 +1,15 @@
-// What is happening nearby during a Tourism Surge (reads as "With ___ taking place nearby")
+// Why everyone is travelling during a Tourism Surge (reads as "With ___ under way"). Kept to holidays and time off,
+// never a named event: concerts, festivals, summits and the like are Global Events now (data/globalEvents.js), and a
+// Tourism Surge naming one would read as if one were on when it isn't. Each starts "a"/"an", which the official posts
+// drop ("for the long weekend").
 export const TOURISM_OCCASIONS = [
-    'a major political summit',
-    'a Grand Prix',
-    'a huge comic convention',
-    'a world record attempt',
-    'a city marathon',
-    'a sold-out stadium concert',
-    'a three-day music festival',
-    'a blockbuster movie premiere',
-    'a gaming convention',
-    'a major sports final',
-    'an international food festival',
-    'a royal wedding',
-    'a global tech expo',
-    'a national carnival',
+    'a bank holiday weekend',
+    'a long weekend',
+    'a national holiday',
+    'a half-term break',
+    'a school holiday',
+    'a summer holiday',
+    'an Easter break',
 ]
 
 export const EVENTS = [
@@ -77,7 +73,7 @@ export const EVENTS = [
         type: 'positive',
         effectType: 'passiveBoost',
         title: 'Tourism Surge',
-        description: (terminalName, event) => `With ${event?.occasion || TOURISM_OCCASIONS[0]} taking place nearby, huge numbers of visitors are travelling through ${terminalName}. Earnings are significantly elevated.`,
+        description: (terminalName, event) => `With ${event?.occasion || TOURISM_OCCASIONS[0]} under way, huge numbers of holidaymakers are travelling through ${terminalName}. Earnings are significantly elevated.`,
         effect: { target: 'passive', multiplier: 6.0 },
         duration: () => Math.floor(Math.random() * 150 + 30),
     },
@@ -151,8 +147,9 @@ export const EVENTS = [
         id: 'sickness_outbreak',
         type: 'negative',
         effectType: 'passivePenalty',
-        title: 'Sickness Outbreak',
-        description: (terminalName) => `A nasty bug is sweeping through ${terminalName}. Staff shortages and reduced passenger confidence have hit revenue hard.`,
+        // Not "Sickness Outbreak": that's a Global Event's name (a whole city), and this is a bug among the terminal's own staff
+        title: 'Staff Sickness',
+        description: (terminalName) => `A nasty bug is going round the staff at ${terminalName}. With so many off sick, fewer services are running and revenue has taken a hit.`,
         effect: { target: 'passive', multiplier: 0.5 },
         duration: () => Math.floor(Math.random() * 150 + 30),
     },
@@ -226,7 +223,7 @@ export const EVENTS = [
 export function getRandomEvent(isPositiveOnly = false) {
     const pool = isPositiveOnly ? EVENTS.filter(e => e.type === 'positive') : EVENTS
     const event = pool[Math.floor(Math.random() * pool.length)]
-    // Tourism Surge picks what is happening nearby once, so the popup and the Hyper-Link post agree
+    // Tourism Surge picks why everyone is travelling once, so the popup and the Hyper-Link post agree
     if (event.id === 'tourism_surge') return { ...event, occasion: TOURISM_OCCASIONS[Math.floor(Math.random() * TOURISM_OCCASIONS.length)] }
     return event
 }

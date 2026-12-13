@@ -54,7 +54,21 @@ export default function ConnectedCityModal({ city, economyManager, progressionMa
     const lineInfo = canLine ? progressionManager.getCityLineUpgradeCostInfo(city) : null
 
     const figures = () => {
-        if (isHome) return <p className="devbuild-effect">This is your home terminal. It earns no departure income.</p>
+        if (isHome) {
+            // A Global Event can land in the home terminal's city too: said, but it has nothing to multiply there
+            const homeEvent = economyManager.getCityEvent(city)
+            return (
+                <>
+                    <p className="devbuild-effect">This is your home terminal. It earns no departure income.</p>
+                    {homeEvent && (
+                        <p className="devinfo-status" style={{ color: '#777' }}>
+                            {globalEventIcon(homeEvent.type) && <img src={globalEventIcon(homeEvent.type)} alt="" style={{ width: 16, height: 16, objectFit: 'contain', verticalAlign: '-3px', marginRight: 5, border: 'none', borderRadius: 0 }} />}
+                            <strong>{homeEvent.name}</strong> on now ({formatEventTimeLeft(homeEvent.end)}). It has no effect here, as your home terminal earns no income of its own.
+                        </p>
+                    )}
+                </>
+            )
+        }
         const { lines, totalBoost } = economyManager.getCityBoostBreakdown(city, coordsMap)
         const boostPct = Math.round(totalBoost * 100)
         // A Global Event on in the city: said above the figures, and in the breakdown as one of its × lines

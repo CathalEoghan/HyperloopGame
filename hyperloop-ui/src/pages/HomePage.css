@@ -603,3 +603,4 @@
 .city-hover-event img { width: 14px; height: 14px; object-fit: contain; border: none; border-radius: 0; }
 .city-hover-event-up { background: #3d7a31; }
 .city-hover-event-down { background: #c0392b; }
+.city-hover-event-none { background: #8a8580; }

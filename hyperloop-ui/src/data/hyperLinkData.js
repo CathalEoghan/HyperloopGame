@@ -2525,7 +2525,7 @@ export const POSTS = {
             'So many new faces at {terminalName}! If you\'re arriving for the {occasion}, we hope you have an unforgettable time 🥳',
             '{terminalName} is buzzing! It\'s amazing to see so many travellers coming together for the {occasion} 🗺️',
             'Welcome to the city! Starting your trip at {terminalName} for the {occasion}? Ask our team if you need directions! 🧭',
-            'Packed concourses and bright smiles — welcome to everyone attending the {occasion} and passing through {terminalName}! ✨',
+            'Packed concourses and bright smiles — welcome to everyone enjoying the {occasion} and passing through {terminalName}! ✨',
         ],
         record_day: [
             'Today is shaping up to be a record-breaking day at {terminalName}! Thank you to every single passenger 🎉',
@@ -2562,7 +2562,7 @@ export const POSTS = {
             'A seasonal illness is currently affecting a number of our team members at {terminalName}. Expect minor delays as we adjust staff 🩺',
             'Due to an unexpected surge in staff illness, some desks and facilities at {terminalName} may be temporarily unstaffed. Thank you for your patience 🙏',
             'We are operating with reduced frontline crew today due to widespread illness. We appreciate your kindness toward working staff 💛',
-            'Health & safety notice: extra sanitisation measures are underway at {terminalName} following a local bug outbreak 🧼',
+            'Health & safety notice: extra sanitisation measures are underway at {terminalName} while a bug goes round our team 🧼',
             'Staffing levels are lower than usual at {terminalName} today due to sudden sickness. We are working hard to cover shifts where possible ⏳',
         ],
         bad_press: [
@@ -2662,10 +2662,10 @@ export const POSTS = {
         ],
     event_tourism_surge: [
             'anyone else in town for {occasion}?? this place is packed',
-            'Told my friends I was going to {occasion}. Did not expect this many people at {terminalName}',
+            'Thought I\'d beat the crowds getting away for {occasion}. Did not expect this many people at {terminalName}',
             'queue for the loop is insane today. turns out there\'s {occasion} on 😅',
-            'What is this about a major event happening? #OutOfTheLoop',
-            'Event? What event? Why is it so busy?'
+            'Is it a holiday or something? Why is everyone travelling today? #OutOfTheLoop',
+            'Holiday? What holiday? Why is it so busy?'
         ],
     event_record_day: [
         'this place is CRAMMED.',
@@ -2677,7 +2677,7 @@ export const POSTS = {
 
     // Negative: passive income penalty (30-180 s) - also good to fill
     event_sickness_outbreak: [
-        'whats this about a sickness outbreak? is it safe to travel?',
+        'heard half the staff are off sick? is it safe to travel?',
         'Tissues, hand sanitiser, wipes... bring it on, sickness! #prepared',
         'yeah. theres definitely something going around. 🤒',
         'Not feeling the best but you just have to keep going #StayStrong',

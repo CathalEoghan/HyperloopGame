@@ -43,7 +43,7 @@ const DEV_BUSY_FLOOR_PCT = 10;   // with the Delivery Drones Prestige upgrade th
 const DEV_BUSY_PCT_PER_LOOP = 5;
 const DEV_BUSY_CEILING_PCT = 100;
 // A live passive-income event nudges how busy the terminal looks, not just the headline income figure: a Profits
-// Surge/Viral Coverage/etc. shifts the busy% up, a Sickness Outbreak/Bad Press/etc. shifts it down. This stacks on
+// Surge/Viral Coverage/etc. shifts the busy% up, a Staff Sickness/Bad Press/etc. shifts it down. This stacks on
 // top of (doesn't replace) the flat passive multiplier calculateDailyIncome applies for the same event - the event
 // both scales development income directly and makes the busy status itself visibly reflect what's going on.
 const DEV_BUSY_EVENT_SHIFT_PCT = 20;
