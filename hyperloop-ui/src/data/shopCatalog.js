@@ -476,6 +476,11 @@ export const SHOP_ITEMS = {
         boardTheme('wartime', 'Wartime board', 40, { accent: '#9aab6e' }, 'Khaki lettering. Part of the Wartime bundle.'),
         boardTheme('gingerbread', 'Gingerbread board', 40, { accent: '#efefef' }, 'Snow white lettering. Part of the Gingerbread bundle.'),
         boardTheme('dystopia', 'Dystopia board', 40, { accent: '#ff2fd1' }, 'Neon-pink lettering. Part of the Dystopia bundle.'),
+        // Aurora: the northern lights over an Arctic night - green ribbons fading up into violet behind the board
+        boardTheme('aurora', 'Aurora board', 40, {
+            accent: '#3ee6a0',
+            bgImage: "url(\"data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27240%27%20height=%27120%27%20viewBox=%270%200%20240%20120%27%3E%3Cdefs%3E%3ClinearGradient%20id=%27a%27%20x1=%270%27%20y1=%270%27%20x2=%270%27%20y2=%271%27%3E%3Cstop%20offset=%270%27%20stop-color=%27%23b48cff%27%20stop-opacity=%270%27/%3E%3Cstop%20offset=%270.45%27%20stop-color=%27%237d6bff%27%20stop-opacity=%270.35%27/%3E%3Cstop%20offset=%271%27%20stop-color=%27%233ee6a0%27%20stop-opacity=%270.7%27/%3E%3C/linearGradient%3E%3ClinearGradient%20id=%27b%27%20x1=%270%27%20y1=%270%27%20x2=%270%27%20y2=%271%27%3E%3Cstop%20offset=%270%27%20stop-color=%27%233ee6a0%27%20stop-opacity=%270%27/%3E%3Cstop%20offset=%271%27%20stop-color=%27%233ee6a0%27%20stop-opacity=%270.55%27/%3E%3C/linearGradient%3E%3Cfilter%20id=%27f%27%3E%3CfeGaussianBlur%20stdDeviation=%273%27/%3E%3C/filter%3E%3C/defs%3E%3Crect%20width=%27240%27%20height=%27120%27%20fill=%27%2304111a%27/%3E%3Cg%20fill=%27%23ffffff%27%3E%3Ccircle%20cx=%2718%27%20cy=%2712%27%20r=%270.8%27%20opacity=%270.7%27/%3E%3Ccircle%20cx=%2770%27%20cy=%278%27%20r=%270.6%27%20opacity=%270.5%27/%3E%3Ccircle%20cx=%27130%27%20cy=%2716%27%20r=%270.9%27%20opacity=%270.8%27/%3E%3Ccircle%20cx=%27196%27%20cy=%2710%27%20r=%270.7%27%20opacity=%270.6%27/%3E%3Ccircle%20cx=%27226%27%20cy=%2730%27%20r=%270.6%27%20opacity=%270.5%27/%3E%3Ccircle%20cx=%2744%27%20cy=%2734%27%20r=%270.6%27%20opacity=%270.4%27/%3E%3Ccircle%20cx=%27160%27%20cy=%2740%27%20r=%270.5%27%20opacity=%270.4%27/%3E%3C/g%3E%3Cg%20filter=%27url(%23f)%27%3E%3Cpath%20d=%27M0%2070%20C40%2040%2080%2095%20120%2060%20S200%2035%20240%2062%20L240%2092%20C200%2070%20160%20112%20120%2088%20S40%2070%200%2098%20Z%27%20fill=%27url(%23a)%27/%3E%3Cpath%20d=%27M0%2052%20C50%2030%2090%2072%20140%2046%20S210%2030%20240%2044%20L240%2064%20C205%2052%20170%2084%20132%2066%20S48%2052%200%2076%20Z%27%20fill=%27url(%23b)%27%20opacity=%270.8%27/%3E%3C/g%3E%3C/svg%3E\")",
+        }, 'Aurora-green lettering under the northern lights. Part of the Aurora bundle.'),
     ],
 
     hyperLinkTheme: [
@@ -500,6 +505,7 @@ export const SHOP_ITEMS = {
         hyperLinkTheme('wartime', 'Wartime Hyper-Link', 40, { accent: '#9aab6e', accentDark: '#4b5320' }, 'Khaki fading to olive drab. Part of the Wartime bundle.'),
         hyperLinkTheme('gingerbread', 'Gingerbread Hyper-Link', 40, { accent: '#6b3410', accentDark: '#7a1414' }, 'Gingerbread brown fading to holly red. Part of the Gingerbread bundle.'),
         hyperLinkTheme('dystopia', 'Dystopia Hyper-Link', 40, { accent: '#ff2fd1', accentDark: '#4b2e83' }, 'Neon pink fading to deep violet. Part of the Dystopia bundle.'),
+        hyperLinkTheme('aurora', 'Aurora Hyper-Link', 40, { accent: '#3ee6a0', accentDark: '#6b4fd8' }, 'Aurora green shimmering into violet. Part of the Aurora bundle.'),
     ],
 
     generalTheme: [
@@ -593,6 +599,12 @@ export const SHOP_ITEMS = {
             tickerBg: '#000000', tickerText: '#ff2fd1',
             departureArc: '#ff2fd1', arrivalArc: '#b06ee0',
         }, 'Deep violet and cool grey. Part of the Dystopia bundle.'),
+        // A deep Arctic teal rather than Starlight's near-black indigo, with the aurora's green and violet
+        generalTheme('aurora', 'Aurora', 75, {
+            barBg: 'rgb(10, 36, 46)', barText: '#e6fff6', barTextMuted: '#8fd9c0', accent: '#3ee6a0',
+            tickerBg: '#04111a', tickerText: '#b48cff',
+            departureArc: '#3ee6a0', arrivalArc: '#b48cff',
+        }, 'Arctic night, aurora green and violet. Part of the Aurora bundle.'),
     ],
 
     cursorTheme: [
@@ -622,6 +634,7 @@ export const SHOP_ITEMS = {
         // A lighter, baked-biscuit brown than the theme's own #6b3410, so the hand stands out over Gingerbread's brown buttons
         cursorTheme('gingerbread', 'Gingerbread cursor', 20, recolorCursor({ a: '#f0c891', b: '#b5713a', stroke: '#3d1a06', fill: '#b5713a', hilite: '#fff0dc' }), 'Gingerbread brown. Part of the Gingerbread bundle.'),
         cursorTheme('dystopia', 'Dystopia cursor', 20, recolorCursor({ a: '#b06ee0', b: '#4b2e83', stroke: '#0a0612', fill: '#3a3a42', hilite: '#ff2fd1' }), 'Gunmetal with a neon edge. Part of the Dystopia bundle.'),
+        cursorTheme('aurora', 'Aurora cursor', 20, recolorCursor({ a: '#c9ffe9', b: '#3ee6a0', stroke: '#04111a', fill: '#3ee6a0', hilite: '#e8dcff' }), 'Aurora green with a violet glint. Part of the Aurora bundle.'),
     ],
 }
 
