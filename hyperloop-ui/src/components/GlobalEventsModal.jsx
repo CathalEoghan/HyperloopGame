@@ -9,8 +9,18 @@ import { currentGlobalEvents, formatEventTimeLeft as timeLeft } from '../utils/g
 import { globalEventIcon } from '../utils/globalEventIcons.js'
 import { playClickSound2, playHoverSound } from '../utils/sound.js'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
+import cityCoordinates from '../data/cityCoordinates.js'
+import worldLandStrip from '../assets/misc/worldLandStrip.png'
 
 const CITY_BY_NAME = Object.fromEntries(allCities.map(c => [c.name, c]))
+// The map strip (assets/misc/worldLandStrip.png) is the world from 75°N to 58°S, flat (longitude and latitude straight
+// across and down), so a city's dot is placed by its coordinates as percentages of the picture
+const MAP_NORTH = 75, MAP_SOUTH = -58
+const mapPosition = (name) => {
+    const c = cityCoordinates[name]
+    if (!c) return null
+    return { left: `${((c.lng + 180) / 360) * 100}%`, top: `${((MAP_NORTH - c.lat) / (MAP_NORTH - MAP_SOUTH)) * 100}%` }
+}
 // Under this long left, an event is "Ending soon"
 const ENDING_SOON_MS = 3 * 3600000
 // When the popup was last opened: an event that started since then is "New"
@@ -30,6 +40,8 @@ function readSeen() {
 export default function GlobalEventsModal({ events, connected, unlocked, homeCity, onShow, onClose }) {
     const [now, setNow] = useState(() => Date.now())
     const [showAll, setShowAll] = useState(false)
+    // The event being pointed at, on the map or in the list: its dot and its row light up together
+    const [hovered, setHovered] = useState(null)
     // When it was last opened, for the "New" tags; this opening is remembered for next time
     const [seenBefore] = useState(readSeen)
     useEffect(() => {
@@ -64,18 +76,23 @@ export default function GlobalEventsModal({ events, connected, unlocked, homeCit
         const icon = globalEventIcon(e.type)
         return (
             <li key={`${e.city}-${e.start}`}>
-                <button className={`global-event${isMine ? ' global-event-mine' : ''}`}
-                    onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onShow(e.city) }}
+                <button className={`global-event${isMine ? ' global-event-mine' : ''}${hovered === e.city ? ' global-event-hovered' : ''}`}
+                    onMouseEnter={() => { playHoverSound(); setHovered(e.city) }} onMouseLeave={() => setHovered(h => (h === e.city ? null : h))}
+                    onFocus={() => setHovered(e.city)} onBlur={() => setHovered(h => (h === e.city ? null : h))}
+                    onClick={() => { playClickSound2(); onShow(e.city) }}
                     title={`${timeLeft(e.end, now)} · ${action === 'Show' ? 'Show on the globe' : action}`}
                     aria-label={`${e.name} in ${e.city}, ${formatEventEffect(e.multiplier)} income, ${timeLeft(e.end, now)}. ${action}`}>
-                    {city && <img src={flagSrc(countryFlags[city.country])} alt="" className="global-event-flag" />}
+                    {/* The event's icon leads (the event is what the row is about); a city's flag stands in if it has none */}
+                    <span className={`global-event-badge ${good ? 'global-event-badge-up' : 'global-event-badge-down'}`}>
+                        {icon ? <img src={icon} alt="" /> : city && <img src={flagSrc(countryFlags[city.country])} alt="" className="global-event-badge-flag" />}
+                    </span>
                     <span className="global-event-text">
                         <span className="global-event-name">
-                            {icon && <img src={icon} alt="" className="global-event-icon" />}
                             {e.name}
                             {isNew && <span className="global-event-tag global-event-tag-new">New</span>}
                         </span>
                         <span className="global-event-place">
+                            {icon && city && <img src={flagSrc(countryFlags[city.country])} alt="" className="global-event-flag" />}
                             {e.city}{city ? `, ${city.country}` : ''}
                             {isUnlocked && <span className="global-event-unlocked"> · Unlocked</span>}
                             {soon && <span className="global-event-soon"> · Ending soon ({timeLeft(e.end, now).replace(' left', '')})</span>}
@@ -95,17 +112,37 @@ export default function GlobalEventsModal({ events, connected, unlocked, homeCit
             <div className="pk-panel global-events-panel" onClick={e => e.stopPropagation()} role="dialog" aria-label="Global Events">
                 <p className="pk-tag">Around the world</p>
                 <h2 className="pk-title">Global Events</h2>
-                <p className="global-events-heading">In your cities</p>
-                {yours.length > 0
-                    ? <ul className="global-events-list">{yours.map(row)}</ul>
-                    : <p className="global-events-none">Nothing in your cities right now. An event only changes its own city's income, so a boost elsewhere is a good reason to connect it!</p>}
-                <p className="global-events-heading">Elsewhere</p>
-                <ul className="global-events-list">{shown.map(row)}</ul>
-                {hidden > 0 && (
-                    <button className="global-events-more" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setShowAll(true) }}>
-                        Show all ({hidden} more)
-                    </button>
-                )}
+                {/* Where they all are: a dot per event, green for a boost and red for a cut, ringed for the player's own
+                    cities. Pointing at a dot lights up its row (and the other way round); clicking it goes there */}
+                <div className="global-events-map" style={{ backgroundImage: `url(${worldLandStrip})` }}>
+                    {list.map(e => {
+                        const pos = mapPosition(e.city)
+                        if (!pos) return null
+                        return (
+                            <button key={`${e.city}-${e.start}`} style={pos}
+                                className={`global-events-dot ${e.multiplier >= 1 ? 'global-events-dot-up' : 'global-events-dot-down'}${mine(e) ? ' global-events-dot-mine' : ''}${hovered === e.city ? ' global-events-dot-hovered' : ''}`}
+                                onMouseEnter={() => { playHoverSound(); setHovered(e.city) }} onMouseLeave={() => setHovered(h => (h === e.city ? null : h))}
+                                onClick={() => { playClickSound2(); onShow(e.city) }}
+                                aria-label={`${e.name} in ${e.city}`}>
+                                {hovered === e.city && <span className="global-events-dot-label">{e.city} {formatEventEffect(e.multiplier)}</span>}
+                            </button>
+                        )
+                    })}
+                </div>
+                {/* The lists scroll on their own, so Close stays in view however many are shown */}
+                <div className="global-events-scroll">
+                    <p className="global-events-heading">In your cities</p>
+                    {yours.length > 0
+                        ? <ul className="global-events-list">{yours.map(row)}</ul>
+                        : <p className="global-events-none">Nothing in your cities right now. An event only changes its own city's income, so a boost elsewhere is a good reason to connect it!</p>}
+                    <p className="global-events-heading">Elsewhere</p>
+                    <ul className="global-events-list">{shown.map(row)}</ul>
+                    {hidden > 0 && (
+                        <button className="global-events-more" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setShowAll(true) }}>
+                            Show all ({hidden} more)
+                        </button>
+                    )}
+                </div>
                 <div className="pk-actions">
                     <button className="pk-btn" onMouseEnter={() => playHoverSound()} onClick={close}>Close</button>
                 </div>
