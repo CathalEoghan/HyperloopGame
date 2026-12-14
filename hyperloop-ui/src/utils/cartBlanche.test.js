@@ -11,7 +11,7 @@ const cartBlanche = ACHIEVEMENT_BY_ID.cartBlanche
 
 describe('Cart Blanche', () => {
     it('starts on Classic alone, out of every bundle', () => {
-        expect(bundleCounts(empty)).toEqual({ bundlesOwned: 1, bundlesTotal: SHOP_BUNDLES.length })
+        expect(bundleCounts(empty)).toMatchObject({ bundlesOwned: 1, bundlesTotal: SHOP_BUNDLES.length, bundleEquipped: false, featuredEquipped: false })
         expect(cartBlanche.check(bundleCounts(empty))).toBe(false)
     })
 

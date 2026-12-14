@@ -119,6 +119,20 @@ export class AchievementManager {
         this.save()
     }
 
+    // A day for a "days in a row" total (Old Reliable: press conferences): carries the run on from yesterday, or starts
+    // it again at 1, by the computer's calendar date, once a day. Keeps the longest run as `<name>Best`. A day before the
+    // last one counted (the clock turned back) is ignored, so winding the clock about can't build a run.
+    recordDayInARow(name, now = new Date()) {
+        const day = Math.floor((now.getTime() - now.getTimezoneOffset() * 60000) / 86400000)
+        const last = this.counters[`${name}Last`]
+        if (Number.isFinite(last) && day <= last) return this.counter(name)
+        this.counters[name] = last === day - 1 ? this.counter(name) + 1 : 1
+        this.counters[`${name}Last`] = day
+        if (this.counter(name) > this.counter(`${name}Best`)) this.counters[`${name}Best`] = this.counter(name)
+        this.save()
+        return this.counter(name)
+    }
+
     // Start a running total from a value the game already knew (the farewell count of a game from before achievements).
     seedCounter(name, value) {
         if (name in this.counters || !Number.isFinite(value) || value <= 0) return
@@ -128,7 +142,10 @@ export class AchievementManager {
 
     // A snapshot of the game for the state achievements. `extra.activeLoopKm` lists the length of every loop
     // travelling right now, which only the game screen knows; `extra.bundlesOwned` / `extra.bundlesTotal` are the Shop
-    // bundles owned and on sale (App.jsx, from utils/cosmetics.js - the Shop's catalogue isn't this folder's to read).
+    // bundles owned and on sale, and `extra.bundleEquipped` / `extra.featuredEquipped` whether a whole bundle (not Classic)
+    // and this month's featured one are equipped (App.jsx, from utils/cosmetics.js - the Shop's catalogue isn't this
+    // folder's to read). `extra.globalEventsMine` is the Global Events on now in the cities earning for the terminal
+    // ({ type, multiplier } each; empty before the feature opens).
     buildContext(progressionManager, rankManager, extra = {}) {
         const prestige = new PrestigeManager()
         const categories = {}
@@ -187,6 +204,15 @@ export class AchievementManager {
             // Without the Shop's figures (a caller that didn't pass them) the total is 0, so Cart Blanche can't unlock
             bundlesOwned: extra.bundlesOwned ?? 0,
             bundlesTotal: extra.bundlesTotal ?? 0,
+            bundleEquipped: !!extra.bundleEquipped,
+            featuredEquipped: !!extra.featuredEquipped,
+            shopPreviews: this.counter('shopPreviews'),
+            globalEventsMine: extra.globalEventsMine || [],
+            // Reputation from Global Event Campaigns, ever (App.jsx globalEventsExperienceTick)
+            campaignReputation: this.counter('campaignReputation'),
+            pressConferenceDaysBest: this.counter('pressConferenceDaysBest'),
+            // The hour on the computer's clock, 0-23 (Night Owl)
+            hour: (extra.now ?? new Date()).getHours(),
             adCampaignsOwned: progressionManager.purchasedUpgrades.filter(u => u.effectType === 'countryAdvertisingBoost').length,
             adCampaignsTotal: AD_CAMPAIGN_TOTAL,
             passengers: this.counter('passengers'),

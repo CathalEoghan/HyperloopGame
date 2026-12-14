@@ -183,6 +183,8 @@ const AUX_KEYS = [
     'hyperloop_livestream_clicks',
     // What the player bought in the Shop and has equipped
     'hyperloop_cosmetics',
+    // Which sounds have been previewed in the Shop (Window Shopper: utils/shopPreviews.js)
+    'hyperloop_shop_previewed',
     // The departure timetable (city, time, gate), and whether the first-loop prompt has been shown
     'hyperloop_timetable',
     'hyperloop_first_loop_prompt',
@@ -421,6 +423,7 @@ const PRESTIGE_KEEP_KEYS = [
     'hyperloop_dev_portrait_bonus',
     // Shop purchases are for keeps
     'hyperloop_cosmetics',
+    'hyperloop_shop_previewed',
     // Claimed Prestige-upgrade reward cards - the upgrades they belong to are kept too, so the claims stay kept
     'hyperloop_prestige_upgrade_rewards',
     // Seen it once, don't show "Your first city is connected!" again after a prestige
@@ -487,6 +490,7 @@ const AUX_SHAPES = {
     hyperloop_progress_collapsed: v => v !== null && typeof v === 'object' && !Array.isArray(v),
     hyperloop_achievement_counters: v => v !== null && typeof v === 'object' && !Array.isArray(v),
     hyperloop_achievement_dates: v => v !== null && typeof v === 'object' && !Array.isArray(v),
+    hyperloop_shop_previewed: listOf(k => typeof k === 'string'),
     hyperloop_daily_streak: v => v !== null && typeof v === 'object' && !Array.isArray(v) && Number.isFinite(v.count) && Number.isFinite(v.best) && typeof v.last === 'string',
     // { departure: { t, left }, arrival: { t, left } }: the moment each total was last counted
     hyperloop_loop_counted: v => v !== null && typeof v === 'object' && !Array.isArray(v)

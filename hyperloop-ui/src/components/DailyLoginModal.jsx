@@ -78,7 +78,7 @@ function useCountUp(target, ms = 700) {
 
 // repSources: the names of the owned upgrades that pay the daily Reputation (bug #154)
 // onEarnRep: Reputation won at the press conference, saved as each answer is given (App keeps it off the counter until
-// Collect, then lands it with the Reputation sound); reputation includes it, so it can pay for Double; onFinishMeeting(earned): the
+// Collect, then lands it with the Reputation sound); reputation includes it, so it can pay for Double; onFinishMeeting(earned, mapAnswer): the
 // press conference is over (counted for the achievements); onQuizChange(on): it has started or stopped, so the game can
 // hold its notifications until it's over; live: the player is in the game, past the Loading screen (the quiz's clocks wait for it);
 // pressStats: { attended, perfect }, the lifetime press conference counts, for the summary's last line; day: the date the
@@ -149,7 +149,7 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
                         onEarnRep={onEarnRep}
                         live={live}
                         stats={pressStats}
-                        onDone={(earned) => { bonusGuard.shown(); setMeetingRep(earned); setView('bonus'); onFinishMeeting?.(earned) }}
+                        onDone={(earned, mapAnswer) => { bonusGuard.shown(); setMeetingRep(earned); setView('bonus'); onFinishMeeting?.(earned, mapAnswer) }}
                         onLeave={() => { bonusGuard.shown(); setView('bonus') }}
                     />
                 </div>

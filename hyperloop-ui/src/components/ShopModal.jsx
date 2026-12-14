@@ -142,7 +142,7 @@ function shortfall(reputation, cost) {
 //   onEquip(category, item)
 //   onBuyBundle(bundle) -> true when every not-yet-owned piece was bought (and all equipped)
 //   onEquipBundle(bundle)
-function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquipBundle, onClose }) {
+function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquipBundle, onPreview, onClose }) {
     const tip = useHoverTip()   // the game's own tooltips, in place of the browser's plain ones
     // The Shop always opens on Bundles: the whole themes, this month's featured one among them, come first
     const [categoryId, setCategoryId] = useState('bundles')
@@ -270,6 +270,7 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
         if (soundCategory === 'workSound') {
             const audio = playWorkPreviewSound(item.srcs || item.src)
             if (!audio) return
+            onPreview?.(soundCategory, item)
             // Marks the card as playing until this sample ends (or a newer one takes over)
             setWorkSounding({ key, audio })
             audio.addEventListener('ended', () => setWorkSounding(prev => (prev?.audio === audio ? null : prev)), { once: true })
@@ -278,6 +279,7 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
         if (previewingKey === key) { stopPreviewSound(); setPreviewingKey(null); return }
         const audio = playPreviewSound(item.srcs || item.src)
         if (!audio) return
+        onPreview?.(soundCategory, item)
         setPreviewingKey(key)
         audio.addEventListener('ended', () => setPreviewingKey(prev => (prev === key ? null : prev)), { once: true })
     }

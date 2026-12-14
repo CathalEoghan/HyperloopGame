@@ -18,7 +18,8 @@ import ProgressPage from './pages/ProgressPage.jsx'
 import DepartureBoard from "./pages/DepartureBoard"
 import EventTint from './components/EventTint.jsx'
 import { recordStreakDay } from './utils/dailyStreak.js'
-import { clearMeeting, loadMeeting, MAX_REP as PRESS_MAX_REP } from './utils/pressMeeting.js'
+import { clearMeeting, loadMeeting, MAX_REP as PRESS_MAX_REP, MAP_REP_BEST as PRESS_MAP_BEST } from './utils/pressMeeting.js'
+import { recordShopPreview } from './utils/shopPreviews.js'
 import FirstLoopModal from './components/FirstLoopModal.jsx'
 import FeatureUnlockModal from './components/FeatureUnlockModal.jsx'
 import FirstUnlockModal from './components/FirstUnlockModal.jsx'
@@ -934,6 +935,34 @@ function App() {
   // marks every one on in their cities as seen (hyperloop_global_events_badge_seen, only those still on are kept), so the
   // badge goes until another reaches one of their cities - a new event, or a city connected while one is on there.
   const globalEventKey = (e) => `${e.city}@${e.start}`
+  // What the state achievements need beyond the managers: the Shop's bundles (Cart Blanche, Matching Set, In Season), and
+  // the Global Events on now in the cities earning for the terminal (Holy Smoke!, Jackpot, Perfect Storm, Mixed Fortunes)
+  const achievementExtras = () => {
+    let globalEventsMine = []
+    if (featureOn('globalEvents')) {
+      const earning = new Set(progressionManager.purchasedCities.filter(c => economyManager.isCityEarning(c)).map(c => c.name))
+      globalEventsMine = currentGlobalEvents(globalEventsNow()).filter(e => earning.has(e.city)).map(e => ({ type: e.type, multiplier: e.multiplier }))
+    }
+    return { ...bundleCounts(), globalEventsMine }
+  }
+  // The cities connected at the last check, so one that has just finished connecting can be told apart (Chasing the
+  // Crowd, Bad Timing); null until the first check, which only notes them
+  const connectedAtLastCheck = useRef(null)
+  const checkNewConnections = () => {
+    const names = progressionManager.purchasedCities.map(c => c.name)
+    const before = connectedAtLastCheck.current
+    connectedAtLastCheck.current = new Set(names)
+    if (!before || !featureOn('globalEvents')) return
+    const home = names[0]
+    const fresh = []
+    for (const name of names) {
+      if (before.has(name) || name === home) continue
+      const event = globalEventAt(globalEventsNow(), name, Date.now())
+      const id = event ? (event.multiplier >= 1 ? 'chasingTheCrowd' : 'badTiming') : null
+      if (id && achievements.unlock(id)) fresh.push(id)
+    }
+    if (fresh.length) announceAchievements(fresh)
+  }
   const myGlobalEvents = () => currentGlobalEvents(globalEventsNow())
     .filter(e => e.city !== progressionManager.purchasedCities[0]?.name && progressionManager.purchasedCities.some(c => c.name === e.city))
   const [globalEventsBadgeSeen, setGlobalEventsBadgeSeen] = useState(() => {
@@ -970,6 +999,9 @@ function App() {
     }
     let changed = false
     const campaigns = []
+    // Campaign Trail's total started after the campaigns did: a game from before then starts it from the boosts it has
+    // already been paid for (each paid GLOBAL_EVENT_CAMPAIGN_REP)
+    achievements.seedCounter('campaignReputation', achievements.counter('positiveGlobalEvents') * GLOBAL_EVENT_CAMPAIGN_REP)
     for (const [key, e] of found) {
       if (st.counted.has(key)) continue
       st.counted.add(key)
@@ -980,6 +1012,7 @@ function App() {
     if (campaigns.length > 0) {
       const rep = GLOBAL_EVENT_CAMPAIGN_REP * campaigns.length
       progressionManager.addReputation(rep)
+      achievements.addCounter('campaignReputation', rep)
       setReputation(shownReputation())
       triggerSave()
       // One: "People travelling to the Grand Prix in Monaco are dying to get on your loops!" / "+10 Reputation · ×2 income
@@ -2648,7 +2681,8 @@ function App() {
         const activeLoopKm = activeLoopsNow
           .map(l => (distanceMiles(l.from, l.to) || 0) * 1.609344)
           .filter(km => km > 0);
-        const fresh = achievements.evaluate(progressionManager, rankManager, { activeLoopKm, ...bundleCounts() });
+        checkNewConnections();
+        const fresh = achievements.evaluate(progressionManager, rankManager, { activeLoopKm, ...achievementExtras() });
         if (fresh.length) announceAchievements(fresh);
       }
     }, 1000);
@@ -3497,10 +3531,19 @@ function App() {
             }, 800);
             if (held.email) setTimeout(announceEmail, 1600);
           }}
-          onFinishMeeting={(earned) => {
-            // Pressure Cooker, Press Champion and Top of the Class unlock from these at the next achievement check
+          onFinishMeeting={(earned, mapAnswer) => {
+            // Pressure Cooker, Press Champion, Top of the Class and Old Reliable unlock from these at the next achievement check
             achievements.addCounter('pressConferences');
             if (earned >= PRESS_MAX_REP) achievements.addCounter('perfectPressConferences');
+            achievements.recordDayInARow('pressConferenceDays');
+            // The map question (mapAnswer: its answer, with km from the target, or none for no pin) and the clock
+            const pressIds = [
+              mapAnswer && !mapAnswer.skipped && mapAnswer.rep >= PRESS_MAP_BEST && 'bullseye',
+              mapAnswer && !mapAnswer.skipped && mapAnswer.km != null && mapAnswer.km > 5000 && 'wrongContinent',
+              earned <= 0 && 'noComment',
+              new Date().getHours() < 7 && 'earlyBird',
+            ].filter(id => id && achievements.unlock(id));
+            if (pressIds.length) announceAchievements(pressIds);
             // About five minutes later, someone posts about it on Hyper-Link: about a perfect or a poor showing more often
             // than not, otherwise about press conferences in general
             const verdict = earned >= PRESS_MAX_REP ? 'pressConferencePerfect' : earned <= PRESS_POOR_REP ? 'pressConferencePoor' : null;
@@ -3565,7 +3608,8 @@ function App() {
 
       {showShop && (
         <ShopModal reputation={reputation} cosmetics={cosmetics} onBuy={handleShopBuy} onEquip={handleShopEquip}
-          onBuyBundle={handleBundleBuy} onEquipBundle={handleBundleEquip} onClose={() => setShowShop(false)} />
+          onBuyBundle={handleBundleBuy} onEquipBundle={handleBundleEquip} onClose={() => setShowShop(false)}
+          onPreview={(category, item) => achievements.raiseCounter('shopPreviews', recordShopPreview(category, item.id))} />
       )}
       {showNotEnoughRep && (
         <NotEnoughRepModal emails={featureOn('emails')} posting={featureOn('hyperlinkPosting')} onClose={() => setShowNotEnoughRep(false)} />
@@ -3855,7 +3899,7 @@ function App() {
         <AchievementsModal
           achievementManager={achievements}
           purchasedUpgrades={progressionManager.purchasedUpgrades}
-          getContext={() => achievements.buildContext(progressionManager, rankManager, bundleCounts())}
+          getContext={() => achievements.buildContext(progressionManager, rankManager, achievementExtras())}
           focusId={achievementsFocus}
           onSeen={markAchievementSeen}
           onSeenAll={() => { achievements.markAllSeen(); setUnseenAchievements(achievements.unseenCount); }}

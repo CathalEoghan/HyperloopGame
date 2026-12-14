@@ -89,7 +89,7 @@ export default function PressMeeting({ onEarnRep, onDone, onLeave, live = true, 
         return <Intro live={live} onStart={() => { playClickSound2(); update({ ...meeting, started: true }) }} onLeave={onLeave && (() => { playClickSound2(); onLeave() })} />
     }
 
-    if (showing >= 5) return <Summary meeting={meeting} live={live} stats={stats} onReacted={() => update({ ...meeting, reacted: true })} onBack={(earned) => { playClickSound2(); update({ ...meeting, done: true }); onDone(earned) }} />
+    if (showing >= 5) return <Summary meeting={meeting} live={live} stats={stats} onReacted={() => update({ ...meeting, reacted: true })} onBack={(earned) => { playClickSound2(); update({ ...meeting, done: true }); onDone(earned, meeting.answers[4] || null) }} />
 
     const question = meeting.questions[showing]
     const answer = meeting.answers[showing]

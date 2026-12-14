@@ -1,7 +1,7 @@
 // What the player owns and has equipped from the Shop. Kept in localStorage under one key, which is part of the
 // save file (SaveManager's AUX_KEYS) and survives a prestige. Shape: { owned: ['workSound:soft', ...], equipped: { workSound: 'soft' } }
 // The free 'default' item of each category is always owned, so it is never listed.
-import { SHOP_CATEGORIES, SHOP_ITEMS, SHOP_BUNDLES, THEME_PICS_BOARD } from '../data/shopCatalog.js'
+import { SHOP_CATEGORIES, SHOP_ITEMS, SHOP_BUNDLES, THEME_PICS_BOARD, getFeaturedTheme } from '../data/shopCatalog.js'
 
 export const COSMETICS_KEY = 'hyperloop_cosmetics'
 export const COSMETICS_EVENT = 'hyperloop-cosmetics-changed'
@@ -61,11 +61,20 @@ export function isBundleOwned(state, bundle) {
     return bundlePieces(bundle).every(p => isOwned(state, p.category, p.id))
 }
 
-// How many of the Shop's bundles are owned, out of those on sale for Reputation (a 'premium' one, for the future
-// Supporter's Set, can't be bought here, so it doesn't count). For Cart Blanche (Managers/AchievementManager)
-export function bundleCounts(state = readCosmetics()) {
+// What the Shop achievements (Managers/AchievementManager) need to know: how many of the Shop's bundles are owned, out
+// of those on sale for Reputation (a 'premium' one, for the future Supporter's Set, can't be bought here, so it doesn't
+// count) for Cart Blanche; whether every piece of one bundle is equipped (not Classic, which a new game starts in) for
+// Matching Set; and whether that's this month's featured bundle for In Season.
+export function bundleCounts(state = readCosmetics(), date = new Date()) {
     const forSale = SHOP_BUNDLES.filter(b => b.tier !== 'premium')
-    return { bundlesOwned: forSale.filter(b => isBundleOwned(state, b)).length, bundlesTotal: forSale.length }
+    const equipped = SHOP_BUNDLES.find(b => b.id !== 'default' && isBundleOwned(state, b) && isBundleEquipped(state, b))
+    const featured = getFeaturedTheme(date)
+    return {
+        bundlesOwned: forSale.filter(b => isBundleOwned(state, b)).length,
+        bundlesTotal: forSale.length,
+        bundleEquipped: !!equipped,
+        featuredEquipped: !!equipped && !!featured && equipped.id === featured.id,
+    }
 }
 
 // True when every piece of the bundle is the one equipped in its category right now (a new game has the Classic

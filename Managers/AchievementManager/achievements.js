@@ -40,6 +40,8 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 // A loop line's length is in km here, whatever the player's Distance setting
 const LONG_LOOP_KM = 10000
 const SHORT_LOOP_KM = 200
+// Wrong Continent: a map question answer at least this far out
+const WRONG_CONTINENT_KM = 5000
 // A loop length in the player's distance unit (Settings: miles, the default, or kilometres), as everywhere else in the
 // game shows distances. Reads the same setting as hyperloop-ui/src/utils/units.js, which this folder doesn't import.
 const loopDistance = (km) => {
@@ -131,6 +133,12 @@ export const ACHIEVEMENTS = [
     { id: 'pressureCooker', group: 'Press conferences', name: 'Pressure Cooker', description: 'Survive a daily press conference.', check: atLeast('pressConferences', 1) },
     { id: 'pressChampion', group: 'Press conferences', name: 'Press Champion', description: 'Complete 10 daily press conferences.', check: atLeast('pressConferences', 10) },
     { id: 'topOfTheClass', group: 'Press conferences', name: 'Top of the Class', description: 'Earn a perfect score in a daily press conference.', check: atLeast('perfectPressConferences', 1) },
+    // The map question's answer and the score come from App.jsx when a press conference is finished (onFinishMeeting)
+    { id: 'bullseye', group: 'Press conferences', name: 'Bullseye', description: 'Score the full +30 on the press conference map question.' },
+    { id: 'wrongContinent', group: 'Press conferences', name: 'Wrong Continent', get description() { return `Miss the press conference map question by more than ${loopDistance(WRONG_CONTINENT_KM)}.` } },
+    { id: 'noComment', group: 'Press conferences', name: 'No Comment', description: 'Finish a daily press conference without earning any Reputation.' },
+    // The longest run of days in a row with a press conference finished (AchievementManager.recordDayInARow)
+    { id: 'oldReliable', group: 'Press conferences', name: 'Old Reliable', description: 'Attend the daily press conference 7 days in a row.', check: atLeast('pressConferenceDaysBest', 7) },
 
     // Delays
     { id: 'sorry', group: 'Delays', name: 'Sorry!', description: 'Compensate a delayed loop.' },
@@ -145,6 +153,16 @@ export const ACHIEVEMENTS = [
     { id: 'disaster', group: 'Global Events', name: 'Disaster!', description: 'Experience a negative Global Event in one of your connected cities.', check: atLeast('negativeGlobalEvents', 1) },
     { id: 'happyDays', group: 'Global Events', name: 'Happy Days', description: 'Experience a positive Global Event in one of your connected cities.', check: atLeast('positiveGlobalEvents', 1) },
     { id: 'theWorldKeepsSpinning', group: 'Global Events', name: 'The World Keeps Spinning', description: 'Experience a total of 20 Global Events across your connected cities.', check: atLeast('globalEvents', 20) },
+    // The events on right now in the cities earning for the terminal (not the home city, which events don't touch): App.jsx
+    // passes them in, as ctx.globalEventsMine
+    { id: 'holySmoke', group: 'Global Events', name: 'Holy Smoke!', description: 'Have a Papal Visit in one of your connected cities.', check: ctx => ctx.globalEventsMine.some(e => e.type === 'papalVisit') },
+    { id: 'jackpot', group: 'Global Events', name: 'Jackpot', description: 'Have a ×3 Global Event in one of your connected cities.', check: ctx => ctx.globalEventsMine.some(e => e.multiplier >= 3) },
+    { id: 'perfectStorm', group: 'Global Events', name: 'Perfect Storm', description: 'Have 5 negative Global Events in your connected cities at once.', check: counting('cutsNow', ctx => ctx.globalEventsMine.filter(e => e.multiplier < 1).length, 5, ctx => ctx.globalEventsMine.filter(e => e.multiplier < 1).length >= 5) },
+    { id: 'mixedFortunes', group: 'Global Events', name: 'Mixed Fortunes', description: 'Have a positive and a negative Global Event in your connected cities at once.', check: ctx => ctx.globalEventsMine.some(e => e.multiplier >= 1) && ctx.globalEventsMine.some(e => e.multiplier < 1) },
+    // Unlocked by App.jsx when a city finishes connecting with an event on there
+    { id: 'chasingTheCrowd', group: 'Global Events', name: 'Chasing the Crowd', description: 'Connect a city while it has a positive Global Event on.' },
+    { id: 'badTiming', group: 'Global Events', name: 'Bad Timing', description: 'Connect a city while it has a negative Global Event on.' },
+    { id: 'campaignTrail', group: 'Global Events', name: 'Campaign Trail', description: 'Earn 100 Reputation from Global Event Campaigns.', check: atLeast('campaignReputation', 100) },
 
     // Money
     // Earned, not held: every run starts with 1.5 million in the treasury, so a balance target had to be set at 2 million
@@ -187,10 +205,19 @@ export const ACHIEVEMENTS = [
     { id: 'soFancy', group: 'Loops', name: 'So Fancy', description: 'Give a farewell to a loop going to Tokyo from Los Angeles.' },
     { id: 'stirCrazy', group: 'Time', name: 'Stir Crazy', description: 'Play for a total of 24 hours.', check: atLeast('playtime', 24 * 3600) },
     { id: 'touchGrass', group: 'Time', name: 'Touch Grass', description: 'Play for a total of 168 hours.', check: atLeast('playtime', 168 * 3600) },
+    // The computer's own clock: checked while the game is running, and when a press conference is finished
+    { id: 'nightOwl', group: 'Time', name: 'Night Owl', description: 'Play between 2 and 4 in the morning.', check: ctx => ctx.hour >= 2 && ctx.hour < 4 },
+    { id: 'earlyBird', group: 'Time', name: 'Early Bird', description: 'Finish a daily press conference before 7 in the morning.' },
     { id: 'shoppingSpree', group: 'Shop', name: 'Shopping Spree', description: 'Buy something from the Shop.' },
     // Every Shop bundle owned at once, counted like the Shop's own "X/Y sets owned" (a bundle completed piece by piece
     // counts too; Classic is free, so everyone starts on 1). A bundle added later doesn't take it away once earned
     { id: 'cartBlanche', group: 'Shop', name: 'Cart Blanche', description: 'Own all shop bundles.', check: counting('bundles', ctx => ctx.bundlesOwned, ctx => ctx.bundlesTotal, ctx => ctx.bundlesTotal > 0 && ctx.bundlesOwned >= ctx.bundlesTotal) },
+    // Every piece of one bundle equipped at once (not Classic, which every new game starts in), and this month's
+    // featured bundle (data/shopCatalog.js getFeaturedTheme): App.jsx passes both in from utils/cosmetics.js
+    { id: 'matchingSet', group: 'Shop', name: 'Matching Set', description: 'Equip every piece of a Shop bundle at once.', check: ctx => ctx.bundleEquipped },
+    { id: 'inSeason', group: 'Shop', name: 'In Season', description: "Equip every piece of this month's featured bundle.", check: ctx => ctx.featuredEquipped },
+    // Different sounds previewed in the Shop, ever (App.jsx, from the Shop's Preview buttons)
+    { id: 'windowShopper', group: 'Shop', name: 'Window Shopper', description: 'Preview 20 different sounds in the Shop.', check: atLeast('shopPreviews', 20) },
 
     // Combinations: all of these at any one time
     { id: 'loopToBusan', group: 'Combinations', name: 'Loop to Busan', description: 'Have Seoul and Busan connected at once.', check: connected('Seoul', 'Busan') },
