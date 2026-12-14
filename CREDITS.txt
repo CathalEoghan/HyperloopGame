@@ -1089,6 +1089,20 @@ happyDays.png - <a href="https://www.flaticon.com/free-icons/smile" title="smile
 theWorldKeepsSpinning.png - <a href="https://www.flaticon.com/free-icons/regression" title="regression icons">Regression icons created by Parzival’ 1997 - Flaticon</a>
 tooMuchScreamtime.png - <a href="https://www.flaticon.com/free-icons/phone" title="phone icons">Phone icons created by Magnific - Flaticon</a>
 cartBlanche.png - <a href="https://www.flaticon.com/free-icons/supermarket" title="supermarket icons">Supermarket icons created by Magnific - Flaticon</a>
+holySmoke.png - <a href="https://www.flaticon.com/free-icons/smoke" title="smoke icons">Smoke icons created by Magnific - Flaticon</a>
+jackpot.png - <a href="https://www.flaticon.com/free-icons/slot-machine" title="slot machine icons">Slot machine icons created by IconsNova - Flaticon</a>
+perfectStorm.png - <a href="https://www.flaticon.com/free-icons/storm" title="storm icons">Storm icons created by Magnific - Flaticon</a>
+mixedFortunes.png - <a href="https://www.flaticon.com/free-icons/yin-yang" title="yin yang icons">Yin yang icons created by Magnific - Flaticon</a>
+campaignTrail.png - <a href="https://www.flaticon.com/free-icons/megaphone" title="megaphone icons">Megaphone icons created by Afian Rochmah Afif - Flaticon</a>
+badTiming.png - <a href="https://www.flaticon.com/free-icons/broken" title="broken icons">Broken icons created by surang - Flaticon</a>
+bullseye.png - <a href="https://www.flaticon.com/free-icons/bullseye" title="bullseye icons">Bullseye icons created by Magnific - Flaticon</a>
+noComment.png - <a href="https://www.flaticon.com/free-icons/no-talk" title="no talk icons">No talk icons created by surang - Flaticon</a>
+oldReliable.png - <a href="https://www.flaticon.com/free-icons/events" title="events icons">Events icons created by Magnific - Flaticon</a>
+inSeason.png - <a href="https://www.flaticon.com/free-icons/season" title="season icons">Season icons created by gravisio - Flaticon</a>
+matchingSet.png - <a href="https://www.flaticon.com/free-icons/suit" title="suit icons">Suit icons created by Magnific - Flaticon</a>
+nightOwl.png - <a href="https://www.flaticon.com/free-icons/wise" title="wise icons">Wise icons created by Smashicons - Flaticon</a>
+windowShopper.png - <a href="https://www.flaticon.com/free-icons/window-display" title="window display icons">Window display icons created by Magnific - Flaticon</a>
+
 
 MISC ICONS
 
