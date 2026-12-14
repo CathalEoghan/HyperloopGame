@@ -225,6 +225,15 @@ export function readableAccentVars(vars = {}) {
     }
 }
 
+// The photo on the "TERMINAL BOARD" banner button. It belongs to the Board theme, so it can be mixed with any General
+// theme: the equipped Board theme's photo; else, with a Classic board (or one with no photo), the General theme's, as
+// before; else nothing, leaving whatever pattern the Board theme sets itself (its bgImage) or the default photo.
+export function boardTilePic(state = readCosmetics()) {
+    const boardId = getEquippedItem('boardTheme', state)?.id
+    const generalId = getEquippedItem('generalTheme', state)?.id
+    return (boardId !== 'default' && THEME_PICS_BOARD[boardId]) || THEME_PICS_BOARD[generalId] || null
+}
+
 // Puts the equipped themes onto the page as CSS variables. Safe to call any time; call it on start-up and after any change.
 export function applyCosmetics(state = readCosmetics()) {
     const root = document.documentElement
@@ -233,11 +242,10 @@ export function applyCosmetics(state = readCosmetics()) {
         const item = getEquippedItem(category, state)
         Object.entries(item?.vars || {}).forEach(([name, value]) => root.style.setProperty(name, value))
     })
-    // A themed General theme's own photo takes the "TERMINAL BOARD" banner button's background over whatever
-    // Board theme is equipped (equipped in practice, since only one photo can show at a time). The Departure
-    // Board page itself stays plain black regardless - see DepartureBoard.css.
-    const generalPic = THEME_PICS_BOARD[getEquippedItem('generalTheme', state)?.id]
-    if (generalPic) root.style.setProperty('--board-bg-image', `url(${generalPic})`)
+    // The "TERMINAL BOARD" banner button's picture (boardTilePic below). The Departure Board page itself stays plain
+    // black regardless - see DepartureBoard.css.
+    const tilePic = boardTilePic(state)
+    if (tilePic) root.style.setProperty('--board-bg-image', `url(${tilePic})`)
     // Whichever of a near-black or near-white reads better on top of the equipped accent - most themes' accent
     // is light/mid-tone and want the dark one, but a few (Gingerbread's dark brown among them) are themselves
     // dark, and hardcoding dark text on those made buttons that fill with the accent (e.g. the City "Connect"

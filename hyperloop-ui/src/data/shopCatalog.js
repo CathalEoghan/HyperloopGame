@@ -368,7 +368,7 @@ export function getFeaturedTheme(date = new Date()) {
 // Listed alphabetically by name, so the sidebar order matches what the player reads top to bottom -
 // Bundles is appended separately in ShopModal and stays last, since it isn't really a category of its own.
 export const SHOP_CATEGORIES = [
-    { id: 'boardTheme', name: 'Board themes', blurb: 'The look of the Terminal Board.' },
+    { id: 'boardTheme', name: 'Board themes', blurb: 'The Terminal Board\'s lettering, and the picture on its button.' },
     { id: 'cursorTheme', name: 'Cursors', blurb: 'The pointer, arrow and drag cursors.' },
     { id: 'generalTheme', name: 'General themes', blurb: 'The top and bottom bars, ticker, Work button and route colours.' },
     { id: 'hyperLinkTheme', name: 'Hyper-Link themes', blurb: 'The look of the Hyper-Link phone.' },
