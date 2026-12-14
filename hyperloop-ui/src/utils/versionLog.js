@@ -7,7 +7,7 @@ export const VERSION_LOG = [
         label: 'Global Events & Daily Press Conference Update',
         date: 'December 2026',
         notes: [
-            'Global Events: 25 events always on in cities around the world, the same for every player, from Superstar Concerts (×3 income) to Transit Strikes (-50%), each changing only its own city\'s income for a day or two. Opens at Rank 18, beside Emails',
+            'Global Events: 25 events always on in cities around the world, the same for every player, from Superstar Concerts (×3 income) to Transit Strikes (×0.5), each changing only its own city\'s income for a day or two. Opens at Rank 18, beside Emails',
             'Each event is a boost or a cut on the toss of a coin, so some days are much luckier than others, and each boost in one of your connected cities brings in 10 Reputation with a Global Event Campaign',
             'The Global Events popup: a world map of every event, your own cities first, how long each has left, and a button to see the city on the globe or connect it',
             'Green and red rings on the globe over cities with an event, and a badge on their city cards',

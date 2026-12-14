@@ -882,7 +882,7 @@ export class EconomyManager {
 
         income *= (1 + totalBoost) * this.getPrestigeCityMultiplier() * this.getCityLineMultiplier(city);
 
-        // A Global Event in this city: a ×3 Superstar Concert triples it, a -25% Political Protests takes a quarter off
+        // A Global Event in this city: a ×3 Superstar Concert triples it, a ×0.75 Political Protests takes a quarter off
         const cityEvent = this.getCityEvent(city);
         if (cityEvent) income *= cityEvent.multiplier;
 

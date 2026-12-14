@@ -64,8 +64,8 @@ export const maxAtOnce = (type) => type.max ?? (type.multiplier >= 1 ? 2 : Infin
 
 export const GLOBAL_EVENT_BY_ID = Object.fromEntries(GLOBAL_EVENT_TYPES.map(t => [t.id, t]))
 
-// How an event's effect is written: "×3" for a boost, "-25%" for a cut
+// How an event's effect is written: always as what the city's income is multiplied by, "×3" for a boost and "×0.75" for
+// a cut, since a cut multiplies the whole income just as a boost does (the city's income breakdown writes it the same way)
 export function formatEventEffect(multiplier) {
-    if (multiplier >= 1) return `×${Number.isInteger(multiplier) ? multiplier : multiplier.toFixed(1).replace(/\.0$/, '')}`
-    return `-${Math.round((1 - multiplier) * 100)}%`
+    return `×${String(+multiplier.toFixed(2))}`
 }

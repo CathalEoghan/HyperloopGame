@@ -135,11 +135,12 @@ describe('the list of kinds', () => {
 })
 
 describe('wording', () => {
-    it('writes the effect as ×N for a boost and -N% for a cut', () => {
+    it('writes the effect as what the income is multiplied by, ×N, for a boost and a cut alike', () => {
         expect(formatEventEffect(3)).toBe('×3')
         expect(formatEventEffect(1.5)).toBe('×1.5')
-        expect(formatEventEffect(0.75)).toBe('-25%')
-        expect(formatEventEffect(0.5)).toBe('-50%')
+        expect(formatEventEffect(0.75)).toBe('×0.75')
+        expect(formatEventEffect(0.5)).toBe('×0.5')
+        expect(formatEventEffect(0.8)).toBe('×0.8')
     })
 
     it('writes the time left in days and hours, then hours and minutes', () => {
