@@ -503,7 +503,7 @@ const UPCOMING_THEMES = [
     // Cabinet blue with coin yellow and pixel green (Dystopia is the dark neon one)
     { id: 'arcade', name: 'Arcade',
         general: { barBg: 'rgb(18, 34, 120)', barText: '#f5f7ff', barTextMuted: '#a9b6ff', accent: '#ffe14d', tickerBg: '#070d33', tickerText: '#39ff88', departureArc: '#39ff88', arrivalArc: '#ff3d8b' },
-        generalText: 'Cabinet blue, coin yellow and pixel green.',
+        generalText: 'Cabinet blue and coin yellow.',
         board: { accent: '#39ff88' }, boardText: 'High-score green lettering.',
         link: { accent: '#ff3d8b', accentDark: '#3a2bd1' }, linkText: 'Pixel pink into cabinet blue.',
         cursor: { a: '#ffe14d', b: '#ff3d8b', stroke: '#070d33', fill: '#ffe14d', hilite: '#39ff88' }, cursorText: 'Insert coin.',
@@ -547,7 +547,7 @@ const UPCOMING_THEMES = [
         board: { accent: '#c9d2e0' }, boardText: 'Silver lettering.',
         link: { accent: '#6ea8ff', accentDark: '#2b3a55' }, linkText: 'Cool blue into slate.',
         cursor: { a: '#f2f4f8', b: '#9aa3b2', stroke: '#0d0f14', fill: '#d7dde7', hilite: '#6ea8ff' }, cursorText: 'Brushed silver.',
-        click: 'Smooth and quiet.', opening: 'After hours.' },
+        click: 'Hoot hoot.', opening: 'After hours.' },
     // Stars and stripes: navy, red and cream
     { id: 'patriot', name: 'Patriot',
         general: { barBg: 'rgb(24, 44, 92)', barText: '#fbf7ee', barTextMuted: '#c2cbe0', accent: '#d7263d', tickerBg: '#0f1d40', tickerText: '#fbf7ee', departureArc: '#d7263d', arrivalArc: '#fbf7ee' },
@@ -559,7 +559,7 @@ const UPCOMING_THEMES = [
     // A letterman jacket: maroon, with gold lettering and black (Jazz is black and gold, with no maroon)
     { id: 'varsity', name: 'Varsity',
         general: { barBg: 'rgb(110, 22, 38)', barText: '#fff6e0', barTextMuted: '#e6c9a0', accent: '#f2b51c', tickerBg: '#111111', tickerText: '#f2b51c', departureArc: '#f2b51c', arrivalArc: '#ffffff' },
-        generalText: 'Maroon, gold and black, like a letterman jacket.',
+        generalText: 'Maroon, gold and black.',
         board: { accent: '#f2b51c' }, boardText: 'Gold varsity lettering.',
         link: { accent: '#f2b51c', accentDark: '#6e1626' }, linkText: 'Team gold into maroon.',
         cursor: { a: '#f2b51c', b: '#6e1626', stroke: '#111111', fill: '#f2b51c', hilite: '#ffffff' }, cursorText: 'Team gold.',
