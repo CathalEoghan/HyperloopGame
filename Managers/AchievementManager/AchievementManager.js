@@ -127,7 +127,8 @@ export class AchievementManager {
     }
 
     // A snapshot of the game for the state achievements. `extra.activeLoopKm` lists the length of every loop
-    // travelling right now, which only the game screen knows.
+    // travelling right now, which only the game screen knows; `extra.bundlesOwned` / `extra.bundlesTotal` are the Shop
+    // bundles owned and on sale (App.jsx, from utils/cosmetics.js - the Shop's catalogue isn't this folder's to read).
     buildContext(progressionManager, rankManager, extra = {}) {
         const prestige = new PrestigeManager()
         const categories = {}
@@ -183,6 +184,9 @@ export class AchievementManager {
             builds,
             builtNames,
             ownedThemes,
+            // Without the Shop's figures (a caller that didn't pass them) the total is 0, so Cart Blanche can't unlock
+            bundlesOwned: extra.bundlesOwned ?? 0,
+            bundlesTotal: extra.bundlesTotal ?? 0,
             adCampaignsOwned: progressionManager.purchasedUpgrades.filter(u => u.effectType === 'countryAdvertisingBoost').length,
             adCampaignsTotal: AD_CAMPAIGN_TOTAL,
             passengers: this.counter('passengers'),

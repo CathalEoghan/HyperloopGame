@@ -42,7 +42,7 @@ import VideoMessageToast from "./components/VideoMessageToast"
 import NotEnoughRepModal from "./components/NotEnoughRepModal"
 import { NOT_ENOUGH_REP_EVENT, refuseForReputation } from './utils/notEnoughRep.js'
 import ShopModal from "./components/ShopModal"
-import { readCosmetics, writeCosmetics, applyCosmetics, isOwned, withPurchase, withEquipped, bundlePieces, isBundleOwned, bundlePrice } from "./utils/cosmetics.js"
+import { readCosmetics, writeCosmetics, applyCosmetics, isOwned, withPurchase, withEquipped, bundlePieces, isBundleOwned, bundlePrice, bundleCounts } from "./utils/cosmetics.js"
 import UpgradeRevealModal from "./components/UpgradeRevealModal"
 import EventModal from "./components/EventModal"
 import DailyLoginModal from "./components/DailyLoginModal"
@@ -2648,7 +2648,7 @@ function App() {
         const activeLoopKm = activeLoopsNow
           .map(l => (distanceMiles(l.from, l.to) || 0) * 1.609344)
           .filter(km => km > 0);
-        const fresh = achievements.evaluate(progressionManager, rankManager, { activeLoopKm });
+        const fresh = achievements.evaluate(progressionManager, rankManager, { activeLoopKm, ...bundleCounts() });
         if (fresh.length) announceAchievements(fresh);
       }
     }, 1000);
@@ -3855,7 +3855,7 @@ function App() {
         <AchievementsModal
           achievementManager={achievements}
           purchasedUpgrades={progressionManager.purchasedUpgrades}
-          getContext={() => achievements.buildContext(progressionManager, rankManager)}
+          getContext={() => achievements.buildContext(progressionManager, rankManager, bundleCounts())}
           focusId={achievementsFocus}
           onSeen={markAchievementSeen}
           onSeenAll={() => { achievements.markAllSeen(); setUnseenAchievements(achievements.unseenCount); }}

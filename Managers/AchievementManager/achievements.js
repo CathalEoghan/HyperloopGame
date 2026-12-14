@@ -188,6 +188,9 @@ export const ACHIEVEMENTS = [
     { id: 'stirCrazy', group: 'Time', name: 'Stir Crazy', description: 'Play for a total of 24 hours.', check: atLeast('playtime', 24 * 3600) },
     { id: 'touchGrass', group: 'Time', name: 'Touch Grass', description: 'Play for a total of 168 hours.', check: atLeast('playtime', 168 * 3600) },
     { id: 'shoppingSpree', group: 'Shop', name: 'Shopping Spree', description: 'Buy something from the Shop.' },
+    // Every Shop bundle owned at once, counted like the Shop's own "X/Y sets owned" (a bundle completed piece by piece
+    // counts too; Classic is free, so everyone starts on 1). A bundle added later doesn't take it away once earned
+    { id: 'cartBlanche', group: 'Shop', name: 'Cart Blanche', description: 'Purchase all shop bundles.', check: counting('bundles', ctx => ctx.bundlesOwned, ctx => ctx.bundlesTotal, ctx => ctx.bundlesTotal > 0 && ctx.bundlesOwned >= ctx.bundlesTotal) },
 
     // Combinations: all of these at any one time
     { id: 'loopToBusan', group: 'Combinations', name: 'Loop to Busan', description: 'Have Seoul and Busan connected at once.', check: connected('Seoul', 'Busan') },

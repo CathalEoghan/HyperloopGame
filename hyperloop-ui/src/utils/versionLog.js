@@ -22,6 +22,7 @@ export const VERSION_LOG = [
             'A Home tab on the bottom bar, the highest globe quality your computer can handle chosen automatically, and new cities and developments shown in black and white until connected or built',
             'Tourism Surge no longer mentions an event nearby, the terminal\'s Sickness Outbreak is now Staff Sickness, cash from farewells no longer counts towards XP, and Complementary is now spelled Complimentary (old saves carried over)',
             'City facts corrected for 28 cities and populations for 10, and the Guide rewritten for accuracy',
+            'A new Shop achievement, Cart Blanche, for owning every bundle',
             'Many bug fixes, wording corrections and UI polish',
         ]
     },
