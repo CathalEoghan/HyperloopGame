@@ -1088,6 +1088,7 @@ disaster.png - <a href="https://www.flaticon.com/free-icons/earthquake" title="e
 happyDays.png - <a href="https://www.flaticon.com/free-icons/smile" title="smile icons">Smile icons created by Magnific - Flaticon</a>
 theWorldKeepsSpinning.png - <a href="https://www.flaticon.com/free-icons/regression" title="regression icons">Regression icons created by Parzival’ 1997 - Flaticon</a>
 tooMuchScreamtime.png - <a href="https://www.flaticon.com/free-icons/phone" title="phone icons">Phone icons created by Magnific - Flaticon</a>
+cartBlanche.png - <a href="https://www.flaticon.com/free-icons/supermarket" title="supermarket icons">Supermarket icons created by Magnific - Flaticon</a>
 
 MISC ICONS
 
