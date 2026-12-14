@@ -11,6 +11,8 @@
 // During the daily press conference (setQuizMusic) the soundtrack fades out and pauses where it is, and the quiz's own
 // track loops instead (its slider is "Press Conference Music"). Afterwards the quiz track fades away and the soundtrack
 // carries on from where it paused; a gap between tracks doesn't count down while the quiz is on.
+// A Shop preview (fadeOutAmbient, from sound.js) fades the track out and stops it, like the Opening audio: the preview is
+// heard on its own. The soundtrack then waits a fresh gap and comes back with the next track.
 // It carries on in a background tab, like the game's other sounds. Muting it (or turning the sound off) stops it, and
 // turning it back on starts the countdown again rather than playing straight away.
 // Each track starts at its full volume: the files fade themselves in and out (over their first and last 5-12 seconds).
@@ -59,6 +61,7 @@ let held = false
 let heldReleasedAt = 0
 let level = 1                                      // smoothed duck/hold multiplier, 0..1
 let lastTick = 0
+let fadeOutMs = 0                                  // > 0 while a Shop preview is fading the track out (over this long)
 
 const randomGap = () => GAP_MIN_MS + Math.random() * (GAP_MAX_MS - GAP_MIN_MS)
 
@@ -85,6 +88,7 @@ function startTrack(allowed) {
 // Where the duck/hold multiplier is heading right now, and how fast it moves there (ms for a full 0 → 1 swing)
 function levelTarget(now) {
     if (quizOn) return [0, QUIZ_HUSH_MS]
+    if (fadeOutMs) return [0, fadeOutMs]
     // A notification while a big popup is open dips from the popup's lower level, not from full
     if (now < duckUntil) return [Math.min(DUCK_LEVEL, held ? HELD_LEVEL * DUCK_LEVEL : 1), DUCK_FADE_MS]
     if (held) return [HELD_LEVEL, HOLD_FADE_MS]
@@ -135,6 +139,13 @@ function tick() {
     const step = dt / fadeMs
     level = level < target ? Math.min(target, level + step) : Math.max(target, level - step)
     if (level >= 1 && heldReleasedAt) heldReleasedAt = 0
+    // Faded away for a Shop preview: stopped, and the next track comes after a fresh gap
+    if (fadeOutMs && level <= 0) {
+        fadeOutMs = 0
+        stopTrack(randomGap())
+        trackIndex = (trackIndex + 1) % TRACKS.length
+        return
+    }
     audio.volume = musicVolume(allowed)
     // Paused once it has faded away for the quiz, and carried on from there afterwards
     if (quizOn && level <= 0 && !audio.paused) audio.pause()
@@ -149,6 +160,15 @@ export function startAmbient(getVolume, getQuizVolume = () => 0) {
     if (started) return
     started = true
     setInterval(tick, TICK_MS)
+}
+
+// A Shop preview has started: fade the track out and stop it (the countdown to the next one starts again either way, so
+// the music doesn't come in while the player is still trying things out). Nothing to do during the press conference,
+// which has paused the soundtrack already.
+export function fadeOutAmbient(fadeMs = 500) {
+    if (quizOn) return
+    if (audio && !audio.paused) fadeOutMs = fadeMs
+    else if (!audio) gapLeft = Math.max(gapLeft, randomGap())
 }
 
 // A quick notification sound just played: dip the music for a moment
