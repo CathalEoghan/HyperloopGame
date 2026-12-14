@@ -727,7 +727,7 @@ export const mapReputation = (km, unit = 'km') => (km == null ? 0 : mapBands(uni
 
 // How the journalists took it, for the summary: their face (one of overjoyed, happy, pleased, meh, unhappy, the pictures in
 // assets/misc), and the headline and subheading on the next morning's front page. Out of 50: a perfect score is
-// overjoyed; 35-45 happy; 15-30 pleased; 5-10 meh; nothing unhappy. Several of each, so it isn't the same paper every day
+// overjoyed; 35-45 happy; 25-30 pleased; 5-20 meh; nothing unhappy. Several of each, so it isn't the same paper every day
 const HEADLINES = {
     overjoyed: [
         'Flawless! Manager leaves the press speechless',
@@ -807,7 +807,7 @@ export function reactionFor(rep, seed = '') {
     let face
     if (rep >= MAX_REP) face = 'overjoyed'
     else if (rep >= 35) face = 'happy'
-    else if (rep >= 15) face = 'pleased'
+    else if (rep >= 25) face = 'pleased'
     else if (rep > 0) face = 'meh'
     else face = 'unhappy'
     let hash = 0
