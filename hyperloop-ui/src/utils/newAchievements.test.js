@@ -59,12 +59,19 @@ describe('Old Reliable: press conferences on days in a row', () => {
         expect(a.counter('pressConferenceDaysBest')).toBe(3)
     })
 
-    it("can't be built by turning the clock back", () => {
+    it('starts again when the clock is turned back, rather than building on it', () => {
         const a = new AchievementManager()
-        a.recordDayInARow('pressConferenceDays', day(10))
+        for (const d of [10, 11, 12]) a.recordDayInARow('pressConferenceDays', day(d))
         a.recordDayInARow('pressConferenceDays', day(9))
-        a.recordDayInARow('pressConferenceDays', day(10))
         expect(a.counter('pressConferenceDays')).toBe(1)
+        expect(a.counter('pressConferenceDaysBest')).toBe(3)
+    })
+
+    it("isn't frozen by a wrong date that's later put right", () => {
+        const a = new AchievementManager()
+        a.recordDayInARow('pressConferenceDays', new Date(2027, 11, 1))   // the clock a year out
+        for (const d of [1, 2, 3]) a.recordDayInARow('pressConferenceDays', day(d))
+        expect(a.counter('pressConferenceDays')).toBe(3)
     })
 })
 

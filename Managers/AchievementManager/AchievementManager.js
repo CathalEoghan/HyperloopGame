@@ -119,13 +119,14 @@ export class AchievementManager {
         this.save()
     }
 
-    // A day for a "days in a row" total (Old Reliable: press conferences): carries the run on from yesterday, or starts
-    // it again at 1, by the computer's calendar date, once a day. Keeps the longest run as `<name>Best`. A day before the
-    // last one counted (the clock turned back) is ignored, so winding the clock about can't build a run.
+    // A day for a "days in a row" total (Old Reliable: press conferences): by the computer's calendar date, once a day.
+    // The day after the last one carries the run on; any other day starts it again at 1 - a missed day, and a clock
+    // turned back too (so winding it about can't build a run, and a wrong date put right doesn't freeze the run until
+    // that date comes round). Keeps the longest run as `<name>Best`.
     recordDayInARow(name, now = new Date()) {
         const day = Math.floor((now.getTime() - now.getTimezoneOffset() * 60000) / 86400000)
         const last = this.counters[`${name}Last`]
-        if (Number.isFinite(last) && day <= last) return this.counter(name)
+        if (last === day) return this.counter(name)
         this.counters[name] = last === day - 1 ? this.counter(name) + 1 : 1
         this.counters[`${name}Last`] = day
         if (this.counter(name) > this.counter(`${name}Best`)) this.counters[`${name}Best`] = this.counter(name)
