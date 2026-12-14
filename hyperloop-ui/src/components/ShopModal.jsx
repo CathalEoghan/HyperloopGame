@@ -6,7 +6,7 @@ import departureBoardImg from '../assets/misc/DepartureBoard.jpg'
 import { Fragment, useState, useEffect } from 'react'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 import { createPortal } from 'react-dom'
-import { SHOP_CATEGORIES, SHOP_ITEMS, SHOP_BUNDLES, TIERS, fullVarsFor, THEME_PICS, getFeaturedTheme } from '../data/shopCatalog.js'
+import { SHOP_CATEGORIES, SHOP_ITEMS, SHOP_BUNDLES, TIERS, fullVarsFor, THEME_PICS, getFeaturedThemes } from '../data/shopCatalog.js'
 import { isOwned, isBundleOwned, isBundleEquipped, bundlePieces, bundlePrice, getEquippedItem, readableAccentVars } from '../utils/cosmetics.js'
 import { playClickSound2, playHoverSound, playPreviewSound, playWorkPreviewSound, stopPreviewSound } from '../utils/sound.js'
 import { refuseForReputation } from '../utils/notEnoughRep.js'
@@ -101,7 +101,7 @@ const PIECE_LABELS = { generalTheme: 'General theme', boardTheme: 'Board theme',
 // Supporter's Set bundle "Supporter", and Classic "Free". Every other bundle is an ordinary Reputation bundle, so
 // a tag on each one ("Special") told the player nothing.
 function bundleTag(bundle) {
-    if (bundle.id === getFeaturedTheme()?.id) return { kind: 'featured', label: 'Featured' }
+    if (getFeaturedThemes().some(f => f.id === bundle.id)) return { kind: 'featured', label: 'Featured' }
     if (bundle.tier === 'premium') return { kind: 'premium', label: 'Supporter' }
     if (bundle.id === 'default') return { kind: 'free', label: 'Free' }
     return null
@@ -206,10 +206,9 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
     const category = isBundlesTab ? BUNDLES_TAB : SHOP_CATEGORIES.find(c => c.id === categoryId)
     const items = SHOP_ITEMS[categoryId] || []
     const equippedId = cosmetics.equipped[categoryId] && isOwned(cosmetics, categoryId, cosmetics.equipped[categoryId]) ? cosmetics.equipped[categoryId] : 'default'
-    // The Featured group at the top of each category tab (this month's: getFeaturedTheme in shopCatalog.js) - still
-    // shown in its own normal tier group too below, the same item just spotlighted a second time.
-    const featured = getFeaturedTheme()
-    const featuredItem = !isBundlesTab && featured ? items.find(item => item.id === featured.id) : null
+    // The Featured group at the top of each category tab (this month's one or two: getFeaturedThemes in shopCatalog.js),
+    // each with its own line - the same items aren't shown again below.
+    const featuredThemes = isBundlesTab ? [] : getFeaturedThemes()
 
     // Search box + Shop/Owned toggle, shared by every tab. A name match is enough for search (the catalogue is
     // small - no need for anything fancier), and the Owned view just hides anything not already owned so this
@@ -217,10 +216,14 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
     const query = search.trim().toLowerCase()
     const matchesSearch = (name) => !query || name.toLowerCase().includes(query)
     const visibleItems = items.filter(item => matchesSearch(item.name) && (viewMode !== 'owned' || isOwned(cosmetics, categoryId, item.id)))
-    const featuredVisible = featuredItem && matchesSearch(featuredItem.name) && (viewMode !== 'owned' || isOwned(cosmetics, categoryId, featuredItem.id)) ? featuredItem : null
+    const featuredShown = featuredThemes
+        .map(theme => ({ theme, item: items.find(item => item.id === theme.id) }))
+        .filter(({ item }) => item && matchesSearch(item.name) && (viewMode !== 'owned' || isOwned(cosmetics, categoryId, item.id)))
+    const featuredVisible = featuredShown.length > 0
+    const isFeaturedShown = item => featuredShown.some(f => f.item === item)
     // The tab's items by tier, leaving out the Featured one (it already has its own spot at the top)
     const tierGroups = TIERS
-        .map(tier => ({ tier, tierItems: visibleItems.filter(item => (item.tier || 'standard') === tier.id && item !== featuredVisible).sort((a, b) => a.name.localeCompare(b.name)) }))
+        .map(tier => ({ tier, tierItems: visibleItems.filter(item => (item.tier || 'standard') === tier.id && !isFeaturedShown(item)).sort((a, b) => a.name.localeCompare(b.name)) }))
         .filter(g => g.tierItems.length > 0)
     const visibleBundles = SHOP_BUNDLES.filter(b => matchesSearch(b.name) && (viewMode !== 'owned' || isBundleOwned(cosmetics, b)))
         // Classic (the one set everybody owns) stays on top; the rest go alphabetically
@@ -484,9 +487,9 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
                             {featuredVisible && (
                                 <div className="shop-tier-group shop-featured-group">
                                     <div className="shop-tier-heading shop-tier-heading-featured">Featured</div>
-                                    {featured?.tagline && <p className="shop-featured-tagline">{featured.tagline}</p>}
+                                    <p className="shop-featured-tagline">{featuredShown.map(f => f.theme.tagline).join(' · ')}</p>
                                     <div className="shop-grid">
-                                        {renderItemCard(featuredVisible, { featured: true })}
+                                        {featuredShown.map(f => renderItemCard(f.item, { featured: true }))}
                                     </div>
                                 </div>
                             )}

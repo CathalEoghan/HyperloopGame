@@ -96,6 +96,13 @@ describe('the Shop', () => {
         expect(bundleCounts(ownAndWear(empty, other), december).featuredEquipped).toBe(false)
     })
 
+    it('In Season counts either of a month with two featured themes', () => {
+        const april = new Date(2027, 3, 10)
+        for (const id of ['circus', 'duck']) {
+            expect(bundleCounts(ownAndWear(empty, SHOP_BUNDLES.find(b => b.id === id)), april).featuredEquipped).toBe(true)
+        }
+    })
+
     it('Window Shopper counts different sounds, not the same one twice', () => {
         recordShopPreview('workSound', 'kitty')
         recordShopPreview('workSound', 'kitty')

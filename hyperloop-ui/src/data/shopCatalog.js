@@ -244,6 +244,34 @@ import cloverThemePicBoard from '../assets/theme-pics/board/clover.jpg'
 import greenhouseThemePicShop from '../assets/theme-pics/shop/greenhouse.jpg'
 import greenhouseThemePicBoard from '../assets/theme-pics/board/greenhouse.jpg'
 
+// THEMES MADE BEFORE THEIR FILES. Zen, Arcade, Disco, Safari, Hieroglyph, Dino, Midnight, Patriot, Varsity, Prix,
+// Catwalk and Stucco are built in full below, but their
+// sounds and photo come later. Their files are looked for rather than imported (an import of a missing file stops the
+// game building), and each theme stays out of the Shop - every piece, and its bundle - until it has all three: a work
+// click or more (work-click-sounds/zen1.mp3, zen2.mp3...), its opening (opening-intros/zen.mp3) and its photo
+// (theme-pics/board/zen.jpg; the small theme-pics/shop/zen.jpg is optional and falls back to the big one). It then
+// shows up by itself, with nothing here to change.
+const UPCOMING_THEME_FILES = import.meta.glob([
+    '../assets/work-click-sounds/{zen,arcade,disco,safari,hieroglyph,dino,midnight,patriot,varsity,prix,catwalk,stucco}*.mp3',
+    '../assets/opening-intros/{zen,arcade,disco,safari,hieroglyph,dino,midnight,patriot,varsity,prix,catwalk,stucco}.mp3',
+    '../assets/theme-pics/{board,shop}/{zen,arcade,disco,safari,hieroglyph,dino,midnight,patriot,varsity,prix,catwalk,stucco}.jpg',
+], { eager: true, import: 'default' })
+const UPCOMING_THEME_IDS = ['zen', 'arcade', 'disco', 'safari', 'hieroglyph', 'dino', 'midnight', 'patriot', 'varsity', 'prix', 'catwalk', 'stucco']
+// One theme's files, from those found (or a list given, for the tests), and whether it has all it needs to go on sale
+export function upcomingThemeFiles(id, files = UPCOMING_THEME_FILES) {
+    const paths = Object.keys(files)
+    const at = end => files[paths.find(k => k.endsWith(end))]
+    const clicks = paths.filter(k => new RegExp(`/work-click-sounds/${id}\\d*\\.mp3$`).test(k))
+        .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+        .map(k => files[k])
+    const opening = at(`/opening-intros/${id}.mp3`)
+    const board = at(`/theme-pics/board/${id}.jpg`)
+    const shop = at(`/theme-pics/shop/${id}.jpg`) || board
+    return { clicks, opening, board, shop, ready: clicks.length > 0 && !!opening && !!board }
+}
+const READY_UPCOMING = UPCOMING_THEME_IDS.filter(id => upcomingThemeFiles(id).ready)
+const upcomingPics = size => Object.fromEntries(READY_UPCOMING.map(id => [id, upcomingThemeFiles(id)[size]]))
+
 // A theme's photo, shown dimmed in the background of every Shop card for that theme (work click, opening audio,
 // board/Hyper-Link/general theme, cursor...) and, once its General theme is equipped, as the Terminal Board's own
 // background image too (see applyCosmetics() in utils/cosmetics.js) - in front of whatever Board theme the
@@ -272,6 +300,7 @@ export const THEME_PICS = {
     circus: circusThemePicShop,
     clover: cloverThemePicShop,
     greenhouse: greenhouseThemePicShop,
+    ...upcomingPics('shop'),
 }
 
 // The bigger variant of the same photos, used only for the Terminal Board's own background (see applyCosmetics()
@@ -298,32 +327,42 @@ export const THEME_PICS_BOARD = {
     circus: circusThemePicBoard,
     clover: cloverThemePicBoard,
     greenhouse: greenhouseThemePicBoard,
+    ...upcomingPics('board'),
 }
 
-// The theme the Shop spotlights each month, in a "Featured" group at the top of every category tab and with a Featured
-// tag in Bundles (ShopModal.jsx), with the short line shown under the "★ Featured" heading. It changes by itself at
-// midnight on the 1st, by the player's own clock. A month whose theme isn't finished yet - no bundle of that id in
-// SHOP_BUNDLES below, so nothing to show on every tab (Clover and Greenhouse until they're added) - has no Featured
-// group, and starts showing it the moment the bundle exists. One line per month, January first.
+// The themes the Shop spotlights each month - one, or two in a month with two good fits - in a "Featured" group at the
+// top of every category tab and with a Featured tag in Bundles (ShopModal.jsx), each with the short line shown under the
+// "★ Featured" heading. They change by themselves at midnight on the 1st, by the player's own clock. A theme that isn't
+// finished yet (no bundle of that id in SHOP_BUNDLES below, so nothing to show on every tab: Midnight, Patriot and
+// Varsity until their files are in) is left out, and joins its month the moment its bundle exists. One line per month,
+// January first.
 const FEATURED_BY_MONTH = [
-    { id: 'aurora', tagline: 'Light up the long winter nights ✨' },                // January: winter
-    { id: 'princess', tagline: 'Fall in love with your terminal 💕' },             // February: Valentine's Day
-    { id: 'clover', tagline: 'Feeling lucky? 🍀' },                                // March: St Patrick's Day
-    { id: 'circus', tagline: 'Roll up, roll up, the fools are in town! 🤡' },      // April: April Fools
-    { id: 'greenhouse', tagline: 'Everything is blooming 🌱' },                    // May: spring
-    { id: 'ocean', tagline: 'Summer holidays are on the horizon 🌊' },            // June: warming up to summer
-    { id: 'paradise', tagline: 'Out of office, into paradise 🌺' },                // July: summer holidays
-    { id: 'rockstar', tagline: "It's festival season 🎸" },                        // August: summer concerts
-    { id: 'playroom', tagline: 'Back to school! ✏️' },                             // September: back to school
-    { id: 'poltergeist', tagline: 'Spooky season is here 👻' },                    // October: Halloween
-    { id: 'jazz', tagline: 'Cosy up for autumn 🎷' },                              // November: chilly autumn
-    { id: 'gingerbread', tagline: 'Deck your terminal for the holidays! 🎄' },     // December: Christmas
+    [{ id: 'aurora', tagline: 'Light up the long winter nights ✨' },             // January: winter
+        { id: 'midnight', tagline: 'Ring in the New Year 🥂' }],                   //   and New Year's Eve
+    [{ id: 'princess', tagline: 'Fall in love with your terminal 💕' }],          // February: Valentine's Day
+    [{ id: 'clover', tagline: 'Feeling lucky? 🍀' }],                             // March: St Patrick's Day
+    [{ id: 'circus', tagline: 'Roll up, roll up, the fools are in town! 🤡' },    // April: April Fools
+        { id: 'duck', tagline: 'Just hatched for Easter 🐣' }],                    //   and Easter
+    [{ id: 'greenhouse', tagline: 'Everything is blooming 🌱' }],                 // May: spring
+    [{ id: 'ocean', tagline: 'Summer holidays are on the horizon 🌊' }],         // June: warming up to summer
+    [{ id: 'paradise', tagline: 'Out of office, into paradise 🌺' },              // July: summer holidays
+        { id: 'patriot', tagline: 'Happy 4th of July! 🎆' }],                      //   and Independence Day
+    [{ id: 'rockstar', tagline: "It's festival season 🎸" }],                     // August: summer concerts
+    [{ id: 'playroom', tagline: 'Back to school! ✏️' },                           // September: back to school
+        { id: 'varsity', tagline: 'Game day is back 🏈' }],                        //   and the college football season
+    [{ id: 'poltergeist', tagline: 'Spooky season is here 👻' }],                 // October: Halloween
+    [{ id: 'jazz', tagline: 'Cosy up for autumn 🎷' }],                           // November: chilly autumn
+    [{ id: 'gingerbread', tagline: 'Deck your terminal for the holidays! 🎄' }],  // December: Christmas
 ]
 
-// This month's featured theme, { id, tagline }, or null when there isn't one ready
+// This month's featured themes, [{ id, tagline }, ...]: those of them ready (empty when none is)
+export function getFeaturedThemes(date = new Date()) {
+    return (FEATURED_BY_MONTH[date.getMonth()] || []).filter(pick => SHOP_BUNDLES.some(b => b.id === pick.id))
+}
+
+// The first of them, or null
 export function getFeaturedTheme(date = new Date()) {
-    const pick = FEATURED_BY_MONTH[date.getMonth()]
-    return pick && SHOP_BUNDLES.some(b => b.id === pick.id) ? pick : null
+    return getFeaturedThemes(date)[0] || null
 }
 
 // Listed alphabetically by name, so the sidebar order matches what the player reads top to bottom -
@@ -450,6 +489,121 @@ const recolorCursor = ({ a, b, stroke, fill, hilite }) => {
     return { cursorDefault: sub(CURSOR_TEMPLATE.default), cursorPointer: sub(CURSOR_TEMPLATE.pointer), cursorGrab: sub(CURSOR_TEMPLATE.grab), cursorGrabbing: sub(CURSOR_TEMPLATE.grabbing), cursorHelp: sub(CURSOR_TEMPLATE.help) }
 }
 
+// The upcoming themes' looks (see THEMES MADE BEFORE THEIR FILES above): every piece but the two sounds and the photo.
+// Each goes on sale with the usual prices once its files are in.
+const UPCOMING_THEMES = [
+    // Calm and natural: moss and ink, raked-sand pale, a vermilion torii-gate red
+    { id: 'zen', name: 'Zen',
+        general: { barBg: 'rgb(46, 58, 50)', barText: '#f3efe6', barTextMuted: '#b9c2b4', accent: '#e2553f', tickerBg: '#1c231e', tickerText: '#e9d9b8', departureArc: '#8fbf8a', arrivalArc: '#e2553f' },
+        generalText: 'Moss, raked sand and a red torii gate.',
+        board: { accent: '#e9d9b8' }, boardText: 'Rice-paper lettering.',
+        link: { accent: '#8fbf8a', accentDark: '#3f6b4a' }, linkText: 'Moss into deep forest green.',
+        cursor: { a: '#f3efe6', b: '#8fbf8a', stroke: '#1c231e', fill: '#e9d9b8', hilite: '#e2553f' }, cursorText: 'Moss and rice paper.',
+        click: 'Calm and centred.', opening: 'Find your inner peace.' },
+    // Cabinet blue with coin yellow and pixel green (Dystopia is the dark neon one)
+    { id: 'arcade', name: 'Arcade',
+        general: { barBg: 'rgb(18, 34, 120)', barText: '#f5f7ff', barTextMuted: '#a9b6ff', accent: '#ffe14d', tickerBg: '#070d33', tickerText: '#39ff88', departureArc: '#39ff88', arrivalArc: '#ff3d8b' },
+        generalText: 'Cabinet blue, coin yellow and pixel green.',
+        board: { accent: '#39ff88' }, boardText: 'High-score green lettering.',
+        link: { accent: '#ff3d8b', accentDark: '#3a2bd1' }, linkText: 'Pixel pink into cabinet blue.',
+        cursor: { a: '#ffe14d', b: '#ff3d8b', stroke: '#070d33', fill: '#ffe14d', hilite: '#39ff88' }, cursorText: 'Insert coin.',
+        click: 'Bleep bloop!', opening: 'Player one, ready?' },
+    // Purple dancefloor, hot pink and glitter gold, with a mirror-ball silver cursor
+    { id: 'disco', name: 'Disco',
+        general: { barBg: 'rgb(74, 20, 96)', barText: '#fff4ff', barTextMuted: '#e0b3f0', accent: '#ff4fb8', tickerBg: '#22072b', tickerText: '#ffd23f', departureArc: '#ffd23f', arrivalArc: '#5ee7ff' },
+        generalText: 'Dancefloor purple, hot pink and glitter gold.',
+        board: { accent: '#ffd23f' }, boardText: 'Glitter-gold lettering.',
+        link: { accent: '#ff4fb8', accentDark: '#7a1fa2' }, linkText: 'Hot pink into dancefloor purple.',
+        cursor: { a: '#ffffff', b: '#b9b9d6', stroke: '#22072b', fill: '#e8e8f4', hilite: '#ff4fb8' }, cursorText: 'Mirror-ball silver.',
+        click: 'Feel the groove.', opening: 'Get down tonight!' },
+    // Savanna khaki in the daylight, with a sunset orange and acacia olive (Western is the leather-and-parchment one)
+    { id: 'safari', name: 'Safari',
+        general: { barBg: 'rgb(198, 168, 108)', barText: '#2b1d0e', barTextMuted: '#5e4626', accent: '#d9661f', tickerBg: '#2b1d0e', tickerText: '#f2c14e', departureArc: '#e0892e', arrivalArc: '#7a8f3a' },
+        generalText: 'Savanna khaki, sunset orange and acacia olive.',
+        board: { accent: '#f2c14e' }, boardText: 'Savanna-sun lettering.',
+        link: { accent: '#e0892e', accentDark: '#7a5a2a' }, linkText: 'Sunset orange into dusty brown.',
+        cursor: { a: '#f2d9a0', b: '#c48a3a', stroke: '#2b1d0e', fill: '#e8c98a', hilite: '#d9661f' }, cursorText: 'Sun-baked khaki.',
+        click: 'Into the wild.', opening: 'The plains are calling.' },
+    // Lapis lazuli and gold, with a turquoise like the tomb paintings
+    { id: 'hieroglyph', name: 'Hieroglyph',
+        general: { barBg: 'rgb(22, 52, 112)', barText: '#fbf3dc', barTextMuted: '#c7d2ee', accent: '#e8b84a', tickerBg: '#0c1f45', tickerText: '#e8b84a', departureArc: '#e8b84a', arrivalArc: '#3fc1c9' },
+        generalText: 'Lapis lazuli, pharaoh gold and turquoise.',
+        board: { accent: '#e8b84a' }, boardText: 'Pharaoh-gold lettering.',
+        link: { accent: '#3fc1c9', accentDark: '#163470' }, linkText: 'Turquoise into lapis blue.',
+        cursor: { a: '#f7dc8a', b: '#d19a2a', stroke: '#0c1f45', fill: '#e8b84a', hilite: '#3fc1c9' }, cursorText: 'Solid gold.',
+        click: 'Written in stone.', opening: 'Enter the tomb.' },
+    // Prehistoric fern green, lime and a lava orange (Clover is emerald and gold, Greenhouse soft sage)
+    { id: 'dino', name: 'Dino',
+        general: { barBg: 'rgb(48, 88, 42)', barText: '#f3f8e8', barTextMuted: '#c3d9a8', accent: '#ff8a2a', tickerBg: '#1a2e16', tickerText: '#d9f06a', departureArc: '#d9f06a', arrivalArc: '#ff8a2a' },
+        generalText: 'Fern green, lime and lava orange.',
+        board: { accent: '#d9f06a' }, boardText: 'Lime lettering.',
+        link: { accent: '#8bc34a', accentDark: '#2e5a26' }, linkText: 'Fern green into jungle shade.',
+        cursor: { a: '#d9f06a', b: '#5f9e3a', stroke: '#1a2e16', fill: '#a8d36a', hilite: '#ff8a2a' }, cursorText: 'Scaly green.',
+        click: 'Stomp stomp!', opening: 'Welcome to the Jurassic.' },
+    // Understated and grown-up: charcoal, brushed silver and one cool blue (Starlight is the violet night sky)
+    { id: 'midnight', name: 'Midnight',
+        general: { barBg: 'rgb(22, 24, 30)', barText: '#eef1f6', barTextMuted: '#9aa3b2', accent: '#6ea8ff', tickerBg: '#0d0f14', tickerText: '#c9d2e0', departureArc: '#6ea8ff', arrivalArc: '#c9d2e0' },
+        generalText: 'Charcoal, silver and a cool blue.',
+        board: { accent: '#c9d2e0' }, boardText: 'Silver lettering.',
+        link: { accent: '#6ea8ff', accentDark: '#2b3a55' }, linkText: 'Cool blue into slate.',
+        cursor: { a: '#f2f4f8', b: '#9aa3b2', stroke: '#0d0f14', fill: '#d7dde7', hilite: '#6ea8ff' }, cursorText: 'Brushed silver.',
+        click: 'Smooth and quiet.', opening: 'After hours.' },
+    // Stars and stripes: navy, red and cream
+    { id: 'patriot', name: 'Patriot',
+        general: { barBg: 'rgb(24, 44, 92)', barText: '#fbf7ee', barTextMuted: '#c2cbe0', accent: '#d7263d', tickerBg: '#0f1d40', tickerText: '#fbf7ee', departureArc: '#d7263d', arrivalArc: '#fbf7ee' },
+        generalText: 'Navy, red and cream, with stars and stripes.',
+        board: { accent: '#f4efe2' }, boardText: 'Star-spangled white lettering.',
+        link: { accent: '#d7263d', accentDark: '#1c3370' }, linkText: 'Old Glory red into navy.',
+        cursor: { a: '#ffffff', b: '#d7263d', stroke: '#0f1d40', fill: '#f4efe2', hilite: '#3b5bdb' }, cursorText: 'Red, white and blue.',
+        click: 'Let freedom ring.', opening: 'Land of the free.' },
+    // A letterman jacket: maroon, with gold lettering and black (Jazz is black and gold, with no maroon)
+    { id: 'varsity', name: 'Varsity',
+        general: { barBg: 'rgb(110, 22, 38)', barText: '#fff6e0', barTextMuted: '#e6c9a0', accent: '#f2b51c', tickerBg: '#111111', tickerText: '#f2b51c', departureArc: '#f2b51c', arrivalArc: '#ffffff' },
+        generalText: 'Maroon, gold and black, like a letterman jacket.',
+        board: { accent: '#f2b51c' }, boardText: 'Gold varsity lettering.',
+        link: { accent: '#f2b51c', accentDark: '#6e1626' }, linkText: 'Team gold into maroon.',
+        cursor: { a: '#f2b51c', b: '#6e1626', stroke: '#111111', fill: '#f2b51c', hilite: '#ffffff' }, cursorText: 'Team gold.',
+        click: 'Go team!', opening: "It's game day!" },
+    // The chequered flag: a white bar with black and racing red (Rockstar is the dark one with red)
+    { id: 'prix', name: 'Prix',
+        general: { barBg: 'rgb(244, 244, 242)', barText: '#111111', barTextMuted: '#555555', accent: '#e10600', tickerBg: '#111111', tickerText: '#ffffff', departureArc: '#e10600', arrivalArc: '#111111' },
+        generalText: 'Chequered black and white, with racing red.',
+        board: { accent: '#ffffff' }, boardText: 'Timing-screen white.',
+        link: { accent: '#e10600', accentDark: '#111111' }, linkText: 'Racing red into black.',
+        cursor: { a: '#ffffff', b: '#d9d9d9', stroke: '#111111', fill: '#ffffff', hilite: '#e10600' }, cursorText: 'Chequered flag.',
+        click: 'Vroom!', opening: 'Lights out and away we go!' },
+    // Haute couture: black and white with a soft champagne (paler than Jazz's deep old gold)
+    { id: 'catwalk', name: 'Catwalk',
+        general: { barBg: 'rgb(0, 0, 0)', barText: '#ffffff', barTextMuted: '#a6a6a6', accent: '#e3cba0', tickerBg: '#000000', tickerText: '#ffffff', departureArc: '#e3cba0', arrivalArc: '#ffffff' },
+        generalText: 'Black, white and a touch of champagne.',
+        board: { accent: '#ffffff' }, boardText: 'Runway-white lettering.',
+        link: { accent: '#e3cba0', accentDark: '#2a2a2a' }, linkText: 'Champagne on black.',
+        cursor: { a: '#ffffff', b: '#e6e6e6', stroke: '#000000', fill: '#ffffff', hilite: '#e3cba0' }, cursorText: 'Haute couture.',
+        click: 'Strike a pose.', opening: 'Lights, camera, runway.' },
+    // Calm and light: cool greige plaster, warm stone and taupe (Western is the warmer parchment with sienna)
+    { id: 'stucco', name: 'Stucco',
+        general: { barBg: 'rgb(228, 222, 212)', barText: '#3a3128', barTextMuted: '#7a6d5e', accent: '#8f7f70', tickerBg: '#3a3128', tickerText: '#efe4d0', departureArc: '#a9825f', arrivalArc: '#7d8b8f' },
+        generalText: 'Warm plaster, sunlit stone and taupe.',
+        board: { accent: '#efe4d0' }, boardText: 'Limewash lettering.',
+        link: { accent: '#a9825f', accentDark: '#6b5a4a' }, linkText: 'Warm stone into taupe.',
+        cursor: { a: '#f5eee2', b: '#cdbba2', stroke: '#3a3128', fill: '#e8dcc8', hilite: '#8f7f70' }, cursorText: 'Smooth plaster.',
+        click: 'Soft and simple.', opening: 'Sun on the terrace.' },
+]
+const upcomingReady = () => UPCOMING_THEMES.filter(t => READY_UPCOMING.includes(t.id))
+// One category's pieces from the upcoming themes that are ready, at the usual prices
+const upcomingPieces = category => upcomingReady().map(t => {
+    const files = upcomingThemeFiles(t.id)
+    const part = `Part of the ${t.name} bundle.`
+    switch (category) {
+        case 'workSound': return workSound(t.id, `${t.name} click`, 25, files.clicks, `${t.click} ${part}`)
+        case 'openingAudio': return openingSound(t.id, `${t.name} opening`, 25, files.opening, `${t.opening} ${part}`)
+        case 'boardTheme': return boardTheme(t.id, `${t.name} board`, 40, t.board, `${t.boardText} ${part}`)
+        case 'hyperLinkTheme': return hyperLinkTheme(t.id, `${t.name} Hyper-Link`, 40, t.link, `${t.linkText} ${part}`)
+        case 'generalTheme': return generalTheme(t.id, t.name, 75, t.general, `${t.generalText} ${part}`)
+        default: return cursorTheme(t.id, `${t.name} cursor`, 20, recolorCursor(t.cursor), `${t.cursorText} ${part}`)
+    }
+})
+
 export const SHOP_ITEMS = {
     workSound: [
         workSound('default', 'Classic click', 0, workClickSound, 'The original.'),
@@ -477,6 +631,7 @@ export const SHOP_ITEMS = {
         workSound('circus', 'Circus click', 25, [circus1, circus2, circus3, circus4, circus5], 'Honk honk! Part of the Circus bundle.'),
         workSound('clover', 'Clover click', 25, [clover1, clover2, clover3], 'A wee tune on the tin whistle. Part of the Clover bundle.'),
         workSound('greenhouse', 'Greenhouse click', 25, [greenhouse1, greenhouse2, greenhouse3, greenhouse4], 'Tweet tweet. Part of the Greenhouse bundle.'),
+        ...upcomingPieces('workSound'),
     ],
     openingAudio: [
         openingSound('default', 'Classic opening', 0, classicOpeningAudio, 'The original.'),
@@ -506,6 +661,7 @@ export const SHOP_ITEMS = {
         openingSound('circus', 'Circus opening', 25, circusOpening, 'Roll up, roll up! Part of the Circus bundle.'),
         openingSound('clover', 'Clover opening', 25, cloverOpening, 'Strike up a jig! Part of the Clover bundle.'),
         openingSound('greenhouse', 'Greenhouse opening', 25, greenhouseOpening, 'A morning chorus among the plants. Part of the Greenhouse bundle.'),
+        ...upcomingPieces('openingAudio'),
     ],
 
     boardTheme: [
@@ -552,6 +708,7 @@ export const SHOP_ITEMS = {
             accent: '#9ccc65',
             bgImage: "url(\"data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27360%27%20height=%27104%27%20viewBox=%270%200%20360%20104%27%3E%3Crect%20width=%27360%27%20height=%27104%27%20fill=%27%231d2a19%27/%3E%3Cg%20transform=%27translate(20%2020)%20rotate(-30)%20scale(1.2)%27%20opacity=%270.6%27%3E%3Cpath%20d=%27M0%20-12%20C7%20-6%207%206%200%2012%20C-7%206%20-7%20-6%200%20-12%20Z%27%20fill=%27%237fb35a%27/%3E%3Cpath%20d=%27M0%20-11%20V11%27%20stroke=%27%2322301d%27%20stroke-width=%270.8%27%20opacity=%270.5%27/%3E%3C/g%3E%3Cg%20transform=%27translate(64%2072)%20rotate(40)%20scale(1)%27%20opacity=%270.5%27%3E%3Cpath%20d=%27M0%20-12%20C7%20-6%207%206%200%2012%20C-7%206%20-7%20-6%200%20-12%20Z%27%20fill=%27%239ccc65%27/%3E%3Cpath%20d=%27M0%20-11%20V11%27%20stroke=%27%2322301d%27%20stroke-width=%270.8%27%20opacity=%270.5%27/%3E%3C/g%3E%3Cg%20transform=%27translate(110%2028)%20rotate(15)%20scale(1.4)%27%20opacity=%270.6%27%3E%3Cpath%20d=%27M0%20-12%20C7%20-6%207%206%200%2012%20C-7%206%20-7%20-6%200%20-12%20Z%27%20fill=%27%236a9a4b%27/%3E%3Cpath%20d=%27M0%20-11%20V11%27%20stroke=%27%2322301d%27%20stroke-width=%270.8%27%20opacity=%270.5%27/%3E%3C/g%3E%3Cg%20transform=%27translate(160%2080)%20rotate(-50)%20scale(1.1)%27%20opacity=%270.5%27%3E%3Cpath%20d=%27M0%20-12%20C7%20-6%207%206%200%2012%20C-7%206%20-7%20-6%200%20-12%20Z%27%20fill=%27%237fb35a%27/%3E%3Cpath%20d=%27M0%20-11%20V11%27%20stroke=%27%2322301d%27%20stroke-width=%270.8%27%20opacity=%270.5%27/%3E%3C/g%3E%3Cg%20transform=%27translate(206%2026)%20rotate(60)%20scale(1)%27%20opacity=%270.45%27%3E%3Cpath%20d=%27M0%20-12%20C7%20-6%207%206%200%2012%20C-7%206%20-7%20-6%200%20-12%20Z%27%20fill=%27%239ccc65%27/%3E%3Cpath%20d=%27M0%20-11%20V11%27%20stroke=%27%2322301d%27%20stroke-width=%270.8%27%20opacity=%270.5%27/%3E%3C/g%3E%3Cg%20transform=%27translate(252%2070)%20rotate(-20)%20scale(1.3)%27%20opacity=%270.6%27%3E%3Cpath%20d=%27M0%20-12%20C7%20-6%207%206%200%2012%20C-7%206%20-7%20-6%200%20-12%20Z%27%20fill=%27%236a9a4b%27/%3E%3Cpath%20d=%27M0%20-11%20V11%27%20stroke=%27%2322301d%27%20stroke-width=%270.8%27%20opacity=%270.5%27/%3E%3C/g%3E%3Cg%20transform=%27translate(300%2030)%20rotate(35)%20scale(1.1)%27%20opacity=%270.5%27%3E%3Cpath%20d=%27M0%20-12%20C7%20-6%207%206%200%2012%20C-7%206%20-7%20-6%200%20-12%20Z%27%20fill=%27%237fb35a%27/%3E%3Cpath%20d=%27M0%20-11%20V11%27%20stroke=%27%2322301d%27%20stroke-width=%270.8%27%20opacity=%270.5%27/%3E%3C/g%3E%3Cg%20transform=%27translate(344%2078)%20rotate(-40)%20scale(1.2)%27%20opacity=%270.5%27%3E%3Cpath%20d=%27M0%20-12%20C7%20-6%207%206%200%2012%20C-7%206%20-7%20-6%200%20-12%20Z%27%20fill=%27%239ccc65%27/%3E%3Cpath%20d=%27M0%20-11%20V11%27%20stroke=%27%2322301d%27%20stroke-width=%270.8%27%20opacity=%270.5%27/%3E%3C/g%3E%3Cg%20fill=%27%23c46f45%27%20opacity=%270.55%27%3E%3Cpath%20d=%27M126%20104%20L130%2090%20H146%20L150%20104%20Z%27/%3E%3Cpath%20d=%27M268%20104%20L271%2093%20H283%20L286%20104%20Z%27/%3E%3C/g%3E%3C/svg%3E\")",
         }, 'Fresh leaf-green lettering. Part of the Greenhouse bundle.'),
+        ...upcomingPieces('boardTheme'),
     ],
 
     hyperLinkTheme: [
@@ -580,6 +737,7 @@ export const SHOP_ITEMS = {
         hyperLinkTheme('circus', 'Circus Hyper-Link', 40, { accent: '#ffb627', accentDark: '#d42a3a' }, 'Marquee gold into big-top red. Part of the Circus bundle.'),
         hyperLinkTheme('clover', 'Clover Hyper-Link', 40, { accent: '#ffcf40', accentDark: '#0f8a46' }, 'A pot of gold into emerald green. Part of the Clover bundle.'),
         hyperLinkTheme('greenhouse', 'Greenhouse Hyper-Link', 40, { accent: '#8bbf63', accentDark: '#c46f45' }, 'Leaf green into terracotta. Part of the Greenhouse bundle.'),
+        ...upcomingPieces('hyperLinkTheme'),
     ],
 
     generalTheme: [
@@ -697,6 +855,7 @@ export const SHOP_ITEMS = {
             tickerBg: '#22301d', tickerText: '#e39a6e',
             departureArc: '#7fb35a', arrivalArc: '#d98b5f',
         }, 'Sage, leaf green and terracotta. Part of the Greenhouse bundle.'),
+        ...upcomingPieces('generalTheme'),
     ],
 
     cursorTheme: [
@@ -730,6 +889,7 @@ export const SHOP_ITEMS = {
         cursorTheme('greenhouse', 'Greenhouse cursor', 20, recolorCursor({ a: '#e8f3dc', b: '#6a9a4b', stroke: '#22301d', fill: '#6a9a4b', hilite: '#d98b5f' }), 'Leaf green. Part of the Greenhouse bundle.'),
         cursorTheme('circus', 'Circus cursor', 20, recolorCursor({ a: '#fff1d6', b: '#e8323f', stroke: '#3a0a0f', fill: '#e8323f', hilite: '#ffc928' }), 'Big-top red. Part of the Circus bundle.'),
         cursorTheme('aurora', 'Aurora cursor', 20, recolorCursor({ a: '#c9ffe9', b: '#3ee6a0', stroke: '#04111a', fill: '#3ee6a0', hilite: '#e8dcff' }), 'Aurora green. Part of the Aurora bundle.'),
+        ...upcomingPieces('cursorTheme'),
     ],
 }
 
@@ -778,4 +938,6 @@ export const SHOP_BUNDLES = [
     makeBundle('circus', 'Circus', { generalTheme: 'circus', boardTheme: 'circus', hyperLinkTheme: 'circus', workSound: 'circus', cursorTheme: 'circus', openingAudio: 'circus' }),
     makeBundle('clover', 'Clover', { generalTheme: 'clover', boardTheme: 'clover', hyperLinkTheme: 'clover', workSound: 'clover', cursorTheme: 'clover', openingAudio: 'clover' }),
     makeBundle('greenhouse', 'Greenhouse', { generalTheme: 'greenhouse', boardTheme: 'greenhouse', hyperLinkTheme: 'greenhouse', workSound: 'greenhouse', cursorTheme: 'greenhouse', openingAudio: 'greenhouse' }),
+    // The upcoming themes, each once its files are in (see THEMES MADE BEFORE THEIR FILES)
+    ...upcomingReady().map(t => makeBundle(t.id, t.name, { generalTheme: t.id, boardTheme: t.id, hyperLinkTheme: t.id, workSound: t.id, cursorTheme: t.id, openingAudio: t.id })),
 ]

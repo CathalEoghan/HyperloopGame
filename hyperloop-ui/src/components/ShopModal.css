@@ -240,8 +240,12 @@
    fit the row width, so that lone card sat in the first column with a big blank gap beside it. A fixed
    single wider track instead gives it room to read as a spotlight banner, with no empty tracks left over. */
 .shop-featured-group .shop-grid {
-    grid-template-columns: minmax(205px, 420px);
+    /* One card as wide as before, or two sharing the row in a month with two featured themes (each wraps under the
+       other when there isn't room) */
+    display: flex;
+    flex-wrap: wrap;
 }
+.shop-featured-group .shop-grid > .shop-item { flex: 1 1 205px; max-width: 420px; }
 
 .shop-item {
     border: 2px solid #ddd;

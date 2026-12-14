@@ -1,6 +1,6 @@
 // The Shop's monthly featured theme (data/shopCatalog.js getFeaturedTheme)
 import { describe, expect, it } from 'vitest'
-import { getFeaturedTheme, SHOP_BUNDLES } from './shopCatalog.js'
+import { getFeaturedTheme, getFeaturedThemes, SHOP_BUNDLES } from './shopCatalog.js'
 
 const month = (m) => getFeaturedTheme(new Date(2027, m, 15))
 const built = (id) => SHOP_BUNDLES.some(b => b.id === id)
@@ -14,6 +14,16 @@ describe('the featured theme', () => {
     it('changes at midnight on the 1st', () => {
         expect(getFeaturedTheme(new Date(2026, 11, 31, 23, 59))?.id).toBe('gingerbread')
         expect(getFeaturedTheme(new Date(2027, 0, 1, 0, 0))?.id).toBe('aurora')
+    })
+
+    it('can be two in a month, each joining once its bundle exists', () => {
+        const ids = m => getFeaturedThemes(new Date(2027, m, 15)).map(f => f.id)
+        const pairs = { 0: ['aurora', 'midnight'], 3: ['circus', 'duck'], 6: ['paradise', 'patriot'], 8: ['playroom', 'varsity'] }
+        for (const [m, pair] of Object.entries(pairs)) expect(ids(+m)).toEqual(pair.filter(built))
+        expect(ids(1)).toEqual(['princess'])                     // most months have the one
+        // Each has its own line, and the first is still the month's main theme
+        for (const f of getFeaturedThemes(new Date(2027, 3, 15))) expect(f.tagline.length).toBeGreaterThan(0)
+        expect(getFeaturedTheme(new Date(2027, 3, 15)).id).toBe('circus')
     })
 
     it('is only a theme with a bundle, so it has a piece on every tab', () => {
