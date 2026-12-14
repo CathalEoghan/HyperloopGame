@@ -903,6 +903,7 @@ aurora.jpg - Photo by stein egil liland via Pexels
 circus.jpg - Photo by Vidal Balielo Jr. via Pexels
 greenhouse.jpg - Photo by Mert Çelik via Pexels
 clover.jpg - Photo by Adrien Olichon via Pexels
+varsity.jpg - Photo by Jack Biddinger via Pexels
 
 SOUNDS
 
@@ -1252,6 +1253,8 @@ greenhouse1.mp3, greenhouse2.mp3, greenhouse3.mp3, greenhouse4.mp3 - yuliana-yur
 
 clover1.mp3, clover2.mp3, clover3.mp3 - floraphonic (Pixabay Content License)
 
+varsity1.mp3, varsity2.mp3 - freesound_community (Pixabay Content License)
+varsity3.mp3 - DRAGON_STUDIO (Pixabay Content License)
 
 
 OPENING INTROS
@@ -1276,6 +1279,7 @@ aurora.mp3 - Lux-aeterna (Pixabay Content License)
 circus.mp3 - ejah_music (Pixabay Content License)
 clover.mp3 - Musictown (Pixabay Content License)
 greenhouse.mp3 - andriig (Pixabay Content License)
+varsity.mp3 - kaden cook (Pixabay Content License)
 
 EMAIL PICTURES
 healthInspector.jpg - Anna Shvets via Pexels
