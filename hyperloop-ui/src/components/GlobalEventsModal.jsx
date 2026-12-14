@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import './PopupKit.css'
 import './GlobalEventsModal.css'
 import { allCities } from '../../../CityManager/CityRegistry.js'
@@ -22,9 +22,38 @@ const mapPosition = (name) => {
     if (!c) return null
     return { x: ((c.lng + 180) / 360) * 100, y: ((MAP_NORTH - c.lat) / (MAP_NORTH - MAP_SOUTH)) * 100 }
 }
-// Where a dot's hover label goes, so it isn't cut off: below the dot near the top of the map (Tromsø, Reykjavik), and
-// lined up from the dot's side near the left and right edges (Honolulu, Apia; Suva, Auckland)
-const labelPlace = ({ x, y }) => `${y < 22 ? ' global-events-dot-label-below' : ''}${x < 14 ? ' global-events-dot-label-start' : x > 86 ? ' global-events-dot-label-end' : ''}`
+// A dot's hover label: centred over the dot, or below it near the top of the map (Tromsø, Reykjavik). However long it is
+// ("Philadelphia (×0.5) · Washington, D.C. (×0.75) · +2 more"), it's measured once shown and slid sideways to stay
+// inside the map, so a dot near either edge (Honolulu, Auckland, or a crowd on the US east coast) isn't cut off.
+const EDGE_GAP = 4
+function DotLabel({ text, below, mapRef }) {
+    const ref = useRef(null)
+    useLayoutEffect(() => {
+        // Placed again every frame while the dot grows to its hover size (a 0.15s transition, with the label inside
+        // it), so it ends up placed for the size it settles at
+        let frame
+        const until = performance.now() + 400
+        const place = () => {
+            const label = ref.current, map = mapRef.current
+            if (!label || !map) return
+            const own = new DOMMatrixReadOnly(getComputedStyle(label).transform).a || 1
+            const r = label.getBoundingClientRect(), box = map.getBoundingClientRect()
+            // Screen pixels for each pixel it's slid by: everything scaling it but its own scale (the dot's hover size,
+            // the popup's)
+            const k = r.width / (label.offsetWidth * own) || 1
+            const now = parseFloat(label.style.getPropertyValue('--label-shift')) || 0
+            const left = r.left - now * k, right = r.right - now * k      // where it would sit unslid
+            let move = 0
+            if (left < box.left + EDGE_GAP) move = box.left + EDGE_GAP - left
+            else if (right > box.right - EDGE_GAP) move = box.right - EDGE_GAP - right
+            label.style.setProperty('--label-shift', `${move / k}px`)
+            if (performance.now() < until) frame = requestAnimationFrame(place)
+        }
+        place()
+        return () => cancelAnimationFrame(frame)
+    }, [text, below, mapRef])
+    return <span ref={ref} className={`global-events-dot-label${below ? ' global-events-dot-label-below' : ''}`}>{text}</span>
+}
 // Events whose dots would sit closer than this on the map (Bath and Bristol, London and Paris) share one dot with a
 // count in it, rather than piling up on top of each other
 const CLOSE_PX = 16
@@ -236,7 +265,7 @@ export default function GlobalEventsModal({ events, connected, unlocked, homeCit
                                 onClick={pick}
                                 aria-label={dot.events.map(e => `${e.name} in ${e.city}`).join(', ')}>
                                 {!single && <span className="global-events-dot-count">{dot.events.length}</span>}
-                                {cities.some(isHovered) && <span className={`global-events-dot-label${labelPlace(pos)}`}>{label}</span>}
+                                {cities.some(isHovered) && <DotLabel text={label} below={pos.y < 22} mapRef={mapRef} />}
                             </button>
                         )
                     })}
