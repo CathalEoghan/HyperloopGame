@@ -732,10 +732,10 @@ export const SHOP_ITEMS = {
         // A lighter, baked-biscuit brown than the theme's own #6b3410, so the hand stands out over Gingerbread's brown buttons
         cursorTheme('gingerbread', 'Gingerbread cursor', 20, recolorCursor({ a: '#f0c891', b: '#b5713a', stroke: '#3d1a06', fill: '#b5713a', hilite: '#fff0dc' }), 'Gingerbread brown. Part of the Gingerbread bundle.'),
         cursorTheme('dystopia', 'Dystopia cursor', 20, recolorCursor({ a: '#b06ee0', b: '#4b2e83', stroke: '#0a0612', fill: '#3a3a42', hilite: '#ff2fd1' }), 'Gunmetal with a neon edge. Part of the Dystopia bundle.'),
-        cursorTheme('clover', 'Clover cursor', 20, recolorCursor({ a: '#d9ffe6', b: '#13a052', stroke: '#062a17', fill: '#13a052', hilite: '#ffd24a' }), 'Shamrock green with a gold glint. Part of the Clover bundle.'),
-        cursorTheme('greenhouse', 'Greenhouse cursor', 20, recolorCursor({ a: '#e8f3dc', b: '#6a9a4b', stroke: '#22301d', fill: '#6a9a4b', hilite: '#d98b5f' }), 'Leaf green with a terracotta tip. Part of the Greenhouse bundle.'),
-        cursorTheme('circus', 'Circus cursor', 20, recolorCursor({ a: '#fff1d6', b: '#e8323f', stroke: '#3a0a0f', fill: '#e8323f', hilite: '#ffc928' }), 'Big-top red with a gold glint. Part of the Circus bundle.'),
-        cursorTheme('aurora', 'Aurora cursor', 20, recolorCursor({ a: '#c9ffe9', b: '#3ee6a0', stroke: '#04111a', fill: '#3ee6a0', hilite: '#e8dcff' }), 'Aurora green with a violet glint. Part of the Aurora bundle.'),
+        cursorTheme('clover', 'Clover cursor', 20, recolorCursor({ a: '#d9ffe6', b: '#13a052', stroke: '#062a17', fill: '#13a052', hilite: '#ffd24a' }), 'Shamrock green. Part of the Clover bundle.'),
+        cursorTheme('greenhouse', 'Greenhouse cursor', 20, recolorCursor({ a: '#e8f3dc', b: '#6a9a4b', stroke: '#22301d', fill: '#6a9a4b', hilite: '#d98b5f' }), 'Leaf green. Part of the Greenhouse bundle.'),
+        cursorTheme('circus', 'Circus cursor', 20, recolorCursor({ a: '#fff1d6', b: '#e8323f', stroke: '#3a0a0f', fill: '#e8323f', hilite: '#ffc928' }), 'Big-top red. Part of the Circus bundle.'),
+        cursorTheme('aurora', 'Aurora cursor', 20, recolorCursor({ a: '#c9ffe9', b: '#3ee6a0', stroke: '#04111a', fill: '#3ee6a0', hilite: '#e8dcff' }), 'Aurora green. Part of the Aurora bundle.'),
     ],
 }
 
