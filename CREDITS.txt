@@ -1102,7 +1102,9 @@ inSeason.png - <a href="https://www.flaticon.com/free-icons/season" title="seaso
 matchingSet.png - <a href="https://www.flaticon.com/free-icons/suit" title="suit icons">Suit icons created by Magnific - Flaticon</a>
 nightOwl.png - <a href="https://www.flaticon.com/free-icons/wise" title="wise icons">Wise icons created by Smashicons - Flaticon</a>
 windowShopper.png - <a href="https://www.flaticon.com/free-icons/window-display" title="window display icons">Window display icons created by Magnific - Flaticon</a>
-
+earlyBird.png - <a href="https://www.flaticon.com/free-icons/morning" title="morning icons">Morning icons created by Smashicons - Flaticon</a>
+wrongContinent.png - <a href="https://www.flaticon.com/free-icons/unknown" title="unknown icons">Unknown icons created by Magnific - Flaticon</a>
+chasingTheCrowd.png - <a href="https://www.flaticon.com/free-icons/running" title="running icons">Running icons created by Magnific - Flaticon</a>
 
 MISC ICONS
 
