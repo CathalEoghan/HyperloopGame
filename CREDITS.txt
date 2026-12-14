@@ -1347,3 +1347,7 @@ smogAlert.png - <a href="https://www.flaticon.com/free-icons/smoky" title="smoky
 majorRoadworks.png - <a href="https://www.flaticon.com/free-icons/road-block" title="road block icons">Road block icons created by Smashicons - Flaticon</a>
 sportsFinal.png - <a href="https://www.flaticon.com/free-icons/soccer" title="soccer icons">Soccer icons created by kosonicon - Flaticon</a>
 chessChampionship.png - <a href="https://www.flaticon.com/free-icons/achievement" title="achievement icons">Achievement icons created by andinur - Flaticon</a>
+cyberattack.png - <a href="https://www.flaticon.com/free-icons/cyberattack" title="cyberattack icons">Cyberattack icons created by gravisio - Flaticon</a>
+hotelShortage.png - <a href="https://www.flaticon.com/free-icons/bedroom" title="bedroom icons">Bedroom icons created by Magnific - Flaticon</a>
+touristTax.png - <a href="https://www.flaticon.com/free-icons/tax" title="tax icons">Tax icons created by Magnific - Flaticon</a>
+stationRenovation.png - <a href="https://www.flaticon.com/free-icons/construction-site" title="construction site icons">Construction site icons created by Taufik Ramadhan - Flaticon</a>
