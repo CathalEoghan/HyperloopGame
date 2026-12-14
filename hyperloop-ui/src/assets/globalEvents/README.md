@@ -42,5 +42,5 @@ Events without an icon simply show none, so they can be added one at a time.
 | `smogAlert.png` | Smog Alert | ×0.8 |
 | `cyberattack.png` | Cyberattack | ×0.5 |
 | `hotelShortage.png` | Hotel Shortage | ×0.8 |
-| `stationRenovation.png` | Station Renovation | ×0.75 |
+| `stationRenovation.png` | Station Renovations | ×0.75 |
 | `touristTax.png` | Tourist Tax | ×0.8 |
