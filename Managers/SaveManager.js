@@ -259,6 +259,8 @@ const SETTINGS_KEYS = [
     'globeNightMode',
     'globeClouds',
     'globeLiveClouds',
+    // Settings -> Global Event Rings (utils/globeEventRings.js)
+    'globeEventRings',
     'globeQuality',
     'globeView',
     'globeShowOwned',

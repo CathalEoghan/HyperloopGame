@@ -1,5 +1,6 @@
 import ConnectCityModal from '../components/ConnectCityModal.jsx'
 import { reduceMotion, scrollBehavior } from '../utils/reduceMotion.js'
+import { globeEventRingsOn } from '../utils/globeEventRings.js'
 import MaskIcon from '../components/MaskIcon.jsx'
 import caretIcon from '../assets/misc/caret.png'
 import ArrowIcon from '../components/ArrowIcon.jsx'
@@ -1324,15 +1325,16 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                 }
                 if (glow) { glow.visible = lit; if (lit) glow.material.color.setHex(glowHex) }
             })
-            // Global Event rings: hidden on the far side of the globe and in the Active Loops view; they grow and fade out on
-            // a loop (still, with Reduce Motion)
+            // Global Event rings: hidden on the far side of the globe and in the Active Loops view, and all of them with
+            // Settings -> Global Event Rings off; they grow and fade out on a loop (still, with Reduce Motion)
             const ringNow = performance.now() / 1800
             const stillRings = reduceMotion()
+            const ringsOn = globeEventRingsOn()
             eventMarkers.forEach(m => {
                 // A ring shows only while its city's flag does, so the All / Owned only / Available to connect filter hides
                 // it along with the flag (and the far side of the globe, and the Active Loops view, as before)
                 const flag = spriteByName.get(m.userData.city)
-                m.visible = !loopsView && (flag ? flag.visible : m.userData.surfaceNormal.dot(camPos) > 0.1)
+                m.visible = ringsOn && !loopsView && (flag ? flag.visible : m.userData.surfaceNormal.dot(camPos) > 0.1)
                 if (!m.visible) return
                 const t = stillRings ? 0.45 : (ringNow + m.userData.phase) % 1
                 const size = 0.035 + t * 0.06

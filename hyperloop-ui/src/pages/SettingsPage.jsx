@@ -1,6 +1,7 @@
 import '../components/PopupKit.css'
 import { reduceMotion, setReduceMotion } from '../utils/reduceMotion.js'
 import { cameraFlashesSetting, setCameraFlashes } from '../utils/cameraFlashes.js'
+import { globeEventRingsOn, setGlobeEventRings } from '../utils/globeEventRings.js'
 import MaskIcon from '../components/MaskIcon.jsx'
 import caretIcon from '../assets/misc/caret.png'
 import { useState, useRef, useEffect } from 'react'
@@ -345,6 +346,12 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
         setReduceMotionOn(on)
     }
 
+    // Global Event Rings: the green and red rings under event cities on the Home globe (utils/globeEventRings.js)
+    const [eventRings, setEventRings] = useState(() => globeEventRingsOn())
+    const handleEventRingsToggle = (on) => {
+        setGlobeEventRings(on)
+        setEventRings(on)
+    }
     // Camera Flashes: the press conference's soft flashes on every answer (utils/cameraFlashes.js)
     const [cameraFlashesOnState, setCameraFlashesOnState] = useState(() => cameraFlashesSetting())
     const handleCameraFlashesToggle = (on) => {
@@ -671,6 +678,16 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                     <div className="settings-options">
                         <OptionBtn active={globeLiveClouds} onClick={() => handleLiveCloudsChange(true)}>On</OptionBtn>
                         <OptionBtn active={!globeLiveClouds} onClick={() => handleLiveCloudsChange(false)}>Off</OptionBtn>
+                    </div>
+                </div>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
+                        <span className="settings-label-title">Global Event Rings</span>
+                        <span className="settings-label-desc">Green and red rings pulsing under cities with a Global Event on the globe.</span>
+                    </div>
+                    <div className="settings-options">
+                        <OptionBtn active={eventRings} onClick={() => handleEventRingsToggle(true)}>On</OptionBtn>
+                        <OptionBtn active={!eventRings} onClick={() => handleEventRingsToggle(false)}>Off</OptionBtn>
                     </div>
                 </div>
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
