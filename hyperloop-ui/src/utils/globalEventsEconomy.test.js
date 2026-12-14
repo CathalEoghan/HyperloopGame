@@ -33,6 +33,20 @@ function eventAtT0(boost) {
 beforeEach(() => resetGlobalEventsCache())
 
 describe('a city\'s income', () => {
+    it('shows a cut as a × line in the breakdown, like a boost, and multiplies the whole total by it', () => {
+        for (const boost of [true, false]) {
+            const event = eventAtT0(boost)
+            const economy = makeEconomy(['London', event.city])
+            economy._now = () => new Date(T0)
+            const city = CITY[event.city]
+            const before = economy.getCityBoostBreakdown(city).totalBoost
+            economy.cityEventAt = (name, ms) => globalEventAt(ensureGlobalEvents(T0), name, ms)
+            const { lines, totalBoost } = economy.getCityBoostBreakdown(city)
+            expect(lines).toContain(`${event.name}: ×${String(+event.multiplier.toFixed(2))}`)
+            expect(1 + totalBoost).toBeCloseTo((1 + before) * event.multiplier, 6)
+        }
+    })
+
     it('is multiplied by an event on in that city, and only that city', () => {
         for (const boost of [true, false]) {
             const event = eventAtT0(boost)

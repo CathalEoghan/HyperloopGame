@@ -758,10 +758,11 @@ export class EconomyManager {
             ? { mult: this.getCityLineMultiplier(city), label: `Line upgrade (Lv.${lineLevel}): ×${this.getCityLineMultiplier(city).toFixed(2).replace(/0$/, '').replace(/\.$/, '')}` }
             : null;
 
-        // A Global Event in the city, last of the × lines ("Superstar Concert: ×3", "Political Protests: -25%")
+        // A Global Event in the city, last of the × lines ("Superstar Concert: ×3", "Political Protests: ×0.75"). Cuts are
+        // shown as × too, since they multiply the whole total like boosts do, not take a share off the + lines above
         const cityEvent = this.getCityEvent(city);
         const eventExtra = cityEvent
-            ? { mult: cityEvent.multiplier, label: `${cityEvent.name}: ${cityEvent.multiplier >= 1 ? `×${String(+cityEvent.multiplier.toFixed(2))}` : `-${Math.round((1 - cityEvent.multiplier) * 100)}%`}` }
+            ? { mult: cityEvent.multiplier, label: `${cityEvent.name}: ×${String(+cityEvent.multiplier.toFixed(2))}` }
             : null;
 
         // totalBoost covers everything paid over the base, Founders' Hall included, as shown next to the income
