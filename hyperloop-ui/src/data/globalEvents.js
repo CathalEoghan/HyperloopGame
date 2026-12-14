@@ -41,6 +41,11 @@ export const GLOBAL_EVENT_TYPES = [
     { id: 'fuelShortage', name: 'Fuel Shortage', multiplier: 0.75 },
     { id: 'travelAdvisory', name: 'Travel Advisory', multiplier: 0.5 },
     { id: 'smogAlert', name: 'Smog Alert', multiplier: 0.8 },
+    // Added 14 December 2026, on from 17 December (see GLOBAL_EVENT_ERAS)
+    { id: 'cyberattack', name: 'Cyberattack', multiplier: 0.5 },
+    { id: 'hotelShortage', name: 'Hotel Shortage', multiplier: 0.8 },
+    { id: 'stationRenovation', name: 'Station Renovation', multiplier: 0.75 },
+    { id: 'touristTax', name: 'Tourist Tax', multiplier: 0.8 },
 ]
 
 // How the events are picked, by when they start (utils/globalEvents.js). Events that started before a line's `from` keep
@@ -57,6 +62,9 @@ export const GLOBAL_EVENT_ERAS = [
     // From the start (the schedule was redone on 13 December 2026, before anyone was relying on it): every kind above,
     // 25 events at once, half boosts and half cuts on average
     { from: 0, count: 33, events: 25, coinFlip: true },
+    // From 17 December 2026: four more cuts (Cyberattack, Hotel Shortage, Station Renovation, Tourist Tax), so a cut isn't
+    // so often one of the same few. Added on the 14th, so everything on when the update went out was over by then
+    { from: Date.UTC(2026, 11, 17), count: 37, events: 25, coinFlip: true },
 ]
 
 // How many of a kind can be on at once under coinFlip: a boost twice (or its own max), a cut any number of times

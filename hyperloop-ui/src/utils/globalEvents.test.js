@@ -126,6 +126,18 @@ describe('the list of kinds', () => {
         expect(GLOBAL_EVENT_ERAS.at(-1).count).toBe(GLOBAL_EVENT_TYPES.length)
     })
 
+    it('a kind added to the list only turns up from its own line\'s date, so earlier events never change', () => {
+        for (let i = 1; i < GLOBAL_EVENT_ERAS.length; i++) {
+            const era = GLOBAL_EVENT_ERAS[i]
+            const added = new Set(GLOBAL_EVENT_TYPES.slice(GLOBAL_EVENT_ERAS[i - 1].count, era.count).map(t => t.id))
+            if (!added.size) continue
+            const state = ensureGlobalEvents(era.from)
+            for (let t = era.from - 30 * DAY; t < era.from; t += 6 * HOUR) {
+                for (const e of currentGlobalEvents(state, t)) if (e.start < era.from) expect(added.has(e.type)).toBe(false)
+            }
+        }
+    })
+
     it('every kind turns up within a few months', () => {
         const state = ensureGlobalEvents(T0 + 120 * DAY)
         const seen = new Set()
