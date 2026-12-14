@@ -88,6 +88,28 @@ export default function GlobalEventsModal({ events, connected, unlocked, homeCit
         ro.observe(el)
         return () => ro.disconnect()
     }, [])
+    // The list's edges fade where there's more to scroll to (the bottom until the end is reached, the top once it's left),
+    // rather than a row being cut off by the edge. Checked on scroll, after every render (rows shown or hidden) and on
+    // resize
+    // The scrollbar's own width (none where the system's scrollbars float over the page) is measured, so the fade stops
+    // short of it rather than fading the bar too
+    const [fade, setFade] = useState({ top: false, bottom: false, bar: 0 })
+    const updateFade = () => {
+        const el = scrollRef.current
+        if (!el) return
+        const top = el.scrollTop > 2
+        const bottom = el.scrollTop + el.clientHeight < el.scrollHeight - 2
+        const bar = Math.max(0, el.offsetWidth - el.clientWidth)
+        setFade(f => (f.top === top && f.bottom === bottom && f.bar === bar ? f : { top, bottom, bar }))
+    }
+    useEffect(updateFade)
+    useEffect(() => {
+        const el = scrollRef.current
+        if (!el || typeof ResizeObserver === 'undefined') return undefined
+        const ro = new ResizeObserver(updateFade)
+        ro.observe(el)
+        return () => ro.disconnect()
+    }, [])
     // When it was last opened, for the "New" tags; this opening is remembered for next time
     const [seenBefore] = useState(readSeen)
     useEffect(() => {
@@ -220,7 +242,7 @@ export default function GlobalEventsModal({ events, connected, unlocked, homeCit
                     })}
                 </div>
                 {/* The lists scroll on their own, so Close stays in view however many are shown */}
-                <div className="global-events-scroll" ref={scrollRef}>
+                <div className={`global-events-scroll${fade.top ? ' fade-top' : ''}${fade.bottom ? ' fade-bottom' : ''}`} style={{ '--scrollbar-width': `${fade.bar}px` }} ref={scrollRef} onScroll={updateFade}>
                     <p className="global-events-heading">In your cities</p>
                     {yours.length > 0
                         ? <ul className="global-events-list">{yours.map(row)}</ul>
