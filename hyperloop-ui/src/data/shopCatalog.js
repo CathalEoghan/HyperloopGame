@@ -592,7 +592,7 @@ const UPCOMING_THEMES = [
     // strawberry-sauce lettering (a deep raspberry, well away from Kitty's pastel pink) and vanilla
     { id: 'parlour', name: 'Parlour',
         general: { barBg: 'rgb(160, 226, 207)', barText: '#4a2c22', barTextMuted: '#6e4a3c', accent: '#c4446a', tickerBg: '#4a2c22', tickerText: '#fbe9c8', departureArc: '#ff7f9a', arrivalArc: '#8fe8cf' },
-        generalText: 'Strawberry, vanilla and chocolate on mint.',
+        generalText: 'The classic flavours.',
         board: { accent: '#f25576' }, boardText: 'Strawberry-sauce lettering.',
         link: { accent: '#d4577a', accentDark: '#6b3b2e' }, linkText: 'Strawberry into chocolate.',
         cursor: { a: '#fbe9c8', b: '#f25576', stroke: '#4a2c22', fill: '#f25576', hilite: '#fff6e8' }, cursorText: 'Strawberry, vanilla and chocolate.',
