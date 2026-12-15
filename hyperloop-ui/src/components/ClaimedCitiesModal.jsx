@@ -4,16 +4,18 @@ import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 import './PopupKit.css'
 import './ClaimedCitiesModal.css'
 import { flagSrc } from '../utils/flagSrc.js'
+import { useScrollFade } from './useScrollFade.js'
 
 // Shown after "Claim all cities": every city that was unlocked, in one list instead of a reveal for each.
 function ClaimedCitiesModal({ cities, onClose }) {
+    const listFade = useScrollFade()
     useEscapeToClose(() => { playClickSound2(); onClose() })
     return (
         <div className="modal-overlay">
             <div className="pk-panel claimed-panel" role="dialog" aria-label="Cities unlocked">
                 <p className="pk-tag">NEW CITIES</p>
                 <h2 className="pk-title">You've unlocked {cities.length} {cities.length === 1 ? 'city' : 'cities'}!</h2>
-                <div className="claimed-list">
+                <div className="claimed-list" ref={listFade}>
                     {cities.map(city => (
                         <div className="claimed-box" key={city.name}>
                             <div className="claimed-top">

@@ -13,6 +13,7 @@ import { ACHIEVEMENTS } from 'Managers/AchievementManager/achievements.js'
 import { achievementLogo } from '../utils/achievementLogos.js'
 import { formatCompact } from '../utils/formatCompact.js'
 import { usePersistedChoice } from '../utils/usePersistedChoice.js'
+import { useScrollFade } from './useScrollFade.js'
 
 // The bottom-right counterpart of the Hyper-Link button. It reuses that button's styling and notification
 // indications (pulse, red count, bubble above it) so the two match.
@@ -61,6 +62,7 @@ const dateText = (at) => new Date(at).toLocaleDateString('en-GB', { day: 'numeri
 const NEW_LEAVE_MS = 2200
 
 export default function AchievementsModal({ achievementManager, purchasedUpgrades, getContext, focusId = null, onSeen = () => { }, onSeenAll = () => { }, onClose }) {
+    const bodyFade = useScrollFade()
     useEscapeToClose(() => { playClickSound2(); onClose() })
     const count = achievementManager.count
     const total = ACHIEVEMENTS.length
@@ -229,7 +231,7 @@ export default function AchievementsModal({ achievementManager, purchasedUpgrade
                         })}
                     </div>
                 </div>
-                <div className="achievements-body">
+                <div className="achievements-body" ref={bodyFade}>
                     {bonuses.length > 0 && !filtering && (
                         <div className="achievement-bonuses">
                             {bonuses.map(b => (

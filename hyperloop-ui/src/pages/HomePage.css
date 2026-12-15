@@ -463,12 +463,6 @@
 .loops-legend-departure { --legend-color: var(--arc-departure, #f5a623); }
 .loops-legend-arrival { --legend-color: var(--arc-arrival, #4fc3f7); }
 
-/* More loops below: the bottom of the list fades out */
-.loops-list-more {
-    -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 36px), transparent);
-    mask-image: linear-gradient(to bottom, black calc(100% - 36px), transparent);
-}
-
 .loops-list {
     list-style: none;
     margin: 0;

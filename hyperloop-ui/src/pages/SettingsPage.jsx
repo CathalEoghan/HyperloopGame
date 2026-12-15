@@ -34,6 +34,7 @@ import phoneIcon from '../assets/misc/phone.png'
 import emailIcon from '../assets/misc/email.png'
 import './SettingsPage.css'
 import { useDoubleClickGuard } from '../utils/doubleClick.js'
+import { useScrollFade } from '../components/useScrollFade.js'
 
 // Shown next to "Saved" wherever a Settings save button flips to its confirmed state, in place of a plain tick
 const savedCheckEl = <img src={checkIcon} alt="" style={{ width: '12px', height: '12px', verticalAlign: 'middle', marginRight: '4px', border: 'none' }} />
@@ -62,12 +63,13 @@ const OptionBtn = ({ active, onClick, children, className = '' }) => {
 }
 
 function LegalModal({ onClose }) {
+    const bodyFade = useScrollFade()
     useEscapeToClose(() => { playClickSound2(); onClose() })
     return (
         <div className="modal-overlay" onClick={onClose}>
             <div className="credits-modal" onClick={e => e.stopPropagation()}>
                 <p className="credits-heading"><img src={legalIcon} alt="" className="legal-heading-logo" />LEGAL & PRIVACY</p>
-                <div className="credits-body">
+                <div className="credits-body" ref={bodyFade}>
                     <p className="credits-section">PRIVACY</p>
                     <p className="credits-line">All save data is stored locally on your device using localStorage.</p>
                     <p className="credits-line">There is no account, and your save and game data are never sent to any server.</p>

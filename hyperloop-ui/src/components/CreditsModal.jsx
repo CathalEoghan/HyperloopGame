@@ -7,6 +7,7 @@ import mePhoto from '../assets/misc/me.jpg'
 import sparkleIcon from '../assets/misc/sparkle.png'
 import { WIKIMEDIA_CREDITS, FREESOUND_CC_CREDITS, FLATICON_AUTHORS } from '../data/creditsData.js'
 import './CreditsModal.css'
+import { useScrollFade } from './useScrollFade.js'
 
 const BONUS_KEY = 'hyperloop_dev_portrait_bonus'
 
@@ -25,6 +26,7 @@ function CreditLine({ name, author, license, url }) {
 }
 
 function CreditsModal({ onClose, onReputationBonus, onSurprise }) {
+    const bodyFade = useScrollFade()
     useEscapeToClose(() => { playClickSound2(); onClose() })
     const [claimed, setClaimed] = useState(() => !!localStorage.getItem(BONUS_KEY))
     const [showToast, setShowToast] = useState(false)
@@ -47,7 +49,7 @@ function CreditsModal({ onClose, onReputationBonus, onSurprise }) {
         <div className="modal-overlay" onClick={onClose}>
             <div className="credits-modal" onClick={e => e.stopPropagation()}>
                 <p className="credits-heading"><img src={officialLogo} alt="Hyperloop Empire" className="credits-heading-logo" /> CREDITS</p>
-                <div className="credits-body">
+                <div className="credits-body" ref={bodyFade}>
                     <p className="credits-section">Game Design &amp; Development</p>
                     <p className="credits-line">Cathal Eoghan, the developer</p>
                     <p className="credits-line">Built with React, Three.js, Claude Sonnet & Opus (for most of the code) and a lot of Monster energy drinks.</p>

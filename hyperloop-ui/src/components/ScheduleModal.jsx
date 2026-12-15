@@ -14,6 +14,7 @@ import cashIcon from '../assets/misc/cash.png'
 import closeIcon from '../assets/misc/close.png'
 import { useHoverTip } from '../components/useHoverTip.jsx'
 import { useDoubleClickGuard } from '../utils/doubleClick.js'
+import { useScrollFade } from './useScrollFade.js'
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i)
 const MINUTES = Array.from({ length: 12 }, (_, i) => i * 5)
@@ -30,6 +31,8 @@ const SELECT_LIST_EDGE = 8
 function ScrollSelect({ value, options, onChange, open, onToggle, ariaLabel, disabled, className = '' }) {
     const btnRef = useRef(null)
     const listRef = useRef(null)
+    // A short list, so shorter fades than a popup's
+    const listFade = useScrollFade({ ref: listRef, top: 16, bottom: 24 })
     const [pos, setPos] = useState(null)
     const current = options.find(o => String(o.value) === String(value))
 
@@ -79,7 +82,7 @@ function ScrollSelect({ value, options, onChange, open, onToggle, ariaLabel, dis
             </button>
             {open && createPortal(
                 <ul
-                    ref={listRef}
+                    ref={listFade}
                     className="sched-select-list"
                     role="listbox"
                     style={{
@@ -125,6 +128,7 @@ function suggestSlot(timetable, name, nowMs = Date.now()) {
 // initialCity (optional): open straight onto that city - to add its departure, or to move it if it already has one. Used by
 // the city card; the Terminal Board opens the modal without it.
 export default function ScheduleModal({ purchasedCities, terminalName, onChange = () => {}, onClose, initialCity }) {
+    const bodyFade = useScrollFade()
     const tip = useHoverTip()   // the game's own tooltips, in place of the browser's plain ones
     useEscapeToClose(() => { playClickSound2(); onClose() })
     const home = purchasedCities[0]
@@ -263,7 +267,7 @@ export default function ScheduleModal({ purchasedCities, terminalName, onChange 
                     <span className="sched-title">Schedule departures</span>
                     <button className="sched-close" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onClose() }} aria-label="Close"><img src={closeIcon} alt="" className="modal-close-icon" /></button>
                 </div>
-                <div className="sched-body">
+                <div className="sched-body" ref={bodyFade}>
                     <p className="sched-intro">
                         Each city can depart once a day. Different gates can share a time, but a gate needs 30 minutes between loops, and a loop
                         number is free again only once that loop has arrived, come back and been serviced. The timetable repeats daily at no

@@ -21,6 +21,7 @@ import { useHoverTip } from '../components/useHoverTip.jsx'
 import { makeHandle, seededRandom } from '../utils/hyperLinkHandles.js'
 import { getManagerProfile, HL_PROFILE_EVENT, POST_MAX_LENGTH, postCooldownLeft, cleanPostText, PFP_PRESETS, USERNAME_MAX_LENGTH, HANDLE_MAX_LENGTH,
     HL_USERNAME_KEY, HL_HANDLE_KEY, cleanUsername, cleanHandle, defaultUsername, defaultHandle, setUsername, setHandle, setPfpPreset, uploadPfp } from '../utils/hyperLinkProfile.js'
+import { useScrollFade } from './useScrollFade.js'
 export { MALE_PFPS, FEMALE_PFPS, defaultPfp, officialPfp } from '../assets/hyperLinkAssets.js'
 
 // A post stores only its picture's id ("male_12", "official", "default"); the image comes from the
@@ -75,6 +76,7 @@ function formatPostText(text) {
 // The Manager's profile, edited from the profile button in the header (the same settings as Settings > Hyper-Link). A picture is
 // used as soon as it is picked; the name and handle are kept when Done is pressed, and the card at the top previews them.
 function ProfilePanel({ manager, terminalName, onDone }) {
+    const profileFade = useScrollFade()
     const stored = (key) => { try { return localStorage.getItem(key) || '' } catch { return '' } }
     const [nameInput, setNameInput] = useState(() => stored(HL_USERNAME_KEY))
     const [handleInput, setHandleInput] = useState(() => stored(HL_HANDLE_KEY))
@@ -88,7 +90,7 @@ function ProfilePanel({ manager, terminalName, onDone }) {
     }
     const enter = (e) => { if (e.key === 'Enter') save() }
     return (
-        <div className="hyperlink-compose hyperlink-profile" role="dialog" aria-label="Your profile">
+        <div className="hyperlink-compose hyperlink-profile" ref={profileFade} role="dialog" aria-label="Your profile">
             <div className="hyperlink-compose-head">
                 <img src={manager.pfp} alt="" className="hyperlink-pfp hyperlink-pfp-official" />
                 <div>
@@ -189,6 +191,7 @@ function HyperLinkModal({ feed, onClose, terminalName, onLikeReward, muted = fal
     const [, setTick] = useState(0)
     const lastTapRef = useRef({})
     const feedRef = useRef(null)
+    const feedFade = useScrollFade({ ref: feedRef })
     // Posts the phone's badge already counted as unread (the newest `initialUnread` in the feed, since posts are
     // only ever appended) start out "new" too, so opening Hyper-Link after being away still shows them with the
     // tint/pill below - otherwise every post that arrived while the phone was closed got marked seen the instant
@@ -342,7 +345,7 @@ function HyperLinkModal({ feed, onClose, terminalName, onLikeReward, muted = fal
                             <ArrowIcon dir="up" style={{ marginRight: '4px' }} />{newCount} new {newCount === 1 ? 'post' : 'posts'}
                         </button>
                     )}
-                    <div className="hyperlink-feed" ref={feedRef} onScroll={e => { setAtTop(e.currentTarget.scrollTop < 48); showScrollbar(e.currentTarget) }}>
+                    <div className="hyperlink-feed" ref={feedFade} onScroll={e => { setAtTop(e.currentTarget.scrollTop < 48); showScrollbar(e.currentTarget) }}>
                         {needsLoop && (
                             <div className="hyperlink-tip"><strong>Tip:</strong> Schedule at least one loop for departure on the Terminal Board. Passengers only start posting once something is leaving.</div>
                         )}

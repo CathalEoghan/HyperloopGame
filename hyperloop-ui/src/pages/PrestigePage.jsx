@@ -20,6 +20,7 @@ import './PrestigePage.css'
 import { withCashIcon } from '../utils/cashText.js'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 import { useDoubleClickGuard } from '../utils/doubleClick.js'
+import { useScrollFade } from '../components/useScrollFade.js'
 
 // Artwork: 600px copies of the originals in assets/prestige-upgrades, named after the upgrade
 const IMAGES = import.meta.glob('../assets/prestige-upgrades-thumb/*.jpg', { eager: true, import: 'default' })
@@ -74,6 +75,8 @@ function UpgradeArt({ upgrade, className }) {
 const BOTTOM_BARS = 100
 
 function PrestigePage({ rank = 1, hasEarlyRetirement = false, runStats = null, onPrestige = () => {} }) {
+    const modalFade = useScrollFade()
+    const runsFade = useScrollFade()
     const pageRef = useRef(null)
     const [pageHeight, setPageHeight] = useState(null)
     // Fill exactly the space between the top banner and the ticker, however tall the banner is
@@ -211,7 +214,7 @@ function PrestigePage({ rank = 1, hasEarlyRetirement = false, runStats = null, o
                     {/* The content scrolls and the buttons stay pinned underneath it, so on a shorter window Keep playing and
                         Retire… are never pushed out of sight at the bottom */}
                     <div className="prestige-modal prestige-modal-retire" onClick={e => e.stopPropagation()}>
-                        <div className="prestige-modal-scroll">
+                        <div className="prestige-modal-scroll" ref={modalFade}>
                             <h2 style={{ textAlign: 'center' }}>Retire this terminal?</h2>
                             <p className="prestige-modal-sub" style={{ textAlign: 'center' }}>This ends your run and pays out Prestige Points.</p>
 
@@ -298,7 +301,7 @@ function PrestigePage({ rank = 1, hasEarlyRetirement = false, runStats = null, o
                 <div className="prestige-modal-overlay" onClick={e => { e.stopPropagation(); setShowRuns(false) }}>
                     <div className="prestige-modal prestige-modal-wide" onClick={e => e.stopPropagation()}>
                         <h2 style={{ textAlign: 'center' }}>Past Runs</h2>
-                        <div className="prestige-runs">
+                        <div className="prestige-runs" ref={runsFade}>
                             <div className="prestige-runs-row prestige-runs-head"><span>Run</span><span>Ended</span><span>Rank</span><span>Points</span><span>Cash earned</span><span>Time</span></div>
                             {history.map((r, i) => (
                                 <div className="prestige-runs-row" key={i}>

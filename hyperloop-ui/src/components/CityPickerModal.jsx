@@ -7,6 +7,7 @@ import './CityPickerModal.css'
 import checkIcon from '../assets/misc/check.png'
 import { flagSrc } from '../utils/flagSrc.js'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
+import { useScrollFade } from './useScrollFade.js'
 
 const TIERS = [3, 2, 1]
 
@@ -14,6 +15,7 @@ const TIERS = [3, 2, 1]
 // Lobbying Suavity: instead of a random city, the player picks any city that isn't unlocked yet.
 // Choosing is a two-step (pick, then confirm) because the choice is final: there is no re-roll.
 function CityPickerModal({ hidden = false, cities, onPick, onCancel, title = 'Lobbying Suavity', subtitle = 'Choose any city to unlock. Your choice is final.', confirmLabel = name => `Unlock ${name}`, waiting = 0, onClaimAll }) {
+    const listFade = useScrollFade()
     const [query, setQuery] = useState('')
     const [tier, setTier] = useState(0)          // 0 = every tier
     const [selected, setSelected] = useState(null)
@@ -56,7 +58,7 @@ function CityPickerModal({ hidden = false, cities, onPick, onCancel, title = 'Lo
                     ))}
                     <span className="citypicker-count">{shown.length} of {cities.length}</span>
                 </div>
-                <div className="citypicker-list">
+                <div className="citypicker-list" ref={listFade}>
                     {shown.length === 0 && <p className="citypicker-empty">No city matches that search.</p>}
                     {shown.map(city => {
                         const flag = countryFlags[city.country]

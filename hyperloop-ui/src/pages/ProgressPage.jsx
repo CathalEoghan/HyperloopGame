@@ -38,6 +38,7 @@ import { distanceMiles } from '../utils/loops.js'
 import { formatDistance, convertDistance, getDistanceUnit } from '../utils/units.js'
 import AbbreviatedNumber from '../components/AbbreviatedNumber.jsx'
 import { useHoverTip } from '../components/useHoverTip.jsx'
+import { useScrollFade } from '../components/useScrollFade.js'
 
 // Shows the abbreviated figure ("43.81 million") by default; hovering the stat card (or the number itself -
 // see AbbreviatedNumber.css) swaps in the exact one, in place - not a tooltip appearing over it. This page's
@@ -49,6 +50,10 @@ const CashValue = ({ amount, suffix = '' }) => (
 
 function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchasedDevelopments, purchasedUpgrades, unlockedDevelopments, unlockedUpgrades, farewellsGiven, achievementManager, createdAt, lifetimeCreatedAt, onCollectReward, onRefreshCounts, topOffset = 113 }) {
     const tip = useHoverTip()   // the game's own tooltips, in place of the browser's plain ones
+    // The three grids scroll inside their sections, so their edges fade where there's more (components/useScrollFade.js)
+    const countriesFade = useScrollFade()
+    const citiesFade = useScrollFade()
+    const developmentsFade = useScrollFade()
     // Shown once, the first time a player opens this page - skipped entirely once they've retired, since by
     // then they already know how claiming and the stat sections work.
     const [showIntro, setShowIntro] = useState(() =>
@@ -708,7 +713,7 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
                         <div className="progress-bar-fill" style={{ width: `${countryProgress}%` }} />
                         <span className="progress-bar-label">{Math.round(countryProgress)}%</span>
                     </div>
-                    {!collapsed.countries && <div className="progress-country-grid">
+                    {!collapsed.countries && <div className="progress-country-grid" ref={countriesFade}>
                         {sortedCountries.map(country => {
                             const state = getCountryState(country)
                             const flagCode = countryFlags[country]
@@ -739,7 +744,7 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
                         <div className="progress-bar-fill" style={{ width: `${cityProgress}%` }} />
                         <span className="progress-bar-label">{Math.round(cityProgress)}%</span>
                     </div>
-                    {!collapsed.cities && <div className="progress-city-grid">
+                    {!collapsed.cities && <div className="progress-city-grid" ref={citiesFade}>
                         {sortedCities.map(city => {
                             const state = getCityState(city)
                             const flagCode = countryFlags[city.country]
@@ -772,7 +777,7 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
                         <div className="progress-bar-fill" style={{ width: `${developmentProgress}%` }} />
                         <span className="progress-bar-label">{Math.round(developmentProgress)}%</span>
                     </div>
-                    {!collapsed.developments && <div className="progress-city-grid">
+                    {!collapsed.developments && <div className="progress-city-grid" ref={developmentsFade}>
                         {sortedDevelopments.map(({ isPrestige, item }) => {
                             const state = isPrestige ? getPrestigeUpgradeState(item) : getDevelopmentState(item)
                             const key = isPrestige ? 'prestige:' + item.id : 'dev:' + item.name

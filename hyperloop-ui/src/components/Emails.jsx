@@ -14,6 +14,7 @@ import { withCashIcon } from '../utils/cashText.js'
 import { PFP_PRESETS, shrinkPicture } from '../utils/hyperLinkProfile.js'
 import { CHARACTERS, isOpen, outcomeShown, progressLabel, timeLeft, formatLeft, readMeta, MAX_PER_DAY,
     getSignOff, getJobTitle, saveSignOff, saveJobTitle, getEmailPfpId, saveEmailPfp, emailPfpSrc, getEmailUpload, cleanSignOff, cleanJobTitle, getPlayerName, DEFAULT_SIGN_OFF, SIGN_OFF_MAX_LENGTH, JOB_TITLE_MAX_LENGTH } from '../utils/emailEngine.js'
+import { useScrollFade } from './useScrollFade.js'
 
 // Optional pictures: assets/emailPictures/thumbs/<picture name>.(jpg|png|webp), small copies of the full-size ones in
 // assets/emailPictures. A character's picture name is `picture` in CHARACTERS (utils/emailEngine.js). Without one, a coloured initial.
@@ -171,6 +172,7 @@ function SignaturePanel({ onDone }) {
 }
 
 export default function EmailsModal({ emails, onRespond, onRead, onClose, cult = false, muted = false, onToggleMute }) {
+    const listFade = useScrollFade()
     const [signing, setSigning] = useState(false)
     useEscapeToClose(() => { playClickSound2(); if (signing) setSigning(false); else onClose() })
     const sorted = [...emails].sort((a, b) => b.createdAt - a.createdAt)
@@ -200,6 +202,7 @@ export default function EmailsModal({ emails, onRespond, onRead, onClose, cult =
         ? sorted.filter(matches)
         : sorted.filter(e => (tab === 'inbox') === inInboxNow(e) || (e.id === selectedId && !(tab === 'resolved' && isOpen(e))))
     const threadRef = useRef(null)
+    const threadFade = useScrollFade({ ref: threadRef, noBottom: el => !!el.querySelector('.emails-decision') })
     const [muteTip, setMuteTip] = useState(null)
     const [cogTip, setCogTip] = useState(null)
     useEffect(() => { const el = threadRef.current; if (el) el.scrollTop = el.scrollHeight }, [selected?.state, selected?.reply, typingId])
@@ -266,7 +269,7 @@ export default function EmailsModal({ emails, onRespond, onRead, onClose, cult =
                         <button role="tab" aria-selected={tab === 'inbox'} className={`emails-tab${tab === 'inbox' ? ' emails-tab-on' : ''}`} onClick={() => pickTab('inbox')} onMouseEnter={() => playHoverSound()}>Inbox{unreadCount > 0 && <span className="emails-tab-count">{unreadCount}</span>}</button>
                         <button role="tab" aria-selected={tab === 'resolved'} className={`emails-tab${tab === 'resolved' ? ' emails-tab-on' : ''}`} onClick={() => pickTab('resolved')} onMouseEnter={() => playHoverSound()}>Resolved{sorted.length - openCount > 0 && <span className="emails-tab-num">{sorted.length - openCount}</span>}</button>
                       </div>
-                      <div className="emails-list-rows">
+                      <div className="emails-list-rows" ref={listFade}>
                         {q && shown.length > 0 && <div className="emails-results">{shown.length} {shown.length === 1 ? 'result' : 'results'}</div>}
                         {shown.length === 0 && <div className="emails-empty">{q ? `No emails match “${query.trim()}”.` : sorted.length === 0 ? 'No emails yet. People write when they need something from the Manager.' : tab === 'inbox' ? 'You are all caught up.' : 'Nothing resolved yet.'}</div>}
                         {shown.map(e => (
@@ -284,7 +287,7 @@ export default function EmailsModal({ emails, onRespond, onRead, onClose, cult =
                       </div>
                       <TodayFooter now={now} />
                     </div>
-                    <div className="emails-thread" ref={threadRef}>
+                    <div className="emails-thread" ref={threadFade}>
                         {signing && <SignaturePanel onDone={() => setSigning(false)} />}
                         {!signing && !selected && <div className="emails-empty">Select an email to read it.</div>}
                         {!signing && selected && (

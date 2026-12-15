@@ -26,6 +26,7 @@ import { QUESTION_REP, QUESTION_SECONDS, READING_QUESTION_SECONDS, MAP_REP_BEST,
 import { getDistanceUnit } from '../utils/units.js'
 import pressIcon from '../assets/achievement-logos-thumb/pressChampion.webp'
 import './GuideModal.css'
+import { useScrollFade } from './useScrollFade.js'
 
 // Kept deliberately loose: the core rules and base numbers a player needs to decide things, without naming the
 // upgrades that change them (the Upgrades and Prestige pages describe those, and finding them is part of the game).
@@ -59,12 +60,13 @@ const GUIDE_SECTIONS = [
 
 
 function GuideModal({ onClose }) {
+    const bodyFade = useScrollFade()
     useEscapeToClose(() => { playClickSound2(); onClose() })
     return (
         <div className="modal-overlay" onClick={onClose}>
             <div className="guide-modal" onClick={e => e.stopPropagation()}>
                 <p className="guide-heading"><img src={guideIcon} alt="" className="guide-heading-icon" />GUIDE</p>
-                <div className="guide-body">
+                <div className="guide-body" ref={bodyFade}>
                     {GUIDE_SECTIONS.map(section => (
                         <div
                             key={section.title}

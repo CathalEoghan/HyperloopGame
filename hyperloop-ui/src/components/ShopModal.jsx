@@ -24,6 +24,7 @@ import padlockIcon from '../assets/misc/padlock.png'
 import checkIcon from '../assets/misc/check.png'
 import './ShopModal.css'
 import { useHoverTip } from '../components/useHoverTip.jsx'
+import { useScrollFade } from './useScrollFade.js'
 
 // One icon per sidebar entry, shown in its own square to the left of the category name.
 const NAV_ICONS = {
@@ -146,6 +147,8 @@ function shortfall(reputation, cost) {
 //   onBuyBundle(bundle) -> true when every not-yet-owned piece was bought (and all equipped)
 //   onEquipBundle(bundle)
 function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquipBundle, onPreview, onClose }) {
+    const sidebarFade = useScrollFade()
+    const groupsFade = useScrollFade()
     const tip = useHoverTip()   // the game's own tooltips, in place of the browser's plain ones
     // The Shop always opens on Bundles: the whole themes, this month's featured one among them, come first
     const [categoryId, setCategoryId] = useState('bundles')
@@ -402,7 +405,7 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
                 </div>
 
                 <div className="shop-body">
-                    <nav className="shop-sidebar" aria-label="Shop categories">
+                    <nav className="shop-sidebar" ref={sidebarFade} aria-label="Shop categories">
                         {/* Bundles first (whole themes), a thin line, then the six kinds of piece (SHOP_CATEGORIES, alphabetical) */}
                         {[BUNDLES_TAB, ...SHOP_CATEGORIES].map(c => {
                             const subtitle = navSubtitle(c.id)
@@ -440,7 +443,7 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
                         </div>
 
                         {isBundlesTab ? (
-                            <div className="shop-groups" key={categoryId} onScroll={onGroupsScroll}>
+                            <div className="shop-groups" key={categoryId} ref={groupsFade} onScroll={onGroupsScroll}>
                                 {visibleBundles.length === 0 && <p className="shop-empty">No bundles match.</p>}
                                 <div className="shop-grid shop-bundle-grid">
                                     {visibleBundles.map(bundle => {
@@ -485,7 +488,7 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
                                 </div>
                             </div>
                         ) : (
-                        <div className="shop-groups" key={categoryId} onScroll={onGroupsScroll}>
+                        <div className="shop-groups" key={categoryId} ref={groupsFade} onScroll={onGroupsScroll}>
                             {!featuredVisible && visibleItems.length === 0 && <p className="shop-empty">No items match.</p>}
                             {featuredVisible && (
                                 <div className="shop-tier-group shop-featured-group">

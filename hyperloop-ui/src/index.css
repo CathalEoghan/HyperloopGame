@@ -76,3 +76,21 @@ html.reduce-motion .progress-city-unlocked:hover,
 html.reduce-motion .settings-pfp-option:hover {
     transform: none !important;
 }
+
+/* Soft edges on scrolling lists (components/useScrollFade.js): the edge with more to scroll to fades out. The mask
+   leaves the scrollbar's strip alone (its width measured there), so the bar itself never fades */
+[data-scroll-fade][data-fade-top],
+[data-scroll-fade][data-fade-bottom] {
+    --fade-top: 0px;
+    --fade-bottom: 0px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent 100%), linear-gradient(#000, #000);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent 100%), linear-gradient(#000, #000);
+    -webkit-mask-size: calc(100% - var(--scrollbar-width, 0px)) 100%, var(--scrollbar-width, 0px) 100%;
+    mask-size: calc(100% - var(--scrollbar-width, 0px)) 100%, var(--scrollbar-width, 0px) 100%;
+    -webkit-mask-position: left top, right top;
+    mask-position: left top, right top;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+}
+[data-scroll-fade][data-fade-top] { --fade-top: var(--scroll-fade-top, 28px); }
+[data-scroll-fade][data-fade-bottom] { --fade-bottom: var(--scroll-fade-bottom, 48px); }

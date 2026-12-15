@@ -3,17 +3,19 @@ import { playClickSound2, playHoverSound } from '../utils/sound.js'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 import './PopupKit.css'
 import './ClaimedCitiesModal.css'
+import { useScrollFade } from './useScrollFade.js'
 
 // Shown after "Claim all developments": everything that was unlocked, in one list instead of a reveal for each.
 // Shares its layout with the cities summary; the thumbnail takes the place of the flag and the category the place of country and tier.
 function ClaimedDevelopmentsModal({ developments, onClose }) {
+    const listFade = useScrollFade()
     useEscapeToClose(() => { playClickSound2(); onClose() })
     return (
         <div className="modal-overlay">
             <div className="pk-panel claimed-panel" role="dialog" aria-label="Developments unlocked">
                 <p className="pk-tag">NEW DEVELOPMENTS</p>
                 <h2 className="pk-title">You've unlocked {developments.length} {developments.length === 1 ? 'development' : 'developments'}!</h2>
-                <div className="claimed-list">
+                <div className="claimed-list" ref={listFade}>
                     {developments.map(dev => (
                         <div className="claimed-box" key={dev.name}>
                             <div className="claimed-top">

@@ -40,6 +40,7 @@ import { fallbackTo, thumbnailOf } from '../utils/cloudinaryImage.js'
 import { useHoverTip } from '../components/useHoverTip.jsx'
 import { formatEventEffect } from '../data/globalEvents.js'
 import { globalEventIcon } from '../utils/globalEventIcons.js'
+import { useScrollFade } from '../components/useScrollFade.js'
 
 // Departures are drawn in the game's gold, arrivals in blue
 // Every route is white; the ones being pointed at (on the globe or in the list) light up: gold for a departure, blue for an arrival
@@ -238,11 +239,6 @@ function noteGlobeDrag(onHide) {
     if (n >= GLOBE_DRAGS_TO_HIDE_HINT) onHide()
 }
 
-// Fades the bottom of the Active Loops list while there's more of it to scroll to
-function markMoreLoops(list) {
-    list.classList.toggle('loops-list-more', list.scrollTop + list.clientHeight < list.scrollHeight - 4)
-}
-
 function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disabled, economyManager, balance, constructionManager, terminalName, onConnectCity, onSave, onUpgradeCityLine, active = true, onGlobeReady, onOpenCities, globalEvents = null, focusRequest = null }) {
     const tip = useHoverTip()   // the game's own tooltips, in place of the browser's plain ones
     const mountRef = useRef(null)
@@ -328,7 +324,8 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
     const hoverSourceRef = useRef('panel') // 'globe' or 'panel': only the globe scrolls the list
     const loopsListRef = useRef(null)
     const connectedCountryCount = useMemo(() => new Set(purchasedCities.map(c => c.country)).size, [purchasedCities])
-    useEffect(() => { if (loopsListRef.current) markMoreLoops(loopsListRef.current) })
+    // The Active Loops list's edges fade where there's more of it to scroll to (components/useScrollFade.js)
+    const loopsFade = useScrollFade({ ref: loopsListRef, top: 24, bottom: 36 })
     // 'shown', 'fading' (fading out after the last drag that counts) or 'gone'
     const [globeHint, setGlobeHint] = useState(() => (readGlobeDrags() < GLOBE_DRAGS_TO_HIDE_HINT ? 'shown' : 'gone'))
     // Turns the globe to face a loop; set up with the scene
@@ -1616,7 +1613,7 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                                     <span className="loops-legend-item loops-legend-departure">Departing</span>
                                     <span className="loops-legend-item loops-legend-arrival">Arriving</span>
                                 </div>
-                                <ul className="loops-list" ref={loopsListRef} onMouseLeave={() => hoverLoops([])} onScroll={e => markMoreLoops(e.currentTarget)}>
+                                <ul className="loops-list" ref={loopsFade} onMouseLeave={() => hoverLoops([])}>
                                     {loops.map(loop => {
                                         const progress = Math.min(100, Math.max(0, ((nowMs - loop.startTs) / Math.max(1, loop.endTs - loop.startTs)) * 100))
                                         const fromFlag = countryFlags[loop.fromCountry], toFlag = countryFlags[loop.toCountry]
