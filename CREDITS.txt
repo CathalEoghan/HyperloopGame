@@ -915,6 +915,7 @@ safari.jpg - Photo by Zenji via Pexels
 dino.jpg - Photo by Mehmet Turgut Kirkgoz via Pexels
 patriot.jpg - Photo by Roxanne Minnish via Pexels
 hieroglyph.jpg - Photo by AXP Photography via Pexels
+parlour.jpg - Photo by DS stories via Pexels
 
 SOUNDS
 
@@ -1305,6 +1306,11 @@ hieroglyph1.mp3, hieroglyph3.mp3 - freesound_community (Pixabay Content License)
 hieroglyph2.mp3 - TanwerAman (Pixabay Content License)
 hieroglyph4.mp3 - rzalmanialmani (Pixabay Content License)
 
+parlour1.mp3 - GirlComedian2012 (Pixabay Content License)
+parlour2.mp3, parlour3.mp3, parlour5.mp3 - freesound_community (Pixabay Content License)
+parlour4.mp3 - jackmcbrezel (Pixabay Content License)
+
+
 
 OPENING INTROS
 fairy.mp3 - The_Mountain (Pixabay Content License)
@@ -1340,6 +1346,7 @@ safari.mp3 - MFCC (Pixabay Content License)
 dino.mp3 - Luis_Humanoide (Pixabay Content License)
 patriot.mp3 - HitsLab (Pixabay Content License)
 hieroglyph.mp3 - HitsLab (Pixabay Content License)
+parlour.mp3 - Abydos_Music (Pixabay Content License)
 
 
 EMAIL PICTURES
