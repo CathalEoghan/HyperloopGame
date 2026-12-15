@@ -531,7 +531,7 @@ const UPCOMING_THEMES = [
         board: { accent: '#3fc1c9' }, boardText: 'Turquoise lettering.',
         link: { accent: '#3fc1c9', accentDark: '#163470' }, linkText: 'Turquoise into lapis blue.',
         cursor: { a: '#f7dc8a', b: '#d19a2a', stroke: '#0c1f45', fill: '#e8b84a', hilite: '#3fc1c9' }, cursorText: 'Solid gold.',
-        click: 'Written in stone.', opening: 'Enter the tomb.' },
+        click: 'Sounds of the desert.', opening: 'Enter the tomb.' },
     // Prehistoric fern green, lime and a lava orange (Clover is emerald and gold, Greenhouse soft sage)
     { id: 'dino', name: 'Dino',
         general: { barBg: 'rgb(48, 88, 42)', barText: '#f3f8e8', barTextMuted: '#c3d9a8', accent: '#ff8a2a', tickerBg: '#1a2e16', tickerText: '#d9f06a', departureArc: '#d9f06a', arrivalArc: '#ff8a2a' },
