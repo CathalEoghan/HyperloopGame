@@ -11,7 +11,7 @@ import { playHoverSound, playClickSound2, playSaveConfirmSound, SOUND_CATEGORIES
 import CreditsModal from '../components/CreditsModal.jsx'
 import GuideModal from '../components/GuideModal.jsx'
 import legalIcon from '../assets/misc/legal.png'
-import { GLOBE_QUALITY_KEY, GLOBE_CLOUDS_KEY, getGlobeClouds, GLOBE_LIVE_CLOUDS_KEY, getGlobeLiveClouds, savedGlobeQuality, autoGlobeQuality } from '../utils/globeQuality.js'
+import { GLOBE_QUALITY_KEY, GLOBE_CLOUDS_KEY, getGlobeClouds, GLOBE_LIVE_CLOUDS_KEY, getGlobeLiveClouds, savedGlobeQuality, autoGlobeQuality, autoGlobeQualityReason } from '../utils/globeQuality.js'
 import { VERSION_LOG } from '../utils/versionLog.js'
 import { notificationsEnabled, enableNotifications, disableNotifications } from '../utils/attentionAlerts.js'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
@@ -662,6 +662,10 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                     <div className="settings-label">
                         <span className="settings-label-title">Globe Texture Quality</span>
                         <span className="settings-label-desc">Sharper globes take longer to load. Auto picks for your device. Applies next time you open the Home screen.</span>
+                        {/* Why Auto chose less than Max here, so a lighter globe on a computer that seems capable isn't a mystery */}
+                        {globeQuality === 'auto' && autoGlobeQualityReason() && (
+                            <span className="settings-label-desc settings-auto-reason">Auto chose {{ '2k': 'Standard', '8k': 'Ultra' }[autoGlobeQuality()]} because {autoGlobeQualityReason()}. You can still pick a sharper one; if the globe gets jerky, go back to Auto.</span>
+                        )}
                     </div>
                     <div className="settings-options">
                         <OptionBtn active={globeQuality === 'auto'} onClick={() => handleQualityChange('auto')}>Auto ({{ '2k': 'Standard', '8k': 'Ultra', '16k': 'Max' }[autoGlobeQuality()]})</OptionBtn>
@@ -683,7 +687,7 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
                         <span className="settings-label-title">Globe Clouds</span>
-                        <span className="settings-label-desc">Soft, slowly drifting clouds over the globe that fade as you zoom in.</span>
+                        <span className="settings-label-desc">Soft, slowly drifting clouds over the globe that fade as you zoom in.{localStorage.getItem(GLOBE_CLOUDS_KEY) === null && (savedGlobeQuality() || autoGlobeQuality()) === '2k' ? ' Off at first on the Standard globe; turn them on if you like.' : ''}</span>
                     </div>
                     <div className="settings-options">
                         <OptionBtn active={globeClouds} onClick={() => handleCloudsChange(true)}>On</OptionBtn>
