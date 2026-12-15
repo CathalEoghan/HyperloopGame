@@ -67,7 +67,7 @@ const localPhrases = {
     'North Macedonia': ['Macedonian', 'Среќен пат!', 'Добредојдовте!'],
     Moldova: ['Romanian', 'Drum bun!', 'Bine ați venit!'],
     Belarus: ['Russian', 'Счастливого пути!', 'Добро пожаловать!'],
-    Kyrgyzstan: ['Russian', 'Счастливого пути!', 'Добро пожаловать!'],
+    Kyrgyzstan: ['Kyrgyz', 'Жолуңуз болсун!', 'Кош келиңиздер!'],
     Serbia: ['Serbian', 'Srećan put!', 'Dobrodošli!'],
     Romania: ['Romanian', 'Drum bun!', 'Bine ați venit!'],
     Bulgaria: ['Bulgarian', 'Лек път!', 'Добре дошли!'],
@@ -80,6 +80,27 @@ const localPhrases = {
     Vietnam: ['Vietnamese', 'Thượng lộ bình an!', 'Chào mừng!'],
     Fiji: ['Fijian', 'Moce!', 'Bula!'],
     Samoa: ['Samoan', 'Tofa!', 'Afio mai!'],
+    // Each "a good journey" and "welcome", the greeting in the plural, for a loop full of passengers
+    Kazakhstan: ['Kazakh', 'Жолыңыз болсын!', 'Қош келдіңіздер!'],
+    Uzbekistan: ['Uzbek', "Yo'lingiz bexatar bo'lsin!", 'Xush kelibsiz!'],
+    Mongolia: ['Mongolian', 'Сайн яваарай!', 'Тавтай морилно уу!'],
+    Armenia: ['Armenian', 'Բարի ճանապարհ!', 'Բարի գալուստ!'],
+    Azerbaijan: ['Azerbaijani', 'Yaxşı yol!', 'Xoş gəlmisiniz!'],
+    Georgia: ['Georgian', 'კარგ მგზავრობას!', 'მობრძანდით!'],
+    Afghanistan: ['Dari', 'سفر بخیر', 'خوش آمدید'],   // no '!', like Arabic: it would land on the wrong side
+    Ethiopia: ['Amharic', 'መልካም ጉዞ!', 'እንኳን ደህና መጣችሁ!'],
+    Somalia: ['Somali', 'Safar wanaagsan!', 'Soo dhawaada!'],
+    'Sri Lanka': ['Sinhala', 'සුබ ගමනක්!', 'ආයුබෝවන්!'],
+    Myanmar: ['Burmese', 'ခရီးချောပါစေ!', 'ကြိုဆိုပါတယ်!'],
+    Laos: ['Lao', 'ເດີນທາງປອດໄພ!', 'ຍິນດີຕ້ອນຮັບ!'],
+    // Khmer: worth a native speaker's check
+    Cambodia: ['Khmer', 'ធ្វើដំណើរសុខសាន្ត!', 'សូមស្វាគមន៍!'],
+    Greenland: ['Greenlandic', 'Inuulluarisi!', 'Tikilluarisi!'],
+    // Their official languages
+    'Cape Verde': PT, 'Timor-Leste': PT, Suriname: NL,
+    // English, widely used in both, rather than a shaky Dzongkha or Dhivehi
+    Bhutan: EN, Maldives: EN,
+    // Antarctica has no phrase: nobody lives there
 }
 
 // { language, text } for a departing loop's country, or an arriving loop's greeting; null when there isn't one
