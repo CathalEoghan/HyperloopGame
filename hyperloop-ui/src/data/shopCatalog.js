@@ -582,7 +582,7 @@ const UPCOMING_THEMES = [
         click: 'Strike a pose.', opening: 'Lights, camera, runway.' },
     // Calm and light: cool greige plaster, warm stone and taupe (Western is the warmer parchment with sienna)
     { id: 'stucco', name: 'Stucco',
-        general: { barBg: 'rgb(228, 222, 212)', barText: '#3a3128', barTextMuted: '#7a6d5e', accent: '#8f7f70', tickerBg: '#3a3128', tickerText: '#efe4d0', departureArc: '#a9825f', arrivalArc: '#7d8b8f' },
+        general: { barBg: 'rgb(228, 222, 212)', barText: '#3a3128', barTextMuted: '#7a6d5e', accent: '#a39383', tickerBg: '#3a3128', tickerText: '#efe4d0', departureArc: '#a9825f', arrivalArc: '#7d8b8f' },
         generalText: 'Warm plaster, sunlit stone and taupe.',
         board: { accent: '#d98c5f' }, boardText: 'Terracotta lettering.',
         link: { accent: '#a9825f', accentDark: '#6b5a4a' }, linkText: 'Warm stone into taupe.',
