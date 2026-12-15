@@ -146,6 +146,8 @@ function blendTowardWhite(hex, pct) {
 // or white text on the accent, no theme should read worse than Classic does. A pale accent (Poltergeist's mint, Duck's
 // yellow, Starlight's lavender, Princess's pink) used to fall well short of it.
 const CLASSIC_ACCENT = '#f5a623'
+// Classic's Hyper-Link gradient ends in this (THEME_PROPS.hyperLinkTheme.accentDark's default)
+const CLASSIC_ACCENT_DARK = '#e8941a'
 // The cream behind the popups and pages, rgb(255, 239, 224): the near-white surfaces are lighter still, so a colour that
 // reads on the cream reads on them too.
 const CREAM = relativeLuminance('#ffefe0')
@@ -204,13 +206,17 @@ export function blackOrWhiteOn(fill) {
 //   --ui-accent-fill-text  the label on a filled tab or button: near-black, or white on a dark accent (see accentFillText)
 //   --ui-accent-on-light   the accent as text on a light popup or page (see accentOnLight)
 //   --hl-accent-text       the Hyper-Link phone's header text: near-black, or white on a dark Hyper-Link theme
-//   --hl-icon-filter       turns the header's white icons (signal, wifi, battery, close) near-black to match
+//   --hl-icon-filter       turns the header's white close icon near-black to match
+//   --hl-status-icon-filter  the same for the signal, wifi and battery icons, which sit at the far (accentDark) end of
+//                          the gradient: chosen against that end, so a theme fading into near-black (Catwalk's
+//                          champagne on black) gets white ones there rather than dark ones that vanish
 //   --hl-dark-icon-filter  turns the black icons on the theme colour (the profile button, the new-post button) white on a dark theme
 //   --hl-accent-on-light   the Hyper-Link accent as text on the feed's light posts
 //   --xp-fill-text         the XP bar's number where it's over the filled part (see blackOrWhiteOn)
 export function readableAccentVars(vars = {}) {
     const accent = vars['--ui-accent'] || CLASSIC_ACCENT
     const hlAccent = vars['--hl-accent'] || CLASSIC_ACCENT
+    const hlAccentDark = vars['--hl-accent-dark'] || CLASSIC_ACCENT_DARK
     const hlText = accentFillText(hlAccent)
     return {
         '--ui-accent-contrast': accentContrastText(accent),
@@ -219,6 +225,7 @@ export function readableAccentVars(vars = {}) {
         '--hl-accent-text': hlText,
         // brightness(1) rather than none for the white icons, as the close icon adds its own drop-shadow after it
         '--hl-icon-filter': hlText === '#fff' ? 'brightness(1)' : 'brightness(0.133)',
+        '--hl-status-icon-filter': blackOrWhiteOn(hlAccentDark) === '#fff' ? 'brightness(1)' : 'brightness(0.133)',
         '--hl-dark-icon-filter': hlText === '#fff' ? 'invert(1)' : 'none',
         '--hl-accent-on-light': accentOnLight(hlAccent),
         '--xp-fill-text': blackOrWhiteOn(accent),
@@ -255,7 +262,8 @@ export function applyCosmetics(state = readCosmetics()) {
     const LIGHT_TEXT = '#fff'   // what accentContrastText gives for an accent that needs light text
     const contrastText = accentContrastText(accent)
     // --ui-accent-contrast, and the light-theme colours: see readableAccentVars
-    const readable = readableAccentVars({ '--ui-accent': accent, '--hl-accent': getEquippedItem('hyperLinkTheme', state)?.vars?.['--hl-accent'] })
+    const hlVars = getEquippedItem('hyperLinkTheme', state)?.vars || {}
+    const readable = readableAccentVars({ '--ui-accent': accent, '--hl-accent': hlVars['--hl-accent'], '--hl-accent-dark': hlVars['--hl-accent-dark'] })
     Object.entries(readable).forEach(([name, value]) => root.style.setProperty(name, value))
     root.style.setProperty('--ui-accent-hover', accentHoverFill(accent))
     // A second case: several dark cards (the Progress page's stat cards and section headers among them) use the

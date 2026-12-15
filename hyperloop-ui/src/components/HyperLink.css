@@ -94,9 +94,10 @@
     flex-shrink: 0;
     letter-spacing: 0.3px;
 }
-/* The signal, wifi and battery pictures are white: turned near-black with the text on a pale Hyper-Link theme */
+/* The signal, wifi and battery pictures are white: turned near-black where the gradient's far end, which they sit
+   on, is pale (utils/cosmetics.js readableAccentVars) */
 .hyperlink-status-bar img {
-    filter: var(--hl-icon-filter, brightness(1));
+    filter: var(--hl-status-icon-filter, var(--hl-icon-filter, brightness(1)));
 }
 
 .hyperlink-status-signal {

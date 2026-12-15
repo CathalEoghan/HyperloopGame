@@ -445,7 +445,9 @@ html.reduce-motion .MysterySpot:hover::before { transform: none; }
 /* Global Events: a third labelled button after Emails (TopBanner.jsx), sized by its label; its badge counts the events in
    the player's own cities, in the accent colour rather than the unread-email red */
 .ShopButton.GlobalEventsButton { min-width: 0; margin: 0; position: relative; }
-.GlobalEventsBadge { background: var(--ui-accent, #f5a623); color: var(--ui-accent-contrast, #222); }
+/* Boosts and cuts at once: half green, half red, like a shared dot on the Global Events map. Not the theme's accent,
+   which on a red theme (Zen, Patriot, Prix) read as all cuts, and on a green one as all boosts */
+.GlobalEventsBadge { background: linear-gradient(90deg, #3d9a36 50%, #e74c3c 50%); color: #fff; }
 .GlobalEventsBadge-up { background: #3d9a36; color: #fff; }
 .GlobalEventsBadge-down { background: #e74c3c; color: #fff; }
 @media (max-width: 1400px) { .ShopButton.GlobalEventsButton { margin: 0; } }
