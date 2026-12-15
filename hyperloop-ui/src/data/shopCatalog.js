@@ -495,7 +495,7 @@ const UPCOMING_THEMES = [
     // Calm and natural: moss and ink, raked-sand pale, a vermilion torii-gate red
     { id: 'zen', name: 'Zen',
         general: { barBg: 'rgb(46, 58, 50)', barText: '#f3efe6', barTextMuted: '#b9c2b4', accent: '#e2553f', tickerBg: '#1c231e', tickerText: '#e9d9b8', departureArc: '#8fbf8a', arrivalArc: '#e2553f' },
-        generalText: 'Moss, raked sand and a red torii gate.',
+        generalText: 'Moss and raked sand.',
         board: { accent: '#e9d9b8' }, boardText: 'Rice-paper lettering.',
         link: { accent: '#8fbf8a', accentDark: '#3f6b4a' }, linkText: 'Moss into deep forest green.',
         cursor: { a: '#f3efe6', b: '#8fbf8a', stroke: '#1c231e', fill: '#e9d9b8', hilite: '#e2553f' }, cursorText: 'Moss and rice paper.',
@@ -567,7 +567,7 @@ const UPCOMING_THEMES = [
     // The chequered flag: a white bar with black and racing red (Rockstar is the dark one with red)
     { id: 'prix', name: 'Prix',
         general: { barBg: 'rgb(244, 244, 242)', barText: '#111111', barTextMuted: '#555555', accent: '#e10600', tickerBg: '#111111', tickerText: '#ffffff', departureArc: '#e10600', arrivalArc: '#111111' },
-        generalText: 'Chequered black and white, with racing red.',
+        generalText: 'Chequered colours with racing red.',
         board: { accent: '#b066ff' }, boardText: 'Fastest-lap purple lettering.',
         link: { accent: '#e10600', accentDark: '#111111' }, linkText: 'Racing red into black.',
         cursor: { a: '#ffffff', b: '#d9d9d9', stroke: '#111111', fill: '#ffffff', hilite: '#e10600' }, cursorText: 'Chequered flag.',
@@ -575,7 +575,7 @@ const UPCOMING_THEMES = [
     // Haute couture: black and white with a soft champagne (paler than Jazz's deep old gold)
     { id: 'catwalk', name: 'Catwalk',
         general: { barBg: 'rgb(0, 0, 0)', barText: '#ffffff', barTextMuted: '#a6a6a6', accent: '#e3cba0', tickerBg: '#000000', tickerText: '#ffffff', departureArc: '#e3cba0', arrivalArc: '#ffffff' },
-        generalText: 'Black, white and a touch of champagne.',
+        generalText: 'Black, white and champagne.',
         board: { accent: '#e8a598' }, boardText: 'Rose-gold lettering.',
         link: { accent: '#e3cba0', accentDark: '#2a2a2a' }, linkText: 'Champagne on black.',
         cursor: { a: '#ffffff', b: '#e6e6e6', stroke: '#000000', fill: '#ffffff', hilite: '#e3cba0' }, cursorText: 'Haute couture.',
@@ -583,11 +583,11 @@ const UPCOMING_THEMES = [
     // Calm and light: cool greige plaster, warm stone and taupe (Western is the warmer parchment with sienna)
     { id: 'stucco', name: 'Stucco',
         general: { barBg: 'rgb(228, 222, 212)', barText: '#3a3128', barTextMuted: '#7a6d5e', accent: '#a39383', tickerBg: '#3a3128', tickerText: '#efe4d0', departureArc: '#a9825f', arrivalArc: '#7d8b8f' },
-        generalText: 'Warm plaster, sunlit stone and taupe.',
+        generalText: 'Warm plaster and sunlit stone.',
         board: { accent: '#d98c5f' }, boardText: 'Terracotta lettering.',
         link: { accent: '#a9825f', accentDark: '#6b5a4a' }, linkText: 'Warm stone into taupe.',
         cursor: { a: '#f5eee2', b: '#cdbba2', stroke: '#3a3128', fill: '#e8dcc8', hilite: '#8f7f70' }, cursorText: 'Smooth plaster.',
-        click: 'Soft and simple.', opening: 'Sun on the terrace.' },
+        click: 'Sounds ceramic.', opening: 'Sun on the terrace.' },
 ]
 const upcomingReady = () => UPCOMING_THEMES.filter(t => READY_UPCOMING.includes(t.id))
 // One category's pieces from the upcoming themes that are ready, at the usual prices
