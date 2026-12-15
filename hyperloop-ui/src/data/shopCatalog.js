@@ -245,18 +245,18 @@ import greenhouseThemePicShop from '../assets/theme-pics/shop/greenhouse.jpg'
 import greenhouseThemePicBoard from '../assets/theme-pics/board/greenhouse.jpg'
 
 // THEMES MADE BEFORE THEIR FILES. Zen, Arcade, Disco, Safari, Hieroglyph, Dino, Midnight, Patriot, Varsity, Prix,
-// Catwalk and Stucco are built in full below, but their
+// Catwalk, Stucco and Parlour are built in full below, but their
 // sounds and photo come later. Their files are looked for rather than imported (an import of a missing file stops the
 // game building), and each theme stays out of the Shop - every piece, and its bundle - until it has all three: a work
 // click or more (work-click-sounds/zen1.mp3, zen2.mp3...), its opening (opening-intros/zen.mp3) and its photo
 // (theme-pics/board/zen.jpg; the small theme-pics/shop/zen.jpg is optional and falls back to the big one). It then
 // shows up by itself, with nothing here to change.
 const UPCOMING_THEME_FILES = import.meta.glob([
-    '../assets/work-click-sounds/{zen,arcade,disco,safari,hieroglyph,dino,midnight,patriot,varsity,prix,catwalk,stucco}*.mp3',
-    '../assets/opening-intros/{zen,arcade,disco,safari,hieroglyph,dino,midnight,patriot,varsity,prix,catwalk,stucco}.mp3',
-    '../assets/theme-pics/{board,shop}/{zen,arcade,disco,safari,hieroglyph,dino,midnight,patriot,varsity,prix,catwalk,stucco}.jpg',
+    '../assets/work-click-sounds/{zen,arcade,disco,safari,hieroglyph,dino,midnight,patriot,varsity,prix,catwalk,stucco,parlour}*.mp3',
+    '../assets/opening-intros/{zen,arcade,disco,safari,hieroglyph,dino,midnight,patriot,varsity,prix,catwalk,stucco,parlour}.mp3',
+    '../assets/theme-pics/{board,shop}/{zen,arcade,disco,safari,hieroglyph,dino,midnight,patriot,varsity,prix,catwalk,stucco,parlour}.jpg',
 ], { eager: true, import: 'default' })
-const UPCOMING_THEME_IDS = ['zen', 'arcade', 'disco', 'safari', 'hieroglyph', 'dino', 'midnight', 'patriot', 'varsity', 'prix', 'catwalk', 'stucco']
+const UPCOMING_THEME_IDS = ['zen', 'arcade', 'disco', 'safari', 'hieroglyph', 'dino', 'midnight', 'patriot', 'varsity', 'prix', 'catwalk', 'stucco', 'parlour']
 // One theme's files, from those found (or a list given, for the tests), and whether it has all it needs to go on sale
 export function upcomingThemeFiles(id, files = UPCOMING_THEME_FILES) {
     const paths = Object.keys(files)
@@ -588,6 +588,15 @@ const UPCOMING_THEMES = [
         link: { accent: '#a9825f', accentDark: '#6b5a4a' }, linkText: 'Warm stone into taupe.',
         cursor: { a: '#f5e2d0', b: '#d98c5f', stroke: '#3a3128', fill: '#d98c5f', hilite: '#f5eee2' }, cursorText: 'Terracotta and plaster.',
         click: 'Sounds ceramic.', opening: 'Sun on the terrace.' },
+    // Sweet and bright: Neapolitan ice cream on mint. A deep parlour mint (Paradise is the pale aqua), chocolate text,
+    // strawberry-sauce lettering (a deep raspberry, well away from Kitty's pastel pink) and vanilla
+    { id: 'parlour', name: 'Parlour',
+        general: { barBg: 'rgb(160, 226, 207)', barText: '#4a2c22', barTextMuted: '#6e4a3c', accent: '#c4446a', tickerBg: '#4a2c22', tickerText: '#fbe9c8', departureArc: '#ff7f9a', arrivalArc: '#8fe8cf' },
+        generalText: 'Strawberry, vanilla and chocolate on mint.',
+        board: { accent: '#f25576' }, boardText: 'Strawberry-sauce lettering.',
+        link: { accent: '#d4577a', accentDark: '#6b3b2e' }, linkText: 'Strawberry into chocolate.',
+        cursor: { a: '#fbe9c8', b: '#f25576', stroke: '#4a2c22', fill: '#f25576', hilite: '#fff6e8' }, cursorText: 'Strawberry, vanilla and chocolate.',
+        click: 'Sweet-shop clicks.', opening: 'One scoop or two?' },
 ]
 const upcomingReady = () => UPCOMING_THEMES.filter(t => READY_UPCOMING.includes(t.id))
 // One category's pieces from the upcoming themes that are ready, at the usual prices
