@@ -914,6 +914,7 @@ disco.jpg - Photo by Mohammed-Ali Hamadache via Pexels
 safari.jpg - Photo by Zenji via Pexels
 dino.jpg - Photo by Mehmet Turgut Kirkgoz via Pexels
 patriot.jpg - Photo by Roxanne Minnish via Pexels
+hieroglyph.jpg - Photo by AXP Photography via Pexels
 
 SOUNDS
 
@@ -1300,6 +1301,11 @@ dino3.mp3, dino4.mp3 - freesound_community (Pixabay Content License)
 patriot1.mp3, patriot2.mp3, patriot3.mp3 - DRAGON_STUDIO (Pixabay Content License)
 patriot4.mp3, patriot5.mp3 - freesound_community (Pixabay Content License)
 
+hieroglyph1.mp3, hieroglyph3.mp3 - freesound_community (Pixabay Content License)
+hieroglyph2.mp3 - TanwerAman (Pixabay Content License)
+hieroglyph4.mp3 - rzalmanialmani (Pixabay Content License)
+
+
 OPENING INTROS
 fairy.mp3 - The_Mountain (Pixabay Content License)
 kitty.mp3 - GoldenSoundLabs (Pixabay Content License)
@@ -1333,6 +1339,7 @@ disco.mp3 - 9JackJack8 (Pixabay Content License)
 safari.mp3 - MFCC (Pixabay Content License)
 dino.mp3 - Luis_Humanoide (Pixabay Content License)
 patriot.mp3 - HitsLab (Pixabay Content License)
+hieroglyph.mp3 - HitsLab (Pixabay Content License)
 
 
 EMAIL PICTURES
