@@ -519,7 +519,7 @@ const UPCOMING_THEMES = [
     // Savanna khaki in the daylight, with a sunset orange and acacia olive (Western is the leather-and-parchment one)
     { id: 'safari', name: 'Safari',
         general: { barBg: 'rgb(198, 168, 108)', barText: '#2b1d0e', barTextMuted: '#5e4626', accent: '#d9661f', tickerBg: '#2b1d0e', tickerText: '#f2c14e', departureArc: '#e0892e', arrivalArc: '#7a8f3a' },
-        generalText: 'Savanna khaki, sunset orange and acacia olive.',
+        generalText: 'Savanna khaki and sunset orange.',
         board: { accent: '#f08a24' }, boardText: 'Sunset-orange lettering.',
         link: { accent: '#e0892e', accentDark: '#7a5a2a' }, linkText: 'Sunset orange into dusty brown.',
         cursor: { a: '#f2d9a0', b: '#c48a3a', stroke: '#2b1d0e', fill: '#e8c98a', hilite: '#d9661f' }, cursorText: 'Sun-baked khaki.',
@@ -551,11 +551,11 @@ const UPCOMING_THEMES = [
     // Stars and stripes: navy, red and cream
     { id: 'patriot', name: 'Patriot',
         general: { barBg: 'rgb(24, 44, 92)', barText: '#fbf7ee', barTextMuted: '#c2cbe0', accent: '#d7263d', tickerBg: '#0f1d40', tickerText: '#fbf7ee', departureArc: '#d7263d', arrivalArc: '#fbf7ee' },
-        generalText: 'Navy, red and cream, with stars and stripes.',
+        generalText: 'Navy, red and cream.',
         board: { accent: '#7aa7ff' }, boardText: 'Star-blue lettering.',
         link: { accent: '#d7263d', accentDark: '#1c3370' }, linkText: 'Old Glory red into navy.',
         cursor: { a: '#ffffff', b: '#d7263d', stroke: '#0f1d40', fill: '#f4efe2', hilite: '#3b5bdb' }, cursorText: 'Red, white and blue.',
-        click: 'Let freedom ring.', opening: 'Land of the free.' },
+        click: 'Celebrate with fireworks!', opening: 'Stars and stripes forever!' },
     // A letterman jacket: maroon, with gold lettering and black (Jazz is black and gold, with no maroon)
     { id: 'varsity', name: 'Varsity',
         general: { barBg: 'rgb(110, 22, 38)', barText: '#fff6e0', barTextMuted: '#e6c9a0', accent: '#f2b51c', tickerBg: '#111111', tickerText: '#f2b51c', departureArc: '#f2b51c', arrivalArc: '#ffffff' },
