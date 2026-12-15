@@ -596,7 +596,7 @@ const UPCOMING_THEMES = [
         board: { accent: '#f25576' }, boardText: 'Strawberry-sauce lettering.',
         link: { accent: '#d4577a', accentDark: '#6b3b2e' }, linkText: 'Strawberry into chocolate.',
         cursor: { a: '#fbe9c8', b: '#f25576', stroke: '#4a2c22', fill: '#f25576', hilite: '#fff6e8' }, cursorText: 'Strawberry, vanilla and chocolate.',
-        click: 'Sweetness on every slurp.', opening: 'Ragtime from the ice cream van' },
+        click: 'Sweetness on every slurp.', opening: 'Ragtime from the ice cream van.' },
 ]
 const upcomingReady = () => UPCOMING_THEMES.filter(t => READY_UPCOMING.includes(t.id))
 // One category's pieces from the upcoming themes that are ready, at the usual prices
