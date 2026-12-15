@@ -1282,6 +1282,8 @@ catwalk4.mp3 - freesound_community (Pixabay Content License)
 
 prix1.mp3, prix2.mp3, prix3.mp3 - DRAGON_STUDIO (Pixabay Content License)
 
+stucco1.mp3, stucco2.mp3 - spinopel (Pixabay Content License)
+stucco3.mp3 - freesound_community (Pixabay Content License)
 
 
 
@@ -1315,6 +1317,7 @@ arcade.mp3 - AtlasAudio (Pixabay Content License)
 prix.mp3 - ViacheslavStarostin (Pixabay Content License)
 catwalk.mp3 - BLESKSOUND (Pixabay Content License)
 zen.mp3 - HitsLab (Pixabay Content License)
+stucco.mp3 - Sonican (Pixabay Content License)
 
 EMAIL PICTURES
 healthInspector.jpg - Anna Shvets via Pexels
