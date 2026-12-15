@@ -83,7 +83,7 @@ export function isBundleEquipped(state, bundle) {
     return bundlePieces(bundle).every(p => getEquippedItem(p.category, state)?.id === p.id)
 }
 
-function bundleUnownedTotal(state, bundle) {
+export function bundleUnownedTotal(state, bundle) {
     return bundlePieces(bundle)
         .filter(p => !isOwned(state, p.category, p.id))
         .reduce((sum, p) => sum + (p.item.cost || 0), 0)

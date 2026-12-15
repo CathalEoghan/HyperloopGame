@@ -6,8 +6,8 @@ import departureBoardImg from '../assets/misc/DepartureBoard.jpg'
 import { Fragment, useState, useEffect } from 'react'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 import { createPortal } from 'react-dom'
-import { SHOP_CATEGORIES, SHOP_ITEMS, SHOP_BUNDLES, TIERS, fullVarsFor, THEME_PICS, getFeaturedThemes } from '../data/shopCatalog.js'
-import { isOwned, isBundleOwned, isBundleEquipped, bundlePieces, bundlePrice, getEquippedItem, readableAccentVars } from '../utils/cosmetics.js'
+import { SHOP_CATEGORIES, SHOP_ITEMS, SHOP_BUNDLES, TIERS, fullVarsFor, THEME_PICS, THEME_PICS_BOARD, getFeaturedThemes } from '../data/shopCatalog.js'
+import { isOwned, isBundleOwned, isBundleEquipped, bundlePieces, bundlePrice, bundleUnownedTotal, getEquippedItem, readableAccentVars } from '../utils/cosmetics.js'
 import { playClickSound2, playHoverSound, playPreviewSound, playWorkPreviewSound, stopPreviewSound } from '../utils/sound.js'
 import { refuseForReputation } from '../utils/notEnoughRep.js'
 import { scrollBehavior } from '../utils/reduceMotion.js'
@@ -121,6 +121,9 @@ function cardStyle(id) {
 // button, so Classic's is the board's own hyperloop photo
 const themePic = (id) => (id === 'default' ? departureBoardImg : THEME_PICS[id])
 const bundlePic = (bundle) => themePic(bundle.id)
+// The bundle window's header is far wider than a Shop card, so it uses the full-size photo (the one behind the
+// Terminal Board button) rather than the card thumbnail, which looked soft stretched across it.
+const bundleHeroPic = (bundle) => (bundle.id === 'default' ? departureBoardImg : THEME_PICS_BOARD[bundle.id] || THEME_PICS[bundle.id])
 
 // The bundle a piece belongs to (shown as a link on its card, in place of "Part of the X bundle." in its description)
 const bundleFor = (categoryId, id) => (id === 'default' ? null : SHOP_BUNDLES.find(b => b.items[categoryId] === id) || null)
@@ -516,12 +519,13 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
             const bundle = lightbox.bundle
             const { pieces, ownedPieces, owned, equipped, locked } = bundleState(bundle)
             const missing = pieces.length - ownedPieces
-            // A line beside the Buy / Equip all button saying what it does
+            // A line beside the Buy / Equip all button: what buying the bundle saves over buying its pieces one by one
+            const saving = bundleUnownedTotal(cosmetics, bundle) - bundlePrice(cosmetics, bundle)
             const footerNote = locked || equipped ? null
                 : owned ? 'You own every piece'
-                : ownedPieces === 0 ? `All ${pieces.length} pieces, 20% off`
-                : `The ${missing} ${missing === 1 ? 'piece' : 'pieces'} you don’t have yet, 20% off`
-            const pic = bundlePic(bundle)
+                : ownedPieces === 0 ? <>Save <img src={reputationIcon} alt="Reputation" className="shop-bundle-preview-note-icon" />{saving} vs. buying each piece separately</>
+                : <>Save <img src={reputationIcon} alt="Reputation" className="shop-bundle-preview-note-icon" />{saving} on the {missing} {missing === 1 ? 'piece' : 'pieces'} you don’t have yet</>
+            const pic = bundleHeroPic(bundle)
             const pieceLabel = (pc) => (
                 <div className="shop-bundle-preview-label">
                     <img src={NAV_ICONS[pc.category]} alt="" />

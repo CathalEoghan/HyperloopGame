@@ -504,6 +504,7 @@ html.reduce-motion .shop-bundle-card-focus { animation: none; box-shadow: 0 0 0 
 .shop-bundle-preview-sound { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .shop-bundle-preview-sound .shop-btn { flex-shrink: 0; min-width: 76px; justify-content: center; }
 .shop-bundle-preview-note { margin-right: auto; font-size: 0.76rem; color: #666; }
+.shop-bundle-preview-note-icon { height: 1.1em; vertical-align: -0.2em; margin: 0 2px; }
 .shop-bundle-preview-footer { margin-top: 16px; padding-top: 14px; border-top: 1px solid #eee; }
 .shop-bundle-preview-footer .shop-need-more { flex-basis: auto; }
 
