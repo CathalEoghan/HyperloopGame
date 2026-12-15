@@ -524,10 +524,10 @@ const UPCOMING_THEMES = [
         link: { accent: '#e0892e', accentDark: '#7a5a2a' }, linkText: 'Sunset orange into dusty brown.',
         cursor: { a: '#f2d9a0', b: '#c48a3a', stroke: '#2b1d0e', fill: '#e8c98a', hilite: '#d9661f' }, cursorText: 'Sun-baked khaki.',
         click: 'Into the wild.', opening: 'The plains are calling.' },
-    // Lapis lazuli and gold, with a turquoise like the tomb paintings
+    // Tutankhamun's mask: pharaoh gold with lapis lazuli, and a turquoise like the tomb paintings
     { id: 'hieroglyph', name: 'Hieroglyph',
-        general: { barBg: 'rgb(22, 52, 112)', barText: '#fbf3dc', barTextMuted: '#c7d2ee', accent: '#3fc1c9', tickerBg: '#0c1f45', tickerText: '#e8b84a', departureArc: '#e8b84a', arrivalArc: '#3fc1c9' },
-        generalText: 'Lapis lazuli, turquoise and pharaoh gold.',
+        general: { barBg: 'rgb(212, 163, 58)', barText: '#2a1a05', barTextMuted: '#5c4512', accent: '#1f4fa0', tickerBg: '#0c1f45', tickerText: '#e8b84a', departureArc: '#3fc1c9', arrivalArc: '#f2c94c' },
+        generalText: 'Pharaoh gold and lapis lazuli.',
         board: { accent: '#3fc1c9' }, boardText: 'Turquoise lettering.',
         link: { accent: '#3fc1c9', accentDark: '#163470' }, linkText: 'Turquoise into lapis blue.',
         cursor: { a: '#f7dc8a', b: '#d19a2a', stroke: '#0c1f45', fill: '#e8b84a', hilite: '#3fc1c9' }, cursorText: 'Solid gold.',
