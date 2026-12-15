@@ -51,9 +51,9 @@ const CashValue = ({ amount, suffix = '' }) => (
 function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchasedDevelopments, purchasedUpgrades, unlockedDevelopments, unlockedUpgrades, farewellsGiven, achievementManager, createdAt, lifetimeCreatedAt, onCollectReward, onRefreshCounts, topOffset = 113 }) {
     const tip = useHoverTip()   // the game's own tooltips, in place of the browser's plain ones
     // The three grids scroll inside their sections, so their edges fade where there's more (components/useScrollFade.js)
-    const countriesFade = useScrollFade()
-    const citiesFade = useScrollFade()
-    const developmentsFade = useScrollFade()
+    const [countriesFade] = useScrollFade()
+    const [citiesFade] = useScrollFade()
+    const [developmentsFade] = useScrollFade()
     // Shown once, the first time a player opens this page - skipped entirely once they've retired, since by
     // then they already know how claiming and the stat sections work.
     const [showIntro, setShowIntro] = useState(() =>

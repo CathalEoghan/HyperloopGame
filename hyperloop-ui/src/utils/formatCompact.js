@@ -10,7 +10,8 @@ import { scaleToTier, BIG_NUMBER_TIERS } from './bigNumbers.js'
 export const formatCompact = (value, threshold = 1_000_000, { keepZeros = false } = {}) => {
     if (!Number.isFinite(value)) return '0'
     const abs = Math.abs(value)
-    if (abs < threshold) return Math.floor(value).toLocaleString('en-GB', { maximumFractionDigits: 0 })
+    // (|| 0: a -0 from a sum that came to nothing shows as 0, not "-0")
+    if (abs < threshold) return (Math.floor(value) || 0).toLocaleString('en-GB', { maximumFractionDigits: 0 })
     const sign = value < 0 ? '-' : ''
     const { tier, scaled } = scaleToTier(abs, 2)
     const name = BIG_NUMBER_TIERS[tier]?.[0]

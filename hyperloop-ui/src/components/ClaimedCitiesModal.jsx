@@ -8,7 +8,7 @@ import { useScrollFade } from './useScrollFade.js'
 
 // Shown after "Claim all cities": every city that was unlocked, in one list instead of a reveal for each.
 function ClaimedCitiesModal({ cities, onClose }) {
-    const listFade = useScrollFade()
+    const [listFade] = useScrollFade()
     useEscapeToClose(() => { playClickSound2(); onClose() })
     return (
         <div className="modal-overlay">

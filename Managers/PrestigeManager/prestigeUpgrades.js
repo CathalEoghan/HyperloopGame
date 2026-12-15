@@ -23,7 +23,7 @@ export const PRESTIGE_VALUES = {
     trophyCabinetPerAchievement: 0.02, // x(1 + 2% per unique achievement)
     generationalWisdomPerPoint: 0.05,  // x(1 + 5% per Prestige Point held)
     speedyConveyorBelts: 2,            // x2 Work earnings
-    oralHygiene: 2,                    // x2 Reputation from farewells
+    oralHygiene: 2,                    // x2 Reputation from farewells and greetings
     viralSuperstar: 3,                 // x3 Progress rewards
     livestreamRep: 5,                  // Livestream Everything: Reputation paid ...
     livestreamEvery: 100,              // ... every this many Work clicks in a run (manual or Best P.A. Ever)
@@ -59,7 +59,7 @@ export const PRESTIGE_UPGRADES = [
 
     // Layer 2
     { id: 'colourTheory', icon: '🎨', layer: 2, name: 'Colour Theory', description: 'Developments and cities start with a Level 1 upgrade when built.'},
-    { id: 'oralHygiene', icon: '🦷', layer: 2, name: 'Oral Hygiene', description: `${mult(V.oralHygiene)} Reputation from farewells.` },
+    { id: 'oralHygiene', icon: '🦷', layer: 2, name: 'Oral Hygiene', description: `${mult(V.oralHygiene)} Reputation from farewells and greetings.` },
     { id: 'betterInterestRates', icon: '🏦', layer: 2, name: 'Better Interest Rates', description: 'x10 cash from the Daily Bonus.' },
     { id: 'eliteAccountants', icon: '🧮', layer: 2, name: 'Elite Accountants', description: 'Doubling your offline earnings triples them instead, for the same cost.' },
     { id: 'cultOfCelebrity', icon: '❤️', layer: 2, name: 'Cult of Celebrity', description: `Liking a Hyper-Link post gives 1 Reputation, your posts win x${V.cultPostFactor} Reputation when they land well, and refusing an email costs nothing.` },

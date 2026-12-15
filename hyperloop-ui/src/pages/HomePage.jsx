@@ -322,10 +322,9 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
     const [hoveredLoopIds, setHoveredLoopIds] = useState([])
     const hoveredLoopsRef = useRef(new Set())
     const hoverSourceRef = useRef('panel') // 'globe' or 'panel': only the globe scrolls the list
-    const loopsListRef = useRef(null)
+    const [loopsFade, loopsListRef] = useScrollFade({ top: 24, bottom: 36 })
     const connectedCountryCount = useMemo(() => new Set(purchasedCities.map(c => c.country)).size, [purchasedCities])
     // The Active Loops list's edges fade where there's more of it to scroll to (components/useScrollFade.js)
-    const loopsFade = useScrollFade({ ref: loopsListRef, top: 24, bottom: 36 })
     // 'shown', 'fading' (fading out after the last drag that counts) or 'gone'
     const [globeHint, setGlobeHint] = useState(() => (readGlobeDrags() < GLOBE_DRAGS_TO_HIDE_HINT ? 'shown' : 'gone'))
     // Turns the globe to face a loop; set up with the scene
@@ -412,7 +411,7 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
             list.scrollTo({ top: list.scrollTop + (box.top - view.top) - list.clientHeight / 2 + box.height / 2, behavior: scrollBehavior() })
         }, 250)
         return () => clearTimeout(timer)
-    }, [hoveredLoopIds])
+    }, [hoveredLoopIds, loopsListRef])
 
     useEffect(() => {
         purchasedCitiesRef.current = purchasedCities

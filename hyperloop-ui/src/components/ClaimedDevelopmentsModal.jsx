@@ -8,7 +8,7 @@ import { useScrollFade } from './useScrollFade.js'
 // Shown after "Claim all developments": everything that was unlocked, in one list instead of a reveal for each.
 // Shares its layout with the cities summary; the thumbnail takes the place of the flag and the category the place of country and tier.
 function ClaimedDevelopmentsModal({ developments, onClose }) {
-    const listFade = useScrollFade()
+    const [listFade] = useScrollFade()
     useEscapeToClose(() => { playClickSound2(); onClose() })
     return (
         <div className="modal-overlay">

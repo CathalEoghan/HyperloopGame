@@ -109,7 +109,7 @@ export default function GlobalEventsModal({ events, connected, unlocked, homeCit
     const tip = useHoverTip()
     // The map's width on screen, for telling which dots would overlap (narrower on a phone)
     const mapRef = useRef(null)
-    const scrollRef = useRef(null)
+    const [scrollFade, scrollRef] = useScrollFade({ top: 28, bottom: 56 })
     const [mapWidth, setMapWidth] = useState(464)
     useEffect(() => {
         const el = mapRef.current
@@ -119,7 +119,6 @@ export default function GlobalEventsModal({ events, connected, unlocked, homeCit
         return () => ro.disconnect()
     }, [])
     // The list's edges fade where there's more to scroll to, like every scrolling list in the game (components/useScrollFade.js)
-    const scrollFade = useScrollFade({ ref: scrollRef, top: 28, bottom: 56 })
     // When it was last opened, for the "New" tags; this opening is remembered for next time
     const [seenBefore] = useState(readSeen)
     useEffect(() => {

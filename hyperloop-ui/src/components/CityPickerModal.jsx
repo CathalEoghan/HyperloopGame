@@ -15,7 +15,7 @@ const TIERS = [3, 2, 1]
 // Lobbying Suavity: instead of a random city, the player picks any city that isn't unlocked yet.
 // Choosing is a two-step (pick, then confirm) because the choice is final: there is no re-roll.
 function CityPickerModal({ hidden = false, cities, onPick, onCancel, title = 'Lobbying Suavity', subtitle = 'Choose any city to unlock. Your choice is final.', confirmLabel = name => `Unlock ${name}`, waiting = 0, onClaimAll }) {
-    const listFade = useScrollFade()
+    const [listFade] = useScrollFade()
     const [query, setQuery] = useState('')
     const [tier, setTier] = useState(0)          // 0 = every tier
     const [selected, setSelected] = useState(null)

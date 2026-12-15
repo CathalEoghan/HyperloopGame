@@ -26,7 +26,7 @@ function CreditLine({ name, author, license, url }) {
 }
 
 function CreditsModal({ onClose, onReputationBonus, onSurprise }) {
-    const bodyFade = useScrollFade()
+    const [bodyFade] = useScrollFade()
     useEscapeToClose(() => { playClickSound2(); onClose() })
     const [claimed, setClaimed] = useState(() => !!localStorage.getItem(BONUS_KEY))
     const [showToast, setShowToast] = useState(false)

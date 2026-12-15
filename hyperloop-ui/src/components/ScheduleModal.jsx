@@ -30,9 +30,8 @@ const SELECT_LIST_EDGE = 8
 // `open`/`onToggle` are lifted to the parent (see openSelect in ScheduleModal) so opening one closes any other.
 function ScrollSelect({ value, options, onChange, open, onToggle, ariaLabel, disabled, className = '' }) {
     const btnRef = useRef(null)
-    const listRef = useRef(null)
+    const [listFade, listRef] = useScrollFade({ top: 16, bottom: 24 })
     // A short list, so shorter fades than a popup's
-    const listFade = useScrollFade({ ref: listRef, top: 16, bottom: 24 })
     const [pos, setPos] = useState(null)
     const current = options.find(o => String(o.value) === String(value))
 
@@ -128,7 +127,7 @@ function suggestSlot(timetable, name, nowMs = Date.now()) {
 // initialCity (optional): open straight onto that city - to add its departure, or to move it if it already has one. Used by
 // the city card; the Terminal Board opens the modal without it.
 export default function ScheduleModal({ purchasedCities, terminalName, onChange = () => {}, onClose, initialCity }) {
-    const bodyFade = useScrollFade()
+    const [bodyFade] = useScrollFade()
     const tip = useHoverTip()   // the game's own tooltips, in place of the browser's plain ones
     useEscapeToClose(() => { playClickSound2(); onClose() })
     const home = purchasedCities[0]

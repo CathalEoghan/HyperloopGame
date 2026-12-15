@@ -42,7 +42,8 @@ export const EFFECT_DESCRIPTIONS = {
     // Also extends the greeting window on arrivals (App.jsx derives both from this same effect), so the
     // wording says so rather than naming only the farewell half.
     farewellWindowExtension: (v) => `+${v} minutes to farewell and greeting windows`,
-    farewellRepDoubled: () => `Reputation from farewells doubled`,
+    // Greetings too: both go through EconomyManager.getFarewellRepGain
+    farewellRepDoubled: () => `Reputation from farewells and greetings doubled`,
     // "stacks multiplicatively" flagged inline - several of these upgrades can be owned at once (Uniform Redesign,
     // Staff Cafeteria Renovations, ...) and they do NOT add up the way a "+%" income upgrade does: each one only
     // cuts whatever chance the others still let through (getNegativeEventReduction in EconomyManager.js), so five
@@ -93,7 +94,8 @@ export const EFFECT_DESCRIPTIONS = {
     easterBoost: (v) => `+${pct(v * festiveFreakFactor())}% city and development income on Easter Sunday`,
     newYearsBoost: (v) => `+${pct(v * festiveFreakFactor())}% city and development income on New Year's Day`,
     skilledNegotiationTeams: (v) => `+${v} city choices each time you rank up`,
-    personalImageBranding: (v) => `Earn ${pct(v)}% of a city's daily income when giving a farewell`,
+    // Paid for a greeting too (App.jsx giveFarewell)
+    personalImageBranding: (v) => `Earn ${pct(v)}% of a city's daily income when giving a farewell or greeting`,
     developmentUpgradeDiscount: (v) => `-${pct(v)}% development upgrade cost`,
     milestoneReputationBonus: (v) => `+${v} Reputation every time you reach a rank-based milestone`,
     likePositiveEventChance: (v) => `${pct(v)}% chance that liking a Hyper-Link post triggers a positive event`,

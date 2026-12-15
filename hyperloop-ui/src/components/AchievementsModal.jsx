@@ -62,7 +62,7 @@ const dateText = (at) => new Date(at).toLocaleDateString('en-GB', { day: 'numeri
 const NEW_LEAVE_MS = 2200
 
 export default function AchievementsModal({ achievementManager, purchasedUpgrades, getContext, focusId = null, onSeen = () => { }, onSeenAll = () => { }, onClose }) {
-    const bodyFade = useScrollFade()
+    const [bodyFade] = useScrollFade()
     useEscapeToClose(() => { playClickSound2(); onClose() })
     const count = achievementManager.count
     const total = ACHIEVEMENTS.length

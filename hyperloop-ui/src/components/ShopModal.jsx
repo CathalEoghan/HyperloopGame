@@ -147,8 +147,8 @@ function shortfall(reputation, cost) {
 //   onBuyBundle(bundle) -> true when every not-yet-owned piece was bought (and all equipped)
 //   onEquipBundle(bundle)
 function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquipBundle, onPreview, onClose }) {
-    const sidebarFade = useScrollFade()
-    const groupsFade = useScrollFade()
+    const [sidebarFade] = useScrollFade()
+    const [groupsFade] = useScrollFade()
     const tip = useHoverTip()   // the game's own tooltips, in place of the browser's plain ones
     // The Shop always opens on Bundles: the whole themes, this month's featured one among them, come first
     const [categoryId, setCategoryId] = useState('bundles')

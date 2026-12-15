@@ -88,7 +88,10 @@
 .emails-actions { display: flex; gap: 10px; }
 .emails-actions button { padding: 9px 26px; border-radius: 22px; border: 1.5px solid; font: inherit; font-size: 0.95rem; font-weight: 700; cursor: var(--cursor-pointer, pointer); }
 .emails-btn-agree { background: #1e8e3e; border-color: #1e8e3e; color: #fff; }
-.emails-btn-agree:hover { background: #188038; }
+.emails-btn-agree:hover:where(:not([aria-disabled="true"])) { background: #188038; }
+/* A request that can no longer be done (emailEngine.agreeBlocked): Agree faded, and the reason above the buttons */
+.emails-btn-agree[aria-disabled="true"] { opacity: 0.45; }
+.emails-blocked { font-size: 0.78rem; font-weight: 600; color: #a50e0e; background: #fce8e6; border: 1px solid #f6c8c4; border-radius: 8px; padding: 7px 11px; }
 .emails-btn-refuse { background: #fff; border-color: #c5221f; color: #c5221f; }
 .emails-btn-refuse:hover { background: #fce8e6; }
 

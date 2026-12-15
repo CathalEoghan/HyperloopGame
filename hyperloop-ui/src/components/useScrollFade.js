@@ -2,8 +2,10 @@
 // half (the bottom until the end is reached, the top once the list has been scrolled). A fade rather than a blur: a
 // blur over a moving list is costly to draw with the globe running, and still leaves the cut-off row half there.
 //
-//   const fadeRef = useScrollFade()
+//   const [fadeRef, listRef] = useScrollFade()
 //   <div className="my-list" ref={fadeRef}>...</div>
+//
+// listRef.current is the list itself, for code that scrolls it (leave it out when nothing does).
 //
 // The list keeps its own overflow and styles; this only marks it (data-scroll-fade, and data-fade-top / data-fade-bottom
 // while there's more that way) for the mask in index.css. Data attributes rather than classes, so React re-rendering the
@@ -11,19 +13,19 @@
 // loading) and when rows are added or removed.
 //
 // Options:
-//   ref     a ref of the list's own, also pointed at it (for code that scrolls the list itself)
 //   top / bottom   how far each fade reaches, in pixels (28 and 48 unless given)
 //   noBottom(el)   true while the bottom mustn't fade (a sticky bar along it, say)
-import { useCallback, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 
-export function useScrollFade({ ref = null, top = 28, bottom = 48, noBottom = null } = {}) {
+export function useScrollFade({ top = 28, bottom = 48, noBottom = null } = {}) {
     const cleanup = useRef(null)
+    const element = useRef(null)
     const noBottomRef = useRef(noBottom)
-    noBottomRef.current = noBottom
-    return useCallback((el) => {
+    useEffect(() => { noBottomRef.current = noBottom })
+    const fadeRef = useCallback((el) => {
         cleanup.current?.()
         cleanup.current = null
-        if (ref) ref.current = el
+        element.current = el
         if (!el) return
         el.setAttribute('data-scroll-fade', '')
         el.style.setProperty('--scroll-fade-top', `${top}px`)
@@ -61,5 +63,6 @@ export function useScrollFade({ ref = null, top = 28, bottom = 48, noBottom = nu
             el.removeAttribute('data-fade-top')
             el.removeAttribute('data-fade-bottom')
         }
-    }, [ref, top, bottom])
+    }, [top, bottom])
+    return [fadeRef, element]
 }

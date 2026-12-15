@@ -69,6 +69,7 @@ import { makeManagerPost, isManagerPostId, outcomeOf } from "./utils/hyperLinkPr
 import { playPhoneNotificationSound, playNewEmailSound, playNotEnoughFundsSound, playRequestDoneSound, playRequestFailedSound, playHyperLinkPostUpdateSound } from "./utils/sound.js"
 import { formatEventEffect } from "./data/globalEvents.js"
 import requestFailedIcon from './assets/misc/requestFailed.png'
+import emailIcon from './assets/misc/email.png'
 import { useAttentionAlerts } from "./utils/attentionAlerts.js"
 import { useEscapeToClose } from "./utils/useEscapeToClose.js"
 import { RankManager, MAX_RANK } from "Managers/RankManager/RankManager.js";
@@ -217,7 +218,21 @@ function claimTabLock(id, force = false) {
   const lock = readTabLock();
   if (!force && lock && lock.id !== id && Date.now() - lock.at < TAB_LOCK_STALE_MS) return false;
   localStorage.setItem(TAB_LOCK_KEY, JSON.stringify({ id, at: Date.now() }));
+  releaseTabLockOnLeave(id);
   return true;
+}
+
+// Lets go of the lock as the page goes, from the moment it's taken. App's own leaving handler does this too (along with
+// saving), but it's only set up once the game's first render is on screen: reloading before then (a quick double F5
+// while the game was still starting) left this page's lock behind, and the reloaded page then said the game was
+// "already running in another tab" - itself - until the lock went stale 90 seconds later.
+let releaseRegistered = false;
+function releaseTabLockOnLeave(id) {
+  if (releaseRegistered) return;
+  releaseRegistered = true;
+  const release = () => { if (readTabLock()?.id === id) { try { localStorage.removeItem(TAB_LOCK_KEY); } catch { /* storage unavailable */ } } };
+  window.addEventListener('pagehide', release);
+  window.addEventListener('beforeunload', release);
 }
 
 // ---- Farewell queue (bug #65) ----
@@ -1222,6 +1237,7 @@ function App() {
   const emailTick = () => {
     const now = Date.now()
     const fulfilledToasts = []
+    const settledUnread = []
     const snap = emailSnapshot()
     let list = emailsRef.current
     let changed = false
@@ -1232,6 +1248,9 @@ function App() {
       if (e.state !== 'new' && e.state !== 'agreed') {
         next = emailEngine.deliverOutcome(e, now)
         if (next !== e) { changed = true; announced = true }
+        // A reply left unopened for a day settles itself (emailEngine.settleUnread): paid now, with a toast below
+        const settled = emailEngine.settleUnread(next, now)
+        if (settled !== next) { changed = true; settledUnread.push(settled); next = settled }
         return next
       }
       if (e.state === 'new' && now - e.createdAt >= emailEngine.IGNORE_AFTER_MS) {
@@ -1292,18 +1311,40 @@ function App() {
     // Finished emails leave the Inbox a day after they finish - never while it is open, so nothing vanishes from under the player
     if (!emailsOpenRef.current) { const fresh = emailEngine.dropOld(list, now); if (fresh !== list) { list = fresh; changed = true } }
     if (changed) { setEmails(list); if (announced) announceEmail() }
+    if (settledUnread.length) settleUnreadReplies(settledUnread, now)
     if (fulfilledToasts.length) setAchievementQueue(prev => [...prev, ...fulfilledToasts])
+  }
+  // Pays the replies that settled unopened, with one toast for them all ("Unopened reply settled", "Rashid Aziz: −25 Reputation").
+  // The toast brings the sound: the Reputation sound for a gain, nothing for a loss (as when a reply is opened)
+  const settleUnreadReplies = (settled, now) => {
+    const total = settled.reduce((sum, e) => sum + (e.repChange || 0), 0)
+    if (total) { progressionManager.addReputation(total); setReputation(shownReputation()); triggerSave() }
+    const rep = `${total > 0 ? '+' : total < 0 ? '−' : ''}${Math.abs(total)} Reputation`
+    setAchievementQueue(prev => [...prev, {
+      key: `email-settled-${now}`, label: 'Mail', icon: emailIcon, sound: total > 0 ? playReputationWorkBonusSound : () => {},
+      title: settled.length === 1 ? 'Unopened reply settled' : `${settled.length} unopened replies settled`,
+      subtitle: settled.length === 1 ? `${settled[0].sender.name}: ${rep}` : `${rep} in all`,
+    }])
   }
   const emailTickRef = useRef(null)
   const emailLastTickRef = useRef(0)
   emailTickRef.current = emailTick
+  // Run just before money from while the game was closed lands (the Daily Bonus, offline earnings): a request whose deadline passed
+  // while the game was closed is judged on what was done by then, not on that money. The game tick runs it within a second of
+  // entering anyway; this covers a Collect pressed sooner
+  const checkEmailDeadlines = () => { if (!blockedRef.current && featureOn('emails')) emailTickRef.current?.() }
+  // What emailEngine.agreeBlocked needs, read live (the inbox asks on every render)
+  const emailAgreeSnap = () => ({ balance: progressionManager.balance, reputation: progressionManager.reputation,
+    devUpgradeLevels: progressionManager.developmentUpgradeLevels, maxDevLevel: MAX_DEV_LEVEL })
   // Returns false when nothing was answered (so the inbox keeps the Agree and Refuse buttons)
   const respondToEmail = (id, agree) => {
     const e = emailsRef.current.find(x => x.id === id)
     if (!e || e.state !== 'new') return false
+    // A request that can no longer be done can't be agreed to (the money to pay up front is gone, a number to keep above has already
+    // dropped below it, the development to upgrade is maxed): the inbox says why
+    if (agree && emailEngine.agreeBlocked(e, emailAgreeSnap())) { playNotEnoughFundsSound(); return false }
     // Paying upfront takes the money the moment the player agrees
     if (agree && e.type === 'payUpfront') {
-      if (progressionManager.balance < e.target) { playNotEnoughFundsSound(); return false }
       progressionManager.addCash(-e.target)
       setBalance?.(progressionManager.balance)
     }
@@ -1763,7 +1804,7 @@ function App() {
     // above paid more anyway (a new run's first days), or the popup would credit x10 for a number it didn't make.
     // Decided here and kept with the pending bonus, so a reload shows the same thing.
     const interestBoosted = PrestigeManager.owns('betterInterestRates') && rawCashBonus > MIN_DAILY_BONUS;
-    // Passenger Loyalty Scheme (+20) and Personal Styling Retinue (+5) each add their own
+    // Passenger Loyalty Scheme's +20 (the only dailyLoginRep upgrade; Personal Styling Retinue triples the day's first loop instead)
     const repBonus = economyManager.getUpgradeSum('dailyLoginRep');
     // What the popup tells the player the cash is: a share of a day's income, or the new-terminal minimum
     const basis = rawCashBonus > MIN_DAILY_BONUS ? (hasCommemorativeDisplays ? 'half' : 'quarter') : 'minimum';
@@ -3553,6 +3594,7 @@ function App() {
             };
           }}
           onCollect={(finalBonus) => {
+            checkEmailDeadlines();
             clearMeeting(); // the next Daily Bonus gets a new press conference
             progressionManager.addReputation(-dailyDoubleRep.current);
             dailyDoubleRep.current = 0;
@@ -3647,6 +3689,7 @@ function App() {
           reputation={reputation}
           onSpendRep={(amount) => { offlineDoubleRep.current = amount; }}
           onCollect={(finalIncome) => {
+            checkEmailDeadlines();
             progressionManager.addReputation(-offlineDoubleRep.current);
             offlineDoubleRep.current = 0;
             setReputation(shownReputation());
@@ -3925,6 +3968,7 @@ function App() {
           muted={emailsMuted}
           onToggleMute={toggleEmailsMute}
           onRespond={respondToEmail}
+          agreeBlocked={(e) => emailEngine.agreeBlocked(e, emailAgreeSnap())}
           onRead={readEmail}
           onClose={() => setEmailsOpen(false)}
         />

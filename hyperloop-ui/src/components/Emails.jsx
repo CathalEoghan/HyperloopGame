@@ -43,7 +43,8 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 const shortTime = (ts, now) => { const d = new Date(ts), n = new Date(now); return d.toDateString() === n.toDateString() ? formatClock(d) : `${d.getDate()} ${MONTHS[d.getMonth()]}` }
 const fullTime = (ts) => { const d = new Date(ts); return `${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}, ${formatClock(d)}` }
 // The first words of the body without "Dear ...,", for the grey preview in the list
-const snippet = (body) => body.replace(/^Dear [^\n]*\n+/, '').replace(/\s+/g, ' ').trim().slice(0, 80)
+// (the fan writes "Dearest ...")
+const snippet = (body) => body.replace(/^Dear(est)? [^\n]*\n+/, '').replace(/\s+/g, ' ').trim().slice(0, 80)
 // A sender's built-in reply is stored as `Name writes: "..."`; in a thread it is just the message
 const plainOutcome = (text) => text.replace(/^[^:\n]{1,40} writes: "([\s\S]*)"$/, '$1')
 
@@ -171,8 +172,13 @@ function SignaturePanel({ onDone }) {
     )
 }
 
-export default function EmailsModal({ emails, onRespond, onRead, onClose, cult = false, muted = false, onToggleMute }) {
-    const listFade = useScrollFade()
+// What the request card says about time while a request waits: most have hours to be done in, a "keep above" request is kept for
+// that long, and paying up front happens the moment the player agrees
+const HOLD_TYPES = ['holdRep', 'holdCash']
+const afterAgreeing = (e) => (e.type === 'payUpfront' ? <>paid the moment you agree</> : HOLD_TYPES.includes(e.type) ? <>then keep it for <b>{e.hours} hours</b></> : <>then <b>{e.hours} hours</b> to do it</>)
+
+export default function EmailsModal({ emails, onRespond, onRead, onClose, cult = false, muted = false, onToggleMute, agreeBlocked = () => null }) {
+    const [listFade] = useScrollFade()
     const [signing, setSigning] = useState(false)
     useEscapeToClose(() => { playClickSound2(); if (signing) setSigning(false); else onClose() })
     const sorted = [...emails].sort((a, b) => b.createdAt - a.createdAt)
@@ -201,13 +207,12 @@ export default function EmailsModal({ emails, onRespond, onRead, onClose, cult =
     const shown = q
         ? sorted.filter(matches)
         : sorted.filter(e => (tab === 'inbox') === inInboxNow(e) || (e.id === selectedId && !(tab === 'resolved' && isOpen(e))))
-    const threadRef = useRef(null)
-    const threadFade = useScrollFade({ ref: threadRef, noBottom: el => !!el.querySelector('.emails-decision') })
+    const [threadFade, threadRef] = useScrollFade({ noBottom: el => !!el.querySelector('.emails-decision') })
     const [muteTip, setMuteTip] = useState(null)
     const [cogTip, setCogTip] = useState(null)
-    useEffect(() => { const el = threadRef.current; if (el) el.scrollTop = el.scrollHeight }, [selected?.state, selected?.reply, typingId])
+    useEffect(() => { const el = threadRef.current; if (el) el.scrollTop = el.scrollHeight }, [selected?.state, selected?.reply, typingId, threadRef])
     // Opening an email starts at its top; the thread only drops to the bottom when a reply or result is added to it
-    useEffect(() => { const el = threadRef.current; if (el) el.scrollTop = 0 }, [selectedId])
+    useEffect(() => { const el = threadRef.current; if (el) el.scrollTop = 0 }, [selectedId, threadRef])
     useEffect(() => { if (selected && !selected.read) onRead(selected.id) }, [selected, onRead])
     const unreadCount = sorted.filter(e => !e.read).length
     const openCount = sorted.filter(inInboxNow).length
@@ -217,7 +222,7 @@ export default function EmailsModal({ emails, onRespond, onRead, onClose, cult =
             <span className="emails-request-label">The request</span>
             <span className="emails-request-text">{withCashIcon(selected.ask.charAt(0).toUpperCase() + selected.ask.slice(1))}</span>
             {selected.state === 'new'
-                ? <span className="emails-request-time"><img src={clockIcon} alt="" />Answer within <b>{formatLeft(timeLeft(selected, now))}</b> · then <b>{selected.hours} hours</b> to do it</span>
+                ? <span className="emails-request-time"><img src={clockIcon} alt="" />Answer within <b>{formatLeft(timeLeft(selected, now))}</b> · {afterAgreeing(selected)}</span>
                 : selected.deadline ? <span className="emails-request-time"><img src={clockIcon} alt="" />Done by {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(selected.deadline).getDay()]} {formatClock(new Date(selected.deadline))}</span> : null}
         </div>
     ) : null
@@ -226,6 +231,8 @@ export default function EmailsModal({ emails, onRespond, onRead, onClose, cult =
     const respond = (e, agree) => { playClickSound2(); if (onRespond(e.id, agree) !== false) setTypingId(e.id) }
     const pickTab = (t) => { playClickSound2(); setTab(t); const first = sorted.find(e => (t === 'inbox') === inInboxNow(e)); if (first) setSelectedId(first.id) }
     const senderFirst = selected ? selected.sender.name.split(' ')[0] : ''
+    // A waiting request that can no longer be done (see emailEngine.agreeBlocked): Agree is faded and the reason shown
+    const blockedReason = selected?.state === 'new' ? agreeBlocked(selected) : null
     const replyAt = selected ? (selected.state === 'refused' ? selected.resolvedAt : selected.agreedAt || selected.createdAt) : 0
 
     return (
@@ -294,7 +301,7 @@ export default function EmailsModal({ emails, onRespond, onRead, onClose, cult =
                             <>
                                 <div className="emails-subject-row">
                                     <h2 className="emails-subject">{selected.subject}</h2>
-                                    <span className="emails-label">Inbox</span>
+                                    <span className="emails-label">{inInboxNow(selected) ? 'Inbox' : 'Resolved'}</span>
                                     <span className={`emails-label emails-label-${selected.state}`}>{STATE_TEXT[selected.state]}</span>
                                 </div>
                                 <Message avatar={<Avatar email={selected} size={40} />} name={selected.sender.name} role={selected.sender.role} to="me" date={fullTime(selected.createdAt)}>
@@ -317,18 +324,19 @@ export default function EmailsModal({ emails, onRespond, onRead, onClose, cult =
                                 {selected.outcome && typingId !== selected.id && outcomeShown(selected, now) && (
                                     <Message avatar={<Avatar email={selected} size={40} />} name={selected.sender.name} role={selected.sender.role} to="me" date={fullTime(selected.outcomeAt || selected.resolvedAt || selected.createdAt)}>
                                         <div className="emails-text">{plainOutcome(selected.outcome)}</div>
-                                        {Number.isFinite(selected.repChange) && selected.repChange !== 0 && <span className={`emails-chip ${selected.repChange > 0 ? 'emails-chip-up' : 'emails-chip-down'}`}><Rep n={sign(selected.repChange)} /> Reputation</span>}
+                                        {Number.isFinite(selected.repChange) && selected.repChange !== 0 && <span className={`emails-chip ${selected.repChange > 0 ? 'emails-chip-up' : 'emails-chip-down'}`}><Rep n={sign(selected.repChange)} /> Reputation{selected.settledAt ? ' · settled unopened' : ''}</span>}
                                     </Message>
                                 )}
                                 {selected.state === 'new' && typingId !== selected.id && (
                                     <div className="emails-decision">
                                         {requestCard}
                                         <div className="emails-stakes">
-                                            <span className="emails-stakes-group"><i>Agree</i><span className="emails-chip emails-chip-up"><Rep n={`+${selected.agreeBonus}`} /> now</span><span className="emails-chip emails-chip-up"><Rep n={`+${selected.reward}`} /> if done</span><span className="emails-chip emails-chip-down"><Rep n={`−${selected.penalty}`} /> if missed</span></span>
+                                            <span className="emails-stakes-group"><i>Agree</i><span className="emails-chip emails-chip-up"><Rep n={`+${selected.agreeBonus}`} /> now</span><span className="emails-chip emails-chip-up"><Rep n={`+${selected.reward}`} /> {selected.type === 'payUpfront' ? 'once paid' : 'if done'}</span>{selected.type !== 'payUpfront' && <span className="emails-chip emails-chip-down"><Rep n={`−${selected.penalty}`} /> if missed</span>}</span>
                                             <span className="emails-stakes-group"><i>Refuse</i>{cult ? <span className="emails-chip">No penalty</span> : <span className="emails-chip emails-chip-down"><Rep n={`−${selected.refusePenalty}`} /></span>}</span>
                                         </div>
+                                        {blockedReason && <div className="emails-blocked" role="note">{withCashIcon(blockedReason)} You can't agree to it now.</div>}
                                         <div className="emails-actions">
-                                            <button className="emails-btn-agree" onClick={() => respond(selected, true)} onMouseEnter={() => playHoverSound()}>Agree</button>
+                                            <button className="emails-btn-agree" aria-disabled={!!blockedReason} onClick={() => respond(selected, true)} onMouseEnter={() => playHoverSound()}>Agree</button>
                                             <button className="emails-btn-refuse" onClick={() => respond(selected, false)} onMouseEnter={() => playHoverSound()}>Refuse</button>
                                         </div>
                                         <div className="emails-note">Not answering in time counts as a refusal.</div>

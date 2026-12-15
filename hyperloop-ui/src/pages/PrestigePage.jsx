@@ -75,8 +75,8 @@ function UpgradeArt({ upgrade, className }) {
 const BOTTOM_BARS = 100
 
 function PrestigePage({ rank = 1, hasEarlyRetirement = false, runStats = null, onPrestige = () => {} }) {
-    const modalFade = useScrollFade()
-    const runsFade = useScrollFade()
+    const [modalFade] = useScrollFade()
+    const [runsFade] = useScrollFade()
     const pageRef = useRef(null)
     const [pageHeight, setPageHeight] = useState(null)
     // Fill exactly the space between the top banner and the ticker, however tall the banner is
@@ -393,7 +393,7 @@ function PrestigePage({ rank = 1, hasEarlyRetirement = false, runStats = null, o
                                                                     ? <div className="prestige-pop-owned">{ownedIconEl}Owned</div>
                                                                     : <>
                                                                         {!popReason && <div className="prestige-pop-after">Points after buying: <b>{fmtPoints(prestige.points - u.cost)}</b></div>}
-                                                                        <button className={`prestige-buy-btn ${popReason ? 'prestige-buy-btn-disabled' : ''}`}
+                                                                        <button className={`prestige-buy-btn ${popReason ? 'prestige-buy-btn-disabled' : ''}`} aria-disabled={!!popReason}
                                                                             onMouseEnter={() => playHoverSound()}
                                                                             onClick={() => {
                                                                                 if (popReason) { playNotEnoughFundsSound(); return }

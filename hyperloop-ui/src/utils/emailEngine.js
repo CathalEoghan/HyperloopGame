@@ -632,7 +632,6 @@ const GENERATORS = {
         const target = ctx.fixed ?? Math.min(room, between(1, 3, rnd))
         return { type: 'connectCities', target, extra: {}, subject: 'Network growth', ask: `connect ${target} new ${plural(target, 'city', 'cities')} to the network`, hours: between(36, 48, rnd) }
     },
-    // Connect a city of the top tier (Tier 3); only while that many are still waiting to be connected
     // Not a task to do but one to avoid: Reputation must stay above the target until the deadline. Only asked while the player has
     // a little to spare (the target is about 85% of their Reputation now), so it can always be kept
     holdRep: (ctx, rnd) => {
@@ -691,6 +690,7 @@ const GENERATORS = {
         const target = Math.min(ids.length, 5)
         return { type: 'clearInbox', target, extra: { countsAnswers: true }, subject: 'Your inbox', ask: target === 1 ? 'reply to one of the unanswered emails in your inbox' : `reply to at least ${target} of the unanswered emails in your inbox`, hours: between(24, 36, rnd) }
     },
+    // Connect a city of the top tier (Tier 3); only while that many are still waiting to be connected
     connectTier3: (ctx, rnd) => {
         const room = ctx.tier3Available || 0
         if (room < 1) return null
@@ -700,7 +700,7 @@ const GENERATORS = {
     },
     rankUp: (ctx) => {
         // A written email may ask for more than one rank (`target`). Only while those ranks are left to reach, and only if the cash
-        // they take is within about two days of the current income (ctx.rankXpToNext is Infinity at the top rank; left out by
+        // they take is within a day of the current income (ctx.rankXpToNext is Infinity at the top rank; left out by
         // older callers, which keeps the old behaviour). incomePerHour is the terminal's usual income (see App.jsx emailContext)
         const target = ctx.fixed && ctx.fixed > 1 ? ctx.fixed : 1
         if (ctx.rankXpToNext !== undefined) {
@@ -848,7 +848,7 @@ export function generateEmail(ctx, { rnd = Math.random, now = Date.now(), player
     for (const type of order) {
         // Who sends it. A character can write at most once a day, and a day always has at least MIN_CHARACTERS_PER_DAY
         // characters and MIN_PUBLIC_PER_DAY member of the public (decided above, from who has already written today).
-        let character = null, authored = null, req = null
+        let character, authored, req
         if (chosen) {
             character = chosen.who === 'public' ? null : CHARACTERS[chosen.who]
             authored = chosen.option
@@ -965,7 +965,8 @@ export const OUTCOME_TEXT = {
 // ---- the sender's reply takes a while ---------------------------------------------------------------------------
 // When a request is answered, finished or missed, the sender's reply to it arrives 5-10 minutes later, like a real inbox. Until then
 // the email is marked read (no badge); when the time comes the reply appears and the email is unread again. The Reputation it
-// carries (`repPending`) is only paid when the player opens that reply.
+// carries (`repPending`) is paid when the player opens that reply, or a day after it arrived if they never do (settleUnread), so a
+// penalty can't be dodged by leaving the reply unopened.
 export const REPLY_MIN_MS = 5 * MIN
 export const REPLY_MAX_MS = 10 * MIN
 export const replyDelay = (now, rnd = Math.random) => ({ outcomeAt: now + REPLY_MIN_MS + Math.floor(rnd() * (REPLY_MAX_MS - REPLY_MIN_MS)), outcomeNotified: false })
@@ -974,7 +975,19 @@ export const outcomeShown = (email, now = Date.now()) => !email.outcomeAt || now
 // Brings in any reply that is now due: returns the same email unless one just arrived
 export function deliverOutcome(email, now = Date.now()) {
     if (!email.outcomeAt || email.outcomeNotified || now < email.outcomeAt) return email
-    return { ...email, outcomeNotified: true, read: false }
+    // deliveredAt: when the player could first see it (a reply due while the game was closed arrives when it opens again)
+    return { ...email, outcomeNotified: true, read: false, deliveredAt: now }
+}
+
+// A reply left unopened for this long after it arrived settles itself: its Reputation is paid, good or bad, and it counts as read
+export const SETTLE_AFTER_MS = 24 * HOUR
+// Returns the same email unless it has just settled (then `settledAt` is set; the caller pays `repChange`). Emails from before
+// deliveredAt existed count from when their reply was due, or from when they finished.
+export function settleUnread(email, now = Date.now()) {
+    if (!email.repPending || email.read || !outcomeShown(email, now)) return email
+    const arrived = email.deliveredAt || email.outcomeAt || email.resolvedAt || email.createdAt
+    if (!(now - arrived >= SETTLE_AFTER_MS)) return email
+    return { ...email, repPending: false, read: true, settledAt: now }
 }
 
 // ---- state changes (each returns a new email; the caller applies the Reputation) -----------------------------------------
@@ -1009,6 +1022,24 @@ export function agree(email, snap, playerName, now = Date.now()) {
         baseline: email.type === 'clearInbox' && !email.extra?.countsAnswers && Array.isArray(email.extra?.waitingIds) ? 0 : metricOf(started, snap) + (email.type === 'rep' ? (Number(email.agreeBonus) || 0) : 0), progress: (inbox && waiting === 0) || email.type === 'payUpfront' ? started.target : 0, reply: replyFor(email, true, playerName), replyTitle: getJobTitle() || null, read: true,
         repChange: email.agreeBonus,
     }
+}
+
+// Why Agree can't be pressed on a waiting request, or null if it can. A few requests can no longer be done by the time the player
+// answers (up to a day after they arrive): the money to pay up front has been spent, Reputation or the balance is already below
+// what the request asks to keep (agreeing would fail it on the next check, for the full penalty), or the development to upgrade
+// is already at the top level. `snap`: { balance, reputation, devUpgradeLevels (by development name), maxDevLevel }.
+export function agreeBlocked(email, snap = {}) {
+    if (!email || email.state !== 'new') return null
+    const balance = Number(snap.balance) || 0
+    const reputation = Number(snap.reputation) || 0
+    if (email.type === 'payUpfront' && balance < email.target) return `You need ${formatCash(email.target)} in the bank to pay this.`
+    if (email.type === 'holdCash' && balance < email.target) return `Your balance is already below ${formatCash(email.target)}.`
+    if (email.type === 'holdRep' && reputation < email.target) return `Your Reputation is already below ${formatCount(email.target)}.`
+    if (email.type === 'upgradeSpecific' && Number.isFinite(snap.maxDevLevel) && email.extra?.development
+        && (Number(snap.devUpgradeLevels?.[email.extra.development]) || 0) >= snap.maxDevLevel) {
+        return `${cap(email.extra.label || `the ${email.extra.development}`)} is already fully upgraded.`
+    }
+    return null
 }
 
 export function refuse(email, playerName, cult, now = Date.now(), ignored = false) {
@@ -1063,7 +1094,8 @@ const validEmail = (e) => e && typeof e === 'object' && typeof e.id === 'string'
 // The list without the finished emails that have been there for CLEAR_AFTER_MS (one whose reply hasn't been opened yet still
 // carries Reputation, so it stays until it is). Returns the same list when nothing is old enough.
 export function dropOld(list, now = Date.now()) {
-    const old = (e) => !isOpen(e) && !e.repPending && now - (e.resolvedAt || e.createdAt || now) >= CLEAR_AFTER_MS
+    // (one that settled unopened stays a day from then, so it can still be read in Resolved)
+    const old = (e) => !isOpen(e) && !e.repPending && now - (e.settledAt || e.resolvedAt || e.createdAt || now) >= CLEAR_AFTER_MS
     return list.some(old) ? list.filter(e => !old(e)) : list
 }
 export function readEmails() {
@@ -1074,7 +1106,7 @@ export function readEmails() {
 }
 export function writeEmails(list) {
     const open = list.filter(isOpen)
-    // A finished email whose reply hasn't been opened yet still carries Reputation (repPending), so it is kept however old it is
+    // A finished email whose reply hasn't been opened yet still carries Reputation (repPending), so it is kept until it settles
     const done = [...list.filter(e => !isOpen(e) && e.repPending), ...list.filter(e => !isOpen(e) && !e.repPending).slice(-KEEP_RESOLVED)]
     const kept = list.filter(e => open.includes(e) || done.includes(e))
     try { localStorage.setItem(EMAILS_KEY, JSON.stringify(kept)) } catch { /* storage full */ }

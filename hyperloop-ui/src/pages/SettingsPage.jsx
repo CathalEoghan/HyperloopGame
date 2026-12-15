@@ -63,7 +63,7 @@ const OptionBtn = ({ active, onClick, children, className = '' }) => {
 }
 
 function LegalModal({ onClose }) {
-    const bodyFade = useScrollFade()
+    const [bodyFade] = useScrollFade()
     useEscapeToClose(() => { playClickSound2(); onClose() })
     return (
         <div className="modal-overlay" onClick={onClose}>
@@ -409,18 +409,36 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
         return formatClock(new Date(lastSaved), timeFormat)
     }
 
+    // Choosing a file only reads it and asks first (like Delete Save): importing replaces the game being played, and
+    // used to happen the moment a file was picked - one wrong file in the picker and the current game was gone.
+    const [pendingImport, setPendingImport] = useState(null)   // { file, name, rank } waiting for "Replace my game"
+    const importGuard = useDoubleClickGuard()
+    const importError_ = err => setImportError(err?.message === 'Could not read file'
+        ? 'Could not read that file. Please try again.'
+        : 'Invalid save file. Please choose a valid Hyperloop save.')
     const handleImport = async (e) => {
         const file = e.target.files[0]
+        e.target.value = ''
         if (!file) return
+        setImportError(null)
+        setPendingImport(null)
         try {
-            setImportError(null)
+            const data = JSON.parse(await file.text())
+            if (!data || typeof data !== 'object' || !Array.isArray(data.purchasedCities)) throw new Error('Invalid save file')
+            importGuard.shown()
+            setPendingImport({ file, name: typeof data.terminalName === 'string' ? data.terminalName : 'a terminal', rank: Number.isFinite(data.rank) ? data.rank : null })
+        } catch (err) {
+            importError_(err)
+        }
+    }
+    const confirmImport = async () => {
+        if (!pendingImport || importGuard.tooSoon()) return
+        const { file } = pendingImport
+        setPendingImport(null)
+        try {
             await onImportSave(file)
-            } catch (err) {
-            setImportError(err?.message === 'Could not read file'
-                ? 'Could not read that file. Please try again.'
-                : 'Invalid save file. Please choose a valid Hyperloop save.')
-        } finally {
-            e.target.value = ''
+        } catch (err) {
+            importError_(err)
         }
     }
     return (
@@ -925,10 +943,20 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                     <div className="settings-label">
                         <span className="settings-label-title">Import Save</span>
                         <span className="settings-label-desc">Load a previously exported save file. This will overwrite your current save.</span>
+                        {pendingImport && <span className="settings-label-desc" style={{ color: '#c0392b', fontWeight: 600 }}>Replace your current game with {pendingImport.name}{pendingImport.rank ? ` (Rank ${pendingImport.rank})` : ''}? Your current progress will be lost unless you export it first.</span>}
                         {importError && <span className="settings-label-desc" style={{ color: '#c0392b' }}>{importError}</span>}
                     </div>
                     <input type="file" accept=".json" ref={fileInputRef} style={{ display: 'none' }} onChange={handleImport} />
-                    <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); fileInputRef.current.click(); }}>Import</button>
+                    {pendingImport ? (
+                        <div style={{ display: 'flex', gap: '8px' }}>
+                            <button className="settings-save-btn settings-import-confirm" onMouseEnter={() => playHoverSound()} style={{ background: '#c0392b' }}
+                                onClick={() => { playClickSound2(); confirmImport(); }}>Replace my game</button>
+                            <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} style={{ background: '#888' }}
+                                onClick={() => { playClickSound2(); setPendingImport(null); }}>Cancel</button>
+                        </div>
+                    ) : (
+                        <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); fileInputRef.current.click(); }}>Import</button>
+                    )}
                 </div>
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">

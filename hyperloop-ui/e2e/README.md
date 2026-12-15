@@ -41,7 +41,7 @@ npx playwright show-trace test-results/<test>/trace.zip   # step through a faile
 | `development.spec.js` | Building a development spends cash and starts its construction |
 | `board.spec.js` | A newly connected city is scheduled from its prompt, taken off the timetable and put back |
 | `shop.spec.js` | Buying a theme equips it and recolours the game; a bundle gets every piece; the bundle preview and Escape |
-| `settings.spec.js` | Reduce Motion stays on after a reload; Delete Save asks first, then starts a new game |
+| `settings.spec.js` | Reduce Motion stays on after a reload; Delete Save asks first, then starts a new game; Import names the file's terminal and waits for "Replace my game" |
 | `pages.spec.js` | Every page and the main popups open without errors or sideways scrolling, at desktop and tablet size |
 | `global-events.spec.js` | The Global Events popup lists every event with Close in view and a row goes to the city on the globe; an event in a connected city shows on the top bar badge (which goes once the popup has been opened), the popup, the city's card and its own popup |
 | `press-conference.spec.js` | The press conference's Reputation stays off the counter until the Daily Bonus is collected |
@@ -58,3 +58,4 @@ Logic that doesn't need a browser is tested with [Vitest](https://vitest.dev) in
 | `src/utils/globalEventsEconomy.test.js` | An event multiplies only its own city's income; the home terminal earns nothing from one; offline time is paid at the events that were on; what events add and take away (live and offline) for the lifetime totals; the Global Events achievements; the feature opens at Rank 18 and stays open after a retire |
 | `src/utils/saveCarryOver.test.js` | What Global Events store survives a retire and an imported save, and is cleared for a new game |
 | `src/utils/pressPreload.test.js` | Today's press conference is picked ahead of time without ever replacing one under way or finished, and is picked again if the distance unit changed before it started |
+| `src/utils/formatters.test.js` | Balances, per-hour figures and abbreviated amounts never show "-0" or "NaN" |

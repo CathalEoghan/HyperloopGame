@@ -76,7 +76,7 @@ function formatPostText(text) {
 // The Manager's profile, edited from the profile button in the header (the same settings as Settings > Hyper-Link). A picture is
 // used as soon as it is picked; the name and handle are kept when Done is pressed, and the card at the top previews them.
 function ProfilePanel({ manager, terminalName, onDone }) {
-    const profileFade = useScrollFade()
+    const [profileFade] = useScrollFade()
     const stored = (key) => { try { return localStorage.getItem(key) || '' } catch { return '' } }
     const [nameInput, setNameInput] = useState(() => stored(HL_USERNAME_KEY))
     const [handleInput, setHandleInput] = useState(() => stored(HL_HANDLE_KEY))
@@ -190,8 +190,7 @@ function HyperLinkModal({ feed, onClose, terminalName, onLikeReward, muted = fal
     const [likeAnimating, setLikeAnimating] = useState(null)
     const [, setTick] = useState(0)
     const lastTapRef = useRef({})
-    const feedRef = useRef(null)
-    const feedFade = useScrollFade({ ref: feedRef })
+    const [feedFade, feedRef] = useScrollFade()
     // Posts the phone's badge already counted as unread (the newest `initialUnread` in the feed, since posts are
     // only ever appended) start out "new" too, so opening Hyper-Link after being away still shows them with the
     // tint/pill below - otherwise every post that arrived while the phone was closed got marked seen the instant

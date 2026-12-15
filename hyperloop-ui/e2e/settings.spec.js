@@ -35,3 +35,26 @@ test('Delete Save asks first, then starts a new game', async ({ page }) => {
     await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible({ timeout: 90_000 })
     expect(await readSave(page)).toBeNull()
 })
+
+test('Import asks before replacing the game, and Cancel keeps it', async ({ page }) => {
+    await seedSave(page, {}, INTROS_SEEN)
+    await enterGame(page)
+    await openTab(page, 'Settings')
+    const current = await readSave(page)
+
+    // A save file for another terminal, picked in the file chooser
+    const file = { name: 'other.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ ...current, terminalName: 'Other Central' })) }
+    const row = page.locator('.settings-row', { hasText: 'Import Save' })
+    await row.locator('input[type=file]').setInputFiles(file)
+
+    // Nothing is replaced yet: it names the file's terminal and waits
+    await expect(row).toContainText('Replace your current game with Other Central')
+    expect((await readSave(page)).terminalName).toBe(current.terminalName)
+    await row.getByRole('button', { name: 'Cancel' }).click()
+    await expect(row.getByRole('button', { name: 'Import' })).toBeVisible()
+    expect((await readSave(page)).terminalName).toBe(current.terminalName)
+
+    // A file that isn't a save is turned away without asking
+    await row.locator('input[type=file]').setInputFiles({ name: 'notes.json', mimeType: 'application/json', buffer: Buffer.from('{"hello": 1}') })
+    await expect(row).toContainText('Invalid save file')
+})

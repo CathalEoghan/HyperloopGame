@@ -60,7 +60,7 @@ const GUIDE_SECTIONS = [
 
 
 function GuideModal({ onClose }) {
-    const bodyFade = useScrollFade()
+    const [bodyFade] = useScrollFade()
     useEscapeToClose(() => { playClickSound2(); onClose() })
     return (
         <div className="modal-overlay" onClick={onClose}>
