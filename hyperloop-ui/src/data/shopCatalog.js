@@ -498,7 +498,7 @@ const UPCOMING_THEMES = [
         generalText: 'Moss and raked sand.',
         board: { accent: '#e9d9b8' }, boardText: 'Rice-paper lettering.',
         link: { accent: '#8fbf8a', accentDark: '#3f6b4a' }, linkText: 'Moss into deep forest green.',
-        cursor: { a: '#f3efe6', b: '#8fbf8a', stroke: '#1c231e', fill: '#e9d9b8', hilite: '#e2553f' }, cursorText: 'Moss and rice paper.',
+        cursor: { a: '#f6c9b8', b: '#e2553f', stroke: '#1c231e', fill: '#e0573b', hilite: '#f3efe6' }, cursorText: 'Torii-gate vermilion.',
         click: 'Calm and centred.', opening: 'Find your inner peace.' },
     // Cabinet blue with coin yellow and pixel green (Dystopia is the dark neon one)
     { id: 'arcade', name: 'Arcade',
@@ -506,7 +506,7 @@ const UPCOMING_THEMES = [
         generalText: 'Cabinet blue and coin yellow.',
         board: { accent: '#39ff88' }, boardText: 'High-score green lettering.',
         link: { accent: '#ff3d8b', accentDark: '#3a2bd1' }, linkText: 'Pixel pink into cabinet blue.',
-        cursor: { a: '#ffe14d', b: '#ff3d8b', stroke: '#070d33', fill: '#ffe14d', hilite: '#39ff88' }, cursorText: 'Insert coin.',
+        cursor: { a: '#ffe14d', b: '#ff3d8b', stroke: '#070d33', fill: '#ffdf4d', hilite: '#39ff88' }, cursorText: 'Insert coin.',
         click: 'Bleep bloop!', opening: 'Player one, ready?' },
     // Purple dancefloor, hot pink and glitter gold, with a mirror-ball silver cursor
     { id: 'disco', name: 'Disco',
@@ -514,7 +514,7 @@ const UPCOMING_THEMES = [
         generalText: 'Dancefloor purple, hot pink and glitter gold.',
         board: { accent: '#ff7ad9' }, boardText: 'Neon-pink lettering.',
         link: { accent: '#ff4fb8', accentDark: '#7a1fa2' }, linkText: 'Hot pink into dancefloor purple.',
-        cursor: { a: '#ffffff', b: '#b9b9d6', stroke: '#22072b', fill: '#e8e8f4', hilite: '#ff4fb8' }, cursorText: 'Mirror-ball silver.',
+        cursor: { a: '#ffd6f0', b: '#b9b9d6', stroke: '#22072b', fill: '#ff4fb8', hilite: '#ffffff' }, cursorText: 'Hot pink and mirror-ball silver.',
         click: 'Feel the groove.', opening: 'Get down tonight!' },
     // Savanna khaki in the daylight, with a sunset orange and acacia olive (Western is the leather-and-parchment one)
     { id: 'safari', name: 'Safari',
@@ -522,7 +522,7 @@ const UPCOMING_THEMES = [
         generalText: 'Savanna khaki and sunset orange.',
         board: { accent: '#f08a24' }, boardText: 'Sunset-orange lettering.',
         link: { accent: '#e0892e', accentDark: '#7a5a2a' }, linkText: 'Sunset orange into dusty brown.',
-        cursor: { a: '#f2d9a0', b: '#c48a3a', stroke: '#2b1d0e', fill: '#e8c98a', hilite: '#d9661f' }, cursorText: 'Sun-baked khaki.',
+        cursor: { a: '#f2d9a0', b: '#c48a3a', stroke: '#2b1d0e', fill: '#f08a24', hilite: '#f2d9a0' }, cursorText: 'Sunset orange and khaki.',
         click: 'Into the wild.', opening: 'The plains are calling.' },
     // Tutankhamun's mask: pharaoh gold with lapis lazuli, and a turquoise like the tomb paintings
     { id: 'hieroglyph', name: 'Hieroglyph',
@@ -530,7 +530,7 @@ const UPCOMING_THEMES = [
         generalText: 'Pharaoh gold and lapis lazuli.',
         board: { accent: '#3fc1c9' }, boardText: 'Turquoise lettering.',
         link: { accent: '#3fc1c9', accentDark: '#163470' }, linkText: 'Turquoise into lapis blue.',
-        cursor: { a: '#f7dc8a', b: '#d19a2a', stroke: '#0c1f45', fill: '#e8b84a', hilite: '#3fc1c9' }, cursorText: 'Solid gold.',
+        cursor: { a: '#f7dc8a', b: '#d19a2a', stroke: '#0c1f45', fill: '#1f4fa0', hilite: '#e8b84a' }, cursorText: 'Lapis and gold.',
         click: 'Sounds of the desert.', opening: 'Enter the tomb.' },
     // Prehistoric fern green, lime and a lava orange (Clover is emerald and gold, Greenhouse soft sage)
     { id: 'dino', name: 'Dino',
@@ -554,7 +554,7 @@ const UPCOMING_THEMES = [
         generalText: 'Navy, red and cream.',
         board: { accent: '#7aa7ff' }, boardText: 'Star-blue lettering.',
         link: { accent: '#d7263d', accentDark: '#1c3370' }, linkText: 'Old Glory red into navy.',
-        cursor: { a: '#ffffff', b: '#d7263d', stroke: '#0f1d40', fill: '#f4efe2', hilite: '#3b5bdb' }, cursorText: 'Red, white and blue.',
+        cursor: { a: '#c9d6ff', b: '#d7263d', stroke: '#0f1d40', fill: '#3b5bdb', hilite: '#ffffff' }, cursorText: 'Red, white and blue.',
         click: 'Celebrate with fireworks!', opening: 'Stars and stripes forever!' },
     // A letterman jacket: maroon, with gold lettering and black (Jazz is black and gold, with no maroon)
     { id: 'varsity', name: 'Varsity',
@@ -562,7 +562,7 @@ const UPCOMING_THEMES = [
         generalText: 'Maroon, gold and black.',
         board: { accent: '#f5ab1b' }, boardText: 'Gold varsity lettering.',
         link: { accent: '#f2b51c', accentDark: '#6e1626' }, linkText: 'Team gold into maroon.',
-        cursor: { a: '#f2b51c', b: '#6e1626', stroke: '#111111', fill: '#f2b51c', hilite: '#ffffff' }, cursorText: 'Team gold.',
+        cursor: { a: '#f2b51c', b: '#f2b51c', stroke: '#111111', fill: '#7a1a2c', hilite: '#f2b51c' }, cursorText: 'Maroon and gold.',
         click: 'Go team!', opening: "It's game day!" },
     // The chequered flag: a white bar with black and racing red (Rockstar is the dark one with red)
     { id: 'prix', name: 'Prix',
@@ -570,7 +570,7 @@ const UPCOMING_THEMES = [
         generalText: 'Chequered colours with racing red.',
         board: { accent: '#b066ff' }, boardText: 'Fastest-lap purple lettering.',
         link: { accent: '#e10600', accentDark: '#111111' }, linkText: 'Racing red into black.',
-        cursor: { a: '#ffffff', b: '#d9d9d9', stroke: '#111111', fill: '#ffffff', hilite: '#e10600' }, cursorText: 'Chequered flag.',
+        cursor: { a: '#ffffff', b: '#e10600', stroke: '#c40500', fill: '#ffffff', hilite: '#e10600' }, cursorText: 'Racing red and white.',
         click: 'Vroom!', opening: 'Lights out and away we go!' },
     // Haute couture: black and white with a soft champagne (paler than Jazz's deep old gold)
     { id: 'catwalk', name: 'Catwalk',
@@ -578,7 +578,7 @@ const UPCOMING_THEMES = [
         generalText: 'Black, white and champagne.',
         board: { accent: '#e8a598' }, boardText: 'Rose-gold lettering.',
         link: { accent: '#e3cba0', accentDark: '#2a2a2a' }, linkText: 'Champagne on black.',
-        cursor: { a: '#ffffff', b: '#e6e6e6', stroke: '#000000', fill: '#ffffff', hilite: '#e3cba0' }, cursorText: 'Haute couture.',
+        cursor: { a: '#fff8ec', b: '#c9a96e', stroke: '#000000', fill: '#e3cba0', hilite: '#ffffff' }, cursorText: 'Champagne and ivory.',
         click: 'Strike a pose.', opening: 'Lights, camera, runway.' },
     // Calm and light: cool greige plaster, warm stone and taupe (Western is the warmer parchment with sienna)
     { id: 'stucco', name: 'Stucco',
@@ -586,7 +586,7 @@ const UPCOMING_THEMES = [
         generalText: 'Warm plaster and sunlit stone.',
         board: { accent: '#d98c5f' }, boardText: 'Terracotta lettering.',
         link: { accent: '#a9825f', accentDark: '#6b5a4a' }, linkText: 'Warm stone into taupe.',
-        cursor: { a: '#f5eee2', b: '#cdbba2', stroke: '#3a3128', fill: '#e8dcc8', hilite: '#8f7f70' }, cursorText: 'Smooth plaster.',
+        cursor: { a: '#f5e2d0', b: '#d98c5f', stroke: '#3a3128', fill: '#d98c5f', hilite: '#f5eee2' }, cursorText: 'Terracotta and plaster.',
         click: 'Sounds ceramic.', opening: 'Sun on the terrace.' },
 ]
 const upcomingReady = () => UPCOMING_THEMES.filter(t => READY_UPCOMING.includes(t.id))
@@ -872,12 +872,12 @@ export const SHOP_ITEMS = {
         cursorTheme('poltergeist', 'Poltergeist cursor', 20, recolorCursor({ a: '#d4ffd0', b: '#5fdb5a', stroke: '#0d140d', fill: '#5fdb5a', hilite: '#eafff0' }), 'Ghostly green. Part of the Poltergeist bundle.'),
         cursorTheme('playroom', 'Playroom cursor', 20, recolorCursor({ a: '#fff3b0', b: '#ff6b6b', stroke: '#3a2a05', fill: '#ff6b6b', hilite: '#fffdf0' }), 'Crayon yellow and red. Part of the Playroom bundle.'),
         cursorTheme('starlight', 'Starlight cursor', 20, recolorCursor({ a: '#c4b5fd', b: '#39ffc9', stroke: '#05050f', fill: '#8b7cf6', hilite: '#eafff8' }), 'Lilac with a mint glow. Part of the Starlight bundle.'),
-        cursorTheme('buccaneer', 'Buccaneer cursor', 20, recolorCursor({ a: '#ffe6a8', b: '#c9972a', stroke: '#2e1c05', fill: '#c9972a', hilite: '#fff6e0' }), 'Old gold. Part of the Buccaneer bundle.'),
+        cursorTheme('buccaneer', 'Buccaneer cursor', 20, recolorCursor({ a: '#ffe6a8', b: '#d5a235', stroke: '#2e1c05', fill: '#d5a235', hilite: '#fff6e0' }), 'Old gold. Part of the Buccaneer bundle.'),
         cursorTheme('princess', 'Princess cursor', 20, recolorCursor({ a: '#ffe3f0', b: '#f0a8d0', stroke: '#3a0d22', fill: '#f0a8d0', hilite: '#fff5fb' }), 'Blush pink. Part of the Princess bundle.'),
         cursorTheme('jazz', 'Jazz cursor', 20, recolorCursor({ a: '#f0d890', b: '#b8860b', stroke: '#1a0c0c', fill: '#b8860b', hilite: '#fff6dc' }), 'Smoky goldenrod. Part of the Jazz bundle.'),
         cursorTheme('duck', 'Duck cursor', 20, recolorCursor({ a: '#fff3c4', b: '#f9f500', stroke: '#1a1506', fill: '#f9f500', hilite: '#fffdf0' }), 'Sunny yellow. Part of the Duck bundle.'),
         cursorTheme('woof', 'Woof cursor', 20, recolorCursor({ a: '#cfe0f7', b: '#4a7fc9', stroke: '#0d1a2e', fill: '#4a7fc9', hilite: '#f0f6ff' }), 'Denim blue. Part of the Woof bundle.'),
-        cursorTheme('rockstar', 'Rockstar cursor', 20, recolorCursor({ a: '#4a4a4a', b: '#e3122a', stroke: '#0a0a0a', fill: '#e3122a', hilite: '#f2f2f2' }), 'Charcoal and electric red. Part of the Rockstar bundle.'),
+        cursorTheme('rockstar', 'Rockstar cursor', 20, recolorCursor({ a: '#4a4a4a', b: '#de0011', stroke: '#0a0a0a', fill: '#de0011', hilite: '#f2f2f2' }), 'Charcoal and electric red. Part of the Rockstar bundle.'),
         cursorTheme('western', 'Western cursor', 20, recolorCursor({ a: '#e8c79a', b: '#a0522d', stroke: '#2a1a0e', fill: '#a0522d', hilite: '#fff6e8' }), 'Saddle brown and sand. Part of the Western bundle.'),
         cursorTheme('paradise', 'Paradise cursor', 20, recolorCursor({ a: '#9df0e6', b: '#00bfa5', stroke: '#07262a', fill: '#00bfa5', hilite: '#f0fffd' }), 'Tropical teal. Part of the Paradise bundle.'),
 
