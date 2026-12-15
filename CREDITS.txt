@@ -907,8 +907,8 @@ varsity.jpg - Photo by Jack Biddinger via Pexels
 midnight.jpg - Photo by Aron Visuals via Pexels
 arcade.jpg - Photo by Dan Butler via Pexels
 zen.jpg - Photo by Arthur Ogleznev via Pexels
-catwalk.png - Photo by Thể Phạm via Pexels
-prix - Photo by Adriaan Greyling via Pexels
+catwalk.jpg - Photo by Thể Phạm via Pexels
+prix.jpg - Photo by Adriaan Greyling via Pexels
 
 SOUNDS
 
