@@ -867,7 +867,7 @@ export const SHOP_ITEMS = {
         }, 'Denim blue and tennis-ball green. Part of the Woof bundle.'),
         generalTheme('rockstar', 'Rockstar', 75, {
             barBg: 'rgb(20, 18, 20)', barText: '#f2f2f2', barTextMuted: '#bdbdbd', accent: '#e3122a',
-            tickerBg: '#000000', tickerText: '#e3122a',
+            tickerBg: '#000000', tickerText: '#ea1a31',
             departureArc: '#e3122a', arrivalArc: '#c0c0c0',
         }, 'Black and electric red. Part of the Rockstar bundle.'),
         generalTheme('western', 'Western', 75, {

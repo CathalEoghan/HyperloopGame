@@ -38,3 +38,42 @@ describe('Global Events in the save', () => {
         KEYS.forEach(k => expect(localStorage.getItem(k)).toBe(T0))
     })
 })
+
+describe('Other extras in an imported save', () => {
+    const importWith = async (aux) => {
+        const rank = new RankManager()
+        const progression = new ProgressionManager(rank)
+        progression.purchasedCities = [allCities.find(c => c.name === 'London')]
+        const save = buildSave(progression, rank, 'Imported Central', 0)
+        await importSave(new Blob([JSON.stringify({ ...save, _aux: aux })]))
+    }
+
+    it('keeps the press corps, the cameo face, the profile-picture rotation and the first-unlock flag', async () => {
+        const aux = {
+            hyperloop_press_corps: JSON.stringify([{ id: 'pc1', name: 'Orville Dyer', gender: 'm', outlet: 'The Daily Loop', look: 2 }]),
+            hyperloop_press_cameo_look: '3',
+            hyperloop_hyperlink_pfp_shown: JSON.stringify({ male_12: 1797388717302, female_3: 1797388000000 }),
+            hyperloop_first_unlock_nudge: '1',
+        }
+        await importWith(aux)
+        Object.entries(aux).forEach(([k, v]) => expect(localStorage.getItem(k)).toBe(v))
+    })
+
+    it('still skips them when they are damaged', async () => {
+        Object.keys(localStorage).forEach(k => localStorage.removeItem(k))
+        await importWith({
+            hyperloop_press_corps: JSON.stringify([null]),
+            hyperloop_press_cameo_look: '"a"',
+            hyperloop_hyperlink_pfp_shown: JSON.stringify({ male_12: 'soon' }),
+            hyperloop_first_unlock_nudge: '"yes"',
+        })
+        ;['hyperloop_press_corps', 'hyperloop_press_cameo_look', 'hyperloop_hyperlink_pfp_shown', 'hyperloop_first_unlock_nudge']
+            .forEach(k => expect(localStorage.getItem(k)).toBeNull())
+    })
+
+    it("forgets which features this browser's old game had announced", async () => {
+        localStorage.setItem('hyperloop_features_announced', JSON.stringify(['hyperlink', 'dailyBonus']))
+        await importWith({})
+        expect(localStorage.getItem('hyperloop_features_announced')).toBeNull()
+    })
+})
