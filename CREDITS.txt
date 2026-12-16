@@ -903,7 +903,7 @@ aurora.jpg - Photo by stein egil liland via Pexels
 circus.jpg - Photo by Vidal Balielo Jr. via Pexels
 greenhouse.jpg - Photo by Mert Çelik via Pexels
 clover.jpg - Photo by Adrien Olichon via Pexels
-varsity.jpg - Photo by Jack Biddinger via Pexels
+varsity.jpg - Photo by Mukhtar Shuaib Mukhtar via Pexels
 midnight.jpg - Photo by Aron Visuals via Pexels
 arcade.jpg - Photo by Dan Butler via Pexels
 zen.jpg - Photo by Arthur Ogleznev via Pexels
@@ -919,7 +919,7 @@ parlour.jpg - Photo by DS stories via Pexels
 scholar.jpg - Photo by Sıla Deniz Göktaş via Pexels
 harvest.jpg - Photo by Mathias Reding via Pexels
 utopia.jpg - Photo by Michael Holley via Wikimedia Commons (Public Domain License)
-prosperity.jpg - Photo by David Thái via Pexels
+prosperity.jpg - Photo by Mukhtar Shuaib Mukhtar via Pexels
 locomotive.jpg - Photo by Retro Railway Paradies via Pexels
 
 SOUNDS
@@ -1315,8 +1315,8 @@ parlour1.mp3 - GirlComedian2012 (Pixabay Content License)
 parlour2.mp3, parlour3.mp3, parlour5.mp3 - freesound_community (Pixabay Content License)
 parlour4.mp3 - jackmcbrezel (Pixabay Content License)
 
-harvest1.mp3, harvest2.mp3, harvest3.mp3, harvest4.mp3, harvest5.mp3 - DRAGON_STUDIO (Pixabay Content License)
-harvest6.mp3, harvest7.mp3, harvest8.mp3, harvest9.mp3 - u_op8btczor7 (Pixabay Content License)
+harvest1.mp3, harvest2.mp3, harvest3.mp3, harvest4.mp3 - DRAGON_STUDIO (Pixabay Content License)
+harvest5.mp3, harvest6.mp3, harvest7.mp3, harvest8.mp3 - u_op8btczor7 (Pixabay Content License)
 
 locomotive1.mp3 - kauasilbershlachparodes (Pixabay Content License)
 locomotive2.mp3 - SoundsGoodMusic (Pixabay Content License)
