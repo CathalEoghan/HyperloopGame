@@ -1,4 +1,5 @@
 import { tidyLine, cutText } from './textClean.js'
+import { validBirthday } from './PrestigeManager/birthday.js'
 import { allCities } from '../CityManager/CityRegistry.js'
 import { allDevelopments } from '../DevelopmentManager/DevelopmentRegistry.js'
 import { allUpgrades } from '../UpgradeManager/UpgradeRegistry.js'
@@ -84,6 +85,8 @@ function renameSideData() {
 
 const AUX_KEYS = [
     'hyperloop_shown_reveals',
+    // The year Birthday Gift's Reputation was last paid (Managers/PrestigeManager/birthday.js)
+    'hyperloop_birthday_paid',
     // The unlocked cities and developments the player has looked at, for the NEW tags (utils/newUnlocks.js); wiped by a prestige
     'hyperloop_seen_unlocks',
     // Set once the "first new city" nudge has been dealt with (FirstUnlockModal); kept across a retire
@@ -301,6 +304,8 @@ const SETTINGS_KEYS = [
     'hyperloop_hl_pfp',
     'hyperloop_hl_pfp_upload',
     'hyperloop_hl_last_post',
+    // Birthday Gift's birthday (Managers/PrestigeManager/birthday.js): a day and month, set by the player
+    'hyperloop_birthday',
 ]
 
 export function clearSettings() {
@@ -335,6 +340,13 @@ const EXPORTED_TEXT_SETTINGS = {
     hyperloop_hl_pfp: (v) => (typeof v === 'string' && /^[a-z]{2,20}$/.test(v) ? v : ''),
     // An uploaded picture: only a small image written as data (never an address to fetch from)
     hyperloop_hl_pfp_upload: (v) => (typeof v === 'string' && v.length <= 120000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v) ? v : ''),
+    // Birthday Gift's birthday, with when it was last changed (so the six-month lock comes too)
+    hyperloop_birthday: (v) => {
+        try {
+            const b = JSON.parse(v)
+            return validBirthday(b) ? JSON.stringify({ day: b.day, month: b.month, setAt: Number.isFinite(b.setAt) ? b.setAt : 0, changes: Number.isInteger(b.changes) && b.changes > 0 ? b.changes : 0 }) : ''
+        } catch { return '' }
+    },
 }
 const cleanSignOff = (raw) => (typeof raw === 'string' ? raw.replace(/\p{Cc}/gu, ' ').replace(/\s+/g, ' ').trim().replace(/[\s,.;:]+$/, '').slice(0, 30).trim() : '')
 
@@ -386,6 +398,8 @@ function restoreSettings(state) {
 // fresh run can't be handed today's daily bonus or today's first-farewell bonus a second time.
 const PRESTIGE_KEEP_KEYS = [
     'hyperloop_prestige',
+    // The year Birthday Gift's Reputation was last paid: kept, so a retire on the birthday doesn't pay it twice
+    'hyperloop_birthday_paid',
     'hyperloop_prestige_history',
     'hyperloop_achievements',
     'hyperloop_achievement_counters',
@@ -550,6 +564,7 @@ const AUX_SHAPES = {
     // paid this run (App.jsx checkDevelopmentMilestones). Without this line it fell through to the list-of-names check,
     // failed it and was dropped, so an import paid every milestone the save had reached a second time.
     hyperloop_dev_milestones: v => isObj(v) && Object.values(v).every(n => Number.isFinite(n) && n >= 0),
+    hyperloop_birthday_paid: v => Number.isInteger(v) && v > 2000 && v < 3000,
     // These four fell through to the list-of-names check too, failed it and were dropped from every import: the press
     // corps (a list of reporters) was made afresh with new names and faces, the Journalist's cameo face was picked again,
     // the Hyper-Link profile pictures started their rotation over, and "Your first unlock!" could show a second time.

@@ -58,6 +58,7 @@ import GlobalEventsModal from "./components/GlobalEventsModal.jsx"
 import { ensureGlobalEvents, nextGlobalEventChange, globalEventAt, currentGlobalEvents, formatEventTimeLeft } from "./utils/globalEvents.js"
 import { globalEventIcon } from "./utils/globalEventIcons.js"
 import planetIcon from "./assets/misc/planet-earth.png"
+import giftIcon from './assets/misc/gift.png'
 import * as emailEngine from "./utils/emailEngine.js"
 import { SHOP_ITEMS } from "./data/shopCatalog.js"
 import { pickDelayReason } from "./data/delayReasons.js"
@@ -67,7 +68,7 @@ import { POSTS } from "./data/hyperLinkData.js"
 import phoneIcon from "./assets/misc/phone.png"
 import { makeManagerPost, isManagerPostId, outcomeOf } from "./utils/hyperLinkProfile.js"
 import { playPhoneNotificationSound, playNewEmailSound, playNotEnoughFundsSound, playRequestDoneSound, playRequestFailedSound, playHyperLinkPostUpdateSound } from "./utils/sound.js"
-import { formatEventEffect } from "./data/globalEvents.js"
+import { formatEventEffect, promotedMultiplier } from "./data/globalEvents.js"
 import requestFailedIcon from './assets/misc/requestFailed.png'
 import emailIcon from './assets/misc/email.png'
 import { useAttentionAlerts } from "./utils/attentionAlerts.js"
@@ -82,6 +83,7 @@ import { AUTO_WORK_INTERVAL_MS, workClicksDue, autoWorkEnabled } from "Managers/
 import { autoClaimRankUpsEnabled, AUTO_CLAIM_RANKUPS_KEY } from "./utils/autoClaimRankUps.js";
 import { videoMessagePopupsEnabled } from "./utils/videoMessagePopups.js";
 import { bumpLivestreamClicks, livestreamRepFor } from "Managers/PrestigeManager/livestream.js";
+import { isBirthday, BIRTHDAY_PAID_KEY } from "Managers/PrestigeManager/birthday.js";
 import { PRESTIGE_VALUES } from "Managers/PrestigeManager/prestigeUpgrades.js";
 import { readGrantedCities, writeGrantedCities } from "./utils/grantedCities.js";
 import { applyGovernmentGrant } from "Managers/PrestigeManager/governmentGrants.js";
@@ -118,7 +120,7 @@ const EMAIL_WORLD = {
 // A positive event's Reputation (the passive boost's own, Improved Accessibility Services' bonus, News Column's doubling) play the Reputation sound this long after the event's own
 // chime starts: both are about two seconds long, and started together the chime would drown it out
 const EVENT_REPUTATION_SOUND_DELAY_MS = 1000
-// Opening Party only refires if it's been at least this long since the LAST OPENING PARTY. Advanced Engineering
+// Opening Party only refires if it's been at least this long since the LAST OPENING PARTY. Tunnel Boring Machines
 // finishes a Tier 3 city the moment it's bought, so mass-buying several - or just clicking "Connect all
 // affordable" a few times in a row as cash refills - used to cut short and restart a fresh positive event, with
 // its own instant-cash payout, on every single completion. This treats a burst of Tier 3 completions as one
@@ -197,6 +199,12 @@ function globalEventsNow() {
   const now = Date.now();
   if (!globalEventsState || now >= nextGlobalEventChange() || now < globalEventsState.at) globalEventsState = ensureGlobalEvents(now);
   return globalEventsState;
+}
+// An event as it works for this player: with Local Promoters (a Layer 4 Prestige upgrade), boosts are stronger and cuts
+// gentler (data/globalEvents.js promotedMultiplier). Used for their income and wherever a city's effect is shown; the
+// achievements still go by the kind of event (Jackpot is "a x3 Global Event", not a x2.5 one promoted).
+function forPlayer(e) {
+  return e && PrestigeManager.owns('localPromoters') ? { ...e, multiplier: promotedMultiplier(e.multiplier) } : e;
 }
 // Global Events used to be rolled for each player and saved; they're worked out from the time now, so that's not needed
 try { localStorage.removeItem('hyperloop_global_events'); } catch { /* nothing to tidy */ }
@@ -341,7 +349,7 @@ function App() {
     const em = new EconomyManager(progressionManager);
     em.coordinates = cityCoordinates;
     // Global Events (utils/globalEvents.js): a city's own event multiplies its income once the feature has opened
-    em.cityEventAt = (name, ms) => (isFeatureUnlocked('globalEvents', rankManager.rank) ? globalEventAt(globalEventsNow(), name, ms) : null);
+    em.cityEventAt = (name, ms) => (isFeatureUnlocked('globalEvents', rankManager.rank) ? forPlayer(globalEventAt(globalEventsNow(), name, ms)) : null);
     return em;
   });
   const [timeManager] = useState(() => new TimeManager());
@@ -1041,7 +1049,7 @@ function App() {
       // One: "People travelling to the Grand Prix in Monaco are dying to get on your loops!" / "+10 Reputation · ×2 income
       // from Monaco for the next 1d 20h". Two or more at once (several starting together, or on coming back): one toast
       // for them all
-      const still = (e) => (e.end > now ? ` · ${formatEventEffect(e.multiplier)} income from ${e.city} for the next ${formatEventTimeLeft(e.end, now).replace(' left', '')}` : '')
+      const still = (e) => (e.end > now ? ` · ${formatEventEffect(forPlayer(e).multiplier)} income from ${e.city} for the next ${formatEventTimeLeft(e.end, now).replace(' left', '')}` : '')
       const toasts = campaigns.length > 1
         ? [{ key: `global-campaigns-${now}`, label: 'Global Event Campaigns', icon: planetIcon, sound: playGlobalEventSound,
             title: 'Your terminal is bustling with so many active global event campaigns!', subtitle: `+${rep} Reputation` }]
@@ -1063,6 +1071,30 @@ function App() {
   }
   const globalEventsExperienceRef = useRef(null)
   globalEventsExperienceRef.current = globalEventsExperienceTick
+  // Birthday Gift (a Layer 1 Prestige upgrade): on the player's birthday, its Reputation once that year and a toast. The
+  // day's x2 income is EconomyManager's (prestigeMultipliers), so it needs nothing here.
+  const birthdayTick = () => {
+    if (!PrestigeManager.owns('birthdayGift')) return
+    const today = new Date()
+    if (!isBirthday(today)) return
+    const year = today.getFullYear()
+    let paid = 0
+    try { paid = parseInt(localStorage.getItem(BIRTHDAY_PAID_KEY) || '0') || 0 } catch { /* storage unavailable */ }
+    if (paid === year) return
+    try { localStorage.setItem(BIRTHDAY_PAID_KEY, String(year)) } catch { return }
+    const rep = PRESTIGE_VALUES.birthdayGiftRep
+    progressionManager.addReputation(rep)
+    setReputation(shownReputation())
+    triggerSave()
+    const name = playerName().trim().split(' ')[0]
+    setAchievementQueue(prev => [...prev, {
+      key: `birthday-${year}`, label: 'Birthday Gift', icon: giftIcon, sound: playGlobalEventSound,
+      title: `Happy birthday${name ? `, ${name}` : ''}! The whole terminal is celebrating.`,
+      subtitle: `+${rep} Reputation · ×${PRESTIGE_VALUES.birthdayGiftIncome} income all day`,
+    }])
+  }
+  const birthdayTickRef = useRef(null)
+  birthdayTickRef.current = birthdayTick
   const emailsOpenRef = useRef(false)
   useEffect(() => { emailsOpenRef.current = emailsOpen }, [emailsOpen])
   const setEmails = (list) => { const kept = emailEngine.writeEmails(list); emailsRef.current = kept; setEmailsState(kept) }
@@ -1112,6 +1144,8 @@ function App() {
     pm.purchasedCities.forEach(c => { continentCities[c.continent] = (continentCities[c.continent] || 0) + 1 })
     const sum = (o) => Object.values(o || {}).reduce((a, b) => a + (Number(b) || 0), 0)
     return {
+      // Intimidating Aura: agreed requests to reach something have no time limit (emailEngine.updateAgreed)
+      noTimeLimit: PrestigeManager.owns('intimidatingAura'),
       built: Object.fromEntries(MILESTONE_CATEGORIES.map(c => [c, builtCount(c, pm.purchasedDevelopments, pm.purchasedUpgrades)])),
       cities: pm.purchasedCities.length, continentCities,
       tier3Cities: pm.purchasedCities.filter(c => c.tier === 3).length,
@@ -1262,7 +1296,7 @@ function App() {
         return next
       }
       if (e.state === 'new' && now - e.createdAt >= emailEngine.IGNORE_AFTER_MS) {
-        next = emailEngine.refuse(e, playerName(), PrestigeManager.owns('cultOfCelebrity'), now, true)
+        next = emailEngine.refuse(e, playerName(), PrestigeManager.owns('toneChecker'), now, true)
         // (the Reputation it carries is paid when the reply is opened, see readEmail)
         noteEmailOutcome(next)
       } else if (e.state === 'agreed') {
@@ -1367,7 +1401,7 @@ function App() {
     achievements.addCounter('emailsAnswered')
     const next = agree
       ? emailEngine.agree(e, emailSnapshot(), playerName())
-      : emailEngine.refuse(e, playerName(), PrestigeManager.owns('cultOfCelebrity'))
+      : emailEngine.refuse(e, playerName(), PrestigeManager.owns('toneChecker'))
     // Agreeing pays its small bonus now; refusing costs Reputation when the sender's reply is opened
     if (agree) applyEmailRep(next.repChange)
     if (!agree) { noteEmailOutcome(next); unlockAchievement('stopAsking') }
@@ -1816,10 +1850,11 @@ function App() {
     economyManager.activeEvent = null;
     const dailyIncome = economyManager.calculateDailyIncome(null, lifetimeCreatedAt) * 86400;
     economyManager.activeEvent = savedEvent;
-    const rawCashBonus = Math.floor(dailyIncome * (hasCommemorativeDisplays ? 0.5 : 0.25)) * (PrestigeManager.owns('betterInterestRates') ? 10 : 1);
+    const interestFactor = PrestigeManager.owns('betterInterestRates') ? PRESTIGE_VALUES.betterInterestRates : 1;
+    const rawCashBonus = Math.floor(dailyIncome * (hasCommemorativeDisplays ? 0.5 : 0.25)) * interestFactor;
     const cashBonus = Math.max(rawCashBonus, MIN_DAILY_BONUS);
-    // Whether Better Interest Rates' x10 is what the player is actually being paid: not when the minimum floor
-    // above paid more anyway (a new run's first days), or the popup would credit x10 for a number it didn't make.
+    // Whether Better Interest Rates' multiplier is what the player is actually being paid: not when the minimum floor
+    // above paid more anyway (a new run's first days), or the popup would credit it for a number it didn't make.
     // Decided here and kept with the pending bonus, so a reload shows the same thing.
     const interestBoosted = PrestigeManager.owns('betterInterestRates') && rawCashBonus > MIN_DAILY_BONUS;
     // Passenger Loyalty Scheme's +20 (the only dailyLoginRep upgrade; Personal Styling Retinue triples the day's first loop instead)
@@ -1827,8 +1862,10 @@ function App() {
     // What the popup tells the player the cash is: a share of a day's income, or the new-terminal minimum
     const basis = rawCashBonus > MIN_DAILY_BONUS ? (hasCommemorativeDisplays ? 'half' : 'quarter') : 'minimum';
     // The day it's for goes with it: if it's still waiting the next day, the popup says it's yesterday's
-    localStorage.setItem('hyperloop_pending_daily', JSON.stringify({ cashBonus, repBonus, interestBoosted, basis, day: today }));
-    setDailyLoginData({ cashBonus, repBonus, interestBoosted, basis, day: today });
+    // The multiplier goes with it (x10 until December 2026, x4 now), so a bonus rolled before a change is explained right
+    const pending = { cashBonus, repBonus, interestBoosted, interestFactor: interestBoosted ? interestFactor : 1, basis, day: today };
+    localStorage.setItem('hyperloop_pending_daily', JSON.stringify(pending));
+    setDailyLoginData(pending);
     preparePressConference();
   }
   useEffect(() => { checkDailyLogin(); }, []);
@@ -2384,6 +2421,7 @@ function App() {
       if (!blockedRef.current && !onboarding && featureOn('emails')) emailTickRef.current?.();
       // Counted whatever is on screen (it shows nothing itself; any achievement it brings waits its turn like the rest)
       if (!onboarding && featureOn('globalEvents')) globalEventsExperienceRef.current?.();
+      if (!onboarding) birthdayTickRef.current?.();
 
       // Hyper-Link post generation every 1-3 minutes, from the first connected city on (it used to wait for a second city,
       // which left a one-city network with only the official account's posts)
@@ -3181,7 +3219,7 @@ function App() {
         onUpgradeCityLine={upgradeCityLine}
         onGlobeReady={() => setGlobeBuilt(true)}
         onOpenCities={() => setActiveTab('Cities')}
-        globalEvents={featureOn('globalEvents') ? currentGlobalEvents(globalEventsNow()) : null}
+        globalEvents={featureOn('globalEvents') ? currentGlobalEvents(globalEventsNow()).map(forPlayer) : null}
         focusRequest={globeFocus}
       />
       </div>
@@ -3558,11 +3596,12 @@ function App() {
           repBonus={dailyLoginData.repBonus}
           repSources={progressionManager.purchasedUpgrades.filter(u => u.effectType === 'dailyLoginRep').map(u => u.name)}
           pressStats={{ attended: achievements.counter('pressConferences'), perfect: achievements.counter('perfectPressConferences') }}
-          // Better Interest Rates: cashBonus here already has its x10 baked in (see where it's rolled, rawCashBonus
+          // Better Interest Rates: cashBonus here already has its multiplier baked in (see where it's rolled, rawCashBonus
           // above) - flagged the same way the player's own "double bonus" choice is, so it isn't the only
-          // multiplier on this number with nothing explaining it. A bonus saved before the flag existed falls
-          // back to whether the upgrade is owned.
-          interestBoosted={dailyLoginData.interestBoosted ?? PrestigeManager.owns('betterInterestRates')}
+          // multiplier on this number with nothing explaining it. A bonus saved before the multiplier was stored with it
+          // was rolled at x10; before the flag existed, it falls back to whether the upgrade is owned.
+          interestFactor={Number.isFinite(dailyLoginData.interestFactor) ? dailyLoginData.interestFactor
+            : (dailyLoginData.interestBoosted ?? PrestigeManager.owns('betterInterestRates')) ? 10 : 1}
           basis={dailyLoginData.basis ?? null}
           day={typeof dailyLoginData.day === 'string' ? dailyLoginData.day : null}
           reputation={reputation + pressHeld}
@@ -3980,6 +4019,8 @@ function App() {
           connected={new Set(progressionManager.purchasedCities.map(c => c.name))}
           unlocked={new Set(progressionManager.unlockedCities.map(c => c.name))}
           homeCity={progressionManager.purchasedCities[0]?.name}
+          adjust={forPlayer}
+          insider={PrestigeManager.owns('insiderKnowledge')}
           onShow={(city) => { setShowGlobalEvents(false); setActiveTab('Home'); setGlobeFocus({ city, nonce: Date.now() }); }}
           onClose={() => setShowGlobalEvents(false)}
         />
@@ -3988,7 +4029,8 @@ function App() {
       {emailsOpen && (
         <EmailsModal
           emails={emails}
-          cult={PrestigeManager.owns('cultOfCelebrity')}
+          toneChecker={PrestigeManager.owns('toneChecker')}
+          noTimeLimit={PrestigeManager.owns('intimidatingAura')}
           muted={emailsMuted}
           onToggleMute={toggleEmailsMute}
           onRespond={respondToEmail}

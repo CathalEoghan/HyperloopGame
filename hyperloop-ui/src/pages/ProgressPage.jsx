@@ -542,13 +542,13 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
             { label: 'Current Month Boost', value: monthUpgrade ? `+${Math.round(monthUpgrade.effectValue * 100)}% (${monthUpgrade.name})` : '—' },
             { label: 'Current Season Boost', value: seasonUpgrade ? `+${Math.round(seasonUpgrade.effectValue * 100)}% (${seasonUpgrade.name})` : '—' },
             {
-                // The daily bonus is a quarter of a day's income, doubled by Commemorative Displays and x10 with Better Interest Rates (bug #161)
+                // The daily bonus is a quarter of a day's income, doubled by Commemorative Displays and multiplied by Better Interest Rates (bug #161)
                 label: 'Daily Bonus Cash', value: (() => {
                     const doubled = has('dailyLoginMultiplier')
                     const interest = PrestigeManager.owns('betterInterestRates')
                     if (!doubled && !interest) return '—'
-                    const pct = (doubled ? 50 : 25) * (interest ? 10 : 1)
-                    return `${pct}% of a day's income (${[doubled && 'Commemorative Displays ×2', interest && 'Better Interest Rates ×10'].filter(Boolean).join(', ')})`
+                    const pct = (doubled ? 50 : 25) * (interest ? PRESTIGE_VALUES.betterInterestRates : 1)
+                    return `${pct}% of a day's income (${[doubled && 'Commemorative Displays ×2', interest && `Better Interest Rates ×${PRESTIGE_VALUES.betterInterestRates}`].filter(Boolean).join(', ')})`
                 })()
             },
             { label: 'Daily Bonus Reputation', value: sum('dailyLoginRep') > 0 ? `+${sum('dailyLoginRep')} Reputation a day` : '—' },

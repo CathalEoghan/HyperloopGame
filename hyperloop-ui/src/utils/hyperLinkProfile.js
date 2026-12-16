@@ -3,6 +3,8 @@
 // the Hyper-Link phone every few minutes. Everything here is stored in this browser only (Settings keys, see SaveManager).
 
 import { tidyLine, cutText, dropInvisible } from 'Managers/textClean.js'
+import { PrestigeManager } from 'Managers/PrestigeManager/PrestigeManager.js'
+import { PRESTIGE_VALUES } from 'Managers/PrestigeManager/prestigeUpgrades.js'
 
 // The pictures to choose from: photos in assets/custom-profile-pics (credited in CREDITS.txt), shrunk to 160px squares
 const customPfpModules = import.meta.glob('../assets/custom-profile-pics/*.jpg', { eager: true })
@@ -151,7 +153,13 @@ const between = (lo, hi, rnd) => lo + Math.floor(rnd() * (hi - lo + 1))
 // How it lands is pure luck: what the post says doesn't change the roll.
 export function makeManagerPost(text, now = Date.now(), rnd = Math.random) {
     try { localStorage.setItem(HL_LAST_POST_KEY, String(now)) } catch { /* storage full */ }
-    const outcome = POST_OUTCOMES[Math.min(POST_OUTCOMES.length - 1, Math.floor(rnd() * POST_OUTCOMES.length))]
+    let outcome = POST_OUTCOMES[Math.min(POST_OUTCOMES.length - 1, Math.floor(rnd() * POST_OUTCOMES.length))]
+    // Community Note (a Layer 2 Prestige upgrade): a post that would bomb gets a second chance to land some other way, so
+    // half as many bomb (1 in 10 rather than 1 in 5)
+    if (outcome.tier === 'flop' && PrestigeManager.owns('communityNote') && rnd() >= PRESTIGE_VALUES.communityNoteFlopShare) {
+        const others = POST_OUTCOMES.filter(o => o.tier !== 'flop')
+        outcome = others[Math.min(others.length - 1, Math.floor(rnd() * others.length))]
+    }
     const likes = between(outcome.likes[0], outcome.likes[1], rnd)
     // Roughly one reply for every 12 likes, give or take
     const replies = Math.round(likes / 12 * (0.6 + rnd() * 0.8))

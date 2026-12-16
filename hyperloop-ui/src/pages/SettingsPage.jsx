@@ -10,6 +10,7 @@ import { fullscreenSupported, isFullscreen, setFullscreen, onFullscreenChange } 
 import { playHoverSound, playClickSound2, playSaveConfirmSound, SOUND_CATEGORIES, getCategoryVolume, setCategoryVolume, isCategoryMuted, setCategoryMuted, setSoundEnabled as saveSoundEnabled } from '../utils/sound.js'
 import CreditsModal from '../components/CreditsModal.jsx'
 import ImportSaveModal from '../components/ImportSaveModal.jsx'
+import BirthdayPicker from '../components/BirthdayPicker.jsx'
 import { tidyLine } from 'Managers/textClean.js'
 import { summariseSave, summariseCurrentGame } from '../utils/saveSummary.js'
 import GuideModal from '../components/GuideModal.jsx'
@@ -27,6 +28,7 @@ import saveSectionIcon from '../assets/misc/save.png'
 import infoIcon from '../assets/misc/guide.png'
 import checkIcon from '../assets/misc/check.png'
 import { PrestigeManager } from 'Managers/PrestigeManager/PrestigeManager.js'
+import { PRESTIGE_VALUES } from 'Managers/PrestigeManager/prestigeUpgrades.js'
 import { AUTO_WORK_SETTING_KEY, autoWorkEnabled } from 'Managers/PrestigeManager/autoWork.js'
 import { PERK_TOGGLE_KEYS, perkSwitchedOn } from 'Managers/PrestigeManager/perkToggles.js'
 import { AUTO_CLAIM_RANKUPS_KEY, autoClaimRankUpsEnabled } from '../utils/autoClaimRankUps.js'
@@ -537,6 +539,16 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                         {PLAYER_TITLES.map(t => <OptionBtn key={t} className="settings-title-chip" active={playerTitle === t} onClick={() => handlePlayerTitle(t)}>{t}</OptionBtn>)}
                     </div>
                 </div>
+                {/* Birthday Gift (a Layer 1 Prestige upgrade): only there once it's owned */}
+                {PrestigeManager.owns('birthdayGift') && (
+                    <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                        <div className="settings-label">
+                            <span className="settings-label-title">Birthday</span>
+                            <span className="settings-label-desc">For Birthday Gift: ×{PRESTIGE_VALUES.birthdayGiftIncome} income and +{PRESTIGE_VALUES.birthdayGiftRep} Reputation on the day.</span>
+                        </div>
+                        <BirthdayPicker compact />
+                    </div>
+                )}
             </div>
 
             <div className="settings-section">

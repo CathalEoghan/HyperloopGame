@@ -233,7 +233,7 @@
     gap: 6px;
     min-height: 128px;
     text-align: left;
-    padding: 12px 14px 14px;
+    padding: 10px 10px 12px;
     border-radius: 12px;
     background: var(--pt-card);
     border: 2px solid #444444;
@@ -282,8 +282,8 @@
 .prestige-node-desc {
     align-self: stretch;
     text-align: center;
-    font-size: 0.78rem;
-    line-height: 1.4;
+    font-size: 0.74rem;
+    line-height: 1.35;
     color: var(--pt-muted);
 }
 
@@ -356,7 +356,7 @@
     position: relative;
     display: block;
     width: 100%;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 16 / 9;
     border-radius: 8px;
     overflow: hidden;
     background: #0a0a0a;
@@ -403,17 +403,20 @@
 
 /* ---- Tree layout: every card the same size, with branches from the layer above ---- */
 .prestige-page {
-    --card-w: 220px;
-    --card-h: 290px;
+    --card-w: 184px;
+    --card-h: 242px;
     --card-gap: 12px;
     --lane: 26px;
 }
 
-/* --card-h is sized to fit the longest upgrade description at each card width, so every
+/* Six cards to a row (a layer of eleven is rows of six and five), in about the width five used to take.
+   --card-h is sized to fit the longest upgrade description at each card width, so every
    card is the same height everywhere in the tree, not just within its own row */
-@media (max-width: 1399px) { .prestige-page { --card-w: 190px; --card-h: 305px; } }
-@media (max-width: 1150px) { .prestige-page { --card-w: 160px; --card-h: 305px; } }
-@media (max-width: 960px)  { .prestige-page { --card-w: 140px; --card-h: 325px; --card-gap: 8px; --lane: 20px; } }
+@media (max-width: 1399px) { .prestige-page { --card-w: 158px; --card-h: 246px; } }
+@media (max-width: 1150px) { .prestige-page { --card-w: 134px; --card-h: 264px; } }
+@media (max-width: 960px)  { .prestige-page { --card-w: 120px; --card-h: 266px; --card-gap: 8px; --lane: 20px; } }
+/* At that width a long single word ("Accountants", "Researchers") is wider than the card at the usual size */
+@media (max-width: 960px)  { .prestige-node-name { font-size: 0.8rem; overflow-wrap: anywhere; } }
 
 .prestige-tree {
     overflow-x: auto;
@@ -428,7 +431,7 @@
 }
 
 .prestige-layer {
-    width: calc(5 * var(--card-w) + 4 * var(--card-gap) + 2 * var(--lane) + 36px);
+    width: calc(6 * var(--card-w) + 5 * var(--card-gap) + 2 * var(--lane) + 36px);
     max-width: none;
     box-sizing: border-box;
 }

@@ -44,3 +44,15 @@ Events without an icon simply show none, so they can be added one at a time.
 | `hotelShortage.png` | Hotel Shortage | ×0.8 |
 | `stationRenovation.png` | Station Renovations | ×0.75 |
 | `touristTax.png` | Tourist Tax | ×0.8 |
+| `businessConference.png` | Business Conference | ×2 |
+| `rocketLaunch.png` | Rocket Launch | ×1.5 |
+| `motorShow.png` | Motor Show | ×1.75 |
+| `bookFair.png` | Book Fair | ×1.75 |
+| `manhunt.png` | Manhunt | ×0.5 |
+| `escapedConvicts.png` | Escaped Convicts | ×0.6 |
+| `viralHoax.png` | Viral Hoax | ×0.8 |
+| `flowerShow.png` | Flower Show | ×1.5 |
+| `currencyCrash.png` | Currency Crash | ×0.75 |
+| `powerCut.png` | Power Cut | ×0.6 |
+| `mallLaunch.png` | Shopping Mall Launch | ×1.5 |
+| `newThemePark.png` | New Theme Park | ×2 |

@@ -1,4 +1,4 @@
-import { PRESTIGE_UPGRADES } from './prestigeUpgrades.js'
+import { PRESTIGE_UPGRADES, PRESTIGE_LAYERS, NEW_IN_DECEMBER_2026, SPLIT_IN_DECEMBER_2026, MOVED_IN_DECEMBER_2026 } from './prestigeUpgrades.js'
 
 export const PRESTIGE_KEY = 'hyperloop_prestige'
 export const PRESTIGE_HISTORY_KEY = 'hyperloop_prestige_history'
@@ -20,12 +20,46 @@ let ownedCache = { raw: undefined, set: new Set(), points: 0 }
 
 const byId = Object.fromEntries(PRESTIGE_UPGRADES.map(u => [u.id, u]))
 
+// The stored form's version: 2 had December 2026's first four new upgrades, 3 its second four (see migratePrestige).
+// Anything stored without one is from before either.
+const STORE_VERSION = 3
+
+// Brings a stored Prestige state from before December 2026's new upgrades up to date, once:
+//  - an upgrade split in two gives its new half to whoever owned it (they paid for both halves), and
+//  - every layer that was open stays open (openUpTo), though the layer before it now has an upgrade they don't own -
+//    otherwise buying Tone Checker would be needed again before Layers 2-4, which they had already reached.
+// From version 2 (the first four in, not the second), only the open layers are worked out again: the split was done then.
+// Returns { owned, openUpTo }.
+export function migratePrestige(owned, fromVersion = 1, openUpTo = 1) {
+    const before = new Set(owned)
+    // The tree as it was: without the new upgrades, and with the moved ones in their old layers
+    const oldLayer = layer => PRESTIGE_UPGRADES.filter(u => (MOVED_IN_DECEMBER_2026[u.id] ?? u.layer) === layer && !NEW_IN_DECEMBER_2026.includes(u.id))
+    // Open then: every layer under it complete, as the tree was (without the new upgrades), or already marked open
+    let open = Math.max(1, openUpTo)
+    for (const { layer } of PRESTIGE_LAYERS) {
+        if (layer > 1 && oldLayer(layer - 1).every(u => before.has(u.id))) open = Math.max(open, layer)
+        else if (layer > 1) break
+    }
+    // Version 2 counted the first four new ones as part of the tree: a layer completed with them was open too
+    if (fromVersion === 2) {
+        const second = ['birthdayGift', 'communityNote', 'managersDiscount', 'intimidatingAura']
+        for (const { layer } of PRESTIGE_LAYERS) {
+            if (layer > 1 && PRESTIGE_UPGRADES.filter(u => (MOVED_IN_DECEMBER_2026[u.id] ?? u.layer) === layer - 1 && !second.includes(u.id)).every(u => before.has(u.id))) open = Math.max(open, layer)
+            else if (layer > 1) break
+        }
+    }
+    const granted = fromVersion < 2 ? Object.entries(SPLIT_IN_DECEMBER_2026).filter(([from]) => before.has(from)).map(([, to]) => to) : []
+    return { owned: [...new Set([...owned, ...granted])], openUpTo: open }
+}
+
 // Prestige Points and the upgrades bought with them. Kept in its own storage key (and bundled
 // with the save) so that a future prestige reset can leave it untouched.
 export class PrestigeManager {
     constructor() {
         this.points = 0
         this.owned = []
+        // Layers kept open from before an upgrade was added to the layer under them (migratePrestige)
+        this.openUpTo = 1
         this.load()
     }
 
@@ -36,14 +70,18 @@ export class PrestigeManager {
                 this.points = Number.isFinite(raw.points) && raw.points > 0 ? Math.floor(raw.points) : 0
                 const ids = Array.isArray(raw.owned) ? raw.owned : []
                 this.owned = [...new Set(ids.filter(id => byId[id]))]
+                this.openUpTo = Number.isInteger(raw.openUpTo) && raw.openUpTo >= 1 ? raw.openUpTo : 1
                 const refund = [...new Set(ids)].reduce((sum, id) => sum + (RETIRED_UPGRADES[id] ?? 0), 0)
-                if (refund > 0) { this.points += refund; this.save() }
+                if (refund > 0) this.points += refund
+                const outOfDate = raw.v !== STORE_VERSION
+                if (outOfDate) ({ owned: this.owned, openUpTo: this.openUpTo } = migratePrestige(this.owned, Number.isInteger(raw.v) ? raw.v : 1, this.openUpTo))
+                if (refund > 0 || outOfDate) this.save()
             }
         } catch { /* nothing saved yet, or unreadable: start empty */ }
     }
 
     save() {
-        try { localStorage.setItem(PRESTIGE_KEY, JSON.stringify({ points: this.points, owned: this.owned })) } catch { /* storage full */ }
+        try { localStorage.setItem(PRESTIGE_KEY, JSON.stringify({ v: STORE_VERSION, points: this.points, owned: this.owned, openUpTo: this.openUpTo })) } catch { /* storage full */ }
     }
 
     has(id) { return this.owned.includes(id) }
@@ -55,7 +93,7 @@ export class PrestigeManager {
 
     layerComplete(layer) { return this.ownedInLayer(layer) === this.layerUpgrades(layer).length }
 
-    layerUnlocked(layer) { return layer <= 1 || this.layerComplete(layer - 1) }
+    layerUnlocked(layer) { return layer <= this.openUpTo || this.layerComplete(layer - 1) }
 
     // Why an upgrade can't be bought right now, or null if it can.
     blockedReason(id) {
@@ -141,7 +179,8 @@ export class PrestigeManager {
         if (raw !== ownedCache.raw) {
             // A save that still lists a retired upgrade (an older one, or an imported file) is brought up to date - points
             // refunded - before anything reads it
-            if (raw && Object.keys(RETIRED_UPGRADES).some(id => raw.includes(`"${id}"`))) {
+            // (and one from before December 2026's new upgrades is brought up to date the same way: migratePrestige)
+            if (raw && (Object.keys(RETIRED_UPGRADES).some(id => raw.includes(`"${id}"`)) || !raw.includes(`"v":${STORE_VERSION}`))) {
                 new PrestigeManager()
                 try { raw = localStorage.getItem(PRESTIGE_KEY) } catch { /* storage unavailable */ }
             }

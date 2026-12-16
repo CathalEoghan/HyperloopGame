@@ -1020,7 +1020,7 @@ const arrivalOf = (email) => (email.extra?.arrival && Object.keys(email.extra.ar
 const COUNTED_FROM_START = ['build', ...CITY_TYPES, 'connectCountries', 'newContinent', ...SCHEDULE_TYPES, 'upgradeDev', 'upgradeCity', 'upgradeDevCategory', 'upgradeSpecific']
 
 // ---- state changes (each returns a new email; the caller applies the Reputation) -----------------------------------------
-// `cult` is true with Cult of Celebrity: refusing costs nothing.
+// `toneChecker` is true with the Tone Checker Prestige upgrade (Cult of Celebrity's until December 2026): refusing costs nothing.
 export function agree(email, snap, playerName, now = Date.now()) {
     let started = email
     // "Answer the waiting emails" is counted against those still waiting now (this one is still unanswered in the snapshot); with none
@@ -1108,8 +1108,8 @@ function notEnoughLeft(email, snap) {
         : `It needs ${need} more, and only ${left} ${left === 1 ? `${noun[0]} is` : `${noun[1]} are`} left in the game.`
 }
 
-export function refuse(email, playerName, cult, now = Date.now(), ignored = false) {
-    const change = cult ? 0 : -email.refusePenalty
+export function refuse(email, playerName, toneChecker, now = Date.now(), ignored = false) {
+    const change = toneChecker ? 0 : -email.refusePenalty
     return {
         ...email, state: ignored ? 'ignored' : 'refused', resolvedAt: now,
         reply: ignored ? null : replyFor(email, false, playerName), replyTitle: ignored ? null : (getJobTitle() || null), read: true, ...replyDelay(now), repPending: change !== 0,
@@ -1136,13 +1136,18 @@ export function updateAgreed(email, snap, now = Date.now()) {
     if (progress >= email.target) {
         return { ...email, progress: email.target, state: 'fulfilled', resolvedAt: now, read: true, ...replyDelay(now), repPending: true, outcome: OUTCOME_TEXT.fulfilled(email), repChange: email.reward }
     }
-    if (now >= email.deadline) {
+    // Intimidating Aura (a Layer 4 Prestige upgrade, snap.noTimeLimit): a request to reach something waits as long as it
+    // takes. One to keep something up until the deadline (HOLD_READS, above) still ends then, as that's when it's done.
+    if (now >= email.deadline && !snap.noTimeLimit) {
         return { ...email, progress, state: 'failed', resolvedAt: now, read: true, ...replyDelay(now), repPending: true, outcome: OUTCOME_TEXT.failed(email), repChange: -email.penalty }
     }
     return progress === (email.progress || 0) && email === before ? email : { ...email, progress }
 }
 
 export const isOpen = (e) => e.state === 'new' || e.state === 'agreed'
+// Does this agreed request have no time limit (Intimidating Aura)? Only ones to reach something: a hold ends at its deadline,
+// and paying upfront is settled the moment it's agreed
+export const hasNoTimeLimit = (e, noTimeLimit) => !!noTimeLimit && !HOLD_READS[e.type] && e.type !== 'payUpfront'
 export const timeLeft = (email, now = Date.now()) => {
     const end = email.state === 'new' ? email.createdAt + IGNORE_AFTER_MS : email.deadline
     return Math.max(0, (end || 0) - now)

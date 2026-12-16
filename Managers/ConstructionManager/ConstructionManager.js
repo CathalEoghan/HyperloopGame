@@ -56,8 +56,9 @@ export class ConstructionManager {
         const canAfford = this.progressionManager.spendCash(connectionCost);
         if (!canAfford) return false;
 
-        // Advanced Engineering: built immediately (finishes on the next tick)
-        const duration = PrestigeManager.owns('advancedEngineering') ? 0 : this.calculateTierTime(city);
+        // Tunnel Boring Machines: connected immediately (finishes on the next tick). Advanced Engineering did this too until
+        // December 2026; it's developments only now
+        const duration = PrestigeManager.owns('tunnelBoringMachines') ? 0 : this.calculateTierTime(city);
         city.finishTime = this.timeManager.getFinishTime(duration);
         city.underConstruction = true;
         this.progressionManager.citiesUnderConstruction.push(city);
@@ -72,8 +73,8 @@ export class ConstructionManager {
         return Math.max(SKIP_MIN_REP, Math.ceil(remaining / SKIP_MS_PER_REP));
     }
 
-    // Spend Reputation to finish a build now. It is done by the next tick, the same way Advanced Engineering
-    // builds are, so everything that happens when a build completes still happens in one place.
+    // Spend Reputation to finish a build now. It is done by the next tick, the same way Advanced Engineering and Tunnel
+    // Boring Machines builds are, so everything that happens when a build completes still happens in one place.
     skipConstruction(item) {
         const pm = this.progressionManager;
         const isBuilding = pm.citiesUnderConstruction.includes(item) || pm.developmentsUnderConstruction.includes(item);

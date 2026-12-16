@@ -21,6 +21,8 @@ import { withCashIcon } from '../utils/cashText.js'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 import { useDoubleClickGuard } from '../utils/doubleClick.js'
 import { useScrollFade } from '../components/useScrollFade.js'
+import BirthdayModal from '../components/BirthdayModal.jsx'
+import { readBirthday } from 'Managers/PrestigeManager/birthday.js'
 
 // Artwork: 600px copies of the originals in assets/prestige-upgrades, named after the upgrade
 const IMAGES = import.meta.glob('../assets/prestige-upgrades-thumb/*.jpg', { eager: true, import: 'default' })
@@ -28,7 +30,8 @@ const IMAGES = import.meta.glob('../assets/prestige-upgrades-thumb/*.jpg', { eag
 const IMAGES_BY_NAME = Object.fromEntries(Object.entries(IMAGES).map(([path, src]) => [path.split('/').pop().replace('.jpg', '').toLowerCase(), src]))
 const imageFor = u => IMAGES_BY_NAME[u.name.replace(/[^A-Za-z0-9]/g, '').toLowerCase()]
 
-const CARDS_PER_ROW = 5
+// Six to a row: a layer of eleven is a row of six and a row of five
+const CARDS_PER_ROW = 6
 const chunk = (list, size) => Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, i * size + size))
 
 const fmtSpan = ms => {
@@ -104,6 +107,8 @@ function PrestigePage({ rank = 1, hasEarlyRetirement = false, runStats = null, o
     const closeIntro = () => { localStorage.setItem('hyperloop_prestige_intro_seen', 'true'); setShowIntro(false) }
     // Buying Best P.A. Ever tells the player it can be switched off in Settings
     const [showPAInfo, setShowPAInfo] = useState(false)
+    // Birthday Gift asks for the birthday as soon as it's bought (unless one was set before, in an earlier game)
+    const [askBirthday, setAskBirthday] = useState(false)
     const refresh = () => setTick(t => t + 1)
     // Points can be paid out while this page is open (Experimental Technology finishing a build), so re-read them
     useEffect(() => {
@@ -174,6 +179,7 @@ function PrestigePage({ rank = 1, hasEarlyRetirement = false, runStats = null, o
                     { icon: trophyIcon, text: <>Points, upgrades, achievements and Shop items <strong>stay forever</strong>; your run starts over.</> },
                 ]} />
             )}
+            {askBirthday && <BirthdayModal onClose={() => setAskBirthday(false)} />}
             {showPAInfo && (
                 <PageIntroModal tag="NEW UPGRADE" title="Best P.A. Ever" onClose={() => setShowPAInfo(false)} points={[
                     { icon: starIcon, text: <>Your assistant now <strong>presses Work for you</strong>, all day long, even while you're busy elsewhere.</> },
@@ -397,7 +403,7 @@ function PrestigePage({ rank = 1, hasEarlyRetirement = false, runStats = null, o
                                                                             onMouseEnter={() => playHoverSound()}
                                                                             onClick={() => {
                                                                                 if (popReason) { playNotEnoughFundsSound(); return }
-                                                                                if (prestige.buy(u.id)) { playSpecialChime(); setSelectedId(null); refresh(); if (u.id === 'bestPAEver') setShowPAInfo(true) }
+                                                                                if (prestige.buy(u.id)) { playSpecialChime(); setSelectedId(null); refresh(); if (u.id === 'bestPAEver') setShowPAInfo(true); if (u.id === 'birthdayGift' && !readBirthday()) setAskBirthday(true) }
                                                                             }}>
                                                                             {popReason ?? `Buy for ${u.cost} point${u.cost === 1 ? '' : 's'}`}
                                                                         </button>

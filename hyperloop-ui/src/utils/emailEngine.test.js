@@ -126,6 +126,7 @@ describe('a request', () => {
         expect(e.state).toBe('ignored')
         expect(e.repChange).toBe(-email.refusePenalty)
         expect(e.repPending).toBe(true)
+        // With Tone Checker, nothing
         expect(E.refuse(email, 'Cathal', true, T0, true).repChange).toBe(0)
     })
 })

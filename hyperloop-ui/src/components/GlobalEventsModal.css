@@ -183,3 +183,7 @@
     cursor: var(--cursor-pointer, pointer);
 }
 .global-events-more:hover { color: #222; }
+
+/* Coming up (Insider Knowledge): an event that hasn't started yet, drawn with a dashed edge so it doesn't read as on now */
+.global-event.global-event-upcoming { border-style: dashed; }
+.global-event-upcoming .global-event-badge { opacity: 0.8; }

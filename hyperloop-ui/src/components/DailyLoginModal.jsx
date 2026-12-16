@@ -83,7 +83,7 @@ function useCountUp(target, ms = 700) {
 // hold its notifications until it's over; live: the player is in the game, past the Loading screen (the quiz's clocks wait for it);
 // pressStats: { attended, perfect }, the lifetime press conference counts, for the summary's last line; day: the date the
 // bonus is for (as toDateString gives it), so one still owed from an earlier day says so
-function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRep, onEarnRep, onFinishMeeting, onQuizChange, live = true, pressStats = null, repSources = [], interestBoosted = false, basis = null, day = null }) {
+function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRep, onEarnRep, onFinishMeeting, onQuizChange, live = true, pressStats = null, repSources = [], interestFactor = 1, basis = null, day = null }) {
     // The press conference (components/PressMeeting.jsx): 'bonus' is this popup's own page, 'meeting' the quiz. A meeting already
     // under way (saved, e.g. before a reload) carries on straight away; one that is over shows what it earned.
     const [view, setView] = useState(() => { const m = loadMeeting(); return m && !m.done && meetingStarted(m) ? 'meeting' : 'bonus' })
@@ -158,7 +158,7 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
     }
 
     // What the headline figure is made of, so the multipliers read as a breakdown rather than as part of the number
-    const multipliers = [interestBoosted && '10 (Better Interest Rates)', doubled && '2 (Double bonus)'].filter(Boolean)
+    const multipliers = [interestFactor > 1 && `${interestFactor} (Better Interest Rates)`, doubled && '2 (Double bonus)'].filter(Boolean)
     const trophy = <img src={reputationIcon} alt="Reputation" className="daily-login-inline-icon" />
 
     return (
@@ -178,7 +178,7 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
                     {BASIS_LINES[basis] && <p className="daily-login-breakdown">{BASIS_LINES[basis]}</p>}
                     {multipliers.length > 0 && (
                         <p className="daily-login-breakdown">
-                            <AbbreviatedNumber value={cashBonus / (interestBoosted ? 10 : 1)} exact={false} />
+                            <AbbreviatedNumber value={cashBonus / (interestFactor || 1)} exact={false} />
                             {multipliers.map(m => <span key={m}> × {m}</span>)}
                         </p>
                     )}

@@ -2,6 +2,18 @@
 // next layer opens. A layer's upgrades all cost the same.
 // Effects are listed as plain text for the tree page; they are wired into the game one by one.
 
+// December 2026 added two upgrades to each layer (eleven each: rows of six and five on the Prestige page): Tone Checker (the
+// email part of Cult of Celebrity), Insider Knowledge, Tunnel Boring Machines (the city part of Advanced Engineering) and
+// Local Promoters; then Birthday Gift, Community Note, Manager's Discount and Intimidating Aura. PrestigeManager.load gives
+// the split-off ones to anyone who already owned the upgrade they came from, and keeps open any layer that was open
+// before (NEW_IN_DECEMBER_2026 below).
+export const NEW_IN_DECEMBER_2026 = ['toneChecker', 'insiderKnowledge', 'tunnelBoringMachines', 'localPromoters', 'birthdayGift', 'communityNote', 'managersDiscount', 'intimidatingAura']
+// Upgrades that changed layer in December 2026, with the layer they were in before (for working out which layers were
+// open under the old tree): Opening Party went up to Layer 2 when Community Note came down to Layer 1
+export const MOVED_IN_DECEMBER_2026 = { openingParty: 1 }
+// Owning the first (bought before the split) brings the second free
+export const SPLIT_IN_DECEMBER_2026 = { advancedEngineering: 'tunnelBoringMachines', cultOfCelebrity: 'toneChecker' }
+
 export const PRESTIGE_LAYERS = [
     { layer: 1, cost: 1 },
     { layer: 2, cost: 2 },
@@ -37,6 +49,15 @@ export const PRESTIGE_VALUES = {
     resilienceDurationFactor: 0.5,     // Resilience: negative events (the ones with a duration) last x0.5 as long
     festiveFreakFactor: 2,             // Festive Freak: x2 season/month/special-day upgrade bonuses
     cultPostFactor: 2,                 // Cult of Celebrity: x2 the Reputation a Manager post wins (not what a flop costs)
+    betterInterestRates: 4,            // x4 Daily Bonus cash (x10 until December 2026: 2.5-5 days' income a day was more than any other perk)
+    insiderKnowledgeHours: 24,         // Insider Knowledge: Global Events starting within this many hours are shown ahead
+    localPromotersBoost: 0.5,          // Local Promoters: added to a Global Event boost in the player's cities (x2 -> x2.5) ...
+    localPromotersCut: 0.5,            // ... and this much of a cut taken away (x0.5 -> x0.75), to the nearest 0.05
+    birthdayGiftIncome: 2,             // Birthday Gift: x2 city and development income all day on the player's birthday ...
+    birthdayGiftRep: 100,              // ... and this much Reputation, once that day
+    communityNoteFlopShare: 0.5,       // Community Note: the chance of a Hyper-Link post bombing is multiplied by this
+    managersDiscount: 0.4,             // Manager's Discount: taken off a bundle's pieces on top of the usual 20% (60% off)
+    intimidatingAuraTime: 2,           // Intimidating Aura: x2 the time for each press conference question
 }
 const mult = v => `x${v}`
 const pct = v => `${Math.round(v * 100)}%`
@@ -52,19 +73,23 @@ export const PRESTIGE_UPGRADES = [
 
     { id: 'legalLoopholes', icon: '📑', layer: 1, name: 'Legal Loopholes', description: `Renaming a development costs half the Reputation, and negative passive income events no longer take Reputation.` },
     { id: 'amicableBreakups', icon: '🤝', layer: 1, name: 'Amicable Breakups', description: 'Disconnecting a city or removing a development costs nothing and refunds half the cost.' },
-    { id: 'openingParty', icon: '🎉', layer: 1, name: 'Opening Party', description: 'Connecting a Tier 3 city for the first time in a run immediately clears any active event and starts a new positive one.' },
+    { id: 'openingParty', icon: '🎉', layer: 2, name: 'Opening Party', description: 'Connecting a Tier 3 city for the first time in a run immediately clears any active event and starts a new positive one.' },
     { id: 'newsColumn', icon: '📰', layer: 1, name: 'News Column', description: `Doubles the Reputation that positive events award.` },
     { id: 'resilience', icon: '💪', layer: 1, name: 'Resilience', description: 'Negative events last half as long.' },
     { id: 'festiveFreak', icon: '🎃', layer: 1, name: 'Festive Freak', description: 'Seasonal, month-specific and special-day upgrade effects are twice as strong.' },
+    { id: 'toneChecker', icon: '✉️', layer: 1, name: 'Tone Checker', description: 'Refusing or ignoring an email request costs no Reputation.' },
+    { id: 'birthdayGift', icon: '🎂', layer: 1, name: 'Birthday Gift', description: `On your birthday: ${mult(V.birthdayGiftIncome)} city and development income all day, and +${V.birthdayGiftRep} Reputation.` },
 
     // Layer 2
     { id: 'colourTheory', icon: '🎨', layer: 2, name: 'Colour Theory', description: 'Developments and cities start with a Level 1 upgrade when built.'},
     { id: 'oralHygiene', icon: '🦷', layer: 2, name: 'Oral Hygiene', description: `${mult(V.oralHygiene)} Reputation from farewells and greetings.` },
-    { id: 'betterInterestRates', icon: '🏦', layer: 2, name: 'Better Interest Rates', description: 'x10 cash from the Daily Bonus.' },
+    { id: 'betterInterestRates', icon: '🏦', layer: 2, name: 'Better Interest Rates', description: `${mult(V.betterInterestRates)} cash from the Daily Bonus.` },
     { id: 'eliteAccountants', icon: '🧮', layer: 2, name: 'Elite Accountants', description: 'Doubling your offline earnings triples them instead, for the same cost.' },
-    { id: 'cultOfCelebrity', icon: '❤️', layer: 2, name: 'Cult of Celebrity', description: `Liking a Hyper-Link post gives 1 Reputation, your posts win x${V.cultPostFactor} Reputation when they land well, and refusing an email costs nothing.` },
+    { id: 'cultOfCelebrity', icon: '❤️', layer: 2, name: 'Cult of Celebrity', description: `Liking a Hyper-Link post gives 1 Reputation, and your posts win x${V.cultPostFactor} Reputation when they land well.` },
     { id: 'goodStanding', icon: '🎖️', layer: 2, name: 'Good Standing', description: 'Upgrading developments and cities costs half the Reputation.' },
-    { id: 'advancedEngineering', icon: '🏗️', layer: 2, name: 'Advanced Engineering', description: 'Cities and developments are constructed immediately.' },
+    { id: 'advancedEngineering', icon: '🏗️', layer: 2, name: 'Advanced Engineering', description: 'Developments are constructed immediately.' },
+    { id: 'insiderKnowledge', icon: '🔮', layer: 2, name: 'Insider Knowledge', description: `See the Global Events starting in the next ${V.insiderKnowledgeHours} hours.` },
+    { id: 'communityNote', icon: '🗒️', layer: 1, name: 'Community Note', description: 'Your Hyper-Link posts are half as likely to bomb.' },
     { id: 'videoMessage', icon: '🎥', layer: 2, name: 'Video Message', description: 'Farewells and greetings are accepted automatically.' },
     { id: 'viralSuperstar', icon: '🌟', layer: 2, name: 'Viral Superstar', description: `${mult(V.viralSuperstar)} cash and Reputation from Progress rewards.` },
 
@@ -79,6 +104,8 @@ export const PRESTIGE_UPGRADES = [
     { id: 'deliveryDrones', icon: '🚁', layer: 3, name: 'Delivery Drones', description: `Development footfall never drops below ${V.deliveryDronesFootfallFloor}% (instead of 10%). Each loop adds as normal.` },
 
     { id: 'fiveStarResearchers', icon: '🔬', layer: 3, name: 'Five-Star Researchers', description: 'Experimental Technology pays double the Prestige Points.' },
+    { id: 'tunnelBoringMachines', icon: '🚇', layer: 3, name: 'Tunnel Boring Machines', description: 'Cities are connected immediately.' },
+    { id: 'managersDiscount', icon: '🛍️', layer: 3, name: 'Manager\'s Discount', description: `Bundles in the Shop are an extra ${pct(V.managersDiscount)} off (${pct(0.2 + V.managersDiscount)} off their pieces in all).` },
 
     // Layer 4
     { id: 'fastLearner', icon: '🎓', layer: 4, name: 'Quick Learner', description: '+1 Prestige Point for every 1 Prestige Point gained.' },
@@ -90,6 +117,8 @@ export const PRESTIGE_UPGRADES = [
     { id: 'generationalWisdom', icon: '📜', layer: 4, name: 'Generational Wisdom', description: `City and development income multiplied by an extra ${pct(V.generationalWisdomPerPoint)} per Prestige Point you hold (x${1 + 10 * V.generationalWisdomPerPoint} with 10).` },
     { id: 'streamingMastery', icon: '🎬', layer: 4, name: 'Streaming Mastery', description: `The Livestream Everything bonus is doubled, and now paid every ${V.streamingMasteryEvery} Work clicks instead of every ${V.livestreamEvery}.` },
     { id: 'crisisAvoidanceSpecialists', icon: '🚨', layer: 4, name: 'Crisis Avoidance Specialists', description: 'No negative events, ever.' },
+    { id: 'intimidatingAura', icon: '😎', layer: 4, name: 'Intimidating Aura', description: 'Twice as long to answer press conference questions, and emails you agree to never run out of time.' },
+    { id: 'localPromoters', icon: '📣', layer: 4, name: 'Local Promoters', description: `Global Event boosts in your cities are +${V.localPromotersBoost} stronger (x2 becomes x2.5), and cuts half as harsh.` },
 ].map(u => ({
     ...u,
     cost: PRESTIGE_LAYERS.find(l => l.layer === u.layer).cost,

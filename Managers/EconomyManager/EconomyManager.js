@@ -5,6 +5,7 @@ import { INCOME_SCALE } from './incomeScale.js';
 import { allCities } from '../../CityManager/CityRegistry.js';
 import { DEV_REMOVE_REP_COST } from '../ProgressionManager/ProgressionManager.js';
 import { getCapacityMultiplier, getCapacityPercent, getTierCapacity, getDemandBand } from './capacityCurve.js';
+import { isBirthday } from '../PrestigeManager/birthday.js';
 
 // How long before a departure, and after an arrival, its passengers are physically standing in the terminal
 // (not sealed in a pod mid-flight, where they can't shop) - shared with the UI's footfall count
@@ -208,6 +209,9 @@ export class EconomyManager {
         if (trophies > 1) list.push(['Trophy Cabinet', trophies]);
         if (kind === 'dev' && PrestigeManager.owns('irresistibleDiscounts')) list.push(['Irresistible Discounts', PV.irresistibleDiscounts]);
         if (kind === 'city' && PrestigeManager.owns('globalTicketCuts')) list.push(['Global Ticket Cuts', PV.globalTicketCuts]);
+        // Birthday Gift: all day on the player's birthday (by the clock the income is being worked out for, so an offline
+        // stretch pays it for the hours that fell on the day)
+        if (PrestigeManager.owns('birthdayGift') && isBirthday(this._now())) list.push(['Birthday Gift', PV.birthdayGiftIncome]);
         return list;
     }
 

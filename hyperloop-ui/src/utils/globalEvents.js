@@ -196,6 +196,22 @@ export function currentGlobalEvents(state, now = Date.now()) {
     return slots.map(s => eventInSlot(s, now)).filter(Boolean).map(withType).sort((a, b) => a.end - b.end)
 }
 
+// The events starting after `now` and up to `withinMs` later (Insider Knowledge), with names and multipliers, soonest first.
+// The schedule is worked out that far ahead first; it comes out the same for everyone, so this is what will happen.
+export function upcomingGlobalEvents(state, now = Date.now(), withinMs = 24 * 3600000) {
+    if (!state) return []
+    const until = now + withinMs
+    extend(until)
+    const found = []
+    for (const slot of slots) {
+        // Newest first, stopping at the first that started before now (a slot's events run back to back)
+        for (let k = slot.length - 1; k >= 0 && slot[k].start > now; k--) {
+            if (slot[k].start <= until) found.push(slot[k])
+        }
+    }
+    return found.map(withType).sort((a, b) => a.start - b.start)
+}
+
 // How long until an event ends (its end, in ms): "1d 4h left", "6h 12m left", "8m left"
 export function formatEventTimeLeft(end, now = Date.now()) {
     const minutes = Math.max(1, Math.ceil((end - now) / 60000))

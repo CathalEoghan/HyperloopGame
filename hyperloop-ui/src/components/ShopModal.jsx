@@ -7,7 +7,7 @@ import { Fragment, useState, useEffect } from 'react'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 import { createPortal } from 'react-dom'
 import { SHOP_CATEGORIES, SHOP_ITEMS, SHOP_BUNDLES, TIERS, fullVarsFor, THEME_PICS, THEME_PICS_BOARD, getFeaturedThemes } from '../data/shopCatalog.js'
-import { isOwned, isBundleOwned, isBundleEquipped, bundlePieces, bundlePrice, bundleUnownedTotal, getEquippedItem, readableAccentVars } from '../utils/cosmetics.js'
+import { isOwned, isBundleOwned, isBundleEquipped, bundlePieces, bundlePrice, bundleUnownedTotal, bundleDiscount, BUNDLE_DISCOUNT, getEquippedItem, readableAccentVars } from '../utils/cosmetics.js'
 import { playClickSound2, playHoverSound, playPreviewSound, playWorkPreviewSound, stopPreviewSound } from '../utils/sound.js'
 import { refuseForReputation } from '../utils/notEnoughRep.js'
 import { scrollBehavior } from '../utils/reduceMotion.js'
@@ -307,9 +307,9 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
         if (equipped) return <span className="shop-equipped"><img src={checkIcon} alt="" />Equipped</span>
         if (owned) return <button className="shop-btn" onClick={() => { playClickSound2(); onEquipBundle(bundle) }}>Equip all</button>
         const price = bundlePrice(cosmetics, bundle)
-        // What the whole set costs to someone who owns none of it. Only shown (crossed out) once some pieces are
-        // owned, as that's the only time the price differs from what's expected
-        const fullPrice = Math.round(pieces.reduce((sum, pc) => sum + (pc.item.cost || 0), 0) * 0.8)
+        // What the whole set costs to someone who owns none of it, at the usual 20% off. Shown crossed out when the price
+        // is lower: some pieces are owned already, or Manager's Discount takes its extra 40% off
+        const fullPrice = Math.round(pieces.reduce((sum, pc) => sum + (pc.item.cost || 0), 0) * (1 - BUNDLE_DISCOUNT))
         const need = shortfall(reputation, price)
         return (
             <>
@@ -429,7 +429,8 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
 
                     <div className="shop-content">
                         <h3 className="shop-tab-title">{category.name}</h3>
-                        <p className="shop-blurb">{category.blurb}</p>
+                        {/* The bundles' discount as it is for this player: 20%, or 60% with Manager's Discount */}
+                        <p className="shop-blurb">{isBundlesTab ? category.blurb.replace('20% off', `${Math.round(bundleDiscount() * 100)}% off`) + (bundleDiscount() > BUNDLE_DISCOUNT ? ' (Manager\'s Discount)' : '') : category.blurb}</p>
 
                         <div className={`shop-filter-bar${scrolled ? ' shop-filter-bar-scrolled' : ''}`}>
                             <input type="text" className="shop-search" placeholder="Search…" value={search}

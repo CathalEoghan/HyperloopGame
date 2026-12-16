@@ -12,7 +12,7 @@ import { playHoverSound, playClickSound2, startTypingSound } from '../utils/soun
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 import { withCashIcon } from '../utils/cashText.js'
 import { PFP_PRESETS, shrinkPicture } from '../utils/hyperLinkProfile.js'
-import { CHARACTERS, isOpen, outcomeShown, progressLabel, timeLeft, formatLeft, readMeta, MAX_PER_DAY,
+import { CHARACTERS, isOpen, hasNoTimeLimit, outcomeShown, progressLabel, timeLeft, formatLeft, readMeta, MAX_PER_DAY,
     getSignOff, getJobTitle, saveSignOff, saveJobTitle, getEmailPfpId, saveEmailPfp, emailPfpSrc, getEmailUpload, cleanSignOff, cleanJobTitle, getPlayerName, DEFAULT_SIGN_OFF, SIGN_OFF_MAX_LENGTH, JOB_TITLE_MAX_LENGTH } from '../utils/emailEngine.js'
 import { useScrollFade } from './useScrollFade.js'
 
@@ -175,9 +175,10 @@ function SignaturePanel({ onDone }) {
 // What the request card says about time while a request waits: most have hours to be done in, a "keep above" request is kept for
 // that long, and paying up front happens the moment the player agrees
 const HOLD_TYPES = ['holdRep', 'holdCash']
-const afterAgreeing = (e) => (e.type === 'payUpfront' ? <>paid the moment you agree</> : HOLD_TYPES.includes(e.type) ? <>then keep it for <b>{e.hours} hours</b></> : <>then <b>{e.hours} hours</b> to do it</>)
+const afterAgreeing = (e, noTimeLimit = false) => (e.type === 'payUpfront' ? <>paid the moment you agree</> : HOLD_TYPES.includes(e.type) ? <>then keep it for <b>{e.hours} hours</b></>
+    : hasNoTimeLimit(e, noTimeLimit) ? <>then <b>no time limit</b> to do it</> : <>then <b>{e.hours} hours</b> to do it</>)
 
-export default function EmailsModal({ emails, onRespond, onRead, onClose, cult = false, muted = false, onToggleMute, agreeBlocked = () => null }) {
+export default function EmailsModal({ emails, onRespond, onRead, onClose, toneChecker = false, noTimeLimit = false, muted = false, onToggleMute, agreeBlocked = () => null }) {
     const [listFade] = useScrollFade()
     const [signing, setSigning] = useState(false)
     useEscapeToClose(() => { playClickSound2(); if (signing) setSigning(false); else onClose() })
@@ -222,7 +223,8 @@ export default function EmailsModal({ emails, onRespond, onRead, onClose, cult =
             <span className="emails-request-label">The request</span>
             <span className="emails-request-text">{withCashIcon(selected.ask.charAt(0).toUpperCase() + selected.ask.slice(1))}</span>
             {selected.state === 'new'
-                ? <span className="emails-request-time"><img src={clockIcon} alt="" />Answer within <b>{formatLeft(timeLeft(selected, now))}</b> · {afterAgreeing(selected)}</span>
+                ? <span className="emails-request-time"><img src={clockIcon} alt="" />Answer within <b>{formatLeft(timeLeft(selected, now))}</b> · {afterAgreeing(selected, noTimeLimit)}</span>
+                : hasNoTimeLimit(selected, noTimeLimit) && selected.state === 'agreed' ? <span className="emails-request-time"><img src={clockIcon} alt="" />No time limit (Intimidating Aura)</span>
                 : selected.deadline ? <span className="emails-request-time"><img src={clockIcon} alt="" />Done by {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(selected.deadline).getDay()]} {formatClock(new Date(selected.deadline))}</span> : null}
         </div>
     ) : null
@@ -286,7 +288,7 @@ export default function EmailsModal({ emails, onRespond, onRead, onClose, cult =
                                 <span className="emails-row-main">
                                     <span className="emails-row-top"><span className="emails-row-from">{e.sender.name}</span><span className="emails-row-time">{shortTime(e.createdAt, now)}</span></span>
                                     <span className="emails-row-subject">{e.subject}</span>
-                                    <span className="emails-row-preview"><span className={`emails-tag emails-tag-${e.state}${e.state === 'agreed' && timeLeft(e, now) < 3600000 ? ' emails-tag-urgent' : ''}`}>{e.state === 'agreed' ? `${formatLeft(timeLeft(e, now))} left` : STATE_TEXT[e.state]}</span>{withCashIcon(snippet(e.body))}</span>
+                                    <span className="emails-row-preview"><span className={`emails-tag emails-tag-${e.state}${e.state === 'agreed' && !hasNoTimeLimit(e, noTimeLimit) && timeLeft(e, now) < 3600000 ? ' emails-tag-urgent' : ''}`}>{e.state === 'agreed' ? (hasNoTimeLimit(e, noTimeLimit) ? STATE_TEXT.agreed : `${formatLeft(timeLeft(e, now))} left`) : STATE_TEXT[e.state]}</span>{withCashIcon(snippet(e.body))}</span>
                                 </span>
                                 {!e.read && <i className="emails-dot" />}
                             </button>
@@ -316,9 +318,9 @@ export default function EmailsModal({ emails, onRespond, onRead, onClose, cult =
                                 )}
                                 {selected.state === 'agreed' && (
                                     <div className="emails-progress">
-                                        <div className="emails-progress-row"><span>{withCashIcon(progressLabel(selected))}</span><span>{formatLeft(timeLeft(selected, now))} left</span></div>
+                                        <div className="emails-progress-row"><span>{withCashIcon(progressLabel(selected))}</span><span>{hasNoTimeLimit(selected, noTimeLimit) ? 'No time limit' : `${formatLeft(timeLeft(selected, now))} left`}</span></div>
                                         <div className="emails-bar"><div style={{ width: `${Math.min(100, ((selected.progress || 0) / selected.target) * 100)}%` }} /></div>
-                                        <div className="emails-note">Done in time: +{selected.reward} Reputation. Missed: −{selected.penalty}.</div>
+                                        <div className="emails-note">{hasNoTimeLimit(selected, noTimeLimit) ? <>Done: +{selected.reward} Reputation, whenever it happens.</> : <>Done in time: +{selected.reward} Reputation. Missed: −{selected.penalty}.</>}</div>
                                     </div>
                                 )}
                                 {selected.outcome && typingId !== selected.id && outcomeShown(selected, now) && (
@@ -332,7 +334,7 @@ export default function EmailsModal({ emails, onRespond, onRead, onClose, cult =
                                         {requestCard}
                                         <div className="emails-stakes">
                                             <span className="emails-stakes-group"><i>Agree</i><span className="emails-chip emails-chip-up"><Rep n={`+${selected.agreeBonus}`} /> now</span><span className="emails-chip emails-chip-up"><Rep n={`+${selected.reward}`} /> {selected.type === 'payUpfront' ? 'once paid' : 'if done'}</span>{selected.type !== 'payUpfront' && <span className="emails-chip emails-chip-down"><Rep n={`−${selected.penalty}`} /> if missed</span>}</span>
-                                            <span className="emails-stakes-group"><i>Refuse</i>{cult ? <span className="emails-chip">No penalty</span> : <span className="emails-chip emails-chip-down"><Rep n={`−${selected.refusePenalty}`} /></span>}</span>
+                                            <span className="emails-stakes-group"><i>Refuse</i>{toneChecker ? <span className="emails-chip">No penalty</span> : <span className="emails-chip emails-chip-down"><Rep n={`−${selected.refusePenalty}`} /></span>}</span>
                                         </div>
                                         {blockedReason && <div className="emails-blocked" role="note">{withCashIcon(blockedReason)} You can't agree to it now.</div>}
                                         <div className="emails-actions">

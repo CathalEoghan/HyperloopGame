@@ -5,7 +5,8 @@ import { allCities } from '../../../CityManager/CityRegistry.js'
 import countryFlags from '../data/countryFlags.js'
 import { flagSrc } from '../utils/flagSrc.js'
 import { formatEventEffect } from '../data/globalEvents.js'
-import { currentGlobalEvents, formatEventTimeLeft as timeLeft } from '../utils/globalEvents.js'
+import { currentGlobalEvents, upcomingGlobalEvents, formatEventTimeLeft as timeLeft } from '../utils/globalEvents.js'
+import { PRESTIGE_VALUES } from 'Managers/PrestigeManager/prestigeUpgrades.js'
 import { globalEventIcon } from '../utils/globalEventIcons.js'
 import { playClickSound2, playHoverSound } from '../utils/sound.js'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
@@ -98,9 +99,12 @@ function readSeen() {
 //   events      the stored events (globalEventsNow in App.jsx)
 //   connected / unlocked   the names of the player's connected and unlocked cities; homeCity, the home terminal's
 //   onShow(city)   go to the city on the globe
-export default function GlobalEventsModal({ events, connected, unlocked, homeCity, onShow, onClose }) {
+//   adjust(event)  the event as it works for the player (Local Promoters: App.jsx forPlayer); unchanged without it
+//   insider        Insider Knowledge: also list the events starting in the next day ("Coming up")
+export default function GlobalEventsModal({ events, connected, unlocked, homeCity, onShow, onClose, adjust = e => e, insider = false }) {
     const [now, setNow] = useState(() => Date.now())
     const [showAll, setShowAll] = useState(false)
+    const [showAllUpcoming, setShowAllUpcoming] = useState(false)
     // The events being pointed at (their cities), on the map or in the list: dots and rows light up together. A shared
     // dot lights up all its rows
     const [hovered, setHovered] = useState(null)
@@ -129,7 +133,7 @@ export default function GlobalEventsModal({ events, connected, unlocked, homeCit
     const close = () => { playClickSound2(); onClose() }
     useEscapeToClose(close)
 
-    const list = currentGlobalEvents(events, now)
+    const list = currentGlobalEvents(events, now).map(adjust)
     const mine = e => connected.has(e.city) && e.city !== homeCity
     const canConnect = e => !mine(e) && e.city !== homeCity && unlocked.has(e.city)
     const yours = list.filter(mine)
@@ -139,8 +143,18 @@ export default function GlobalEventsModal({ events, connected, unlocked, homeCit
     const shownCount = yours.length === 0 ? 5 : 3
     const shown = showAll ? elsewhere : elsewhere.slice(0, shownCount)
     const hidden = elsewhere.length - shown.length
+    // Insider Knowledge: what starts in the next day - the player's own cities first, then the ones they can connect, then
+    // the rest, each soonest first
+    const upcoming = insider
+        ? upcomingGlobalEvents(events, now, PRESTIGE_VALUES.insiderKnowledgeHours * 3600000).map(adjust)
+            .sort((a, b) => ((mine(b) || b.city === homeCity) - (mine(a) || a.city === homeCity)) || (canConnect(b) - canConnect(a)) || (a.start - b.start))
+        : []
+    const upcomingShown = showAllUpcoming ? upcoming : upcoming.slice(0, 3)
+    const upcomingHidden = upcoming.length - upcomingShown.length
 
-    const row = (e) => {
+    // `upcoming`: a Coming up row (Insider Knowledge), for an event that hasn't started: when it starts in place of the
+    // time left, and no tags or progress line
+    const row = (e, upcoming = false) => {
         const city = CITY_BY_NAME[e.city]
         const good = e.multiplier >= 1
         // In the home terminal's city the event changes nothing (it earns no income), so it's shown in grey
@@ -149,20 +163,23 @@ export default function GlobalEventsModal({ events, connected, unlocked, homeCit
         const isUnlocked = canConnect(e)
         const action = isMine ? 'View' : isUnlocked ? 'Connect' : 'Show'
         const left = e.end - now
-        const soon = left < ENDING_SOON_MS
-        const isNew = seenBefore && e.start > seenBefore
+        const soon = !upcoming && left < ENDING_SOON_MS
+        const isNew = !upcoming && seenBefore && e.start > seenBefore
         const elapsed = Math.max(0, Math.min(1, 1 - left / (e.end - e.start)))
+        const startsIn = timeLeft(e.start, now).replace(' left', '')
+        const tipKey = `row-${upcoming ? 'next-' : ''}${e.city}`
         const icon = globalEventIcon(e.type)
         return (
             <li key={`${e.city}-${e.start}`}>
-                <button className={`global-event ${isHome ? 'global-event-none' : good ? 'global-event-up' : 'global-event-down'}${isMine ? ' global-event-mine' : ''}${isHovered(e.city) ? ' global-event-hovered' : ''}`}
+                <button className={`global-event ${isHome ? 'global-event-none' : good ? 'global-event-up' : 'global-event-down'}${isMine ? ' global-event-mine' : ''}${upcoming ? ' global-event-upcoming' : ''}${isHovered(e.city) ? ' global-event-hovered' : ''}`}
                     data-city={e.city}
-                    onMouseEnter={ev => { playHoverSound(); setHovered([e.city]); tip.enter(ev, `row-${e.city}`) }}
+                    onMouseEnter={ev => { playHoverSound(); setHovered([e.city]); tip.enter(ev, tipKey) }}
                     onMouseLeave={() => { unhover([e.city]); tip.leave() }}
                     onFocus={() => setHovered([e.city])} onBlur={() => unhover([e.city])}
                     onClick={() => { playClickSound2(); tip.leave(); onShow(e.city) }}
-                    aria-label={`${e.name} in ${e.city}, ${isHome ? 'no effect in your home terminal' : `${formatEventEffect(e.multiplier)} income`}, ${timeLeft(e.end, now)}. ${action}`}>
-                    {tip.show(`row-${e.city}`, [
+                    aria-label={`${e.name} in ${e.city}, ${isHome ? 'no effect in your home terminal' : `${formatEventEffect(e.multiplier)} income`}, ${upcoming ? `starts in ${startsIn}` : timeLeft(e.end, now)}. ${action}`}>
+                    {tip.show(tipKey, [
+                        ...(upcoming ? [`Starts in ${startsIn}, for ${timeLeft(e.end, e.start).replace(' left', '')}`] : []),
                         isHome ? 'No effect here: your home terminal earns no income of its own'
                             : action === 'View' ? 'Click to see it on the globe'
                             : action === 'Connect' ? 'Click to connect this city'
@@ -189,12 +206,12 @@ export default function GlobalEventsModal({ events, connected, unlocked, homeCit
                     {/* The effect, and under it how long is left ("1d 4h") */}
                     <span className="global-event-side">
                         <span className={`global-event-effect ${isHome ? 'global-event-effect-none' : good ? 'global-event-effect-up' : 'global-event-effect-down'}`}>{isHome ? 'No effect' : formatEventEffect(e.multiplier)}</span>
-                        <span className="global-event-left">{timeLeft(e.end, now).replace(' left', '')}</span>
+                        <span className="global-event-left">{upcoming ? `in ${startsIn}` : timeLeft(e.end, now).replace(' left', '')}</span>
                     </span>
                     <span className="global-event-chevron" aria-hidden="true">›</span>
                     {/* How far through the event is: a thin line along the bottom that fills left to right (like the XP and loop
                         bars) and is full when it ends */}
-                    <span className="global-event-bar" aria-hidden="true"><span className={`global-event-bar-fill ${isHome ? 'global-event-bar-none' : good ? 'global-event-bar-up' : 'global-event-bar-down'}`} style={{ width: `${elapsed * 100}%` }} /></span>
+                    {!upcoming && <span className="global-event-bar" aria-hidden="true"><span className={`global-event-bar-fill ${isHome ? 'global-event-bar-none' : good ? 'global-event-bar-up' : 'global-event-bar-down'}`} style={{ width: `${elapsed * 100}%` }} /></span>}
                 </button>
             </li>
         )
@@ -255,12 +272,26 @@ export default function GlobalEventsModal({ events, connected, unlocked, homeCit
                 <div className="global-events-scroll" ref={scrollFade}>
                     <p className="global-events-heading">In your cities</p>
                     {yours.length > 0
-                        ? <ul className="global-events-list">{yours.map(row)}</ul>
+                        ? <ul className="global-events-list">{yours.map(e => row(e))}</ul>
                         : <p className="global-events-none">Nothing in your cities right now. An event only changes its own city's income, so a boost elsewhere is a good reason to connect it!</p>}
+                    {insider && (
+                        <>
+                            {/* Insider Knowledge (a Layer 2 Prestige upgrade) */}
+                            <p className="global-events-heading">Coming up in the next {PRESTIGE_VALUES.insiderKnowledgeHours} hours</p>
+                            {upcoming.length > 0
+                                ? <ul className="global-events-list">{upcomingShown.map(e => row(e, true))}</ul>
+                                : <p className="global-events-none">Nothing new starts in the next {PRESTIGE_VALUES.insiderKnowledgeHours} hours.</p>}
+                            {upcomingHidden > 0 && (
+                                <button className="global-events-more" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setShowAllUpcoming(true) }}>
+                                    Show all ({upcomingHidden} more)
+                                </button>
+                            )}
+                        </>
+                    )}
                     <p className="global-events-heading">Elsewhere</p>
                     {/* Only empty with the computer's clock set before the events began (1 December 2026) */}
                     {elsewhere.length > 0
-                        ? <ul className="global-events-list">{shown.map(row)}</ul>
+                        ? <ul className="global-events-list">{shown.map(e => row(e))}</ul>
                         : <p className="global-events-none">No events on right now.</p>}
                     {hidden > 0 && (
                         <button className="global-events-more" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setShowAll(true) }}>

@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { PrestigeManager } from 'Managers/PrestigeManager/PrestigeManager.js'
+import { PRESTIGE_VALUES } from 'Managers/PrestigeManager/prestigeUpgrades.js'
 import cityThumbnails from '../data/cityThumbnails.js'
 import { cityZoomPicture } from '../data/cityZoom.js'
 import {
@@ -39,6 +41,8 @@ import { LARGE_FLAGS, pressCities, prepareMeeting } from '../utils/pressPreload.
 
 // The clock on a question: how many milliseconds are left, counted from `startedAt` (saved with the meeting, so a reload
 // doesn't give the time back). Null until the clock has started.
+// Intimidating Aura (a Layer 4 Prestige upgrade): the press wait longer for the Manager, so every question's time is doubled
+const timeFactor = () => (PrestigeManager.owns('intimidatingAura') ? PRESTIGE_VALUES.intimidatingAuraTime : 1)
 function useTimeLeft(startedAt, seconds, running) {
     const [now, setNow] = useState(() => Date.now())
     useEffect(() => {
@@ -59,7 +63,11 @@ function useClockTicking(running, msLeft) {
     useEffect(() => () => { if (ticking.current) stopClockTicking() }, [])
 }
 // "0:07"
-const clockText = (msLeft, seconds) => `0:${String(msLeft == null ? seconds : Math.ceil(msLeft / 1000)).padStart(2, '0')}`
+// "0:07", or "1:00" for a minute (Intimidating Aura's doubled map question)
+const clockText = (msLeft, seconds) => {
+    const s = msLeft == null ? seconds : Math.ceil(msLeft / 1000)
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+}
 
 // "Lima, Cusco and Arequipa", or the first three "and more"
 function listCities(names) {
@@ -128,8 +136,8 @@ function Intro({ live, onStart, onLeave }) {
             {/* The questions aren't the journalists' own: they test the world knowledge the press conference calls for */}
             <p className="pm-intro-sub">Running a worldwide network means knowing the world. Show the press you do.</p>
             <ul className="pm-intro-rules">
-                <li><b>4 quick questions</b><span>{QUESTION_SECONDS} seconds each, longer with a picture or a fact to read · +{QUESTION_REP} <img src={reputationIcon} alt="Reputation" /> for each right answer</span></li>
-                <li><b>A bonus map question</b><span>{MAP_SECONDS} seconds to find a city · up to +{MAP_REP_BEST} <img src={reputationIcon} alt="Reputation" /></span></li>
+                <li><b>4 quick questions</b><span>{QUESTION_SECONDS * timeFactor()} seconds each, longer with a picture or a fact to read{timeFactor() > 1 ? ' (doubled by Intimidating Aura)' : ''} · +{QUESTION_REP} <img src={reputationIcon} alt="Reputation" /> for each right answer</span></li>
+                <li><b>A bonus map question</b><span>{MAP_SECONDS * timeFactor()} seconds to find a city · up to +{MAP_REP_BEST} <img src={reputationIcon} alt="Reputation" /></span></li>
             </ul>
             <p className="pm-intro-max">Up to <b>{MAX_REP}</b> <img src={reputationIcon} alt="Reputation" /> to win today</p>
             <button className="daily-login-collect pm-next" onMouseEnter={() => playHoverSound()} onClick={() => { if (!tooSoon()) start() }}>
@@ -277,7 +285,7 @@ function ChoiceQuestion({ index, question, answer, city, cities, meeting, update
     useEffect(() => {
         if (live && pictureShown && !startedAt && !answer) update({ ...meeting, clock: { index, at: Date.now() } })
     }, [live, pictureShown])   // eslint-disable-line react-hooks/exhaustive-deps
-    const seconds = questionSeconds(question)
+    const seconds = questionSeconds(question) * timeFactor()
     const msLeft = useTimeLeft(startedAt, seconds, !answer)
     useClockTicking(!answer && live, msLeft)
 
@@ -690,7 +698,8 @@ function MapQuestion({ question, answer, target, meeting, update, onEarnRep, onN
     // Miles or km, as Settings shows distances: decided as the question opens, and kept with the answer
     const [unit] = useState(() => (answer?.unit === 'mi' || answer?.unit === 'km' ? answer.unit : getDistanceUnit()))
     const startedAt = meeting.mapStartedAt
-    const msLeft = useTimeLeft(startedAt, MAP_SECONDS, !answer)
+    const mapSeconds = MAP_SECONDS * timeFactor()
+    const msLeft = useTimeLeft(startedAt, mapSeconds, !answer)
     useClockTicking(!answer && live, msLeft)
     const start = useMemo(() => question.start || startingView(target), [question, target])
 
@@ -748,7 +757,7 @@ function MapQuestion({ question, answer, target, meeting, update, onEarnRep, onN
             : `${distanceText(answer.km, unit)} away${answer.rep > 0 ? '' : ': no Reputation this time'}`
     }
 
-    const timing = { msLeft, seconds: MAP_SECONDS, warnMs: 10000, lowMs: 5000, stoppedAt: answer ? (answer.msLeft ?? null) : undefined }
+    const timing = { msLeft, seconds: mapSeconds, warnMs: 10000, lowMs: 5000, stoppedAt: answer ? (answer.msLeft ?? null) : undefined }
 
     return (
         <div className="pm pm-map">

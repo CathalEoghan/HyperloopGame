@@ -4,6 +4,8 @@
 // kinds on the end, never in between, and don't remove any (a name or multiplier can be changed freely). New kinds also
 // need a line in GLOBAL_EVENT_ERAS below, or every event (the ones on now, and the past ones offline pay is priced at)
 // would change kind the moment the update goes out.
+import { PRESTIGE_VALUES } from '../../../Managers/PrestigeManager/prestigeUpgrades.js'
+
 export const GLOBAL_EVENT_TYPES = [
     // Boosts
     { id: 'royalWedding', name: 'Royal Wedding', multiplier: 1.5 },
@@ -46,6 +48,19 @@ export const GLOBAL_EVENT_TYPES = [
     { id: 'hotelShortage', name: 'Hotel Shortage', multiplier: 0.8 },
     { id: 'stationRenovation', name: 'Station Renovations', multiplier: 0.75 },
     { id: 'touristTax', name: 'Tourist Tax', multiplier: 0.8 },
+    // Added 16 December 2026, on from 20 December (see GLOBAL_EVENT_ERAS)
+    { id: 'businessConference', name: 'Business Conference', multiplier: 2 },
+    { id: 'rocketLaunch', name: 'Rocket Launch', multiplier: 1.5 },
+    { id: 'motorShow', name: 'Motor Show', multiplier: 1.75 },
+    { id: 'bookFair', name: 'Book Fair', multiplier: 1.75 },
+    { id: 'manhunt', name: 'Manhunt', multiplier: 0.5 },                  // one person on the run
+    { id: 'escapedConvicts', name: 'Escaped Convicts', multiplier: 0.6 },  // a group of them
+    { id: 'viralHoax', name: 'Viral Hoax', multiplier: 0.8 },
+    { id: 'flowerShow', name: 'Flower Show', multiplier: 1.5 },
+    { id: 'currencyCrash', name: 'Currency Crash', multiplier: 0.75 },
+    { id: 'powerCut', name: 'Power Cut', multiplier: 0.6 },
+    { id: 'mallLaunch', name: 'Shopping Mall Launch', multiplier: 1.5 },
+    { id: 'newThemePark', name: 'New Theme Park', multiplier: 2 },
 ]
 
 // How the events are picked, by when they start (utils/globalEvents.js). Events that started before a line's `from` keep
@@ -65,6 +80,10 @@ export const GLOBAL_EVENT_ERAS = [
     // From 17 December 2026: four more cuts (Cyberattack, Hotel Shortage, Station Renovations, Tourist Tax), so a cut isn't
     // so often one of the same few. Added on the 14th, so everything on when the update went out was over by then
     { from: Date.UTC(2026, 11, 17), count: 37, events: 25, coinFlip: true },
+    // From 20 December 2026: seven more boosts (Business Conference, Rocket Launch, Motor Show, Book Fair, Flower Show,
+    // Shopping Mall Launch, New Theme Park) and five more cuts (Manhunt, Escaped Convicts, Viral Hoax, Currency Crash, Power
+    // Cut). Added on the 16th, so everything on when the update went out is over by then
+    { from: Date.UTC(2026, 11, 20), count: 49, events: 25, coinFlip: true },
 ]
 
 // How many of a kind can be on at once under coinFlip: a boost twice (or its own max), a cut any number of times
@@ -76,4 +95,14 @@ export const GLOBAL_EVENT_BY_ID = Object.fromEntries(GLOBAL_EVENT_TYPES.map(t =>
 // a cut, since a cut multiplies the whole income just as a boost does (the city's income breakdown writes it the same way)
 export function formatEventEffect(multiplier) {
     return `×${String(+multiplier.toFixed(2))}`
+}
+
+// Local Promoters (a Layer 4 Prestige upgrade): what an event does in the player's cities with it. A boost gains
+// PRESTIGE_VALUES.localPromotersBoost (x2 -> x2.5, x1.75 -> x2.25) and a cut loses half its bite, to the nearest 0.05 so it
+// reads cleanly (x0.5 -> x0.75, x0.6 -> x0.8, x0.75 -> x0.9 rather than x0.875). App.jsx applies it wherever the player's
+// own income or a city's effect is shown; the events themselves (the same for everyone) don't change.
+export function promotedMultiplier(multiplier) {
+    if (!Number.isFinite(multiplier)) return multiplier
+    if (multiplier >= 1) return multiplier + PRESTIGE_VALUES.localPromotersBoost
+    return Math.round((1 - (1 - multiplier) * PRESTIGE_VALUES.localPromotersCut) * 20) / 20
 }

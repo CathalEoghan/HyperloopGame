@@ -1,0 +1,21 @@
+/* Birthday Gift's birthday: a day and a month (BirthdayPicker.jsx), in its popup and in Settings > Profile */
+.birthday-picker { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.birthday-picker-compact { align-items: flex-end; }
+.birthday-picker-row { display: flex; gap: 8px; align-items: center; }
+.birthday-select {
+    border: 2px solid #e8d8c8;
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    background: rgb(255, 252, 248);
+    color: #222;
+    outline: none;
+    cursor: var(--cursor-pointer, pointer);
+}
+.birthday-select:focus { border-color: var(--ui-accent, #f5a623); }
+.birthday-select:disabled { opacity: 0.6; cursor: default; }
+.birthday-select-month { min-width: 130px; }
+.birthday-save:disabled { opacity: 0.5; cursor: default; }
+.birthday-note { font-size: 0.78rem; color: #888; max-width: 340px; text-align: center; line-height: 1.4; }
+.birthday-picker-compact .birthday-note { text-align: right; }

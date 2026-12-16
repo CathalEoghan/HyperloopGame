@@ -2,6 +2,8 @@
 // save file (SaveManager's AUX_KEYS) and survives a prestige. Shape: { owned: ['workSound:soft', ...], equipped: { workSound: 'soft' } }
 // The free 'default' item of each category is always owned, so it is never listed.
 import { SHOP_CATEGORIES, SHOP_ITEMS, SHOP_BUNDLES, THEME_PICS_BOARD, getFeaturedThemes } from '../data/shopCatalog.js'
+import { PrestigeManager } from 'Managers/PrestigeManager/PrestigeManager.js'
+import { PRESTIGE_VALUES } from 'Managers/PrestigeManager/prestigeUpgrades.js'
 
 export const COSMETICS_KEY = 'hyperloop_cosmetics'
 export const COSMETICS_EVENT = 'hyperloop-cosmetics-changed'
@@ -89,8 +91,11 @@ export function bundleUnownedTotal(state, bundle) {
         .reduce((sum, p) => sum + (p.item.cost || 0), 0)
 }
 
+// A bundle is 20% off its pieces; Manager's Discount (a Layer 3 Prestige upgrade) takes another 40% off (60% in all)
+export const BUNDLE_DISCOUNT = 0.2
+export const bundleDiscount = () => BUNDLE_DISCOUNT + (PrestigeManager.owns('managersDiscount') ? PRESTIGE_VALUES.managersDiscount : 0)
 export function bundlePrice(state, bundle) {
-    return Math.round(bundleUnownedTotal(state, bundle) * 0.8)
+    return Math.round(bundleUnownedTotal(state, bundle) * (1 - bundleDiscount()))
 }
 
 // The item currently equipped in a category: the saved choice if it still exists and is owned, otherwise the default

@@ -6,26 +6,30 @@ delete its line from `NOT_IMPLEMENTED` and move it to the live table below.
 
 The income, Work, farewell and Progress perks are true multipliers: they apply after the normal boosts have been added up, and multiply each other (bug #147). Their strengths live in `PRESTIGE_VALUES`, prestigeUpgrades.js, and the descriptions are built from them.
 
-## Live (36 of 36)
+## Live (44 of 44)
 
 | Layer | Upgrade | Effect in the game | Where |
 |---|---|---|---|
 | 1 | Staff Feedback Forms | x2 city and development income | EconomyManager `prestigeMultipliers`, `getPrestigeDevMultiplier` / `getPrestigeCityMultiplier` |
 | 1 | Livestream Everything | Guaranteed +5 Reputation every 100 Work clicks in a run, manual or Best P.A. Ever's auto-clicks alike (the count starts again with each run) | `livestream.js` (`livestreamRepFor`), App.jsx `performWork` |
 | 1 | Amicable Breakups | Disconnect costs nothing and refunds half the connection cost | App.jsx `onDisconnect`, CitiesPage |
-| 1 | Opening Party | Finishing construction on a Tier 3 city clears any active event (positive or negative) and starts a new positive one, ignoring the usual rank gate - once per city per run (so disconnecting and reconnecting a city with Amicable Breakups can't repeat it), and at most once every 5 seconds, so mass-buying several Tier 3 cities at once with Advanced Engineering grants one positive event, not one per city | App.jsx tick loop, around `constructionManager.update()` - calls `fireEvent(getRandomEvent(true))`, gated by `recordOpeningPartyCities` (`hyperloop_opening_party_cities`) and by `OPENING_PARTY_COOLDOWN_MS` against Opening Party's own `lastOpeningPartyTime` |
 | 1 | News Column | Doubles the Reputation a positive event awards (a passive boost's own 10 plus anything Improved Accessibility Services gives; x2 of nothing is nothing, so an instant-cash or Work boost event without Accessibility pays none) | App.jsx `fireEvent` |
 | 1 | Resilience | A negative event with a duration (passivePenalty/workPenalty - the three instant-loss ones have none to shorten) lasts half as long | App.jsx `fireEvent` |
 | 1 | Festive Freak | Doubles the six single-day boosts (Halloween, July 4th, New Year's, Christmas, Valentine's, Easter) and the currently-active season/month `seasonBoost` upgrade's effect; does not touch weekday/weekend or time-of-day boosts | EconomyManager `getSpecialDayBonus`, `_applyFestiveFreak` (used by `getCurrentSeasonUpgrade`/`getCurrentMonthUpgrade`) |
 | 1 | Legal Loopholes | Renaming a development costs 10 Reputation instead of 20, and a negative passive income event no longer takes its 10 Reputation (`PRESTIGE_VALUES.passiveEventRep`) | ProgressionManager `getRenameRepCost`, DevelopmentPage |
+| 1 | Tone Checker | Refusing or ignoring an email request costs no Reputation (Cult of Celebrity's until December 2026) | `emailEngine.refuse` via App.jsx `respondToEmail`/`emailTick`; Emails "No penalty" chip |
+| 1 | Birthday Gift | On the player's birthday (day and month, set in a popup when bought or in Settings > Profile; one free change, then one every 183 days): x2 city and development income all day, and +100 Reputation once that year with a toast | `birthday.js`; EconomyManager `prestigeMultipliers`; App.jsx `birthdayTick`; BirthdayModal, BirthdayPicker |
+| 1 | Community Note | A Manager post that would bomb gets a second roll half the time (1 in 10 bomb rather than 1 in 5) | `makeManagerPost` (hyperLinkProfile.js) |
 | 1 | Sign-On Bonus | +£1,500,000 when a new run's starter city connects (added to the balance directly, so it is not earned cash and gives no XP) | App.jsx `signOnPending` |
+| 2 | Opening Party | Finishing construction on a Tier 3 city clears any active event (positive or negative) and starts a new positive one, ignoring the usual rank gate - once per city per run (so disconnecting and reconnecting a city with Amicable Breakups can't repeat it), and at most once every 5 seconds, so mass-buying several Tier 3 cities at once with Advanced Engineering grants one positive event, not one per city | App.jsx tick loop, around `constructionManager.update()` - calls `fireEvent(getRandomEvent(true))`, gated by `recordOpeningPartyCities` (`hyperloop_opening_party_cities`) and by `OPENING_PARTY_COOLDOWN_MS` against Opening Party's own `lastOpeningPartyTime` | (Layer 1 until December 2026)
 | 2 | Colour Theory | A development that earns money, or a newly connected city, opens at Level 1 (no cash or Reputation paid; not applied to developments/cities already built) | ProgressionManager `purchaseDevelopment`, `purchaseCity` |
 | 2 | Oral Hygiene | x2 farewell Reputation (x4 with the x2 upgrade) | `getFarewellRepGain` |
-| 2 | Better Interest Rates | Daily bonus cash x10 | App.jsx `checkDailyLogin` |
+| 2 | Better Interest Rates | Daily bonus cash x4 (`PRESTIGE_VALUES.betterInterestRates`; x10 until December 2026). The multiplier is stored with a waiting bonus (`interestFactor`), so one rolled at x10 is still explained as x10 | App.jsx `checkDailyLogin`, DailyLoginModal |
 | 2 | Elite Accountants | Offline "double" becomes x3, same 20 Rep | OfflineModal `bonusFactor` |
-| 2 | Cult of Celebrity | +1 Rep for each Hyper-Link post liked (likes are permanent); refusing (or ignoring) an email request costs no Reputation | HyperLink `onLikeReward`; `emailEngine.refuse` via App.jsx `respondToEmail`/`emailTick` |
+| 2 | Cult of Celebrity | +1 Rep for each Hyper-Link post liked (likes are permanent), and x2 the Reputation a Manager post wins. Refusing emails for free moved to Tone Checker in December 2026 | HyperLink `onLikeReward`; App.jsx Manager posts |
 | 2 | Good Standing | Developments and cities upgrade for half the Rep | ProgressionManager `getDevelopmentUpgradeCostInfo`, `getCityLineUpgradeCostInfo` |
-| 2 | Advanced Engineering | Cities and developments build immediately (finish on the next tick) | ConstructionManager |
+| 2 | Advanced Engineering | Developments build immediately (finish on the next tick). Cities did too until December 2026: that's Tunnel Boring Machines now | ConstructionManager `startDevelopmentConstruction` |
+| 2 | Insider Knowledge | The Global Events popup also lists the events starting in the next 24 hours ("Coming up"): the player's cities first, then ones they can connect | `upcomingGlobalEvents` (utils/globalEvents.js), GlobalEventsModal `insider` |
 | 2 | Video Message | Farewell is sent automatically after 2.5 s | FarewellModal |
 | 2 | Viral Superstar | x3 Progress rewards (x6 with the x2 upgrade); the cash goes to the balance only, like a positive event's lump sum, so it gives no XP | ProgressPage `handleCardClick` |
 | 3 | Skeleton Staff | No cap on offline earnings | `calculateOfflineCap` returns Infinity |
@@ -36,6 +40,8 @@ The income, Work, farewell and Progress perks are true multipliers: they apply a
 | 3 | Founders' Hall Expansion | Founders' Hall flat rate 5% to 10% per day the terminal has existed (lifetime, not reset by a prestige) | `getFoundersHallMultiplier` |
 | 3 | Trophy Cabinet | City and development income x(1 + 2% per unique achievement), x2 at 50 (passive income only, not Work) | `getTrophyCabinetMultiplier` |
 | 3 | Delivery Drones | Development footfall never drops below 50% (10% without it) and starts there, so each loop's +5% adds on top: 10 loops fill the terminal instead of 18 | `getDevelopmentBusyFloor` |
+| 3 | Manager's Discount | Shop bundles an extra 40% off (60% off their pieces in all); the usual price is shown crossed out | `bundleDiscount` (cosmetics.js), ShopModal |
+| 3 | Tunnel Boring Machines | Cities connect immediately (finish on the next tick). Advanced Engineering's until December 2026 | ConstructionManager `startStationConstruction` |
 | 3 | Five-Star Researchers | Doubles Experimental Technology's Prestige Point reward (whatever tier it's currently on) | `PrestigeManager.award` |
 | 4 | Quick Learner | Prestige Points gained are doubled (applied after Five-Star) | `PrestigeManager.award` |
 | 4 | Speedy Conveyor Belts | x2 Work earnings, on top of the Work upgrades and Anniversary Sales | `getWorkMultiplier` |
@@ -45,11 +51,22 @@ The income, Work, farewell and Progress perks are true multipliers: they apply a
 | 4 | Generational Wisdom | City and development income x(1 + 5% per Prestige Point currently held, unspent), x1.5 with 10 | EconomyManager `getGenerationalWisdomMultiplier`, `PrestigeManager.pointsHeld` |
 | 4 | Lobbying Suavity | Claiming a rank-up opens a searchable city picker instead of drawing a random city (no re-roll) | `CityPickerModal`, `claimRankUp` in App.jsx, `getUnlockableCities` |
 | 4 | Best P.A. Ever | Work clicks itself every 500 ms (silent, not counted for the Work achievements); a background tab makes up missed clicks, up to 150 | `workClicksDue` (autoWork.js), `performWork` in App.jsx |
+| 4 | Intimidating Aura | x2 the time for every press conference question (15 s becomes 30, the map 30 s becomes 60); agreed email requests to reach something never run out of time (ones to keep something up until a deadline still end then, and paying upfront is settled at once) | PressMeeting `timeFactor`; `emailEngine.updateAgreed` (`snap.noTimeLimit`), `hasNoTimeLimit`, Emails |
+| 4 | Local Promoters | Global Events in the player's cities: a boost +0.5 (x2 becomes x2.5), a cut half as harsh to the nearest 0.05 (x0.5 becomes x0.75, x0.75 becomes x0.9). Shown that way everywhere the player sees an effect; achievements still go by the kind of event | `promotedMultiplier` (data/globalEvents.js), App.jsx `forPlayer` |
 | 4 | Streaming Mastery | Livestream Everything pays double (10 Reputation) and every 50 Work clicks instead of 100 | `livestreamSettings` (livestream.js) |
 
 ## Not live yet
 
-None: all 36 upgrades are live. `NOT_IMPLEMENTED` in `prestigeUpgrades.js` is empty; add an id there to show a new upgrade as "Coming soon".
+None: all 44 upgrades are live. `NOT_IMPLEMENTED` in `prestigeUpgrades.js` is empty; add an id there to show a new upgrade as "Coming soon".
+
+## December 2026: eight new upgrades
+
+Two in each layer (eleven a layer: rows of six and five on the Prestige page): Tone Checker, Insider Knowledge, Tunnel
+Boring Machines, Local Promoters, then Birthday Gift, Community Note, Manager's Discount, Intimidating Aura. Two came out of upgrades that did two things: Tunnel Boring Machines from Advanced Engineering,
+Tone Checker from Cult of Celebrity. `migratePrestige` (PrestigeManager.js) runs once on a stored state from before
+(no `v`): it gives the new half to anyone owning the old upgrade, and records in `openUpTo` every layer that was
+open, so a layer reached before doesn't lock again behind the new upgrades in the layer under it. A state at `v: 2`
+(the first four only) just has its open layers worked out again; `v: 3` is current.
 
 ## Milestone upgrades
 
