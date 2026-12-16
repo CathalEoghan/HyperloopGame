@@ -47,11 +47,21 @@ test('Import asks before replacing the game, and Cancel keeps it', async ({ page
     const row = page.locator('.settings-row', { hasText: 'Import Save' })
     await row.locator('input[type=file]').setInputFiles(file)
 
-    // Nothing is replaced yet: it names the file's terminal and waits
-    await expect(row).toContainText('Replace your current game with Other Central')
+    // Nothing is replaced yet: a popup shows the file next to the current game and waits
+    const popup = page.getByRole('dialog', { name: 'Import this save?' })
+    await expect(popup).toBeVisible()
+    await expect(popup).toContainText('other.json')
+    await expect(popup.locator('tr', { hasText: 'Terminal' }).first()).toContainText('Other Central')
+    await expect(popup.locator('tr', { hasText: 'Terminal' }).first()).toContainText(current.terminalName)
+    await expect(popup.locator('tr', { hasText: 'Rank' })).toContainText(String(current.rank))
     expect((await readSave(page)).terminalName).toBe(current.terminalName)
-    await row.getByRole('button', { name: 'Cancel' }).click()
-    await expect(row.getByRole('button', { name: 'Import' })).toBeVisible()
+    await popup.getByRole('button', { name: 'Cancel' }).click()
+    await expect(popup).toBeHidden()
+    // Escape cancels too
+    await row.locator('input[type=file]').setInputFiles(file)
+    await expect(popup).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(popup).toBeHidden()
     expect((await readSave(page)).terminalName).toBe(current.terminalName)
 
     // A file that isn't a save is turned away without asking

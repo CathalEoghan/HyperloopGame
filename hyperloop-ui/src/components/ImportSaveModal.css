@@ -1,0 +1,50 @@
+/* "Import this save?" (ImportSaveModal.jsx): the file's figures next to the current game's */
+.pk-panel.importsave-panel { width: 520px; }
+.importsave-file { font-size: 0.82rem; margin-top: -4px; }
+.importsave-filename { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; font-weight: 700; color: #333; }
+
+.importsave-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: #fff;
+    border: 1.5px solid rgba(0, 0, 0, 0.12);
+    border-radius: 12px;
+    overflow: hidden;
+    font-size: 0.85rem;
+    table-layout: fixed;
+}
+.importsave-table th {
+    padding: 8px 10px 6px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #888;
+    text-align: left;
+    border-bottom: 1.5px solid rgba(0, 0, 0, 0.08);
+}
+.importsave-table th:first-child { width: 32%; }
+.importsave-table td {
+    padding: 6px 10px;
+    text-align: left;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.importsave-table tr:last-child td { border-bottom: none; }
+.importsave-label { color: #888; font-size: 0.8rem; }
+.importsave-new { font-weight: 800; color: #222; }
+.importsave-old { color: #666; }
+.importsave-table th:nth-child(2) { color: var(--ui-accent-on-light, var(--ui-accent, #f5a623)); }
+.importsave-none { color: #bbb; font-weight: 400; }
+.importsave-note { font-size: 0.8rem; color: #777; }
+
+/* Short screens: tighter rows and no icon, so Replace and Cancel show without scrolling */
+@media (max-height: 760px) {
+    .importsave-panel > .notenoughrep-icon { display: none; }
+    .importsave-table td { padding: 4px 10px; }
+    .importsave-table th { padding: 6px 10px 4px; }
+    .pk-panel.importsave-panel { gap: 8px; padding-top: 18px; padding-bottom: 16px; }
+}

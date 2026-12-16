@@ -9,6 +9,8 @@ import { getDistanceUnit, setDistanceUnit, getTimeFormat, setTimeFormat, formatC
 import { fullscreenSupported, isFullscreen, setFullscreen, onFullscreenChange } from '../utils/display.js'
 import { playHoverSound, playClickSound2, playSaveConfirmSound, SOUND_CATEGORIES, getCategoryVolume, setCategoryVolume, isCategoryMuted, setCategoryMuted, setSoundEnabled as saveSoundEnabled } from '../utils/sound.js'
 import CreditsModal from '../components/CreditsModal.jsx'
+import ImportSaveModal from '../components/ImportSaveModal.jsx'
+import { summariseSave, summariseCurrentGame } from '../utils/saveSummary.js'
 import GuideModal from '../components/GuideModal.jsx'
 import legalIcon from '../assets/misc/legal.png'
 import { GLOBE_QUALITY_KEY, GLOBE_CLOUDS_KEY, getGlobeClouds, GLOBE_LIVE_CLOUDS_KEY, getGlobeLiveClouds, savedGlobeQuality, autoGlobeQuality, autoGlobeQualityReason } from '../utils/globeQuality.js'
@@ -411,7 +413,8 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
 
     // Choosing a file only reads it and asks first (like Delete Save): importing replaces the game being played, and
     // used to happen the moment a file was picked - one wrong file in the picker and the current game was gone.
-    const [pendingImport, setPendingImport] = useState(null)   // { file, name, rank } waiting for "Replace my game"
+    // { file, fileName, summary, current } waiting for "Replace my game" in the Import this save? popup
+    const [pendingImport, setPendingImport] = useState(null)
     const importGuard = useDoubleClickGuard()
     const importError_ = err => setImportError(err?.message === 'Could not read file'
         ? 'Could not read that file. Please try again.'
@@ -425,8 +428,11 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
         try {
             const data = JSON.parse(await file.text())
             if (!data || typeof data !== 'object' || !Array.isArray(data.purchasedCities)) throw new Error('Invalid save file')
+            const summary = summariseSave(data, data._aux && typeof data._aux === 'object' && !Array.isArray(data._aux) ? data._aux : null)
+            // Saved first, so "Your current game" shows where it is right now rather than at the last autosave
+            onManualSave()
             importGuard.shown()
-            setPendingImport({ file, name: typeof data.terminalName === 'string' ? data.terminalName : 'a terminal', rank: Number.isFinite(data.rank) ? data.rank : null })
+            setPendingImport({ file, fileName: file.name, summary, current: summariseCurrentGame() })
         } catch (err) {
             importError_(err)
         }
@@ -445,6 +451,8 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
         <div className="settings-page" ref={pageRef} style={{ height: `calc(100vh - ${topOffset + 141}px)`, overflowY: "auto" }}>
             {showCredits && <CreditsModal onClose={() => setShowCredits(false)} onReputationBonus={onReputationBonus} onSurprise={onSurprise} />}
             {showGuide && <GuideModal onClose={() => setShowGuide(false)} />}
+            {pendingImport && <ImportSaveModal fileName={pendingImport.fileName} file={pendingImport.summary} current={pendingImport.current}
+                onConfirm={confirmImport} onCancel={() => setPendingImport(null)} />}
             {showLegal && <LegalModal onClose={() => setShowLegal(false)} />}
 
             <h1 className="settings-title">
@@ -947,20 +955,10 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                     <div className="settings-label">
                         <span className="settings-label-title">Import Save</span>
                         <span className="settings-label-desc">Load a previously exported save file. This will overwrite your current save.</span>
-                        {pendingImport && <span className="settings-label-desc" style={{ color: '#c0392b', fontWeight: 600 }}>Replace your current game with {pendingImport.name}{pendingImport.rank ? ` (Rank ${pendingImport.rank})` : ''}? Your current progress will be lost unless you export it first.</span>}
                         {importError && <span className="settings-label-desc" style={{ color: '#c0392b' }}>{importError}</span>}
                     </div>
                     <input type="file" accept=".json" ref={fileInputRef} style={{ display: 'none' }} onChange={handleImport} />
-                    {pendingImport ? (
-                        <div style={{ display: 'flex', gap: '8px' }}>
-                            <button className="settings-save-btn settings-import-confirm" onMouseEnter={() => playHoverSound()} style={{ background: '#c0392b' }}
-                                onClick={() => { playClickSound2(); confirmImport(); }}>Replace my game</button>
-                            <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} style={{ background: '#888' }}
-                                onClick={() => { playClickSound2(); setPendingImport(null); }}>Cancel</button>
-                        </div>
-                    ) : (
-                        <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); fileInputRef.current.click(); }}>Import</button>
-                    )}
+                    <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); fileInputRef.current.click(); }}>Import</button>
                 </div>
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
