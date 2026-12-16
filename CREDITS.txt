@@ -959,6 +959,7 @@ clockTicking.mp3 - Sound by DRAGON_sTUDIO (Pixabay Content License)
 cameraShutters.mp3 - Sound by ALEXIS_GAMING_CAM (Pixabay Content License)
 goodAppluase.mp3 - Sound by vvqne (Pixabay Content License)
 newGlobalEvent.mp3 - Sound by moodmode (Pixabay Content License)
+quizMusic.mp3 - Franzian-Deo (Pixabay Content License)
 
 ACHIEVEMENT LOGOS
 
