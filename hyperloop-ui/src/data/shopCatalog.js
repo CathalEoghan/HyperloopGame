@@ -330,7 +330,7 @@ export const THEME_PICS_BOARD = {
     ...upcomingPics('board'),
 }
 
-// The themes the Shop spotlights each month - one, or two in a month with two good fits - in a "Featured" group at the
+// The themes the Shop spotlights each month - two each month, the first the main one - in a "Featured" group at the
 // top of every category tab and with a Featured tag in Bundles (ShopModal.jsx), each with the short line shown under the
 // "★ Featured" heading. They change by themselves at midnight on the 1st, by the player's own clock. A theme that isn't
 // finished yet (no bundle of that id in SHOP_BUNDLES below, so nothing to show on every tab: Midnight, Patriot and
@@ -341,21 +341,26 @@ const FEATURED_BY_MONTH = [
         { id: 'midnight', tagline: 'Ring in the New Year 🥂' }],                   //   and New Year's Eve
     [{ id: 'princess', tagline: 'Fall in love with your terminal 💕' },           // February: Valentine's Day
         { id: 'prosperity', tagline: 'Happy Lunar New Year 🧧' }],                 //   and Lunar New Year
-    [{ id: 'clover', tagline: 'Feeling lucky? 🍀' }],                             // March: St Patrick's Day
+    [{ id: 'clover', tagline: 'Feeling lucky? 🍀' },                              // March: St Patrick's Day
+        { id: 'catwalk', tagline: 'Fashion week season 👠' }],                     //   and the spring fashion weeks
     [{ id: 'circus', tagline: 'Roll up, roll up, the fools are in town! 🤡' },    // April: April Fools
         { id: 'duck', tagline: 'Just hatched for Easter 🐣' }],                    //   and Easter
-    [{ id: 'greenhouse', tagline: 'Everything is blooming 🌱' }],                 // May: spring
-    [{ id: 'ocean', tagline: 'Summer holidays are on the horizon 🌊' }],         // June: warming up to summer
+    [{ id: 'greenhouse', tagline: 'Everything is blooming 🌱' },                  // May: spring
+        { id: 'fairy', tagline: 'Fairies at the bottom of the garden 🌸' }],       //   and May Day blossom
+    [{ id: 'ocean', tagline: 'Summer holidays are on the horizon 🌊' },          // June: warming up to summer
+        { id: 'parlour', tagline: 'Ice cream weather 🍦' }],                        //   and ice cream weather
     [{ id: 'paradise', tagline: 'Out of office, into paradise 🌺' },              // July: summer holidays
         { id: 'patriot', tagline: 'Happy 4th of July! 🎆' }],                      //   and Independence Day
-    [{ id: 'rockstar', tagline: "It's festival season 🎸" }],                     // August: summer concerts
+    [{ id: 'rockstar', tagline: "It's festival season 🎸" },                      // August: summer concerts
+        { id: 'woof', tagline: 'The dog days of summer 🐶' }],                      //   and the dog days (International Dog Day, the 26th)
     [{ id: 'playroom', tagline: 'Back to school! ✏️' },                           // September: back to school
         { id: 'varsity', tagline: 'Game day is back 🏈' }],                        //   and the college football season
     [{ id: 'poltergeist', tagline: 'Spooky season is here 👻' },                  // October: Halloween
         { id: 'harvest', tagline: 'Crunchy leaves and cosy mugs 🍂' }],            //   and autumn
-    [{ id: 'scholar', tagline: 'Dark nights and a good book 📚' },                // November: dark nights (Jazz holds the
-        { id: 'jazz', tagline: 'Cosy up for autumn 🎷' }],                         //   month alone until Scholar is in)
-    [{ id: 'gingerbread', tagline: 'Deck your terminal for the holidays! 🎄' }],  // December: Christmas
+    [{ id: 'scholar', tagline: 'Dark nights and a good book 📚' },                // November: dark nights
+        { id: 'jazz', tagline: 'Cosy up for autumn 🎷' }],                         //   and cosy evenings in
+    [{ id: 'gingerbread', tagline: 'Deck your terminal for the holidays! 🎄' },   // December: Christmas
+        { id: 'starlight', tagline: 'The longest night of the year 🌟' }],          //   and the winter solstice
 ]
 
 // This month's featured themes, [{ id, tagline }, ...]: those of them ready (empty when none is)

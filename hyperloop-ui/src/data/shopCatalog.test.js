@@ -17,12 +17,12 @@ describe('the featured theme', () => {
         expect(getFeaturedTheme(new Date(2027, 0, 1, 0, 0))?.id).toBe('aurora')
     })
 
-    it('can be two in a month, each joining once its bundle exists', () => {
+    it('is two in every month, each joining once its bundle exists', () => {
         const ids = m => getFeaturedThemes(new Date(2027, m, 15)).map(f => f.id)
-        const pairs = { 0: ['aurora', 'midnight'], 1: ['princess', 'prosperity'], 3: ['circus', 'duck'], 6: ['paradise', 'patriot'], 8: ['playroom', 'varsity'],
-            9: ['poltergeist', 'harvest'], 10: ['scholar', 'jazz'] }
+        const pairs = { 0: ['aurora', 'midnight'], 1: ['princess', 'prosperity'], 2: ['clover', 'catwalk'], 3: ['circus', 'duck'], 4: ['greenhouse', 'fairy'],
+            5: ['ocean', 'parlour'], 6: ['paradise', 'patriot'], 7: ['rockstar', 'woof'], 8: ['playroom', 'varsity'], 9: ['poltergeist', 'harvest'],
+            10: ['scholar', 'jazz'], 11: ['gingerbread', 'starlight'] }
         for (const [m, pair] of Object.entries(pairs)) expect(ids(+m)).toEqual(pair.filter(built))
-        expect(ids(2)).toEqual(['clover'])                       // the other months have the one
         // Each has its own line, and the first is still the month's main theme
         for (const f of getFeaturedThemes(new Date(2027, 3, 15))) expect(f.tagline.length).toBeGreaterThan(0)
         expect(getFeaturedTheme(new Date(2027, 3, 15)).id).toBe('circus')
