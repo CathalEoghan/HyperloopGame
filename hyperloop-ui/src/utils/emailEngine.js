@@ -914,7 +914,9 @@ export function generateEmail(ctx, { rnd = Math.random, now = Date.now(), player
         }
         return {
             id: `em_${now}_${Math.floor(rnd() * 1e6)}`, referredBack,
-            type: req.type, extra: req.extra, target: req.target, sender, character: character?.id || null,
+            type: req.type, target: req.target, sender, character: character?.id || null,
+            // What a request counting new things or levels counts from (see countFrom)
+            extra: COUNTED_FROM_START.includes(req.type) && ctx.snap ? { ...req.extra, arrival: countFrom(req.type, req.extra, ctx.snap) } : req.extra,
             subject, body: authored ? text : `Dear ${formal},\n\n${text}`, texts,
             templateKey: authored?.key || null, templateGroup: chosen ? null : (authored?.group || null),
             // Every written email that could be done had been sent: the used list starts again from this one
@@ -990,44 +992,75 @@ export function settleUnread(email, now = Date.now()) {
     return { ...email, repPending: false, read: true, settledAt: now }
 }
 
+// What a request that counts new things or levels counts from: the cities, countries, continents, developments, timetable and
+// levels the player had at a given moment. generateEmail stores it as the email arrives (extra.arrival), and agree() counts
+// from that, so something done while the player was still deciding counts: a country connected before agreeing to "connect 2
+// new countries" is one of the two, not one that makes the request impossible. agree() works it out itself for an email
+// from before arrival was stored.
+function countFrom(type, extra, snap) {
+    const base = {}
+    if (!snap) return base
+    if (type === 'build' && snap.builtNames) base.baseBuilt = [...(snap.builtNames[extra?.category] || [])]
+    if (snap.cityList) {
+        if (CITY_TYPES.includes(type)) base.baseCities = snap.cityList.map(c => c.name)
+        if (type === 'connectCountries') base.baseCountries = [...new Set(snap.cityList.map(c => c.country).filter(Boolean))]
+        if (type === 'newContinent') base.baseContinents = [...new Set(snap.cityList.map(c => c.continent).filter(Boolean))]
+    }
+    if (SCHEDULE_TYPES.includes(type)) base.baseNames = (snap.timetableEntries || []).map(t => t.name)
+    if (type === 'upgradeDev' && snap.devUpgradeLevels) base.baseDevUpgrades = { ...snap.devUpgradeLevels }
+    if (type === 'upgradeCity' && snap.cityLevels) base.baseCityLevels = { ...snap.cityLevels }
+    if (type === 'upgradeDevCategory') base.baseLevels = { ...(snap.devLevels?.[extra?.category] || {}) }
+    if (type === 'upgradeSpecific') base.baseLevel = Number(snap.devLevels?.[extra?.category]?.[extra?.development]) || 0
+    return base
+}
+// The starting point stored when the email arrived, if it has one (an empty one, from a snapshot without those lists, doesn't count)
+const arrivalOf = (email) => (email.extra?.arrival && Object.keys(email.extra.arrival).length ? email.extra.arrival : null)
+// The requests counted from a starting point (countFrom) rather than from a running total
+const COUNTED_FROM_START = ['build', ...CITY_TYPES, 'connectCountries', 'newContinent', ...SCHEDULE_TYPES, 'upgradeDev', 'upgradeCity', 'upgradeDevCategory', 'upgradeSpecific']
+
 // ---- state changes (each returns a new email; the caller applies the Reputation) -----------------------------------------
 // `cult` is true with Cult of Celebrity: refusing costs nothing.
 export function agree(email, snap, playerName, now = Date.now()) {
-    // "Different developments of a category" is counted against the levels they had at this moment
-    let started = email.type === 'upgradeDevCategory' ? { ...email, extra: { ...email.extra, baseLevels: { ...(snap.devLevels?.[email.extra.category] || {}) } } } : email
+    let started = email
     // "Answer the waiting emails" is counted against those still waiting now (this one is still unanswered in the snapshot); with none
     // left to answer, the inbox is already clear
     // (one from before the request named the emails it means is counted the old way: against those still waiting now)
     const inbox = email.type === 'clearInbox' && !email.extra?.countsAnswers && !Array.isArray(email.extra?.waitingIds)
     const waiting = inbox ? Math.max(0, (snap.waitingEmails || 0) - 1) : 0
     if (inbox) started = { ...started, target: Math.max(1, Math.min(email.target, waiting)) }
-    // The schedule requests count loops for cities that aren't on the timetable now (see METRICS)
-    if (SCHEDULE_TYPES.includes(email.type)) started = { ...started, extra: { ...started.extra, baseNames: (snap.timetableEntries || []).map(t => t.name) } }
     // Renames are counted from now on with the rename counter (see METRICS), also for a request that arrived before it existed
     if (email.type === 'rename') started = { ...started, extra: { ...started.extra, countsRenames: true } }
-    // Builds, connections and upgrades are counted from what the player has now (see METRICS), when the game says what that is
-    const base = {}
-    if (email.type === 'build' && snap.builtNames) base.baseBuilt = [...(snap.builtNames[email.extra.category] || [])]
-    if (snap.cityList) {
-        if (CITY_TYPES.includes(email.type)) base.baseCities = snap.cityList.map(c => c.name)
-        if (email.type === 'connectCountries') base.baseCountries = [...new Set(snap.cityList.map(c => c.country).filter(Boolean))]
-        if (email.type === 'newContinent') base.baseContinents = [...new Set(snap.cityList.map(c => c.continent).filter(Boolean))]
-    }
-    if (email.type === 'upgradeDev' && snap.devUpgradeLevels) base.baseDevUpgrades = { ...snap.devUpgradeLevels }
-    if (email.type === 'upgradeCity' && snap.cityLevels) base.baseCityLevels = { ...snap.cityLevels }
+    // Builds, connections, loops and upgrades are counted from what the player had when the email arrived (countFrom), or from
+    // now for an email from before that was stored
+    const fromStart = COUNTED_FROM_START.includes(email.type)
+    const base = fromStart ? (arrivalOf(email) || countFrom(email.type, email.extra, snap)) : {}
     if (Object.keys(base).length) started = { ...started, extra: { ...started.extra, ...base } }
+    // What is counted towards it already: those counting new things count from the start lists themselves (their baseline is
+    // 0, and whatever was done since the email arrived counts straight away); the named development, from its level then
+    let baseline
+    if (email.type === 'clearInbox' && !email.extra?.countsAnswers && Array.isArray(email.extra?.waitingIds)) baseline = 0
+    else if (fromStart && email.type === 'upgradeSpecific') baseline = Number(started.extra.baseLevel) || 0
+    else if (fromStart && Object.keys(base).length) baseline = 0
+    // (the Reputation for agreeing is paid just after this, and isn't part of an "earn N Reputation" request)
+    else baseline = metricOf(started, snap) + (email.type === 'rep' ? (Number(email.agreeBonus) || 0) : 0)
+    // The new things done since the email arrived are remembered now (see NEW_ITEMS), so they still count if one goes again
+    const already = seenItems(started, snap)
+    if (already?.length) started = { ...started, extra: { ...started.extra, seen: already } }
     return {
         ...started, state: 'agreed', agreedAt: now, deadline: now + email.hours * HOUR,
-        // (the Reputation for agreeing is paid just after this, and isn't part of an "earn N Reputation" request)
-        baseline: email.type === 'clearInbox' && !email.extra?.countsAnswers && Array.isArray(email.extra?.waitingIds) ? 0 : metricOf(started, snap) + (email.type === 'rep' ? (Number(email.agreeBonus) || 0) : 0), progress: (inbox && waiting === 0) || email.type === 'payUpfront' ? started.target : 0, reply: replyFor(email, true, playerName), replyTitle: getJobTitle() || null, read: true,
+        baseline, progress: (inbox && waiting === 0) || email.type === 'payUpfront' ? started.target : 0, reply: replyFor(email, true, playerName), replyTitle: getJobTitle() || null, read: true,
         repChange: email.agreeBonus,
     }
 }
 
 // Why Agree can't be pressed on a waiting request, or null if it can. A few requests can no longer be done by the time the player
 // answers (up to a day after they arrive): the money to pay up front has been spent, Reputation or the balance is already below
-// what the request asks to keep (agreeing would fail it on the next check, for the full penalty), or the development to upgrade
-// is already at the top level. `snap`: { balance, reputation, devUpgradeLevels (by development name), maxDevLevel }.
+// what the request asks to keep (agreeing would fail it on the next check, for the full penalty), the development to upgrade
+// is already at the top level (an older email; a newer one counts that upgrade instead), or there aren't enough new cities,
+// countries, continents or developments left in the whole game for what it asks, even counting what has been done since it
+// arrived and every city a rank-up could still unlock.
+// `snap`: { balance, reputation, devUpgradeLevels (by development name), maxDevLevel, and as in emailSnapshot: cityList,
+// builtNames, removedDevs, devLevels }, plus `world`: { cities: [{ name, country, continent, tier }], buildable: { <category>: [names] } }
 export function agreeBlocked(email, snap = {}) {
     if (!email || email.state !== 'new') return null
     const balance = Number(snap.balance) || 0
@@ -1035,11 +1068,43 @@ export function agreeBlocked(email, snap = {}) {
     if (email.type === 'payUpfront' && balance < email.target) return `You need ${formatCash(email.target)} in the bank to pay this.`
     if (email.type === 'holdCash' && balance < email.target) return `Your balance is already below ${formatCash(email.target)}.`
     if (email.type === 'holdRep' && reputation < email.target) return `Your Reputation is already below ${formatCount(email.target)}.`
-    if (email.type === 'upgradeSpecific' && Number.isFinite(snap.maxDevLevel) && email.extra?.development
+    if (email.type === 'upgradeSpecific' && !arrivalOf(email) && Number.isFinite(snap.maxDevLevel) && email.extra?.development
         && (Number(snap.devUpgradeLevels?.[email.extra.development]) || 0) >= snap.maxDevLevel) {
         return `${cap(email.extra.label || `the ${email.extra.development}`)} is already fully upgraded.`
     }
-    return null
+    return notEnoughLeft(email, snap)
+}
+
+// The "new things" requests: what agreeing would count already, plus what is still left in the whole game, against the target
+function notEnoughLeft(email, snap) {
+    const world = snap.world
+    if (!world || !COUNTED_FROM_START.includes(email.type)) return null
+    const started = { ...email, extra: { ...email.extra, ...(arrivalOf(email) || countFrom(email.type, email.extra, snap)) } }
+    const done = NEW_ITEMS[email.type]?.(snap, started)
+    if (!done) return null
+    const need = email.target - done.length
+    if (need <= 0) return null
+    const connected = new Set((snap.cityList || []).map(c => c.name))
+    const open = (world.cities || []).filter(c => !connected.has(c.name))
+    const having = (key) => new Set((snap.cityList || []).map(c => c[key]))
+    let left, noun
+    if (email.type === 'connectCities') { left = open.length; noun = ['city', 'cities'] }
+    else if (email.type === 'connectTier3') { left = open.filter(c => c.tier === 3).length; noun = ['Tier 3 city', 'Tier 3 cities'] }
+    else if (email.type === 'connectContinent') { left = open.filter(c => c.continent === email.extra?.continent).length; noun = [`city in ${email.extra?.continent}`, `cities in ${email.extra?.continent}`] }
+    else if (email.type === 'connectCountryCity') { left = open.filter(c => (email.extra?.countries || []).includes(c.country)).length; noun = ['city there', 'cities there'] }
+    else if (email.type === 'connectCountries') { const have = having('country'); left = new Set(open.map(c => c.country).filter(c => c && !have.has(c))).size; noun = ['new country', 'new countries'] }
+    else if (email.type === 'newContinent') { const have = having('continent'); left = new Set(open.map(c => c.continent).filter(c => c && !have.has(c))).size; noun = ['new continent', 'new continents'] }
+    else if (email.type === 'build') {
+        const category = email.extra?.category
+        const built = new Set(snap.builtNames?.[category] || [])
+        const removed = new Set(snap.removedDevs || [])
+        const counted = new Set(started.extra.baseBuilt || [])
+        left = (world.buildable?.[category] || []).filter(n => !built.has(n) && !removed.has(n) && !counted.has(n)).length
+        noun = ['development of that kind', 'developments of that kind']
+    } else return null
+    if (left >= need) return null
+    return left === 0 ? `There are no ${noun[1]} left to add.`
+        : `It needs ${need} more, and only ${left} ${left === 1 ? `${noun[0]} is` : `${noun[1]} are`} left in the game.`
 }
 
 export function refuse(email, playerName, cult, now = Date.now(), ignored = false) {

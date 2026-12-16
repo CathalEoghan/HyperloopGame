@@ -12,7 +12,8 @@
 // track loops instead (its slider is "Press Conference Music"). Afterwards the quiz track fades away and the soundtrack
 // carries on from where it paused; a gap between tracks doesn't count down while the quiz is on.
 // A Shop preview (fadeOutAmbient, from sound.js) fades the track out and stops it, like the Opening audio: the preview is
-// heard on its own. The soundtrack then waits a fresh gap and comes back with the next track.
+// heard on its own. The soundtrack then waits a fresh gap and comes back with the next track. While the Shop is open
+// (setAmbientShopOpen) no track plays at all.
 // It carries on in a background tab, like the game's other sounds. Muting it (or turning the sound off) stops it, and
 // turning it back on starts the countdown again rather than playing straight away.
 // Each track starts at its full volume: the files fade themselves in and out (over their first and last 5-12 seconds).
@@ -62,6 +63,8 @@ let heldReleasedAt = 0
 let level = 1                                      // smoothed duck/hold multiplier, 0..1
 let lastTick = 0
 let fadeOutMs = 0                                  // > 0 while a Shop preview is fading the track out (over this long)
+let shopOpen = false                               // the Shop is open: no music at all (setAmbientShopOpen)
+const AFTER_SHOP_MS = 30 * 1000                    // at least this long after the Shop closes before a track can start
 
 const randomGap = () => GAP_MIN_MS + Math.random() * (GAP_MAX_MS - GAP_MIN_MS)
 
@@ -131,7 +134,7 @@ function tick() {
         // Not while the quiz is on: the soundtrack waits for it.
         if (quizOn) return
         gapLeft -= dt
-        if (gapLeft <= 0) startTrack(allowed)
+        if (gapLeft <= 0 && !shopOpen) startTrack(allowed)
         return
     }
 
@@ -181,6 +184,17 @@ export function setAmbientHeld(isHeld) {
     if (isHeld === held) return
     held = isHeld
     if (!isHeld) heldReleasedAt = performance.now()
+}
+
+// The Shop has opened (true) or closed (false). The Shop is where sounds are tried out, so the soundtrack is off the whole time
+// it's open: a track playing fades out and stops (like a Preview), and none starts until it closes. It used to only stop
+// for each Preview, and come back after its gap with the Shop still open, under every hover, click and purchase sound.
+// Once it closes, the countdown carries on, with at least half a minute's quiet first.
+export function setAmbientShopOpen(isOpen) {
+    if (isOpen === shopOpen) return
+    shopOpen = isOpen
+    if (isOpen) { if (audio && !audio.paused && !quizOn) fadeOutMs = 500 }   // (a gap already counting down carries on)
+    else gapLeft = Math.max(gapLeft, AFTER_SHOP_MS)
 }
 
 // The daily press conference has started (true) or finished (false): its own music instead of the soundtrack

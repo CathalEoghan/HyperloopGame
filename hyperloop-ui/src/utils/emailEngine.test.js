@@ -140,12 +140,60 @@ describe('agreeing', () => {
         const pay = make('payUpfront')
         expect(E.agreeBlocked(pay, { balance: pay.target - 1 })).toMatch(/You need/)
         expect(E.agreeBlocked(pay, { balance: pay.target })).toBeNull()
-        const upgrade = make('upgradeSpecific')
+        // An older email (no starting point stored) to upgrade a development that has since been maxed
+        const upgrade = { ...make('upgradeSpecific'), extra: { ...make('upgradeSpecific').extra, arrival: undefined } }
         expect(E.agreeBlocked(upgrade, { devUpgradeLevels: { 'Pizza Place': 9 }, maxDevLevel: 10 })).toBeNull()
         expect(E.agreeBlocked(upgrade, { devUpgradeLevels: { 'Pizza Place': 10 }, maxDevLevel: 10 })).toBe('The Pizza Place is already fully upgraded.')
+        // A newer one counts that upgrade instead: not held back, and done as soon as it is agreed to
+        const counted = make('upgradeSpecific')
+        const maxed = { ...snap0(), devLevels: { Food: { 'Pizza Place': 10 } }, devUpgradeLevels: { 'Pizza Place': 10 } }
+        expect(E.agreeBlocked(counted, { ...maxed, maxDevLevel: 10 })).toBeNull()
+        expect(E.updateAgreed(E.agree(counted, maxed, 'Cathal', T0), maxed, T0 + 1000).state).toBe('fulfilled')
         // Only a waiting request is ever held back, and the others never are
         expect(E.agreeBlocked({ ...hold, state: 'agreed' }, { balance: 0 })).toBeNull()
         expect(E.agreeBlocked(make('work'), {})).toBeNull()
+    })
+
+    it('counts what was done between the email arriving and agreeing: connect 2 new countries, 2 left, one connected first', () => {
+        const world = { cities: [
+            { name: 'London', country: 'England', continent: 'Europe', tier: 3 }, { name: 'Paris', country: 'France', continent: 'Europe', tier: 3 },
+            { name: 'Rome', country: 'Italy', continent: 'Europe', tier: 3 }, { name: 'Tokyo', country: 'Japan', continent: 'Asia', tier: 3 },
+        ] }
+        const ctx = ctx0(); ctx.newCountriesAvailable = 2
+        // (a written email sets its own number: this one asks for 2)
+        const email = { ...E.generateEmail(ctx, { rnd: () => 0.99, now: T0, playerName: 'Cathal Smith', cast, types: ['connectCountries'] }), target: 2 }
+        // Rome (Italy) is connected before answering: it counts as one of the two, and Agree isn't held back
+        const withRome = { ...snap0(), cityList: [...snap0().cityList, world.cities[2]] }
+        expect(E.agreeBlocked(email, { ...withRome, world })).toBeNull()
+        let e = E.agree(email, withRome, 'Cathal', T0 + HOUR)
+        e = E.updateAgreed(e, withRome, T0 + 2 * HOUR)
+        expect(e.progress).toBe(1)
+        e = E.updateAgreed(e, { ...withRome, cityList: [...withRome.cityList, world.cities[3]] }, T0 + 3 * HOUR)
+        expect(e.state).toBe('fulfilled')
+    })
+
+    it('is held back when the whole game has too few new things left for the request', () => {
+        const world = { cities: [
+            { name: 'London', country: 'England', continent: 'Europe', tier: 3 }, { name: 'Paris', country: 'France', continent: 'Europe', tier: 3 },
+            { name: 'Rome', country: 'Italy', continent: 'Europe', tier: 3 },
+        ], buildable: { Food: ['Pizza Place', 'Bakery'] } }
+        const ctx = ctx0(); ctx.newCountriesAvailable = 2
+        const email = { ...E.generateEmail(ctx, { rnd: () => 0.99, now: T0, playerName: 'Cathal Smith', cast, types: ['connectCountries'] }), target: 2 }
+        // Only Italy is left in this small world, and nothing has been counted yet
+        expect(E.agreeBlocked(email, { ...snap0(), world })).toBe('It needs 2 more, and only 1 new country is left in the game.')
+        const everything = { ...snap0(), cityList: world.cities }
+        expect(E.agreeBlocked({ ...email, extra: { ...email.extra, arrival: { baseCountries: ['England', 'France', 'Italy'] } } }, { ...everything, world }))
+            .toBe('There are no new countries left to add.')
+        // Builds count what is left of that kind, leaving out what was removed this run
+        const made = make('build')
+        const cat = made.extra.category
+        const build = { ...made, extra: { ...made.extra, arrival: { baseBuilt: [] } } }
+        const w2 = { ...world, buildable: { [cat]: ['A', 'B'] } }
+        expect(E.agreeBlocked({ ...build, target: 2 }, { ...snap0(), builtNames: { [cat]: [] }, removedDevs: [], world: w2 })).toBeNull()
+        expect(E.agreeBlocked({ ...build, target: 2 }, { ...snap0(), builtNames: { [cat]: [] }, removedDevs: ['B'], world: w2 }))
+            .toBe('It needs 2 more, and only 1 development of that kind is left in the game.')
+        // Without the whole game's lists (an older caller) nothing is held back for this
+        expect(E.agreeBlocked(email, snap0())).toBeNull()
     })
 
     it('to a "keep above" request already below its target would only fail on the next check (why it is held back)', () => {

@@ -1,4 +1,4 @@
-import { setAmbientHeld } from './utils/ambient.js'
+import { setAmbientHeld, setAmbientShopOpen } from './utils/ambient.js'
 import { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import TopBanner from "./components/TopBanner";
 import ExperienceBar from "./components/ExperienceBar";
@@ -101,6 +101,7 @@ import { saveGame, buildSave, loadGame, hasSave, deleteSave, exportSave, importS
 import { getRandomEvent } from "./data/events.js"
 import cityCoordinates from "./data/cityCoordinates.js"
 import { allUpgrades } from "../../UpgradeManager/UpgradeRegistry.js"
+import { allDevelopments } from "../../DevelopmentManager/DevelopmentRegistry.js"
 import monitorIcon from './assets/misc/monitor.png'
 import savedIcon from './assets/misc/save.png'
 import warningIcon from './assets/misc/warning.png'
@@ -108,6 +109,12 @@ import "./App.css";
 
 // Random events (Under the Weather, bonuses and so on) only start from this Rank, so a new player isn't interrupted before they have found their feet (the Guide's Events section says so: change both)
 const EVENT_MIN_RANK = 3
+// Every city and every development or upgrade the game has, for the inbox's check that a "connect N new countries" or "build N"
+// request can still be done (emailEngine.agreeBlocked)
+const EMAIL_WORLD = {
+  cities: allCities.map(c => ({ name: c.name, country: c.country, continent: c.continent, tier: c.tier })),
+  buildable: Object.fromEntries(MILESTONE_CATEGORIES.map(c => [c, [...allDevelopments, ...allUpgrades].filter(d => d.category === c).map(d => d.name)])),
+}
 // A positive event's Reputation (the passive boost's own, Improved Accessibility Services' bonus, News Column's doubling) play the Reputation sound this long after the event's own
 // chime starts: both are about two seconds long, and started together the chime would drown it out
 const EVENT_REPUTATION_SOUND_DELAY_MS = 1000
@@ -1334,8 +1341,16 @@ function App() {
   // entering anyway; this covers a Collect pressed sooner
   const checkEmailDeadlines = () => { if (!blockedRef.current && featureOn('emails')) emailTickRef.current?.() }
   // What emailEngine.agreeBlocked needs, read live (the inbox asks on every render)
-  const emailAgreeSnap = () => ({ balance: progressionManager.balance, reputation: progressionManager.reputation,
-    devUpgradeLevels: progressionManager.developmentUpgradeLevels, maxDevLevel: MAX_DEV_LEVEL })
+  const emailAgreeSnap = () => {
+    const pm = progressionManager
+    return {
+      balance: pm.balance, reputation: pm.reputation, devUpgradeLevels: pm.developmentUpgradeLevels, maxDevLevel: MAX_DEV_LEVEL,
+      // For "connect N new countries" and the like: what the player has, and what the whole game holds (EMAIL_WORLD)
+      cityList: pm.purchasedCities.map(c => ({ name: c.name, country: c.country, continent: c.continent, tier: c.tier })),
+      builtNames: Object.fromEntries(MILESTONE_CATEGORIES.map(c => [c, [...pm.purchasedDevelopments, ...pm.purchasedUpgrades].filter(d => d.category === c).map(d => d.name)])),
+      removedDevs: readStoredList('hyperloop_removed_developments'), world: EMAIL_WORLD,
+    }
+  }
   // Returns false when nothing was answered (so the inbox keeps the Agree and Refuse buttons)
   const respondToEmail = (id, agree) => {
     const e = emailsRef.current.find(x => x.id === id)
@@ -2872,6 +2887,8 @@ function App() {
     || (pendingRankUps > 0 && !autoClaimOn) || (!!cityChoices && pendingRankUps > 0) || showCityPicker || milestoneQueue.length > 0 || devMilestoneQueue.length > 0
     || showSecretCityModal || showFeatureUnlock || (showEventModal && !!activeEvent)
   useEffect(() => { setAmbientHeld(ambientHeld) }, [ambientHeld])
+  // No soundtrack while the Shop is open: it's where sounds are tried out (utils/ambient.js)
+  useEffect(() => { setAmbientShopOpen(showShop) }, [showShop])
   // Mirrored into a ref so the tick's event-firing checks (a stale closure set up once by startTick, same
   // reason every other thing it reads is a ref) see this render's up-to-date value instead of whatever
   // otherPopupOpen happened to be when that closure was created. Without this, an event could still fire (and
