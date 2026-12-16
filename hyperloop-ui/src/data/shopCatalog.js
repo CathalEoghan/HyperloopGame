@@ -245,18 +245,18 @@ import greenhouseThemePicShop from '../assets/theme-pics/shop/greenhouse.jpg'
 import greenhouseThemePicBoard from '../assets/theme-pics/board/greenhouse.jpg'
 
 // THEMES MADE BEFORE THEIR FILES. Zen, Arcade, Disco, Safari, Hieroglyph, Dino, Midnight, Patriot, Varsity, Prix,
-// Catwalk, Stucco and Parlour are built in full below, but their
+// Catwalk, Stucco, Parlour, Scholar, Harvest, Locomotive, Prosperity and Utopia are built in full below, but their
 // sounds and photo come later. Their files are looked for rather than imported (an import of a missing file stops the
 // game building), and each theme stays out of the Shop - every piece, and its bundle - until it has all three: a work
 // click or more (work-click-sounds/zen1.mp3, zen2.mp3...), its opening (opening-intros/zen.mp3) and its photo
 // (theme-pics/board/zen.jpg; the small theme-pics/shop/zen.jpg is optional and falls back to the big one). It then
 // shows up by itself, with nothing here to change.
 const UPCOMING_THEME_FILES = import.meta.glob([
-    '../assets/work-click-sounds/{zen,arcade,disco,safari,hieroglyph,dino,midnight,patriot,varsity,prix,catwalk,stucco,parlour}*.mp3',
-    '../assets/opening-intros/{zen,arcade,disco,safari,hieroglyph,dino,midnight,patriot,varsity,prix,catwalk,stucco,parlour}.mp3',
-    '../assets/theme-pics/{board,shop}/{zen,arcade,disco,safari,hieroglyph,dino,midnight,patriot,varsity,prix,catwalk,stucco,parlour}.jpg',
+    '../assets/work-click-sounds/{zen,arcade,disco,safari,hieroglyph,dino,midnight,patriot,varsity,prix,catwalk,stucco,parlour,scholar,harvest,locomotive,prosperity,utopia}*.mp3',
+    '../assets/opening-intros/{zen,arcade,disco,safari,hieroglyph,dino,midnight,patriot,varsity,prix,catwalk,stucco,parlour,scholar,harvest,locomotive,prosperity,utopia}.mp3',
+    '../assets/theme-pics/{board,shop}/{zen,arcade,disco,safari,hieroglyph,dino,midnight,patriot,varsity,prix,catwalk,stucco,parlour,scholar,harvest,locomotive,prosperity,utopia}.jpg',
 ], { eager: true, import: 'default' })
-const UPCOMING_THEME_IDS = ['zen', 'arcade', 'disco', 'safari', 'hieroglyph', 'dino', 'midnight', 'patriot', 'varsity', 'prix', 'catwalk', 'stucco', 'parlour']
+const UPCOMING_THEME_IDS = ['zen', 'arcade', 'disco', 'safari', 'hieroglyph', 'dino', 'midnight', 'patriot', 'varsity', 'prix', 'catwalk', 'stucco', 'parlour', 'scholar', 'harvest', 'locomotive', 'prosperity', 'utopia']
 // One theme's files, from those found (or a list given, for the tests), and whether it has all it needs to go on sale
 export function upcomingThemeFiles(id, files = UPCOMING_THEME_FILES) {
     const paths = Object.keys(files)
@@ -339,7 +339,8 @@ export const THEME_PICS_BOARD = {
 const FEATURED_BY_MONTH = [
     [{ id: 'aurora', tagline: 'Light up the long winter nights ✨' },             // January: winter
         { id: 'midnight', tagline: 'Ring in the New Year 🥂' }],                   //   and New Year's Eve
-    [{ id: 'princess', tagline: 'Fall in love with your terminal 💕' }],          // February: Valentine's Day
+    [{ id: 'princess', tagline: 'Fall in love with your terminal 💕' },           // February: Valentine's Day
+        { id: 'prosperity', tagline: 'Happy Lunar New Year 🧧' }],                 //   and Lunar New Year
     [{ id: 'clover', tagline: 'Feeling lucky? 🍀' }],                             // March: St Patrick's Day
     [{ id: 'circus', tagline: 'Roll up, roll up, the fools are in town! 🤡' },    // April: April Fools
         { id: 'duck', tagline: 'Just hatched for Easter 🐣' }],                    //   and Easter
@@ -350,8 +351,10 @@ const FEATURED_BY_MONTH = [
     [{ id: 'rockstar', tagline: "It's festival season 🎸" }],                     // August: summer concerts
     [{ id: 'playroom', tagline: 'Back to school! ✏️' },                           // September: back to school
         { id: 'varsity', tagline: 'Game day is back 🏈' }],                        //   and the college football season
-    [{ id: 'poltergeist', tagline: 'Spooky season is here 👻' }],                 // October: Halloween
-    [{ id: 'jazz', tagline: 'Cosy up for autumn 🎷' }],                           // November: chilly autumn
+    [{ id: 'poltergeist', tagline: 'Spooky season is here 👻' },                  // October: Halloween
+        { id: 'harvest', tagline: 'Crunchy leaves and cosy mugs 🍂' }],            //   and autumn
+    [{ id: 'scholar', tagline: 'Dark nights and a good book 📚' },                // November: dark nights (Jazz holds the
+        { id: 'jazz', tagline: 'Cosy up for autumn 🎷' }],                         //   month alone until Scholar is in)
     [{ id: 'gingerbread', tagline: 'Deck your terminal for the holidays! 🎄' }],  // December: Christmas
 ]
 
@@ -597,6 +600,54 @@ const UPCOMING_THEMES = [
         link: { accent: '#d4577a', accentDark: '#6b3b2e' }, linkText: 'Strawberry into chocolate.',
         cursor: { a: '#fbe9c8', b: '#f25576', stroke: '#4a2c22', fill: '#f25576', hilite: '#fff6e8' }, cursorText: 'Strawberry, vanilla and chocolate.',
         click: 'Sweetness on every slurp.', opening: 'Ragtime from the ice cream van.' },
+    // Dark academia: an oxblood leather bar, parchment text, brass, and plum-velvet lettering (Varsity is the brighter
+    // maroon with gold; Jazz the black with gold. The board's plum is the one dark academia colour no other board is close
+    // to: gold, parchment, burgundy, ink blue, copper and a green all sat on top of Buccaneer, Zen, Parlour, Woof, Stucco
+    // and Clover)
+    { id: 'scholar', name: 'Scholar',
+        general: { barBg: 'rgb(66, 16, 30)', barText: '#efe2c4', barTextMuted: '#c2a98a', accent: '#c9a24a', tickerBg: '#1a1210', tickerText: '#efe2c4', departureArc: '#d8b25a', arrivalArc: '#7fb59a' },
+        generalText: 'Oxblood leather, parchment and brass.',
+        board: { accent: '#b07ab8' }, boardText: 'Plum velvet lettering.',
+        link: { accent: '#8c2f45', accentDark: '#1f3a2e' }, linkText: 'Burgundy into bottle green.',
+        cursor: { a: '#efe2c4', b: '#8c2f45', stroke: '#1a1210', fill: '#8c2f45', hilite: '#c9a24a' }, cursorText: 'Parchment and burgundy.',
+        click: 'Turn the page.', opening: 'The library after dark.' },
+    // Autumn: a pumpkin bar with coffee-brown text, mustard and maple red (Safari is the orange savanna, so the lettering
+    // here is a redder pumpkin; Western and Stucco are the rust browns)
+    { id: 'harvest', name: 'Harvest',
+        general: { barBg: 'rgb(226, 128, 52)', barText: '#2e1a0e', barTextMuted: '#4a2810', accent: '#6a2416', tickerBg: '#3b2414', tickerText: '#f6c76a', departureArc: '#ff8a3d', arrivalArc: '#ffd45e' },
+        generalText: 'Pumpkin, mustard and coffee.',
+        board: { accent: '#ee6f2d' }, boardText: 'Pumpkin-orange lettering.',
+        link: { accent: '#d2502e', accentDark: '#4a2a16' }, linkText: 'Maple red into coffee brown.',
+        cursor: { a: '#f6c76a', b: '#e2803a', stroke: '#2e1a0e', fill: '#d2502e', hilite: '#fbe3a8' }, cursorText: 'Mustard, pumpkin and maple.',
+        click: 'Crunch through the leaves.', opening: 'Wind through the orchard.' },
+    // A railway poster: deep engine green, brass and cream, with a signal-lamp red (Dino and Zen are the other dark greens;
+    // the green here is richer and the brass brighter)
+    { id: 'locomotive', name: 'Locomotive',
+        general: { barBg: 'rgb(20, 70, 48)', barText: '#f3ead2', barTextMuted: '#b9c4a8', accent: '#d4a843', tickerBg: '#0e1a14', tickerText: '#d4a843', departureArc: '#e0b44c', arrivalArc: '#f3ead2' },
+        generalText: 'Engine green, brass and cream.',
+        board: { accent: '#ff5a47' }, boardText: 'Signal-lamp red lettering.',
+        link: { accent: '#2f7a55', accentDark: '#123524' }, linkText: 'Engine green into deep forest.',
+        cursor: { a: '#e0b44c', b: '#2f7a55', stroke: '#0e1a14', fill: '#1d5a3e', hilite: '#f3ead2' }, cursorText: 'Brass and engine green.',
+        click: 'All aboard!', opening: 'Full steam ahead.' },
+    // Lunar New Year: a gold bar with lantern-red text, a red ticker and red-and-gold route lines. The red bar and the gold
+    // lettering a lantern theme wants are Circus's, so the bar is gold and the lettering lantern red, which sits near
+    // Rockstar's and Locomotive's reds: the gold bar, the lanterns and the sounds set it apart
+    { id: 'prosperity', name: 'Prosperity',
+        general: { barBg: 'rgb(255, 214, 102)', barText: '#8a0c18', barTextMuted: '#7a3a12', accent: '#c8102e', tickerBg: '#a50f1c', tickerText: '#ffd56a', departureArc: '#ffcc33', arrivalArc: '#ff5a5a' },
+        generalText: 'Lantern red and lucky gold.',
+        board: { accent: '#ff3b3b' }, boardText: 'Lantern-red lettering.',
+        link: { accent: '#b5121b', accentDark: '#4a0508' }, linkText: 'Lantern red into deep crimson.',
+        cursor: { a: '#ffcc33', b: '#c8102e', stroke: '#4a0508', fill: '#c8102e', hilite: '#ffe9a8' }, cursorText: 'Red and gold.',
+        click: 'Firecrackers!', opening: 'A happy and prosperous New Year.' },
+    // The hopeful future, opposite Dystopia: 1950s space age in turquoise, cream and coral with jet-age blue (Parlour is
+    // the softer mint; Hieroglyph and Paradise the other turquoises, so the board is a paler robin's-egg blue)
+    { id: 'utopia', name: 'Utopia',
+        general: { barBg: 'rgb(64, 200, 200)', barText: '#12263a', barTextMuted: '#1d4656', accent: '#0e4f6e', tickerBg: '#12263a', tickerText: '#fbf3e0', departureArc: '#ff7f6e', arrivalArc: '#5fe0d8' },
+        generalText: 'Turquoise, cream and coral.',
+        board: { accent: '#8fd8e8' }, boardText: "Robin's-egg blue lettering.",
+        link: { accent: '#5a6cff', accentDark: '#1b2466' }, linkText: 'Jet-age blue into midnight.',
+        cursor: { a: '#fbf3e0', b: '#3fc6c0', stroke: '#12263a', fill: '#ff6f61', hilite: '#ffffff' }, cursorText: 'Turquoise, cream and coral.',
+        click: 'Beep boop.', opening: 'The world of tomorrow.' },
 ]
 const upcomingReady = () => UPCOMING_THEMES.filter(t => READY_UPCOMING.includes(t.id))
 // One category's pieces from the upcoming themes that are ready, at the usual prices

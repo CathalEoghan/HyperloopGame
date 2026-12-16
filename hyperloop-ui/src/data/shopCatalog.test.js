@@ -7,8 +7,9 @@ const built = (id) => SHOP_BUNDLES.some(b => b.id === id)
 
 describe('the featured theme', () => {
     it('follows the months', () => {
-        const plan = ['aurora', 'princess', 'clover', 'circus', 'greenhouse', 'ocean', 'paradise', 'rockstar', 'playroom', 'poltergeist', 'jazz', 'gingerbread']
-        plan.forEach((id, m) => expect(month(m)?.id ?? null).toBe(built(id) ? id : null))
+        // November is Scholar, with Jazz taking it whenever Scholar isn't in the Shop
+        const plan = ['aurora', 'princess', 'clover', 'circus', 'greenhouse', 'ocean', 'paradise', 'rockstar', 'playroom', 'poltergeist', ['scholar', 'jazz'], 'gingerbread']
+        plan.forEach((ids, m) => expect(month(m)?.id ?? null).toBe([ids].flat().find(built) ?? null))
     })
 
     it('changes at midnight on the 1st', () => {
@@ -18,9 +19,10 @@ describe('the featured theme', () => {
 
     it('can be two in a month, each joining once its bundle exists', () => {
         const ids = m => getFeaturedThemes(new Date(2027, m, 15)).map(f => f.id)
-        const pairs = { 0: ['aurora', 'midnight'], 3: ['circus', 'duck'], 6: ['paradise', 'patriot'], 8: ['playroom', 'varsity'] }
+        const pairs = { 0: ['aurora', 'midnight'], 1: ['princess', 'prosperity'], 3: ['circus', 'duck'], 6: ['paradise', 'patriot'], 8: ['playroom', 'varsity'],
+            9: ['poltergeist', 'harvest'], 10: ['scholar', 'jazz'] }
         for (const [m, pair] of Object.entries(pairs)) expect(ids(+m)).toEqual(pair.filter(built))
-        expect(ids(1)).toEqual(['princess'])                     // most months have the one
+        expect(ids(2)).toEqual(['clover'])                       // the other months have the one
         // Each has its own line, and the first is still the month's main theme
         for (const f of getFeaturedThemes(new Date(2027, 3, 15))) expect(f.tagline.length).toBeGreaterThan(0)
         expect(getFeaturedTheme(new Date(2027, 3, 15)).id).toBe('circus')
