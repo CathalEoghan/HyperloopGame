@@ -514,9 +514,9 @@ const UPCOMING_THEMES = [
     // Purple dancefloor, hot pink and glitter gold, with a mirror-ball silver cursor
     { id: 'disco', name: 'Disco',
         general: { barBg: 'rgb(74, 20, 96)', barText: '#fff4ff', barTextMuted: '#e0b3f0', accent: '#ff4fb8', tickerBg: '#22072b', tickerText: '#ffd23f', departureArc: '#ffd23f', arrivalArc: '#5ee7ff' },
-        generalText: 'Dancefloor purple, hot pink and glitter gold.',
+        generalText: 'Purple, pink and glitter gold.',
         board: { accent: '#ff7ad9' }, boardText: 'Neon-pink lettering.',
-        link: { accent: '#f7c948', accentDark: '#7a1fa2' }, linkText: 'Mirrorball gold into dancefloor purple.',
+        link: { accent: '#f7c948', accentDark: '#7a1fa2' }, linkText: 'Mirrorball gold and groovy purple.',
         cursor: { a: '#ffd6f0', b: '#b9b9d6', stroke: '#22072b', fill: '#ff4fb8', hilite: '#ffffff' }, cursorText: 'Hot pink and mirror-ball silver.',
         click: 'Feel the groove.', opening: 'Get down tonight!' },
     // Savanna khaki in the daylight, with a sunset orange and acacia olive (Western is the leather-and-parchment one)
@@ -606,7 +606,7 @@ const UPCOMING_THEMES = [
     // and Clover)
     { id: 'scholar', name: 'Scholar',
         general: { barBg: 'rgb(66, 16, 30)', barText: '#efe2c4', barTextMuted: '#c2a98a', accent: '#c9a24a', tickerBg: '#1a1210', tickerText: '#efe2c4', departureArc: '#d8b25a', arrivalArc: '#7fb59a' },
-        generalText: 'Oxblood leather, parchment and brass.',
+        generalText: 'Oxblood leather and brass.',
         board: { accent: '#b07ab8' }, boardText: 'Plum velvet lettering.',
         link: { accent: '#8c2f45', accentDark: '#1f3a2e' }, linkText: 'Burgundy into bottle green.',
         cursor: { a: '#efe2c4', b: '#8c2f45', stroke: '#1a1210', fill: '#8c2f45', hilite: '#c9a24a' }, cursorText: 'Parchment and burgundy.',
