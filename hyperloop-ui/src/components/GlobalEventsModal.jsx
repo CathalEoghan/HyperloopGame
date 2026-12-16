@@ -178,11 +178,12 @@ export default function GlobalEventsModal({ events, connected, unlocked, homeCit
                             {isNew && <span className="global-event-tag global-event-tag-new">New</span>}
                             {soon && <span className="global-event-tag global-event-tag-soon">Ending soon</span>}
                         </span>
+                        {/* The place gives way ("Kinshasa, Democratic Re…") so a tag after it is always seen in full */}
                         <span className="global-event-place">
                             {icon && city && <img src={flagSrc(countryFlags[city.country])} alt="" className="global-event-flag" />}
-                            {e.city}{city ? `, ${city.country}` : ''}
-                            {isHome && <span className="global-event-home"> · Home terminal</span>}
-                            {isUnlocked && <span className="global-event-unlocked"> · Unlocked</span>}
+                            <span className="global-event-place-name">{e.city}{city ? `, ${city.country}` : ''}</span>
+                            {isHome && <span className="global-event-place-tag global-event-home">· Home terminal</span>}
+                            {isUnlocked && <span className="global-event-place-tag global-event-unlocked">· Unlocked</span>}
                         </span>
                     </span>
                     {/* The effect, and under it how long is left ("1d 4h") */}

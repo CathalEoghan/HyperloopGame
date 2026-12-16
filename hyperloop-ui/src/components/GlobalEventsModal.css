@@ -142,7 +142,11 @@
 .global-event-flag { width: 15px; height: 10px; object-fit: cover; border-radius: 1px; border: 1px solid rgba(0, 0, 0, 0.12); vertical-align: -1px; margin-right: 5px; }
 .global-event-text { display: flex; flex-direction: column; min-width: 0; }
 .global-event-name { font-weight: 800; font-size: 0.88rem; color: #222; display: flex; align-items: center; gap: 6px; }
-.global-event-place { font-size: 0.75rem; color: #777; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.global-event-place { font-size: 0.75rem; color: #777; white-space: nowrap; display: flex; align-items: center; min-width: 0; }
+.global-event-place .global-event-flag { flex: none; }
+/* Only the city and country shorten when there isn't room; the flag and a tag after them (Unlocked, Home terminal) don't */
+.global-event-place-name { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.global-event-place-tag { flex: none; margin-left: 4px; }
 .global-event-unlocked { color: #3d7a31; font-weight: 700; }
 .global-event-home { color: #888; font-weight: 700; }
 .global-event-tag { font-size: 0.6rem; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; padding: 1px 6px; border-radius: 999px; }
