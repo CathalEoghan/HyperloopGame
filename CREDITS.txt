@@ -957,7 +957,7 @@ requestFailed.mp3 - Sound by Universfield (Pixabay Content License)
 hyperLinkPostUpdate.mp3 - Sound by Universfield (Pixabay Content License)
 clockTicking.mp3 - Sound by DRAGON_sTUDIO (Pixabay Content License)
 cameraShutters.mp3 - Sound by ALEXIS_GAMING_CAM (Pixabay Content License)
-goodAppluase.mp3 - Sound by vvqne (Pixabay Content License)
+goodApplause.mp3 - Sound by vvqne (Pixabay Content License)
 newGlobalEvent.mp3 - Sound by moodmode (Pixabay Content License)
 quizMusic.mp3 - Franzian-Deo (Pixabay Content License)
 
@@ -1437,9 +1437,9 @@ superstarConcert.png - <a href="https://www.flaticon.com/free-icons/concert" tit
 filmFestival.png - <a href="https://www.flaticon.com/free-icons/director-chair" title="director chair icons">Director chair icons created by Eucalyp - Flaticon</a>
 religiousFestival.png - <a href="https://www.flaticon.com/free-icons/thank-you" title="thank you icons">Thank you icons created by Aranagraphics - Flaticon</a>
 nerdConvention.png - <a href="https://www.flaticon.com/free-icons/manga" title="manga icons">Manga icons created by Magnific - Flaticon</a>
-fashionWeekOpening.png - <a href="https://www.flaticon.com/free-icons/magazine" title="magazine icons">Magazine icons created by Magnific - Flaticon</a>
+fashionWeek.png - <a href="https://www.flaticon.com/free-icons/magazine" title="magazine icons">Magazine icons created by Magnific - Flaticon</a>
 techFair.png - <a href="https://www.flaticon.com/free-icons/technology" title="technology icons">Technology icons created by zero_wing - Flaticon</a>
-internationalMarathon.png - <a href="https://www.flaticon.com/free-icons/marathon" title="marathon icons">Marathon icons created by Magnific - Flaticon</a>
+marathon.png - <a href="https://www.flaticon.com/free-icons/marathon" title="marathon icons">Marathon icons created by Magnific - Flaticon</a>
 streetCarnival.png - <a href="https://www.flaticon.com/free-icons/carnival" title="carnival icons">Carnival icons created by Magnific - Flaticon</a>
 filmAwards.png - <a href="https://www.flaticon.com/free-icons/cinema" title="cinema icons">Cinema icons created by iconixar - Flaticon</a>
 musicFestival.png - <a href="https://www.flaticon.com/free-icons/dj" title="DJ icons">DJ icons created by Magnific - Flaticon</a>

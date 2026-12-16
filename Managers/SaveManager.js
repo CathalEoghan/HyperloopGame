@@ -549,6 +549,14 @@ const AUX_SHAPES = {
     // paid this run (App.jsx checkDevelopmentMilestones). Without this line it fell through to the list-of-names check,
     // failed it and was dropped, so an import paid every milestone the save had reached a second time.
     hyperloop_dev_milestones: v => isObj(v) && Object.values(v).every(n => Number.isFinite(n) && n >= 0),
+    // These four fell through to the list-of-names check too, failed it and were dropped from every import: the press
+    // corps (a list of reporters) was made afresh with new names and faces, the Journalist's cameo face was picked again,
+    // the Hyper-Link profile pictures started their rotation over, and "Your first unlock!" could show a second time.
+    hyperloop_first_unlock_nudge: v => v === 1,
+    hyperloop_press_corps: listOf(m => isObj(m) && typeof m.name === 'string' && typeof m.gender === 'string'),
+    hyperloop_press_cameo_look: v => Number.isInteger(v) && v >= 0,
+    // { "male_12": <ms>, ... } - utils/storedList.js readPfpShown
+    hyperloop_hyperlink_pfp_shown: v => isObj(v) && Object.values(v).every(Number.isFinite),
 }
 const listOfStrings = listOf(x => typeof x === 'string')
 // These two hold a plain date string ("Tue Sep 29 2026"), not JSON.
@@ -993,6 +1001,11 @@ export function importSave(file) {
                     removeKeys(['hyperloop_timetable', 'hyperloop_timetable_autofilled', 'hyperloop_first_loop_prompt'])
                 }
                 restoreSettings(settingsState)
+                // Which "You've unlocked ...!" popups have been shown belongs to the game played here before. Left in
+                // place, a Rank 60 save imported over a Rank 10 game announced Delays, Emails, the Shop and the rest
+                // all over again; without it the imported game counts everything it has reached as announced
+                // (utils/featureUnlocks.js)
+                removeKeys(['hyperloop_features_announced'])
 
                 resolve()
             } catch {
