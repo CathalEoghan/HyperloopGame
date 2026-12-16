@@ -92,7 +92,7 @@ import AchievementToast from "./components/AchievementToast.jsx";
 import AchievementsModal, { AchievementsButton } from "./components/AchievementsModal.jsx";
 import starterCities from "./data/starterCities.js"
 import { allCities } from "../../CityManager/CityRegistry.js";
-import { departureTimestamp, minutesUntilDeparture, skipMissingMinutes } from './utils/time.js'
+import { departureTimestamp, minutesUntilDeparture, skipMissingMinutes, gapAfterClockChange, markLastSeen } from './utils/time.js'
 import { pickCelebrityDeparture } from './utils/celebrity.js'
 import { NUM_GATES, ensureSchedules, tallyLoops, injectCityIntoSchedules, pruneSchedules, arrivalsKey, departuresKey, shiftDays, readSchedule, writeSchedule, entryTimestamp, entryDuration, farewellWindowMinutes, ARRIVAL_DELAY_MAX_MINUTES, getActiveLoops, getTerminalFootfallBreakdown, makeFootfallEstimator, distanceMiles, trafficBetween } from './utils/loops.js'
 import { readStoredList, readPfpShown, PFP_SHOWN_KEY } from './utils/storedList.js'
@@ -541,7 +541,7 @@ function App() {
     ) || null;
     localStorage.removeItem('hyperloop_hidden_at');
     // The page is open from now on, so "last seen" starts now (a crash soon after loading must not lose the gap)
-    localStorage.setItem('hyperloop_heartbeat_at', Date.now());
+    markLastSeen();
     localStorage.removeItem('hyperloop_accumulated_offline');
     if (!hiddenAt || onboardingPending()) return null;
     const awaySeconds = (Date.now() - parseInt(hiddenAt)) / 1000;
@@ -692,8 +692,9 @@ function App() {
       const saved = JSON.parse(localStorage.getItem(DEPARTURE_KEY));
       queue = Array.isArray(saved) ? saved : saved ? [saved] : [];   // older saves stored just one
     } catch { queue = []; }
-    // The farewell that was on screen ran out while the game was closed.
-    queue = queue.filter(stillOpen);
+    // The farewell that was on screen ran out while the game was closed. Only real entries (a city and a time) are kept:
+    // a damaged one holding null stopped the game loading
+    queue = queue.filter(d => d !== null && typeof d === 'object' && typeof d.name === 'string' && typeof d.time === 'string').filter(stillOpen);
     if (queue[0]) queue[0] = withMinimumWindow(queue[0]);
     return queue;
   });
@@ -1541,6 +1542,8 @@ function App() {
   const prevRank = useRef(rankManager.rank);
   const farewellsRef = useRef(savedData?.farewellsGiven || 0);
   const lastTickTimeRef = useRef(Date.now());
+  // Seconds the clock has been turned back while playing, taken off the next long gap (see the tick)
+  const clockOwedRef = useRef(0);
   const playtimePending = useRef(0);
   const lastModalClearedAt = useRef(Date.now() + 180000);
   const lastEventTime = useRef(Date.now());
@@ -1841,8 +1844,9 @@ function App() {
   const writeSaveSafely = (farewells) => {
     try {
       saveGame(progressionManager, rankManager, terminalNameRef.current, farewells ?? farewellsRef.current);
-      // Every save is also a sign of life, so offline time is counted from the newest save
-      localStorage.setItem('hyperloop_heartbeat_at', Date.now());
+      // Every save is also a sign of life, so offline time is counted from the newest save (never moved back by a clock
+      // turned back, so that time isn't paid twice)
+      markLastSeen();
       return true;
     } catch (err) {
       console.warn('Hyperloop Empire: the browser refused to save', err);
@@ -2143,7 +2147,10 @@ function App() {
       primeIncomeInputs();
 
             const now2 = Date.now();
-      const gap = Math.max(0, (now2 - lastTickTimeRef.current) / 1000);
+      // Turning the computer's clock back and then forward again used to pay the hours in between as offline time
+      // (utils/time.js gapAfterClockChange)
+      const { gap, owed } = gapAfterClockChange(lastTickTimeRef.current, now2, clockOwedRef.current, LONG_GAP_SECONDS);
+      clockOwedRef.current = owed;
       lastTickTimeRef.current = now2;
       // Founders' Hall counts from the terminal's lifetime creation, not this run's own start
       const savedCreatedAt = lifetimeCreatedAt;
@@ -2798,7 +2805,7 @@ function App() {
       if (blockedRef.current) return;
       if (!leavingRef.current) {
         saveNow();
-        try { localStorage.setItem('hyperloop_hidden_at', Date.now()); } catch { /* storage full */ }
+        markLastSeen('hyperloop_hidden_at');
       }
       if (readTabLock()?.id === tabId) localStorage.removeItem(TAB_LOCK_KEY);
     };

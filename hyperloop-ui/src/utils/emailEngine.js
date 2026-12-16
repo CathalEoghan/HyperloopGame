@@ -4,6 +4,7 @@
 // Everything here is plain data in and out so it can be tested without the game. App.jsx owns the state: it keeps the
 // list in localStorage (EMAILS_KEY), feeds `snapshot()` numbers in once a second, and applies the Reputation changes.
 // Base amounts (before scaling): refuse -5, agree +5, fulfil +25, fail -25. `scaleFor` grows them with the terminal.
+import { tidyLine, cutText } from 'Managers/textClean.js'
 import { DEVELOPMENT_MILESTONES } from '../data/developmentMilestones.js'
 import { EMAILS, ONLY_WRITTEN } from '../data/emailText.js'
 import { FIRST_NAMES_MALE, FIRST_NAMES_FEMALE, SURNAMES } from '../data/hyperLinkData.js'
@@ -22,7 +23,7 @@ export const DEFAULT_SIGN_OFF = 'Best regards'
 export const SIGN_OFF_MAX_LENGTH = 30
 // Spaces tidied, any comma or full stop typed at the end dropped (one is added), cut to the limit; '' if nothing is left
 export function cleanSignOff(raw) {
-    return String(raw ?? '').replace(/\p{Cc}/gu, ' ').replace(/\s+/g, ' ').trim().replace(/[\s,.;:]+$/, '').slice(0, SIGN_OFF_MAX_LENGTH).trim()
+    return cutText(tidyLine(raw).replace(/[\s,.;:]+$/, ''), SIGN_OFF_MAX_LENGTH)
 }
 export function getSignOff() {
     try { return cleanSignOff(localStorage.getItem(SIGN_OFF_KEY)) || DEFAULT_SIGN_OFF } catch { return DEFAULT_SIGN_OFF }
@@ -30,7 +31,7 @@ export function getSignOff() {
 // An optional line under the player's name in their replies ("Terminal Manager, Grand Central"), set in Settings > Emails
 export const JOB_TITLE_KEY = 'hyperloop_email_job_title'
 export const JOB_TITLE_MAX_LENGTH = 40
-export const cleanJobTitle = (raw) => String(raw ?? '').replace(/\p{Cc}/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, JOB_TITLE_MAX_LENGTH).trim()
+export const cleanJobTitle = (raw) => cutText(tidyLine(raw), JOB_TITLE_MAX_LENGTH)
 export function getJobTitle() {
     try { return cleanJobTitle(localStorage.getItem(JOB_TITLE_KEY)) } catch { return '' }
 }

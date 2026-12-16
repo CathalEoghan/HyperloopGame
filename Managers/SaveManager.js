@@ -1,3 +1,4 @@
+import { tidyLine, cutText } from './textClean.js'
 import { allCities } from '../CityManager/CityRegistry.js'
 import { allDevelopments } from '../DevelopmentManager/DevelopmentRegistry.js'
 import { allUpgrades } from '../UpgradeManager/UpgradeRegistry.js'
@@ -372,7 +373,7 @@ function restoreSettings(state) {
         const value = clean(state[key])
         try { if (value) localStorage.setItem(key, value); else localStorage.removeItem(key) } catch { /* storage full */ }
     })
-    const name = typeof state[PLAYER_NAME_KEY] === 'string' ? state[PLAYER_NAME_KEY].trim().replace(/\s+/g, ' ').slice(0, 32) : ''
+    const name = typeof state[PLAYER_NAME_KEY] === 'string' ? cutText(tidyLine(state[PLAYER_NAME_KEY]), 32) : ''
     if (!name) return
     try {
         localStorage.setItem(PLAYER_NAME_KEY, name)
@@ -755,6 +756,8 @@ export function buildSave(progressionManager, rankManager, terminalName, farewel
     return save
 }
 
+const plainObject = value => (value !== null && typeof value === 'object' && !Array.isArray(value) ? value : {})
+
 export function loadGame(progressionManager, rankManager) {
     const raw = localStorage.getItem(SAVE_KEY)
     if (!raw) return null
@@ -878,14 +881,20 @@ export function loadGame(progressionManager, rankManager) {
             }
         })
 
-        progressionManager.developmentUpgradeLevels = save.developmentUpgradeLevels || {}
-        progressionManager.cityLineLevels = save.cityLineLevels || {}
+        // Only levels the game can use (whole numbers 0-10) and dates that are text, kept in plain objects. Imports are
+        // checked for these already (validateSave), but the game's own stored save wasn't: a level stored as text or
+        // null went into the income sums, and dates stored as a list or text were never saved again (a list) or
+        // stopped a city connecting (text, which can't take a new entry)
+        const levels = map => Object.fromEntries(Object.entries(plainObject(map)).filter(([, v]) => Number.isInteger(v) && v >= 0 && v <= 10))
+        const dates = map => Object.fromEntries(Object.entries(plainObject(map)).filter(([, v]) => typeof v === 'string'))
+        progressionManager.developmentUpgradeLevels = levels(save.developmentUpgradeLevels)
+        progressionManager.cityLineLevels = levels(save.cityLineLevels)
         // The home city's line can't be upgraded (the Cities page and the globe never offer it), so a level on it can only
         // be the free one older versions of Colour Theory handed out - dropped, so its card stops showing LVL 1
         const homeCity = progressionManager.purchasedCities[0]
         if (homeCity) delete progressionManager.cityLineLevels[homeCity.name]
-        progressionManager.cityConnectedDates = save.cityConnectedDates || {}
-        progressionManager.developmentBuiltDates = save.developmentBuiltDates || {}
+        progressionManager.cityConnectedDates = dates(save.cityConnectedDates)
+        progressionManager.developmentBuiltDates = dates(save.developmentBuiltDates)
         progressionManager.greetingsGiven = Number.isFinite(save.greetingsGiven) && save.greetingsGiven >= 0 ? Math.floor(save.greetingsGiven) : 0
 
         // Custom names only count for developments that are built, and are cleaned the same way as when typed
@@ -911,7 +920,8 @@ export function loadGame(progressionManager, rankManager) {
         // (the clock was ahead) is brought back to now
         const createdAt = Number.isFinite(save.createdAt) && save.createdAt > 0 ? Math.min(save.createdAt, Date.now()) : Date.now()
         return {
-            terminalName: typeof save.terminalName === 'string' && save.terminalName.trim() ? save.terminalName : 'Hyperloop Central',
+            // Tidied as a typed name is (an imported or hand-edited file can hold anything), cut to the input's 32
+            terminalName: cutText(tidyLine(save.terminalName), 32) || 'Hyperloop Central',
             createdAt,
             farewellsGiven: Number.isFinite(save.farewellsGiven) && save.farewellsGiven >= 0 ? save.farewellsGiven : 0,
             lastSaved: save.timestamp ?? null,

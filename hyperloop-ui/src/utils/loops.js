@@ -46,10 +46,14 @@ export const scheduleKey = (kind, ms = Date.now()) => `${DAY_KINDS[kind]}${dayKe
 export const departuresKey = (ms = Date.now()) => scheduleKey('departure', ms)
 export const arrivalsKey = (ms = Date.now()) => scheduleKey('arrival', ms)
 
+const isScheduleEntry = e => e !== null && typeof e === 'object' && typeof e.name === 'string' && Number.isFinite(e.hour) && Number.isFinite(e.minute)
+
 export function readSchedule(key) {
     try {
         const list = JSON.parse(localStorage.getItem(key) || '[]')
-        return Array.isArray(list) ? list : []
+        // Only real entries: a damaged board holding null (or anything without a city and a time) stopped the game
+        // loading, at the loop numbers (timetable.js numberUnnumberedLoops)
+        return Array.isArray(list) ? list.filter(isScheduleEntry) : []
     } catch {
         return []
     }

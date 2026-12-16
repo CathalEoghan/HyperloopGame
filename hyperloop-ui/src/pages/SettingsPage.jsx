@@ -10,6 +10,7 @@ import { fullscreenSupported, isFullscreen, setFullscreen, onFullscreenChange } 
 import { playHoverSound, playClickSound2, playSaveConfirmSound, SOUND_CATEGORIES, getCategoryVolume, setCategoryVolume, isCategoryMuted, setCategoryMuted, setSoundEnabled as saveSoundEnabled } from '../utils/sound.js'
 import CreditsModal from '../components/CreditsModal.jsx'
 import ImportSaveModal from '../components/ImportSaveModal.jsx'
+import { tidyLine } from 'Managers/textClean.js'
 import { summariseSave, summariseCurrentGame } from '../utils/saveSummary.js'
 import GuideModal from '../components/GuideModal.jsx'
 import legalIcon from '../assets/misc/legal.png'
@@ -379,8 +380,9 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
     }
 
     const handleNameSave = () => {
-        // Runs of spaces become one, as the header shows it (it collapsed them anyway, but the save, ticker and posts kept them)
-        const trimmed = nameInput.trim().replace(/\s+/g, ' ')
+        // Runs of spaces become one, as the header shows it (it collapsed them anyway, but the save, ticker and posts kept
+        // them), and characters that show as nothing are dropped (Managers/textClean.js)
+        const trimmed = tidyLine(nameInput)
         if (!trimmed) return
         onTerminalNameChange(trimmed)
         setNameSaved(true)
@@ -388,7 +390,7 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
     }
 
     const handlePlayerNameSave = () => {
-        const trimmed = playerNameInput.trim().replace(/\s+/g, ' ')
+        const trimmed = tidyLine(playerNameInput)
         try { if (trimmed) localStorage.setItem('hyperloop_player_name', trimmed); else localStorage.removeItem('hyperloop_player_name') } catch { /* storage full */ }
         setPlayerNameInput(trimmed)
         setPlayerNameSaved(true)

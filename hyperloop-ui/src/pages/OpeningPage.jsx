@@ -1,3 +1,4 @@
+import { tidyLine } from 'Managers/textClean.js'
 import starterCities from "../data/starterCities"
 import cityThumbnails from '../data/cityThumbnails.js'
 import countryFlags from "../data/countryFlags"
@@ -73,7 +74,7 @@ function OpeningPage({ constructionManager, setPickedCity, setTerminalName, runS
     }
 
     const confirmPlayer = () => {
-        const name = playerName.trim().replace(/\s+/g, ' ')
+        const name = tidyLine(playerName)
         if (!name || !pendingCity) return
         try {
             localStorage.setItem(PLAYER_NAME_KEY, name)
@@ -83,10 +84,11 @@ function OpeningPage({ constructionManager, setPickedCity, setTerminalName, runS
     }
 
     const handleConfirm = () => {
-        if (!localName.trim()) return
+        if (!tidyLine(localName)) return
         playClickSound2()
-        // Runs of spaces become one, as the header shows it (it collapsed them anyway, but the save, ticker and posts kept them)
-        setTerminalName(localName.trim().replace(/\s+/g, ' '))
+        // Runs of spaces become one, as the header shows it (it collapsed them anyway, but the save, ticker and posts kept them),
+        // and characters that show as nothing are dropped (Managers/textClean.js)
+        setTerminalName(tidyLine(localName))
         setStep(2)
     }
 
@@ -116,9 +118,9 @@ function OpeningPage({ constructionManager, setPickedCity, setTerminalName, runS
                     <p className="opening-hint">Names can be changed at any time in Settings.</p>
                     <button
                         className="opening-btn"
-                        onMouseEnter={() => { if (localName.trim()) playHoverSound() }}
+                        onMouseEnter={() => { if (tidyLine(localName)) playHoverSound() }}
                         onClick={handleConfirm}
-                        disabled={!localName.trim()}
+                        disabled={!tidyLine(localName)}
                     >
                         Continue <ArrowIcon style={{ marginLeft: '7px' }} />
                     </button>
@@ -165,7 +167,7 @@ function OpeningPage({ constructionManager, setPickedCity, setTerminalName, runS
                     <div className="opening-actions">
                         {/* The home city isn't kept until Launch terminal, so it can still be changed */}
                         <BackButton onClick={() => setPendingCity(null)} />
-                        <button className="opening-btn" onMouseEnter={() => { if (playerName.trim()) playHoverSound() }} onClick={confirmPlayer} disabled={!playerName.trim()}>
+                        <button className="opening-btn" onMouseEnter={() => { if (tidyLine(playerName)) playHoverSound() }} onClick={confirmPlayer} disabled={!tidyLine(playerName)}>
                             Launch terminal <ArrowIcon style={{ marginLeft: '7px' }} />
                         </button>
                     </div>

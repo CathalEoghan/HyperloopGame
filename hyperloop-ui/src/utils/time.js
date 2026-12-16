@@ -45,3 +45,28 @@ export function skipMissingMinutes(minuteOfDay, nowMs = Date.now()) {
     while (m < 24 * 60 && !isRealMinute(m, nowMs)) m += 5
     return m
 }
+
+// The time since the last tick, in seconds, when the computer's clock may have been turned back. Time the clock went
+// back is owed: it comes off the next long gap (the one that would be paid as offline time), so turning the clock back
+// and then forward again pays nothing for the hours it went round. Turning it forward on its own can't be told apart
+// from real time away. Returns the gap to count and what is still owed.
+export function gapAfterClockChange(lastMs, nowMs, owedSeconds = 0, longGapSeconds = 120) {
+    const raw = (nowMs - lastMs) / 1000
+    if (!Number.isFinite(raw)) return { gap: 0, owed: owedSeconds }
+    if (raw < 0) return { gap: 0, owed: owedSeconds - raw }
+    if (raw <= longGapSeconds || owedSeconds <= 0) return { gap: raw, owed: owedSeconds }
+    const paid = Math.min(raw, owedSeconds)
+    return { gap: raw - paid, owed: owedSeconds - paid }
+}
+
+// "Last seen" for offline time doesn't move backwards when the clock is turned back a little, so the time already counted
+// isn't counted a second time when the game is next opened. A time more than a day ahead is let go: that's a clock that
+// was wrong and has been put right, and keeping it would stop offline earnings until the real date caught up with it.
+const LAST_SEEN_AHEAD_LIMIT_MS = 24 * 3600 * 1000
+export function markLastSeen(key = 'hyperloop_heartbeat_at', nowMs = Date.now()) {
+    try {
+        const stored = parseInt(localStorage.getItem(key) || '0') || 0
+        const keep = stored > nowMs && stored - nowMs <= LAST_SEEN_AHEAD_LIMIT_MS
+        localStorage.setItem(key, String(keep ? stored : nowMs))
+    } catch { /* storage full */ }
+}

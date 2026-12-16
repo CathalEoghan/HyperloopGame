@@ -1,3 +1,4 @@
+import { tidyLine, cutText } from '../textClean.js';
 import { PrestigeManager } from '../PrestigeManager/PrestigeManager.js'
 import { Upgrade } from "../../UpgradeManager/Upgrade.js";
 import { Development } from "../../DevelopmentManager/Development.js";
@@ -18,13 +19,13 @@ export const DEV_NAME_MAX_LENGTH = 20;
 // Returns '' when nothing is left.
 export function sanitizeDevelopmentName(raw) {
     if (typeof raw !== 'string') return '';
-    return raw.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, DEV_NAME_MAX_LENGTH).trim();
+    return cutText(tidyLine(raw), DEV_NAME_MAX_LENGTH);
 }
 
 // The name a development would end up with from what was typed. Its own name always counts as itself, even when it is
 // longer than the limit for custom names (some are up to 24 characters), so Reset can always put it back.
 export function resolveDevelopmentName(development, raw) {
-    const tidy = typeof raw === 'string' ? raw.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim() : '';
+    const tidy = typeof raw === 'string' ? tidyLine(raw) : '';
     if (tidy === development.name) return development.name;
     return sanitizeDevelopmentName(raw);
 }

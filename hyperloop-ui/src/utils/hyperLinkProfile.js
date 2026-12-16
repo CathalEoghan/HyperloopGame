@@ -2,6 +2,8 @@
 // staff, unchanged) and is official too. Its name, handle and picture are set in Settings > Hyper-Link, and it can post from
 // the Hyper-Link phone every few minutes. Everything here is stored in this browser only (Settings keys, see SaveManager).
 
+import { tidyLine, cutText, dropInvisible } from 'Managers/textClean.js'
+
 // The pictures to choose from: photos in assets/custom-profile-pics (credited in CREDITS.txt), shrunk to 160px squares
 const customPfpModules = import.meta.glob('../assets/custom-profile-pics/*.jpg', { eager: true })
 const customPfp = (n) => customPfpModules[`../assets/custom-profile-pics/${n}.jpg`]?.default
@@ -40,7 +42,7 @@ const write = (key, value) => {
 }
 
 export function cleanUsername(raw) {
-    return String(raw ?? '').replace(/\p{Cc}/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, USERNAME_MAX_LENGTH).trim()
+    return cutText(tidyLine(raw), USERNAME_MAX_LENGTH)
 }
 // Handles are letters, numbers and underscores only, without the @ (it's shown in front)
 export function cleanHandle(raw) {
@@ -55,11 +57,11 @@ function managerName() { return cleanUsername(read('hyperloop_player_name')) }
 // A Manager Name longer than a username can be is cut at the last whole word that fits ("Bartholomew", not "Bartholomew
 // Featherstone" from "Bartholomew Featherstonehaugh"), or hard at the limit when its first word alone is too long
 function fitName(raw) {
-    const full = String(raw ?? '').replace(/\p{Cc}/gu, ' ').replace(/\s+/g, ' ').trim()
+    const full = tidyLine(raw)
     if (full.length <= USERNAME_MAX_LENGTH) return full
     const head = full.slice(0, USERNAME_MAX_LENGTH + 1)
     const space = head.lastIndexOf(' ')
-    return space > 0 ? head.slice(0, space).trim() : full.slice(0, USERNAME_MAX_LENGTH).trim()
+    return space > 0 ? head.slice(0, space).trim() : cutText(full, USERNAME_MAX_LENGTH)
 }
 export const defaultUsername = () => fitName(read('hyperloop_player_name')) || 'Terminal Manager'
 export function defaultHandle(terminalName = '') {
@@ -127,7 +129,10 @@ export function postCooldownLeft(now = Date.now()) {
     if (!Number.isFinite(last) || last <= 0 || last > now) return 0
     return Math.max(0, last + POST_COOLDOWN_MS - now)
 }
-export const cleanPostText = (raw) => String(raw ?? '').replace(/\r/g, '').replace(/[^\S\n]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, POST_MAX_LENGTH)
+export const cleanPostText = (raw) => {
+    const text = dropInvisible(raw).replace(/\r/g, '').replace(/[^\S\n]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim()
+    return tidyLine(text) ? cutText(text, POST_MAX_LENGTH) : ''
+}
 // How a post lands, each equally likely: the Reputation it brings and how many likes it ends up with (the count climbs to
 // that over the next hour, like every post's does). Posting is allowed every 10 minutes, so this rewards the player for
 // being around without being a free Reputation tap.

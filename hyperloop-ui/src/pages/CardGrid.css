@@ -152,7 +152,9 @@
     line-height: 1.2;
     min-height: 2.4em;
 }
-.cg-name span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* A single long word (a custom name like "Supercalifragilistic") breaks onto the second line rather than being cut off
+   with no sign there was more */
+.cg-name span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .cg-flag { width: 18px; height: auto; margin-top: 2px; flex-shrink: 0; border: none; border-radius: 2px; box-shadow: 0 0 0 1px #000; }
 /* If the cost and the button still don't fit on one line, the button drops below, on the right, rather than spilling out */
 .cg-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 5px; font-size: 0.78rem; min-height: 22px; }
