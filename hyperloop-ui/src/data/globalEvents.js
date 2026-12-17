@@ -59,7 +59,7 @@ export const GLOBAL_EVENT_TYPES = [
     { id: 'flowerShow', name: 'Flower Show', multiplier: 1.5 },
     { id: 'currencyCrash', name: 'Currency Crash', multiplier: 0.75 },
     { id: 'powerCut', name: 'Power Cut', multiplier: 0.6 },
-    { id: 'mallLaunch', name: 'Shopping Mall Launch', multiplier: 1.5 },
+    { id: 'newMallOpening', name: 'New Mall Opening', multiplier: 1.5 },
     { id: 'newThemePark', name: 'New Theme Park', multiplier: 2 },
 ]
 
@@ -81,7 +81,7 @@ export const GLOBAL_EVENT_ERAS = [
     // so often one of the same few. Added on the 14th, so everything on when the update went out was over by then
     { from: Date.UTC(2026, 11, 17), count: 37, events: 25, coinFlip: true },
     // From 20 December 2026: seven more boosts (Business Conference, Rocket Launch, Motor Show, Book Fair, Flower Show,
-    // Shopping Mall Launch, New Theme Park) and five more cuts (Manhunt, Escaped Convicts, Viral Hoax, Currency Crash, Power
+    // New Mall Opening, New Theme Park) and five more cuts (Manhunt, Escaped Convicts, Viral Hoax, Currency Crash, Power
     // Cut). Added on the 16th, so everything on when the update went out is over by then
     { from: Date.UTC(2026, 11, 20), count: 49, events: 25, coinFlip: true },
 ]

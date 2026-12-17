@@ -54,5 +54,5 @@ Events without an icon simply show none, so they can be added one at a time.
 | `flowerShow.png` | Flower Show | ×1.5 |
 | `currencyCrash.png` | Currency Crash | ×0.75 |
 | `powerCut.png` | Power Cut | ×0.6 |
-| `mallLaunch.png` | Shopping Mall Launch | ×1.5 |
+| `newMallOpening.png` | New Mall Opening | ×1.5 |
 | `newThemePark.png` | New Theme Park | ×2 |
