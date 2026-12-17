@@ -961,6 +961,10 @@ goodApplause.mp3 - Sound by vvqne (Pixabay Content License)
 newGlobalEvent.mp3 - Sound by moodmode (Pixabay Content License)
 quizMusic.mp3 - Franzian-Deo (Pixabay Content License)
 
+STATION ANNOUNCEMENTS
+public/announcer/emma - Emma's voice, recorded with Kokoro-82M by hexgrad (Apache License 2.0, https://huggingface.co/hexgrad/Kokoro-82M), using its bf_emma voice, run with kokoro-onnx by thewh1teagle (MIT License, https://github.com/thewh1teagle/kokoro-onnx). The scripts that record them are in tools/announcer
+The chime before each announcement is automatedSchedule.mp3 and the crowd under it is departureBoard.mp3 (both credited under SOUNDS above). The hall's echo is made by the game as it plays
+
 ACHIEVEMENT LOGOS
 
 mindAndBody.jpg - <a href="https://www.flaticon.com/free-icons/positive-thinking" title="positive thinking icons">Positive thinking icons created by Magnific - Flaticon</a>

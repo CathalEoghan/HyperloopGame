@@ -27,6 +27,9 @@ export const VERSION_LOG = [
             'The Prestige page now fits eleven upgrades a layer, in rows of six and five, and Opening Party moves up to Layer 2',
             'Advanced Engineering now builds developments immediately, and Tunnel Boring Machines does the same for cities; Cult of Celebrity keeps its Hyper-Link rewards, with the free email refusals moving to Tone Checker. Anyone who already owned Advanced Engineering or Cult of Celebrity is given the new upgrade free, and every Prestige layer already open stays open',
             'Better Interest Rates now multiplies the Daily Bonus by 4 instead of 10: a whole day\'s income or two each day, where ×10 paid more than any other Prestige upgrade',
+            'Station announcements: a voice over the terminal\'s speakers for final calls (several at once are rolled into one), with the "ding ding" chime, a crowd and the echo of a huge hall. Everything else playing fades away for them. Never in the Shop or the press conference, nor in your first two minutes or two minutes after the daily bonus. Choose Final calls or All (which adds departure delays, a welcome when you come in and special-day greetings) in Settings, Sound & Alerts. Off unless switched on',
+            'The Terminal Board no longer plays its crowd sound when opened: the crowd now comes with the station announcements',
+            'Emma, the terminal\'s announcer, with a Preview in Settings, and a Station Announcements volume slider',
             'Many bug fixes, wording corrections and UI polish',
         ]
     },

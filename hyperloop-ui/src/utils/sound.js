@@ -20,7 +20,6 @@ import diceRollSound from '../assets/sounds/diceRoll.mp3'
 import tier3CitySound from '../assets/sounds/tier3City.mp3'
 import dailyLoginSound from '../assets/sounds/dailyLogin.wav'
 import notEnoughFundsSound from '../assets/sounds/notEnoughFunds.wav'
-import departureBoardSound from '../assets/sounds/departureBoard.mp3'
 import phoneNotificationSound from '../assets/sounds/phoneNotification.mp3'
 import hyperLinkPostUpdateSound from '../assets/sounds/hyperLinkPostUpdate.mp3'
 import newEmailSound from '../assets/sounds/newEmail.mp3'
@@ -64,8 +63,15 @@ function canPlay() {
 // globe can build with no stutter (see App.jsx) meant the reveal-popup "unclaimed from last session" queue and
 // the real-time departure/farewell detection could already be making noise before the player had clicked anything.
 let entered = true
+// Whether the player is in the game (past the Loading or Construction screen)
+export const hasEntered = () => entered
+const enterListeners = []
+// Something to do each time the player steps into the game (the station announcer's welcome)
+export function onEnter(fn) { enterListeners.push(fn) }
 export function setEntered(value) {
+    const was = entered
     entered = value
+    if (value && !was) enterListeners.forEach(fn => { try { fn() } catch { /* one listener's trouble isn't the game's */ } })
     // The ambient soundtrack starts its countdown once the player is in (utils/ambient.js)
     if (value) startAmbient(() => (canPlay() ? categoryMultiplier('ambient') : 0), () => (canPlay() ? categoryMultiplier('quizMusic') : 0))
 }
@@ -88,6 +94,8 @@ export const SOUND_CATEGORIES = [
     { key: 'emailTyping', label: 'Email Reply Typing' },
     { key: 'typing', label: 'Typing' },
     { key: 'departureBoard', label: 'Terminal Board Flaps' },
+    // The station announcements (utils/announcer.js): the voice, its chime and the crowd under it
+    { key: 'announcements', label: 'Station Announcements' },
     { key: 'event', label: 'Event Notification' },
     { key: 'globalEvent', label: 'Global Event Campaign' },
     { key: 'dailyBonus', label: 'Daily Bonus Notification' },
@@ -147,12 +155,21 @@ export function setSoundEnabled(enabled) {
     refreshPlayingSounds()
 }
 
+// How loud a sound in `category` may be right now (0 when it can't play at all): for sounds played outside this file
+// through Web Audio, which sets its own levels (utils/announcer.js)
+export function soundLevel(category) {
+    return canPlay() && entered ? categoryMultiplier(category) : 0
+}
+
 // Delete Save starts the game over, including the sound sliders and mutes (master On/Off too) - without this
 // they're the one thing a "fresh start" leaves behind, so a muted category stays muted into the new game.
 export function resetSoundSettings() {
     localStorage.removeItem('soundEnabled')
     localStorage.removeItem(VOLUME_KEY)
     localStorage.removeItem(MUTE_KEY)
+    // Station announcements' Off / Final calls / All and the voice (utils/announcer.js)
+    localStorage.removeItem('hyperloop_announcements')
+    localStorage.removeItem('hyperloop_announcer_voice')
 }
 
 // The volume a sound in `category` should actually play at: Master Sound's own slider/mute always applies, on
@@ -385,6 +402,24 @@ export function playOpeningAudio() {
     const item = getEquippedItem('openingAudio')
     openingPlaying = play(item?.src ?? openingAudio, 'opening')
 }
+// A station announcement is starting (utils/announcer.js): every sound still playing, the Opening audio included, fades
+// away over `fadeMs` and stops for good (it doesn't carry on afterwards)
+export function fadeOutAllSounds(fadeMs = 1200) {
+    const fading = [...playingSounds.keys()].filter(a => !a.paused && !a.ended)
+    if (openingPlaying && !fading.includes(openingPlaying)) fading.push(openingPlaying)
+    openingPlaying = null
+    fading.forEach(audio => {
+        playingSounds.delete(audio)   // so a volume change in Settings can't turn it back up mid-fade
+        const from = audio.volume, start = performance.now()
+        const step = () => {
+            const t = Math.min(1, (performance.now() - start) / fadeMs)
+            audio.volume = Math.max(0, from * (1 - t))
+            if (t < 1 && !audio.paused) setTimeout(step, 50)
+            else audio.pause()
+        }
+        step()
+    })
+}
 // Fades out the Opening audio if it's still playing, and stops it for good: attending the press conference shouldn't
 // leave it playing under the press conference's music, and it doesn't come back afterwards
 export function fadeOutOpeningAudio(fadeMs = 500) {
@@ -495,15 +530,6 @@ export function startTypingSound() {
             audio.volume = Math.max(0, volume * (1 - t))
         }, 20)
     }
-}
-export function playDepartureBoardSound() {
-    if (!canPlay() || !entered) return null
-    const volume = categoryMultiplier('departureBoard')
-    if (volume <= 0) return null
-    const audio = new Audio(departureBoardSound)
-    audio.volume = volume
-    audio.play().catch(() => {})
-    return audio
 }
 
 // The ticking clock for the press conference's last few seconds. `secondsLeft` lines it up with the timer: the clip is

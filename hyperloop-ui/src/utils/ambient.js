@@ -39,6 +39,7 @@ const HOLD_FADE_MS = 1200                          //   ...easing down over this
 const RELEASE_FADE_MS = 2500                       // and once it closes, easing back up over this long
 const DUCK_FADE_MS = 250                           // how fast a duck dips
 const DUCK_RECOVER_MS = 900                        //   and how fast it comes back
+const ANNOUNCE_FADE_MS = 1500                      // a station announcement: the track fades away over this long and stops
 const QUIZ_LEVEL = 0.55                            // the quiz music's own loudness (before its slider)
 const QUIZ_FADE_IN_MS = 1200                       // the quiz music easing in,
 const QUIZ_FADE_OUT_MS = 1500                      //   and out once the quiz is over
@@ -63,6 +64,7 @@ let heldReleasedAt = 0
 let level = 1                                      // smoothed duck/hold multiplier, 0..1
 let lastTick = 0
 let fadeOutMs = 0                                  // > 0 while a Shop preview is fading the track out (over this long)
+let announcing = false                             // a station announcement is playing (setAmbientAnnouncing)
 let shopOpen = false                               // the Shop is open: no music at all (setAmbientShopOpen)
 const AFTER_SHOP_MS = 30 * 1000                    // at least this long after the Shop closes before a track can start
 
@@ -134,7 +136,7 @@ function tick() {
         // Not while the quiz is on: the soundtrack waits for it.
         if (quizOn) return
         gapLeft -= dt
-        if (gapLeft <= 0 && !shopOpen) startTrack(allowed)
+        if (gapLeft <= 0 && !shopOpen && !announcing) startTrack(allowed)
         return
     }
 
@@ -185,6 +187,21 @@ export function setAmbientHeld(isHeld) {
     held = isHeld
     if (!isHeld) heldReleasedAt = performance.now()
 }
+
+// A station announcement has started (true) or finished (false) (utils/announcer.js). The track playing fades away and
+// stops for good, as for a Shop preview: it doesn't come back afterwards, and the next one comes after a fresh gap. None
+// starts while the announcement plays.
+export function setAmbientAnnouncing(on) {
+    if (!!on === announcing) return
+    announcing = !!on
+    if (on) {
+        if (audio && !audio.paused && !quizOn) fadeOutMs = ANNOUNCE_FADE_MS
+        else if (!audio) gapLeft = Math.max(gapLeft, randomGap())
+    }
+}
+
+// Whether the Shop is open (no station announcements in there)
+export const shopIsOpen = () => shopOpen
 
 // The Shop has opened (true) or closed (false). The Shop is where sounds are tried out, so the soundtrack is off the whole time
 // it's open: a track playing fades out and stops (like a Preview), and none starts until it closes. It used to only stop

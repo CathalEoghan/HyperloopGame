@@ -33,6 +33,8 @@ import { AUTO_WORK_SETTING_KEY, autoWorkEnabled } from 'Managers/PrestigeManager
 import { PERK_TOGGLE_KEYS, perkSwitchedOn } from 'Managers/PrestigeManager/perkToggles.js'
 import { AUTO_CLAIM_RANKUPS_KEY, autoClaimRankUpsEnabled } from '../utils/autoClaimRankUps.js'
 import { VIDEO_MESSAGE_POPUPS_KEY, videoMessagePopupsEnabled } from '../utils/videoMessagePopups.js'
+import { announcementMode, setAnnouncementMode, announcerVoice, setAnnouncerVoice, previewAnnouncement, stopPreview } from '../utils/announcer.js'
+import { VOICES } from '../utils/announcerScript.js'
 import { PLAYER_TITLE_KEY, PLAYER_TITLES, DEFAULT_SIGN_OFF, SIGN_OFF_MAX_LENGTH, getSignOff, JOB_TITLE_MAX_LENGTH, getJobTitle, saveSignOff, saveJobTitle, EMAIL_SETTINGS_EVENT, getEmailPfpId, saveEmailPfp, getEmailUpload } from '../utils/emailEngine.js'
 import { getManagerProfile, defaultUsername, defaultHandle, setUsername, setHandle, setPfpPreset, uploadPfp, shrinkPicture, cleanHandle, PFP_PRESETS, USERNAME_MAX_LENGTH, HANDLE_MAX_LENGTH, HL_USERNAME_KEY, HL_HANDLE_KEY, HL_PROFILE_EVENT } from '../utils/hyperLinkProfile.js'
 import phoneIcon from '../assets/misc/phone.png'
@@ -109,7 +111,7 @@ function LegalModal({ onClose }) {
     )
 }
 
-function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteSave, onExportSave, onImportSave, onManualSave, onReputationBonus, onSurprise, topOffset = 113 }) {
+function SettingsPage({ terminalName, connectedCities = [], onTerminalNameChange, lastSaved, onDeleteSave, onExportSave, onImportSave, onManualSave, onReputationBonus, onSurprise, topOffset = 113 }) {
     const [logOpen, setLogOpen] = useState(false)
     const [globeQuality, setGlobeQuality] = useState(savedGlobeQuality() || 'auto')
     const [globeClouds, setGlobeClouds] = useState(getGlobeClouds())
@@ -322,6 +324,29 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
     const handleAutoClaimToggle = (enabled) => {
         setAutoClaimRankUps(enabled)
         localStorage.setItem(AUTO_CLAIM_RANKUPS_KEY, enabled)
+    }
+
+    // Station announcements (utils/announcer.js): Off / Final calls / All, the voice, and a Preview of it
+    const [announceMode, setAnnounceModeState] = useState(announcementMode())
+    const [announceVoice, setAnnounceVoiceState] = useState(announcerVoice())
+    const [previewNote, setPreviewNote] = useState('')   // '', 'playing', 'muted' or 'failed'
+    useEffect(() => () => stopPreview(), [])
+    const handleAnnounceMode = (mode) => { setAnnounceModeState(mode); setAnnouncementMode(mode) }
+    const handleAnnounceVoice = (id) => { stopPreview(); setAnnounceVoiceState(id); setAnnouncerVoice(id) }
+    // A final call for one of the player's own loops-to-be: a connected city (not home), ten minutes from now
+    const handlePreview = async () => {
+        const own = connectedCities.slice(1).map(c => c.name)
+        const pool = own.length ? own : ['Helsinki', 'Tokyo', 'Lagos', 'Paris', 'New York']
+        const at = new Date(Date.now() + 10 * 60000)
+        const call = {
+            city: pool[Math.floor(Math.random() * pool.length)],
+            time: `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`,
+            gate: 1 + Math.floor(Math.random() * 30),
+        }
+        setPreviewNote('playing')
+        const result = await previewAnnouncement(announceVoice, call)
+        if (result === 'stopped' || result === 'busy') { if (result === 'busy') setPreviewNote(''); return }
+        setPreviewNote(result === 'muted' ? 'muted' : result === 'failed' ? 'failed' : '')
     }
 
     const [videoMessagePopups, setVideoMessagePopups] = useState(videoMessagePopupsEnabled())
@@ -623,6 +648,33 @@ function SettingsPage({ terminalName, onTerminalNameChange, lastSaved, onDeleteS
                     <div className="settings-options">
                         <OptionBtn active={soundEnabled} onClick={() => handleSoundToggle(true)}>On</OptionBtn>
                         <OptionBtn active={!soundEnabled} onClick={() => handleSoundToggle(false)}>Off</OptionBtn>
+                    </div>
+                </div>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
+                        <span className="settings-label-title">Station Announcements</span>
+                        <span className="settings-label-desc">A voice over the terminal's speakers for final calls. All adds departure delays, a welcome when you come in, and special-day greetings.</span>
+                    </div>
+                    <div className="settings-options">
+                        <OptionBtn active={announceMode === 'off'} onClick={() => handleAnnounceMode('off')}>Off</OptionBtn>
+                        <OptionBtn active={announceMode === 'finalCalls'} onClick={() => handleAnnounceMode('finalCalls')}>Final calls</OptionBtn>
+                        <OptionBtn active={announceMode === 'all'} onClick={() => handleAnnounceMode('all')}>All</OptionBtn>
+                    </div>
+                </div>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
+                        <span className="settings-label-title">{VOICES.length > 1 ? 'Announcer Voice' : 'Announcer'}</span>
+                        <span className="settings-label-desc">{VOICES.length > 1
+                            ? `${VOICES.map(v => `${v.name} (${v.accent})`).join(', ')}. Preview plays a final call.`
+                            : `${VOICES[0].name}, a ${VOICES[0].accent} voice. Preview plays a final call.`}</span>
+                        {previewNote === 'muted' && <span className="settings-label-desc" style={{ color: '#c0392b' }}>Sound is off, or Station Announcements is muted in Sound Volumes.</span>}
+                        {previewNote === 'failed' && <span className="settings-label-desc" style={{ color: '#c0392b' }}>The voice couldn't be loaded. Check your connection and try again.</span>}
+                    </div>
+                    <div className="settings-options">
+                        {VOICES.length > 1 && VOICES.map(v => (
+                            <OptionBtn key={v.id} active={announceVoice === v.id} onClick={() => handleAnnounceVoice(v.id)}>{v.name}</OptionBtn>
+                        ))}
+                        <OptionBtn active={previewNote === 'playing'} onClick={handlePreview}>{previewNote === 'playing' ? 'Stop' : 'Preview'}</OptionBtn>
                     </div>
                 </div>
                 <button

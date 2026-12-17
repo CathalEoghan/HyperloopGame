@@ -28,6 +28,7 @@ import { isFeatureUnlocked, takeNewlyUnlocked } from './utils/featureUnlocks.js'
 import { ensureDepartures, departuresForDay, readTimetable, dropCityFromTimetable, autoScheduleExisting, markTimetableAutofilled, numberUnnumberedLoops, GATE_COOLDOWN } from './utils/timetable.js'
 import { useKeepFocusInPagePopups } from './utils/pagePopupFocus.js'
 import { loopCode } from './utils/loopCodes.js'
+import { announce, startAnnouncer, setDailyBonusWaiting } from './utils/announcer.js'
 import DevelopmentPage from "./pages/DevelopmentPage";
 import OpeningPage from './pages/OpeningPage'
 import SettingsPage from './pages/SettingsPage'
@@ -98,7 +99,7 @@ import { departureTimestamp, minutesUntilDeparture, skipMissingMinutes, gapAfter
 import { pickCelebrityDeparture } from './utils/celebrity.js'
 import { NUM_GATES, ensureSchedules, tallyLoops, injectCityIntoSchedules, pruneSchedules, arrivalsKey, departuresKey, shiftDays, readSchedule, writeSchedule, entryTimestamp, entryDuration, farewellWindowMinutes, ARRIVAL_DELAY_MAX_MINUTES, getActiveLoops, getTerminalFootfallBreakdown, makeFootfallEstimator, distanceMiles, trafficBetween } from './utils/loops.js'
 import { readStoredList, readPfpShown, PFP_SHOWN_KEY } from './utils/storedList.js'
-import { playRankUpSound, playReputationWorkBonusSound, playGlobalEventSound, playEventSound, playDepartureBoardSound, playClickSound2, playClickSound3, playHoverSound, playOpeningAudio, resetSoundSettings, setEntered } from './utils/sound.js'
+import { playRankUpSound, playReputationWorkBonusSound, playGlobalEventSound, playEventSound, playClickSound2, playClickSound3, playHoverSound, playOpeningAudio, resetSoundSettings, setEntered } from './utils/sound.js'
 import { saveGame, buildSave, loadGame, hasSave, deleteSave, exportSave, importSave, clearGameState, clearSettings, startPrestigeRun, readRunStart, getLifetimeCreatedAt } from 'Managers/SaveManager.js'
 import { getRandomEvent } from "./data/events.js"
 import cityCoordinates from "./data/cityCoordinates.js"
@@ -673,6 +674,9 @@ function App() {
   // flips it the moment it's actually clicked (not 500ms later, once its own fade-out finishes and onComplete
   // below fires), so the click's own opening-audio sound isn't the one thing this silences.
   useState(() => { setEntered(!isLoading); return null });
+  // Station announcements' welcome each time the player steps in, and the once-a-day special-day greeting, from now on
+  // (utils/announcer.js); like every other sound they wait until the player is in
+  useEffect(() => { startAnnouncer(() => progressionManager.purchasedCities[0]?.name) }, [progressionManager]);
   const [pendingRankUps, setPendingRankUps] = useState(() => parseInt(localStorage.getItem('hyperloop_pending_rankups') || '0') || 0);
   // Persist unclaimed rank-ups so a reload before pressing Claim doesn't lose them.
   useEffect(() => { if (!blockedRef.current) localStorage.setItem('hyperloop_pending_rankups', pendingRankUps) }, [pendingRankUps]);
@@ -841,6 +845,8 @@ function App() {
   });
   const [showEventModal, setShowEventModal] = useState(false);
   const [dailyLoginData, setDailyLoginData] = useState(null);
+  // No station announcements while the daily bonus is waiting to be collected, or for two minutes after (utils/announcer.js)
+  useEffect(() => { setDailyBonusWaiting(!!dailyLoginData) }, [dailyLoginData]);
   const [showMobileWarning, setShowMobileWarning] = useState(() => window.innerWidth < 900);
   const [showSecretCityModal, setShowSecretCityModal] = useState(false);
   const [preSelectedCity, setPreSelectedCity] = useState(null);
@@ -1591,7 +1597,6 @@ function App() {
   const otherPopupOpenRef = useRef(false);
   const rankSetRef = useRef(rankManager.rank);
   const terminalNameRef = useRef(terminalName);
-  const departureBoardAudioRef = useRef(null);
   const gameStartTime = useRef(Date.now());
 
 
@@ -2581,6 +2586,10 @@ function App() {
           try { celebrity = JSON.parse(localStorage.getItem(CELEBRITY_DEPARTURE_KEY))?.key === key; } catch { /* unreadable: no celebrity */ }
           if (celebrity) localStorage.removeItem(CELEBRITY_DEPARTURE_KEY);
           const depEntry = { ...entry, secondsRemaining, expiresAt, vip: celebrity || (featureOn('vip') && Math.random() < economyManager.getVipChance()), ...(celebrity ? { celebrity: true } : {}) };
+          // The final call over the speakers, if Settings has station announcements on (utils/announcer.js)
+          announce({
+            kind: 'finalCall', city: entry.name, time: entry.time, gate: entry.gate, vip: !!depEntry.vip, until: depTs,
+          });
           // Video Message sends the farewell on the spot, whatever popup is open, instead of queueing it behind them -
           // then queues the SAME entry on the purely cosmetic videoMessageFlashQueue, which VideoMessageToast's banner
           // at the top announces. The credit above can never be missed; the banner can be delayed.
@@ -2732,6 +2741,11 @@ function App() {
           const delay = { name: entry.name, originalTime: entry.time, newTime, delayMinutes, compensation, loopNumber: entry.loopNumber, reason: pickDelayReason(isArrival), ...(isArrival ? { kind: 'arrival' } : {}) };
           localStorage.setItem('hyperloop_pending_delay', JSON.stringify(delay));
           setActiveDelay(delay);
+          // Over the speakers too, for a departure (an arriving loop's delay isn't announced)
+          if (!isArrival) announce({
+            kind: 'delay', city: entry.name, originalTime: entry.time, time: newTime, minutes: delayMinutes,
+            until: now.getTime() + 30 * 60000,
+          });
         }
       }
 
@@ -3087,9 +3101,8 @@ function App() {
   // The globe and the Hyper-Link phone button ignore input while any popup is, or is about to be, on screen
   // (bugs #80, #122) - firstLoopVisible/otherPopupOpen/popupOpen are computed further up now (see the comment
   // there), before the Opening/Construction early returns, so they're still in scope here same as before.
-  // Opens the Terminal Board the way its own button does, with the board's background sound
+  // Opens the Terminal Board the way its own button does (its crowd sound is now the station announcements')
   const openBoardFromPrompt = () => {
-    if (departureBoardAudioRef.current === null) departureBoardAudioRef.current = playDepartureBoardSound();
     setShowDepartureBoard(true);
   };
 
@@ -3158,20 +3171,8 @@ function App() {
         activeTab={activeTab}
         onSelect={(tab) => {
           if (tab === "DepartureBoard") {
-            if (!showDepartureBoard && departureBoardAudioRef.current === null) {
-              departureBoardAudioRef.current = playDepartureBoardSound();
-            } else if (showDepartureBoard && departureBoardAudioRef.current) {
-              departureBoardAudioRef.current.pause();
-              departureBoardAudioRef.current.currentTime = 0;
-              departureBoardAudioRef.current = null;
-            }
             setShowDepartureBoard(prev => !prev);
           } else {
-            if (departureBoardAudioRef.current) {
-              departureBoardAudioRef.current.pause();
-              departureBoardAudioRef.current.currentTime = 0;
-              departureBoardAudioRef.current = null;
-            }
             setShowDepartureBoard(false);
             setActiveTab(tab);
           }
@@ -3412,11 +3413,6 @@ function App() {
           padding: '16px',
         }}
           onClick={() => {
-            if (departureBoardAudioRef.current) {
-              departureBoardAudioRef.current.pause();
-              departureBoardAudioRef.current.currentTime = 0;
-              departureBoardAudioRef.current = null;
-            }
             setShowDepartureBoard(false);
           }}
         >
@@ -3446,11 +3442,6 @@ function App() {
               preSelectedCity={preSelectedCity}
               onPreSelectedCityHandled={() => setPreSelectedCity(null)}
               onClose={() => {
-                if (departureBoardAudioRef.current) {
-                  departureBoardAudioRef.current.pause();
-                  departureBoardAudioRef.current.currentTime = 0;
-                  departureBoardAudioRef.current = null;
-                }
                 setShowDepartureBoard(false);
               }}
             />
@@ -3484,6 +3475,7 @@ function App() {
         <SettingsPage
           topOffset={topOffset}
           terminalName={terminalName}
+          connectedCities={progressionManager.purchasedCities}
           onTerminalNameChange={setTerminalName}
           lastSaved={lastSaved}
                     onDeleteSave={() => {
@@ -3520,11 +3512,6 @@ function App() {
       <div className="behind-popups" style={BEHIND_POPUPS_STYLE} inert={popupCoversApp}>
       <TickerBar terminalName={terminalName} purchasedCities={progressionManager.purchasedCities} />
       <BottomNav activeTab={activeTab} showPrestige={featureOn('prestige')} newCities={newCityCount} newDevelopments={newDevelopmentCount} onSelect={(tab) => {
-        if (departureBoardAudioRef.current) {
-          departureBoardAudioRef.current.pause();
-          departureBoardAudioRef.current.currentTime = 0;
-          departureBoardAudioRef.current = null;
-        }
         setShowDepartureBoard(false);
         setActiveTab(tab);
       }} />
@@ -3579,11 +3566,6 @@ function App() {
           onLater={finishFirstUnlock}
           onGo={() => {
             finishFirstUnlock();
-            if (departureBoardAudioRef.current) {
-              departureBoardAudioRef.current.pause();
-              departureBoardAudioRef.current.currentTime = 0;
-              departureBoardAudioRef.current = null;
-            }
             setShowDepartureBoard(false);
             setActiveTab('Cities');
           }}
