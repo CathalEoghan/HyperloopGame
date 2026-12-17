@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Regenerates the city and development thumbnails from the full-size originals.
+Regenerates the city, development and Prestige upgrade thumbnails from the full-size originals.
 
     pip install pillow
     python tools/make-thumbnails.py
@@ -8,10 +8,13 @@ Regenerates the city and development thumbnails from the full-size originals.
 Run it from the repo root. For every image in hyperloop-ui/src/assets/cities and /developments it writes a
 same-named JPEG into cities-thumb / developments-thumb, replacing the old one. File names do not change, so
 src/data/cityThumbnails.js and developmentThumbnails.js need no edits. An image with no original is left alone.
+Prestige upgrades (assets/prestige-upgrades -> prestige-upgrades-thumb) also get a thumbnail for any new original,
+since the game finds those by file name.
 
 Sizes (the cards show these at 180 CSS px, so this is ~2x for sharp results on high-DPI screens and browser zoom):
     developments  360 x 360   (originals are square)
     cities        520 x 390   (centre-cropped to 4:3, as the old thumbnails were; the card crops it to a square)
+    prestige      400 x 250   (centre-cropped to 16:10, as the Prestige cards' artwork)
 
 Options:  --dev-size 360   --city-width 520   --quality 78
 """
@@ -44,7 +47,7 @@ def make_one(job):
     return os.path.getsize(dst)
 
 
-def jobs_for(kind, size, quality):
+def jobs_for(kind, size, quality, add_missing=False):
     # Matched ignoring case, because Windows and macOS do (e.g. original "rideShareKiosks.jpg" for thumb "RideShareKiosks.jpg")
     originals = {p.stem.casefold(): p for p in (ASSETS / kind).iterdir() if p.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp")}
     out_dir = ASSETS / f"{kind}-thumb"
@@ -53,6 +56,12 @@ def jobs_for(kind, size, quality):
             yield (originals[thumb.stem.casefold()], thumb, size, quality)
         else:
             print(f"  skipped {kind}/{thumb.stem}: no original found, keeping its current thumbnail")
+    if add_missing:
+        have = {t.stem.casefold() for t in out_dir.glob("*.jpg")}
+        for key, src in sorted(originals.items()):
+            if key not in have:
+                print(f"  new: {kind}-thumb/{src.stem}.jpg")
+                yield (src, out_dir / f"{src.stem}.jpg", size, quality)
 
 
 def main():
@@ -65,6 +74,7 @@ def main():
         raise SystemExit("Run this from the repo root (the folder that contains hyperloop-ui/).")
     work = list(jobs_for("developments", (a.dev_size, a.dev_size), a.quality))
     work += list(jobs_for("cities", (a.city_width, a.city_width * 3 // 4), a.quality))
+    work += list(jobs_for("prestige-upgrades", (400, 250), a.quality, add_missing=True))
     with ProcessPoolExecutor() as pool:
         sizes = list(pool.map(make_one, work, chunksize=8))
     print(f"Wrote {len(work)} thumbnails, {sum(sizes) / 1e6:.1f} MB total.")

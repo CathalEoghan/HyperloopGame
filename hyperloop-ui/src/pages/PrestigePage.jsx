@@ -24,7 +24,7 @@ import { useScrollFade } from '../components/useScrollFade.js'
 import BirthdayModal from '../components/BirthdayModal.jsx'
 import { readBirthday } from 'Managers/PrestigeManager/birthday.js'
 
-// Artwork: 600px copies of the originals in assets/prestige-upgrades, named after the upgrade
+// Artwork: 400 x 250 copies of the originals in assets/prestige-upgrades, named after the upgrade (tools/make-thumbnails.py)
 const IMAGES = import.meta.glob('../assets/prestige-upgrades-thumb/*.jpg', { eager: true, import: 'default' })
 // Matched ignoring case: "Cult of Celebrity" must find CultOfCelebrity.jpg
 const IMAGES_BY_NAME = Object.fromEntries(Object.entries(IMAGES).map(([path, src]) => [path.split('/').pop().replace('.jpg', '').toLowerCase(), src]))
