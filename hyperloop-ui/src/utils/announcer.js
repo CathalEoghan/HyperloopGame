@@ -36,6 +36,7 @@ const AFTER_CHIME = 0.5               // the pause between the chime and the voi
 const TAIL = 1.5                      // the echo dying away after the last word...
 const CROWD_OUT = 2.8                 //   ...then the crowd fades out over this long
 const CROWD_LEVEL = 0.84              // the crowd's loudness
+const CROWD_WAIT_MS = 4000            // waiting this long at most for the crowd's file to start playing (then none)
 const SETTLE_MS = 2 * 60 * 1000       // nothing in the first two minutes in the game, or after collecting the daily bonus
 const FILLER_QUIET_MS = 12 * 60 * 1000 // a filler announcement only after this long with nothing said...
 const FILLER_CHANCE = 0.15            //   ...and then this likely each minute (so roughly every 15-25 minutes)
@@ -215,33 +216,48 @@ async function play(announcement, voice, { level = soundLevel('announcements'), 
     const [chime, ...buffers] = await Promise.all([load(ac, chimeSrc), ...steps.map(step => load(ac, clipUrl(voice, step.clip)))])
     if (buffers.some(b => !b)) return 'failed'
     if (current) return 'waiting'
+    current = { stop: () => {} }   // taken (a Preview pressed now waits), until it's properly under way below
 
     const out = ac.createGain(); out.gain.value = VOICE_LEVEL * level; out.connect(ac.destination)
     const into = buildHall(ac, out)
-    const t0 = ac.currentTime + 0.05
-    const { sources, end } = layOut(ac, into, chime, steps, buffers, t0 + CROWD_IN)
-    const finish = end + TAIL + CROWD_OUT
-
     // Everything else fades away: other sounds stop for good, the music pauses until the announcement is over
     fadeOutAllSounds(FADE_OTHERS_MS)
     setAmbientAnnouncing(true)
 
-    // The crowd: a stretch of it from a random point
+    // The crowd: a stretch of it from a random point. It's started first, silent, and everything is timed from the moment
+    // it's actually playing: the first time, its file has to load, and timed from before that it would come in late, at
+    // full volume, with no fade (as the welcome, the first announcement, did)
     let crowd = null
     const crowdLevel = CROWD_LEVEL * level
     if (crowdLevel > 0) {
-        const el = new Audio(`${crowdSrc}#t=${(Math.random() * Math.max(0, 33 - (finish - t0))).toFixed(1)}`)
+        // long enough to cover the whole announcement: the file is 34 seconds
+        const length = CROWD_IN + CHIME_LENGTH + AFTER_CHIME + buffers.reduce((sum, b) => sum + b.duration, 0)
+            + steps.reduce((sum, step) => sum + (step.after || 0), 0) + TAIL + CROWD_OUT
+        const el = new Audio(`${crowdSrc}#t=${(Math.random() * Math.max(0, 33 - length)).toFixed(1)}`)
         const fade = ac.createGain()
+        fade.gain.value = 0
         const low = ac.createBiquadFilter(); low.type = 'highpass'; low.frequency.value = 120
         try {
             ac.createMediaElementSource(el).connect(low); low.connect(fade); fade.connect(ac.destination)
-            fade.gain.setValueAtTime(0, t0)
-            fade.gain.linearRampToValueAtTime(crowdLevel, t0 + CROWD_IN)
-            fade.gain.setValueAtTime(crowdLevel, end + TAIL)
-            fade.gain.linearRampToValueAtTime(0, finish)
-            el.play().catch(() => {})
-            crowd = { el, fade }
+            const playing = await Promise.race([
+                new Promise(resolve => { el.addEventListener('playing', () => resolve(true), { once: true }) }),
+                new Promise(resolve => setTimeout(() => resolve(false), CROWD_WAIT_MS)),
+                el.play().then(() => new Promise(() => {}), () => false),
+            ])
+            if (playing) crowd = { el, fade }
+            else { el.pause(); try { fade.disconnect() } catch { /* already gone */ } }
         } catch { /* no crowd, then */ }
+    }
+
+    const t0 = ac.currentTime + 0.05
+    const { sources, end } = layOut(ac, into, chime, steps, buffers, t0 + CROWD_IN)
+    const finish = end + TAIL + CROWD_OUT
+    if (crowd) {
+        const g = crowd.fade.gain
+        g.setValueAtTime(0, t0)
+        g.linearRampToValueAtTime(crowdLevel, t0 + CROWD_IN)
+        g.setValueAtTime(crowdLevel, end + TAIL)
+        g.linearRampToValueAtTime(0, finish)
     }
 
     return new Promise(resolve => {
