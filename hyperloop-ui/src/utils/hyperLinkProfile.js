@@ -154,7 +154,7 @@ const between = (lo, hi, rnd) => lo + Math.floor(rnd() * (hi - lo + 1))
 export function makeManagerPost(text, now = Date.now(), rnd = Math.random) {
     try { localStorage.setItem(HL_LAST_POST_KEY, String(now)) } catch { /* storage full */ }
     let outcome = POST_OUTCOMES[Math.min(POST_OUTCOMES.length - 1, Math.floor(rnd() * POST_OUTCOMES.length))]
-    // Community Note (a Layer 2 Prestige upgrade): a post that would bomb gets a second chance to land some other way, so
+    // Community Note (a Layer 1 Prestige upgrade): a post that would bomb gets a second chance to land some other way, so
     // half as many bomb (1 in 10 rather than 1 in 5)
     if (outcome.tier === 'flop' && PrestigeManager.owns('communityNote') && rnd() >= PRESTIGE_VALUES.communityNoteFlopShare) {
         const others = POST_OUTCOMES.filter(o => o.tier !== 'flop')

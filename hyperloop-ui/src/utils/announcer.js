@@ -1,13 +1,14 @@
 // Station announcements: a voice over the terminal's PA for final calls, delays, a welcome when the game opens and the
-// special-day greeting. Settings -> Sound & Alerts switches them on (off by default) and picks the voice.
+// special-day greeting. On by default (All); Settings -> Sound & Alerts can switch them to final calls only, or off.
 //
-// Each announcement: everything else playing (the music, the Opening audio, any sound) fades away and stops for good, a
-// crowd fades in, the "ding ding" chime plays, and the voice speaks in a huge hall (a PA speaker's tone and a long echo,
-// added here as it plays), then the crowd fades away. What is said, clip by clip, is in utils/announcerScript.js.
+// Each announcement: everything else playing fades away (the music pauses and fades back in afterwards; the Opening
+// audio and any other sound stop for good), a crowd fades in, the "ding ding" chime plays, and the voice speaks in a
+// huge hall (a PA speaker's tone and a long echo, added here as it plays), then the crowd fades away. What is said, clip
+// by clip, is in utils/announcerScript.js.
 //
-// Never in the Shop or during the daily press conference, nor in the first two minutes in the game (the press
-// conference's time doesn't count towards them), nor while the daily bonus is waiting to be collected or for two minutes
-// after it is.
+// Never in the Shop or during the daily press conference (one that's playing stops if either opens), nor in the first two
+// minutes in the game (the press conference's time doesn't count towards them), nor while the daily bonus is waiting to
+// be collected or for two minutes after it is.
 //
 // Several final calls that come close together are one announcement ("Final call for passengers travelling to Helsinki,
 // Lagos and Tokyo..."). Announcements wait COLLECT_MS before they start, so calls that open together are said
@@ -17,10 +18,10 @@ import chimeSrc from '../assets/sounds/automatedSchedule.mp3'
 import crowdSrc from '../assets/sounds/departureBoard.mp3'
 import { soundLevel, onEnter, hasEntered, fadeOutAllSounds } from './sound.js'
 import { setAmbientAnnouncing, quizMusicOn, shopIsOpen } from './ambient.js'
-import { VOICES, DEFAULT_VOICE, WISHES, stepsFor, takeNext } from './announcerScript.js'
+import { VOICES, DEFAULT_VOICE, WISHES, stepsFor, takeNext, modeFrom, pickFiller } from './announcerScript.js'
 import { specialDayWishes } from './hyperLinkEngine.js'
 
-export const ANNOUNCEMENTS_KEY = 'hyperloop_announcements'      // 'off' | 'finalCalls' | 'all'
+export const ANNOUNCEMENTS_KEY = 'hyperloop_announcements'      // 'off' | 'finalCalls' | 'all' (nothing stored: 'all')
 export const ANNOUNCER_VOICE_KEY = 'hyperloop_announcer_voice'  // one of VOICES' ids
 const GREETED_KEY = 'hyperloop_announced_greeting'               // the day the special-day greeting was last queued
 
@@ -36,6 +37,8 @@ const TAIL = 1.5                      // the echo dying away after the last word
 const CROWD_OUT = 2.8                 //   ...then the crowd fades out over this long
 const CROWD_LEVEL = 0.84              // the crowd's loudness
 const SETTLE_MS = 2 * 60 * 1000       // nothing in the first two minutes in the game, or after collecting the daily bonus
+const FILLER_QUIET_MS = 12 * 60 * 1000 // a filler announcement only after this long with nothing said...
+const FILLER_CHANCE = 0.15            //   ...and then this likely each minute (so roughly every 15-25 minutes)
 const FADE_OTHERS_MS = 1200           // everything else playing fades away over this long as an announcement starts
 const VOICE_LEVEL = 0.69              // the voice's loudness through the PA (under the Station Announcements slider)
 const CHIME_LEVEL = 0.32              //   and the chime's
@@ -46,9 +49,8 @@ const CLIP_VERSION = 1                // bump when the recordings change, so bro
 // ---- Settings ----
 export function announcementMode() {
     try {
-        const v = localStorage.getItem(ANNOUNCEMENTS_KEY)
-        return v === 'finalCalls' || v === 'all' ? v : 'off'
-    } catch { return 'off' }
+        return modeFrom(localStorage.getItem(ANNOUNCEMENTS_KEY))
+    } catch { return modeFrom(null) }
 }
 export function setAnnouncementMode(mode) {
     const next = mode === 'finalCalls' || mode === 'all' ? mode : 'off'
@@ -84,9 +86,14 @@ function audioContext() {
     }
     return ctx
 }
-// A browser only lets sound start after a click or a key press, so the sound system is woken by the next one
+// A browser only lets sound start after a click or a key press, so the sound system is made and woken by the next one
+// (Safari only lets it start inside one), unless announcements are off
 if (typeof document !== 'undefined') {
-    const wake = () => { if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {}) }
+    const wake = () => {
+        if (!ctx && announcementMode() === 'off') return
+        const ac = audioContext()
+        if (ac && ac.state === 'suspended') ac.resume().catch(() => {})
+    }
     ;['pointerdown', 'keydown', 'touchstart'].forEach(type => document.addEventListener(type, wake, true))
 }
 async function awake(ac) {
@@ -199,7 +206,7 @@ let current = null   // the announcement playing: { stop }
 let previewing = false   // ...and it's Settings' Preview
 
 // Plays one announcement; resolves 'played', 'failed' (a clip missing: nothing is said) or 'waiting' (can't play now)
-async function play(announcement, voice, { level = soundLevel('announcements') } = {}) {
+async function play(announcement, voice, { level = soundLevel('announcements'), isPreview = false } = {}) {
     const ac = audioContext()
     if (!ac || level <= 0 || current) return 'waiting'
     if (!(await awake(ac))) return 'waiting'
@@ -215,7 +222,7 @@ async function play(announcement, voice, { level = soundLevel('announcements') }
     const { sources, end } = layOut(ac, into, chime, steps, buffers, t0 + CROWD_IN)
     const finish = end + TAIL + CROWD_OUT
 
-    // Everything else fades away and stops (the music for good, until its next track after a fresh gap)
+    // Everything else fades away: other sounds stop for good, the music pauses until the announcement is over
     fadeOutAllSounds(FADE_OTHERS_MS)
     setAmbientAnnouncing(true)
 
@@ -240,8 +247,11 @@ async function play(announcement, voice, { level = soundLevel('announcements') }
     return new Promise(resolve => {
         let done = false
         const timer = setTimeout(() => stop(true), Math.max(0, (finish - ac.currentTime) * 1000) + 100)
-        // Sound switched off or muted part-way through: it stops then, not at the end of the sentence
-        const watch = setInterval(() => { if (soundLevel('announcements') <= 0) stop(false) }, 250)
+        // Sound switched off or muted part-way through, or the Shop or the press conference opened: it stops then, not at
+        // the end of the sentence (Settings' Preview carries on: it's only ever heard in Settings)
+        const watch = setInterval(() => {
+            if (soundLevel('announcements') <= 0 || (!isPreview && (shopIsOpen() || quizMusicOn()))) stop(false)
+        }, 250)
         function stop(finished) {
             if (done) return
             done = true
@@ -255,8 +265,13 @@ async function play(announcement, voice, { level = soundLevel('announcements') }
             }
             setTimeout(() => {
                 sources.forEach(s => { try { s.stop() } catch { /* not started */ } })
-                if (crowd) crowd.el.pause()
                 try { out.disconnect() } catch { /* already gone */ }
+                // The crowd's player is let go of too, or each announcement would keep one alive
+                if (crowd) {
+                    crowd.el.pause()
+                    try { crowd.fade.disconnect() } catch { /* already gone */ }
+                    crowd.el.removeAttribute('src'); crowd.el.load()
+                }
             }, finished ? 0 : 350)
             setAmbientAnnouncing(false)
             current = null
@@ -296,7 +311,8 @@ async function speakNext() {
 }
 
 // Something to announce (App.jsx): { kind: 'finalCall', city, time, gate, vip, until }, { kind: 'delay', city,
-// originalTime, time, minutes, until } (departures only), { kind: 'welcome', city, until } or { kind: 'greeting', wish, until }. `until` is when it stops being worth saying. Ignored unless the setting asks for that kind.
+// originalTime, time, minutes, until } (departures only), { kind: 'welcome', city, until }, { kind: 'greeting', wish,
+// until } or { kind: 'filler', id, until }. `until` is when it stops being worth saying. Ignored unless the setting asks for that kind.
 export function announce(item) {
     if (!item || !wanted(item.kind)) return
     queue.push(item)
@@ -339,17 +355,35 @@ export function setDailyBonusWaiting(on) {
     if (!on) bonusCollectedAt = Date.now()
 }
 
+// Filler announcements ("Passengers are advised to report any unattended luggage..."), in "All announcements" only:
+// looked for each minute once the terminal has been quiet a while - nothing said, nothing waiting - and then only by
+// chance, so they don't come like clockwork. One about a facility needs it built (`built`). None is repeated until most
+// of what can be said has been heard.
+let fillersHeard = []
+let quietSince = Date.now()
+function maybeFiller(built) {
+    if (announcementMode() !== 'all' || current || queue.length || !hasEntered()) return
+    if (Date.now() - Math.max(quietSince, lastEndedAt) < FILLER_QUIET_MS || Math.random() >= FILLER_CHANCE) return
+    const { id, heard } = pickFiller(built, fillersHeard)
+    if (!id) return
+    fillersHeard = heard
+    announce({ kind: 'filler', id, until: Date.now() + 2 * 60 * 1000 })
+}
+
 // Called once, as the game mounts (App.jsx). `homeCity` gives the home city's name for the welcome, said each time the
-// player steps in (from the Loading or Construction screen), in "All announcements"
-export function startAnnouncer(homeCity = () => null) {
+// player steps in (from the Loading or Construction screen), in "All announcements"; `built(name)` says whether the
+// terminal has an upgrade or development of that name (for the fillers)
+export function startAnnouncer(homeCity = () => null, built = () => false) {
     if (started) return
     started = true
     checkGreeting()
     setInterval(() => checkGreeting(), 60 * 1000)
     setInterval(countSettling, 1000)
+    setInterval(() => maybeFiller(built), 60 * 1000)
     onEnter(() => {
         settledMs = 0
         lastCount = Date.now()
+        quietSince = Date.now()
         const city = homeCity()
         if (city && announcementMode() === 'all') announce({ kind: 'welcome', city, until: Date.now() + 10 * 60 * 1000 })
     })
@@ -368,7 +402,7 @@ export async function previewAnnouncement(voice, call) {
     if (ac && ac.state === 'suspended') ac.resume().catch(() => {})
     previewing = true
     try {
-        const result = await play({ kind: 'finalCalls', calls: [call] }, voice, { level })
+        const result = await play({ kind: 'finalCalls', calls: [call] }, voice, { level, isPreview: true })
         return result === 'waiting' ? 'muted' : result
     } finally { previewing = false }
 }

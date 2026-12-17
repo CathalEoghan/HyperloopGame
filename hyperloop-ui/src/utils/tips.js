@@ -45,6 +45,7 @@ const ALL_TIPS = [
     { text: "Developments earn more income the busier your terminal is - both departures and arrivals contribute to passenger footfall." },
     { text: "Check the Guide in Settings for a rundown of how everything works - Working, Ranking Up, Reputation, Prestige, and more." },
     { text: "Turn on Browser Notifications in Settings to get alerted about departures, arrivals, delays, events or rank-ups even when the tab's in the background." },
+    { text: "Announcements play for final calls, delays, and more. You can tune them or turn them off completely in Settings." },
     { text: "Hold on to your Reputation when you can - every 2 you're sitting on is worth +1% to city and development income, shown as \"Reputation bonus\" on both pages." },
 ]
 

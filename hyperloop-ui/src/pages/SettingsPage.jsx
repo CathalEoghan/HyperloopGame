@@ -653,7 +653,7 @@ function SettingsPage({ terminalName, connectedCities = [], onTerminalNameChange
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
                         <span className="settings-label-title">Station Announcements</span>
-                        <span className="settings-label-desc">A voice over the terminal's speakers for final calls. All adds departure delays, a welcome when you come in, and special-day greetings.</span>
+                        <span className="settings-label-desc">A voice over the terminal's speakers for final calls. All adds departure delays, a welcome when you come in, special-day greetings and the terminal's general announcements.</span>
                     </div>
                     <div className="settings-options">
                         <OptionBtn active={announceMode === 'off'} onClick={() => handleAnnounceMode('off')}>Off</OptionBtn>

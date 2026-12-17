@@ -3,7 +3,7 @@
 # were cut at the natural gaps between words, which the joins rely on) and writes small mono MP3s into the game.
 import os, sys, shutil, subprocess, numpy as np, soundfile as sf, pyloudnorm as pyln
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from script import WHOLE
+from script import WHOLE, FILLERS
 TARGET = -17.0
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.environ.get('ANNOUNCER_OUT') or os.path.join(HERE, '../../hyperloop-ui/public/announcer')
@@ -15,11 +15,12 @@ for vid in sys.argv[1:]:
     for f in files:
         s, sr = sf.read(os.path.join(src, f))
         cid = f[:-4]
-        pad = int(sr * (0.01 if cid in WHOLE else 0.03))
+        pad = int(sr * (0.01 if cid in WHOLE or cid in FILLERS else 0.03))
         idx = np.where(np.abs(s) > 10 ** (-50 / 20))[0]
         audio[cid] = s[max(0, idx[0] - pad): idx[-1] + pad] if len(idx) else s
     meter = pyln.Meter(sr)
-    gain_db = TARGET - meter.integrated_loudness(np.concatenate([np.concatenate([a, np.zeros(int(sr * 0.1))]) for a in audio.values()]))
+    # ANNOUNCER_GAIN_DB keeps a voice's gain as it was (so adding a few clips doesn't change every other file)
+    gain_db = float(os.environ['ANNOUNCER_GAIN_DB']) if os.environ.get('ANNOUNCER_GAIN_DB') else TARGET - meter.integrated_loudness(np.concatenate([np.concatenate([a, np.zeros(int(sr * 0.1))]) for a in audio.values()]))
     g = 10 ** (gain_db / 20)
     dest = os.path.join(OUT, vid)
     shutil.rmtree(dest, ignore_errors=True); os.makedirs(dest)

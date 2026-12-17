@@ -676,7 +676,12 @@ function App() {
   useState(() => { setEntered(!isLoading); return null });
   // Station announcements' welcome each time the player steps in, and the once-a-day special-day greeting, from now on
   // (utils/announcer.js); like every other sound they wait until the player is in
-  useEffect(() => { startAnnouncer(() => progressionManager.purchasedCities[0]?.name) }, [progressionManager]);
+  useEffect(() => {
+    startAnnouncer(
+      () => progressionManager.purchasedCities[0]?.name,
+      (name) => progressionManager.purchasedUpgrades.some(u => u.name === name) || progressionManager.purchasedDevelopments.some(d => d.name === name),
+    )
+  }, [progressionManager]);
   const [pendingRankUps, setPendingRankUps] = useState(() => parseInt(localStorage.getItem('hyperloop_pending_rankups') || '0') || 0);
   // Persist unclaimed rank-ups so a reload before pressing Claim doesn't lose them.
   useEffect(() => { if (!blockedRef.current) localStorage.setItem('hyperloop_pending_rankups', pendingRankUps) }, [pendingRankUps]);

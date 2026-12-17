@@ -62,7 +62,6 @@ function useClockTicking(running, msLeft) {
     }, [running, msLeft])
     useEffect(() => () => { if (ticking.current) stopClockTicking() }, [])
 }
-// "0:07"
 // "0:07", or "1:00" for a minute (Intimidating Aura's doubled map question)
 const clockText = (msLeft, seconds) => {
     const s = msLeft == null ? seconds : Math.ceil(msLeft / 1000)

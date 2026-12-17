@@ -39,7 +39,8 @@ const HOLD_FADE_MS = 1200                          //   ...easing down over this
 const RELEASE_FADE_MS = 2500                       // and once it closes, easing back up over this long
 const DUCK_FADE_MS = 250                           // how fast a duck dips
 const DUCK_RECOVER_MS = 900                        //   and how fast it comes back
-const ANNOUNCE_FADE_MS = 1500                      // a station announcement: the track fades away over this long and stops
+const ANNOUNCE_FADE_MS = 1200                      // a station announcement: the track fades away over this long and pauses
+                                                   //   (it fades back in afterwards, over RELEASE_FADE_MS)
 const QUIZ_LEVEL = 0.55                            // the quiz music's own loudness (before its slider)
 const QUIZ_FADE_IN_MS = 1200                       // the quiz music easing in,
 const QUIZ_FADE_OUT_MS = 1500                      //   and out once the quiz is over
@@ -94,6 +95,7 @@ function startTrack(allowed) {
 function levelTarget(now) {
     if (quizOn) return [0, QUIZ_HUSH_MS]
     if (fadeOutMs) return [0, fadeOutMs]
+    if (announcing) return [0, ANNOUNCE_FADE_MS]
     // A notification while a big popup is open dips from the popup's lower level, not from full
     if (now < duckUntil) return [Math.min(DUCK_LEVEL, held ? HELD_LEVEL * DUCK_LEVEL : 1), DUCK_FADE_MS]
     if (held) return [HELD_LEVEL, HOLD_FADE_MS]
@@ -152,9 +154,10 @@ function tick() {
         return
     }
     audio.volume = musicVolume(allowed)
-    // Paused once it has faded away for the quiz, and carried on from there afterwards
-    if (quizOn && level <= 0 && !audio.paused) audio.pause()
-    else if (!quizOn && audio.paused) audio.play().catch(() => {})
+    // Paused once it has faded away for the quiz or a station announcement, and carried on from there afterwards
+    const hushed = quizOn || announcing
+    if (hushed && level <= 0 && !audio.paused) audio.pause()
+    else if (!hushed && audio.paused) audio.play().catch(() => {})
 }
 
 // Called once the player is in the game (sound.js, when it's told the player has entered). `getVolume` is sound.js's
@@ -188,16 +191,12 @@ export function setAmbientHeld(isHeld) {
     if (!isHeld) heldReleasedAt = performance.now()
 }
 
-// A station announcement has started (true) or finished (false) (utils/announcer.js). The track playing fades away and
-// stops for good, as for a Shop preview: it doesn't come back afterwards, and the next one comes after a fresh gap. None
-// starts while the announcement plays.
+// A station announcement has started (true) or finished (false) (utils/announcer.js). The track playing fades away
+// completely and pauses while the voice is on, then fades back in from where it was. None starts while it plays.
 export function setAmbientAnnouncing(on) {
     if (!!on === announcing) return
     announcing = !!on
-    if (on) {
-        if (audio && !audio.paused && !quizOn) fadeOutMs = ANNOUNCE_FADE_MS
-        else if (!audio) gapLeft = Math.max(gapLeft, randomGap())
-    }
+    if (!on && audio) heldReleasedAt = performance.now()   // easing back in, like after a big popup
 }
 
 // Whether the Shop is open (no station announcements in there)

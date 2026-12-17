@@ -13,6 +13,12 @@ export const VOICES = [
 ]
 export const DEFAULT_VOICE = 'emma'
 
+// The setting, from what's stored: 'off', 'finalCalls', or 'all' - which is also what nothing (or anything else) means,
+// so announcements are on unless the player switches them to final calls only, or off
+export function modeFrom(stored) {
+    return stored === 'off' || stored === 'finalCalls' ? stored : 'all'
+}
+
 // The ticker's special-day wishes (utils/hyperLinkEngine.js specialDayWishes), in the order they were recorded
 export const WISHES = [
     "a happy St. Patrick's Day!", 'a happy Pancake Day!', 'a safe and happy Bonfire Night!', 'a happy Thanksgiving!',
@@ -124,8 +130,53 @@ export function welcomeSteps({ city: name }) {
     return [...run(['welcome', place], STOP), ...run(['safe_journey'])]
 }
 
+// Filler announcements, for when the terminal is quiet: a whole sentence each (the words are in tools/announcer/script.py
+// FILLERS). `needs`: the upgrade or development (any one of several) the terminal must have built for the line to make
+// sense; `rare`: heard about a quarter as often as the rest.
+export const FILLERS = [
+    { id: 'f_luggage' }, { id: 'f_belongings' }, { id: 'f_tickets' }, { id: 'f_boarding' }, { id: 'f_boards' },
+    { id: 'f_smoking' }, { id: 'f_children' }, { id: 'f_liquids' }, { id: 'f_ontime' }, { id: 'f_suitcase', rare: true },
+    { id: 'f_lost', needs: ['Lost & Found Office'] },
+    { id: 'f_wifi', needs: ['Free Wi-Fi'] },
+    { id: 'f_info', needs: ['Information Centre'] },
+    { id: 'f_service', needs: ['Customer Service Centre'] },
+    { id: 'f_access', needs: ['Improved Accessibility Services'] },
+    { id: 'f_charging', needs: ['Free Phone Charging Stations'] },
+    { id: 'f_prayer', needs: ['Prayer Room'] },
+    { id: 'f_quiet', needs: ['Quiet Room'] },
+    { id: 'f_family', needs: ['Expanded Family Rooms'] },
+    { id: 'f_currency', needs: ['Currency Exchange Centre'] },
+    { id: 'f_dutyfree', needs: ['Expanded Duty-Free'] },
+    { id: 'f_taxi', needs: ['Taxi Depot'] },
+    { id: 'f_train', needs: ['Train Station'] },
+    { id: 'f_metro', needs: ['Integrated Metro System'] },
+    { id: 'f_watertaxi', needs: ['Water Taxi Transfers'] },
+    { id: 'f_ferry', needs: ['Ferry Terminal'] },
+    { id: 'f_rideshare', needs: ['Ride Share Kiosks'] },
+    { id: 'f_airports', needs: ['Local Airport Links'] },
+    { id: 'f_tram', needs: ['Tram Depot'] },
+    { id: 'f_bus', needs: ['Bus Transfers'] },
+    { id: 'f_rickshaw', needs: ['Cross-Terminal Rickshaw Service'] },
+    { id: 'f_cafe', needs: ['Coffee Shop', 'Cat Café', 'Sourdough Café', 'Marzipan Café', 'Coffee Roastery'], rare: true },
+]
+
+// Which filler to say: one this terminal has what it mentions for (`built(name)`), not among those `heard` lately, rare
+// ones a quarter as likely. Once most of what can be said has been heard, `heard` starts again (the caller keeps it,
+// and gets back the new list). Returns { id, heard } (id null when there's nothing to say).
+export function pickFiller(built, heard = [], random = Math.random) {
+    const can = FILLERS.filter(f => !f.needs || f.needs.some(name => built(name)))
+    if (can.length === 0) return { id: null, heard }
+    let fresh = can.filter(f => !heard.includes(f.id))
+    if (fresh.length === 0 || fresh.length < can.length * 0.3) { heard = heard.slice(-2); fresh = can.filter(f => !heard.includes(f.id)) }
+    const weight = (f) => (f.rare ? 0.25 : 1)
+    let r = random() * fresh.reduce((sum, f) => sum + weight(f), 0)
+    const pick = fresh.find(f => (r -= weight(f)) < 0) || fresh[fresh.length - 1]
+    return { id: pick.id, heard: [...heard, pick.id] }
+}
+
 export function stepsFor(announcement) {
     switch (announcement?.kind) {
+        case 'filler': return FILLERS.some(f => f.id === announcement.id) ? [{ clip: announcement.id, after: 0 }] : null
         case 'welcome': return welcomeSteps(announcement)
         case 'finalCalls': return finalCallSteps(announcement.calls || [])
         case 'delay': return delaySteps(announcement)
@@ -135,14 +186,16 @@ export function stepsFor(announcement) {
 }
 
 // What to say next from what's waiting: the welcome first, then every final call still in time as one announcement;
-// otherwise the oldest other announcement still in time. Anything whose moment has passed is dropped.
+// otherwise the oldest other announcement still in time, a filler only when nothing else is waiting (and dropped then). Anything whose moment has passed is dropped.
 // Returns { next, rest } (next is null when nothing is left).
 export function takeNext(queue, nowMs) {
     const live = (queue || []).filter(item => !(Number.isFinite(item.until) && item.until <= nowMs))
     const welcome = live.find(item => item.kind === 'welcome')
     if (welcome) return { next: welcome, rest: live.filter(item => item !== welcome) }
     const calls = live.filter(item => item.kind === 'finalCall')
-    if (calls.length) return { next: { kind: 'finalCalls', calls }, rest: live.filter(item => item.kind !== 'finalCall') }
+    if (calls.length) return { next: { kind: 'finalCalls', calls }, rest: live.filter(item => item.kind !== 'finalCall' && item.kind !== 'filler') }
+    const real = live.filter(item => item.kind !== 'filler')
+    if (real.length) return { next: real[0], rest: real.slice(1) }
     if (!live.length) return { next: null, rest: [] }
-    return { next: live[0], rest: live.slice(1) }
+    return { next: live[0], rest: [] }
 }

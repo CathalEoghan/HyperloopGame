@@ -3,9 +3,11 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
-    VOICES, WISHES, citySlug, timeClips, delayClip, finalCallSteps, delaySteps, stepsFor, takeNext,
+    VOICES, WISHES, FILLERS, pickFiller, modeFrom, citySlug, timeClips, delayClip, finalCallSteps, delaySteps, stepsFor, takeNext,
 } from './announcerScript.js'
 import cityCoordinates from '../data/cityCoordinates.js'
+import { allUpgrades } from 'UpgradeManager/UpgradeRegistry.js'
+import { allDevelopments } from 'DevelopmentManager/DevelopmentRegistry.js'
 import { specialDayWishes } from './hyperLinkEngine.js'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
@@ -106,6 +108,7 @@ describe('station announcements: what is said', () => {
         for (let n = 1; n <= 59; n++) ids.add(`others${n}`)
         for (let d = 5; d <= 240; d += 5) ids.add(`delay${d}`)
         WISHES.forEach((w, i) => ids.add(`greet${i}`))
+        FILLERS.forEach(f => ids.add(f.id))
         Object.keys(cityCoordinates).forEach(name => ['to', 'lt', 'lm', 'la'].forEach(kind => ids.add(`${kind}-${citySlug(name)}`)))
         // ...and every id the script itself produces
         const samples = [
@@ -130,5 +133,59 @@ describe('station announcements: what is said', () => {
             specialDayWishes(new Date(d)).forEach(w => seen.add(w))
         }
         expect([...seen].filter(w => !WISHES.includes(w))).toEqual([])
+    })
+})
+
+describe('station announcements: the setting', () => {
+    it('is on (All) unless the player switches it to final calls or off', () => {
+        expect(modeFrom(null)).toBe('all')
+        expect(modeFrom('all')).toBe('all')
+        expect(modeFrom('off')).toBe('off')
+        expect(modeFrom('finalCalls')).toBe('finalCalls')
+        expect(modeFrom('nonsense')).toBe('all')
+    })
+})
+
+describe('station announcements: fillers for a quiet terminal', () => {
+    const names = new Set([...allUpgrades, ...allDevelopments].map(x => x.name))
+    it('only mentions facilities by the names the game gives them', () => {
+        FILLERS.forEach(f => (f.needs || []).forEach(name => expect(names.has(name), `${f.id}: ${name}`).toBe(true)))
+    })
+
+    it('says a facility\'s line only once it is built', () => {
+        const seen = new Set()
+        let heard = []
+        for (let i = 0; i < 200; i++) { const r = pickFiller(() => false, heard); heard = r.heard; seen.add(r.id) }
+        expect([...seen].every(id => !FILLERS.find(f => f.id === id).needs)).toBe(true)
+        const withWifi = new Set()
+        heard = []
+        for (let i = 0; i < 200; i++) { const r = pickFiller(name => name === 'Free Wi-Fi', heard); heard = r.heard; withWifi.add(r.id) }
+        expect(withWifi.has('f_wifi')).toBe(true)
+        expect(withWifi.has('f_ferry')).toBe(false)
+    })
+
+    it('does not repeat one until most of what can be said has been heard', () => {
+        let heard = []
+        const order = []
+        for (let i = 0; i < 6; i++) { const r = pickFiller(() => false, heard); heard = r.heard; order.push(r.id) }
+        expect(new Set(order).size).toBe(6)
+    })
+
+    it('makes the rare ones rare', () => {
+        let rare = 0
+        for (let i = 0; i < 2000; i++) if (pickFiller(() => false, [], Math.random).id === 'f_suitcase') rare++
+        // ten lines can be said with nothing built, one of them rare: about 1 in 37
+        expect(rare).toBeGreaterThan(20)
+        expect(rare).toBeLessThan(110)
+    })
+
+    it('is said only when nothing else is waiting, and dropped when something is', () => {
+        const filler = { kind: 'filler', id: 'f_luggage', until: 500 }
+        expect(takeNext([filler], 100).next).toEqual(filler)
+        const delay = { kind: 'delay', city: 'Paris', until: 500 }
+        expect(takeNext([filler, delay], 100)).toEqual({ next: delay, rest: [] })
+        const call = { kind: 'finalCall', city: 'Lagos', until: 500 }
+        expect(takeNext([filler, call], 100)).toEqual({ next: { kind: 'finalCalls', calls: [call] }, rest: [] })
+        expect(clipsOf(stepsFor(filler))).toEqual(['f_luggage'])
     })
 })
