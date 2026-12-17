@@ -1481,3 +1481,15 @@ cyberattack.png - <a href="https://www.flaticon.com/free-icons/cyberattack" titl
 hotelShortage.png - <a href="https://www.flaticon.com/free-icons/bedroom" title="bedroom icons">Bedroom icons created by Magnific - Flaticon</a>
 touristTax.png - <a href="https://www.flaticon.com/free-icons/tax" title="tax icons">Tax icons created by Magnific - Flaticon</a>
 stationRenovation.png - <a href="https://www.flaticon.com/free-icons/construction-site" title="construction site icons">Construction site icons created by Taufik Ramadhan - Flaticon</a>
+escapedConvicts.png - <a href="https://www.flaticon.com/free-icons/prison" title="prison icons">Prison icons created by Magnific - Flaticon</a>
+currencyCrash.png - <a href="https://www.flaticon.com/free-icons/crash" title="crash icons">Crash icons created by juicy_fish - Flaticon</a>
+newMallOpening.png - <a href="https://www.flaticon.com/free-icons/buy" title="buy icons">Buy icons created by Darius Dan - Flaticon</a>
+flowerShow.png - <a href="https://www.flaticon.com/free-icons/flower" title="flower icons">Flower icons created by Magnific - Flaticon</a>
+bookFair.png - <a href="https://www.flaticon.com/free-icons/library" title="library icons">Library icons created by popo2021 - Flaticon</a>
+powerCut.png - <a href="https://www.flaticon.com/free-icons/no" title="No icons">No icons created by rsetiawan - Flaticon</a>
+motorShow.png - <a href="https://www.flaticon.com/free-icons/means-of-transport" title="means of transport icons">Means of transport icons created by Smashicons - Flaticon</a>
+rocketLaunch.png - <a href="https://www.flaticon.com/free-icons/space-shuttle" title="space shuttle icons">Space shuttle icons created by Magnific - Flaticon</a>
+manhunt.png - <a href="https://www.flaticon.com/free-icons/find" title="find icons">Find icons created by Magnific - Flaticon</a>
+newThemePark.png - <a href="https://www.flaticon.com/free-icons/amusement-park" title="amusement park icons">Amusement park icons created by Magnific - Flaticon</a>
+viralHoax.png - <a href="https://www.flaticon.com/free-icons/misinformation" title="misinformation icons">Misinformation icons created by Iconjam - Flaticon</a>
+businessConference.png - <a href="https://www.flaticon.com/free-icons/briefcase" title="briefcase icons">Briefcase icons created by Magnific - Flaticon</a>
