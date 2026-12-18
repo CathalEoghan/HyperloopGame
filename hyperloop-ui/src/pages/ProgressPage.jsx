@@ -128,7 +128,7 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
     // count, and for a collection, its progress as a slim bar along the bottom edge (it was a separate bar underneath)
     const sectionHeader = (id, title, style, extra, progress = null) => (
         <h2
-            className={`progress-section-header progress-section-toggle${collapsed[id] ? ' progress-section-closed' : ''}`}
+            className={`progress-section-header progress-section-toggle${collapsed[id] ? ' progress-section-closed' : ''}${progress !== null ? ' progress-section-with-bar' : ''}`}
             key={id}
             style={style}
             role="button"

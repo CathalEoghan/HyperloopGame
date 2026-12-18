@@ -217,6 +217,10 @@
 
 /* A collection's progress: a slim bar along the bottom edge of its header */
 .progress-section-toggle { position: relative; overflow: hidden; }
+/* With the bar along the bottom, everything sits in the middle of the dark part above it (it was a couple of pixels
+   low), and the title a pixel higher again, level with the count pill's figures */
+.progress-section-with-bar { padding-top: 7px; padding-bottom: 12px; }
+.progress-section-with-bar .progress-section-title { position: relative; top: -1px; }
 .progress-header-bar {
     position: absolute;
     left: 0;
