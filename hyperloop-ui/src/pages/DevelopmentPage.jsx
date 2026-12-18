@@ -32,6 +32,14 @@ import reputationIcon from '../assets/misc/reputation.png'
 import constructionIcon from '../assets/misc/construction.png'
 import { developmentVerb, developmentVerbPast } from '../data/developmentVerbs.js'
 import { DEVELOPMENT_MILESTONES, readClaimedMilestones, builtCount } from '../data/developmentMilestones.js'
+import MilestoneChip from '../components/MilestoneChip.jsx'
+import foodCategoryIcon from '../assets/misc/foodCategory.png'
+import shoppingCategoryIcon from '../assets/misc/shoppingCategory.png'
+import recreationCategoryIcon from '../assets/misc/recreationCategory.png'
+import serviceCategoryIcon from '../assets/misc/serviceCategory.png'
+import infrastructureCategoryIcon from '../assets/misc/infrastructureCategory.png'
+import enterpriseCategoryIcon from '../assets/misc/enterpriseCategory.png'
+const CATEGORY_ICONS = { Food: foodCategoryIcon, Shopping: shoppingCategoryIcon, Recreation: recreationCategoryIcon, Service: serviceCategoryIcon, Infrastructure: infrastructureCategoryIcon, Enterprise: enterpriseCategoryIcon }
 import { planBulkBuy } from '../utils/bulkBuy.js'
 import { fallbackTo, thumbnailOf } from '../utils/cloudinaryImage.js'
 import { useHoverTip } from '../components/useHoverTip.jsx'
@@ -128,6 +136,20 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
             ? `${builtText} Next milestone at ${next.count}: +${next.reputation} Reputation`
             : undefined
     }
+
+    // The toolbar's "Next milestone" chip while a category is picked (none for All or Upgrades, which have no milestones).
+    // Same counting and same "already paid" rule as the pill's hover text above
+    const milestoneChip = (() => {
+        const tiers = DEVELOPMENT_MILESTONES[activeCategory]
+        if (!tiers) return null
+        const built = builtCount(activeCategory, purchasedDevelopments, purchasedUpgrades)
+        const paid = Number(readClaimedMilestones()[activeCategory]) || 0
+        const next = tiers.find(t => t.count > Math.max(built, paid))
+        const list = tiers.map(t => ({ text: `${t.count} ${activeCategory}: +${t.reputation} Reputation`, done: paid >= t.count }))
+        return next
+            ? <MilestoneChip icon={CATEGORY_ICONS[activeCategory]} label={`${next.count} ${activeCategory}`} have={built} target={next.count} reputation={next.reputation} tiers={list} />
+            : <MilestoneChip icon={CATEGORY_ICONS[activeCategory]} doneLabel={`All ${activeCategory} milestones reached`} tiers={list} />
+    })()
 
     const underConstruction = allItems.filter(item =>
         developmentsUnderConstruction.some(d => d.name === item.name)
@@ -386,6 +408,9 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                                 ]} />
                             </span>
                         </div>
+                        {/* Its own line under the rest, on the right under the totals, so picking a category never squeezes the
+                            toolbar onto two uneven lines */}
+                        {milestoneChip && <div className="cg-milestone-row">{milestoneChip}</div>}
                         {categoryTip && categoryTip.anchor.isConnected && milestoneHint(categoryTip.cat) && <BoostTooltip anchor={categoryTip.anchor} lines={[milestoneHint(categoryTip.cat)]} text />}
                     </div>
                 )

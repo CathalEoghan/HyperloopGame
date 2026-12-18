@@ -275,3 +275,6 @@ html.reduce-motion .cg-new { animation: none; transition: none; }
 
 /* The footfall icon in the Development toolbar, in place of the word "Footfall:" */
 .cg-summary-icon { width: 18px; height: 18px; object-fit: contain; margin-right: 4px; vertical-align: -4px; border: none; border-radius: 0; }
+
+/* The "Next milestone" chip's line in the Cities and Development toolbars */
+.cg-milestone-row { flex-basis: 100%; display: flex; justify-content: flex-end; margin-top: -2px; }

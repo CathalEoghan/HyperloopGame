@@ -35,6 +35,9 @@ import { planBulkBuy } from '../utils/bulkBuy.js'
 import { usePersistedChoice } from '../utils/usePersistedChoice.js'
 import { isGrantedCity } from '../utils/grantedCities.js'
 import { CITY_MILESTONES, CONTINENT_MILESTONES, readClaimedMilestones } from '../data/developmentMilestones.js'
+import MilestoneChip from '../components/MilestoneChip.jsx'
+import cityIcon from '../assets/misc/city.png'
+import globeIcon from '../assets/misc/globe.png'
 import { playClickSound2, playConstructionSound, playFarewellAcceptSound, playHoverSound, playNotEnoughFundsSound, playBigMomentSound } from '../utils/sound.js'
 import { formatTime } from '../utils/time.js';
 import { flagSrc } from '../utils/flagSrc.js'
@@ -137,6 +140,27 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
         if (!tier || claimed[`continent:${cont}`]) return null
         return `Connect every city from this continent for a bonus ${tier.reputation} Reputation`
     }
+
+    // The toolbar's "Next milestone" chip: the next city-count tier on All, the whole-continent bonus on a continent
+    // (Antarctica has none). Same claimed-this-run rule as the filter buttons' hover text above
+    const milestoneChip = (() => {
+        const claimed = readClaimedMilestones()
+        if (activeContinent === 'All') {
+            const done = Number.isFinite(claimed.Cities) ? claimed.Cities : 0
+            const next = CITY_MILESTONES.find(t => t.count > Math.max(done, purchased.length))
+            const list = CITY_MILESTONES.map(t => ({ text: `${t.count} cities: +${t.reputation} Reputation`, done: done >= t.count }))
+            return next
+                ? <MilestoneChip icon={cityIcon} label={`${next.count} cities`} have={purchased.length} target={next.count} reputation={next.reputation} tiers={list} />
+                : <MilestoneChip icon={cityIcon} doneLabel="All city milestones reached" tiers={list} />
+        }
+        const tier = CONTINENT_MILESTONES[activeContinent]
+        if (!tier) return null
+        const total = continentCityTotal(activeContinent)
+        const list = [{ text: `Every city in ${activeContinent} (${total}): +${tier.reputation} Reputation`, done: !!claimed[`continent:${activeContinent}`] }]
+        return claimed[`continent:${activeContinent}`]
+            ? <MilestoneChip icon={globeIcon} doneLabel={`All of ${activeContinent} connected`} tiers={list} />
+            : <MilestoneChip icon={globeIcon} label={`all of ${activeContinent}`} have={continentCityConnected(activeContinent)} target={total} reputation={tier.reputation} tiers={list} />
+    })()
 
     // What "Connect all affordable" would spend, right now, on the whole available list - regardless of the
     // search box or the continent filter, since those only narrow what's shown, not what the button means.
@@ -416,6 +440,8 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                         ]} />
                     </span>
                 </div>
+                {/* Its own line under the rest, on the right under the totals (see DevelopmentPage) */}
+                {milestoneChip && <div className="cg-milestone-row">{milestoneChip}</div>}
                 {continentTip && continentTip.anchor.isConnected && continentMilestoneTip(continentTip.continent) && (
                     <BoostTooltip anchor={continentTip.anchor} lines={[continentMilestoneTip(continentTip.continent)]} text />
                 )}

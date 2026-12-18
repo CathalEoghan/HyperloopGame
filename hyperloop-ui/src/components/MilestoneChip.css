@@ -1,0 +1,27 @@
+.ms-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px 4px 6px;
+    background: #fff;
+    border: 1.5px solid color-mix(in srgb, var(--ui-accent, #f5a623) 60%, white);
+    border-radius: 999px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.8rem;
+    color: #555;
+    white-space: nowrap;
+    cursor: var(--cursor-help, help);
+}
+.ms-chip-icon {
+    width: 22px; height: 22px; object-fit: contain; border: none; border-radius: 50%;
+    padding: 2px; background: color-mix(in srgb, var(--ui-accent, #f5a623) 22%, white);
+}
+.ms-chip-text b { color: #222; }
+.ms-chip-bar { width: 70px; height: 6px; border-radius: 3px; background: #e6e0da; overflow: hidden; }
+.ms-chip-bar > span { display: block; height: 100%; background: var(--ui-accent, #f5a623); transition: width 0.4s ease; }
+.ms-chip-count { font-weight: 700; color: #222; font-variant-numeric: tabular-nums; }
+.ms-chip-rep { display: inline-flex; align-items: center; gap: 2px; font-weight: 800; color: var(--ui-accent-readable, var(--ui-accent, #f5a623)); }
+.ms-chip-rep img { width: 14px; height: 14px; border: none; }
+.ms-chip-done { border-color: #9ccc9c; }
+.ms-chip-done .ms-chip-text { display: inline-flex; align-items: center; gap: 4px; color: #2e7d32; font-weight: 700; }
+.ms-chip-tick { width: 13px; height: 13px; border: none; }
