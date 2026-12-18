@@ -41,6 +41,9 @@ import AbbreviatedNumber from '../components/AbbreviatedNumber.jsx'
 import { useHoverTip } from '../components/useHoverTip.jsx'
 import { useScrollFade } from '../components/useScrollFade.js'
 
+// The Lifetime Stats and Current Run sections start folded until the player opens them (the choice is then remembered)
+const STATS_FOLDED = { lifetime: true, currentRun: true }
+
 // Shows the abbreviated figure ("43.81 million") by default; hovering the stat card (or the number itself -
 // see AbbreviatedNumber.css) swaps in the exact one, in place - not a tooltip appearing over it. This page's
 // per-stat cash figures ("43,812,592/day" for Most profitable development) are already long well below a
@@ -77,8 +80,10 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
     const [collapsed, setCollapsed] = useState(() => {
         try {
             const saved = JSON.parse(localStorage.getItem('hyperloop_progress_collapsed'))
-            return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {}
-        } catch { return {} }
+            // Until the player chooses, the two stats sections start folded, so a new player lands on what there is to
+            // claim rather than a wall of zeros
+            return { ...STATS_FOLDED, ...(saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {}) }
+        } catch { return { ...STATS_FOLDED } }
     })
     const toggleSection = (key) => {
         playClickSound2()

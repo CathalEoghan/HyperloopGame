@@ -768,6 +768,8 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                                 {/* The button lifts 1px on hover (not while disabled): place the tooltip where it ends up, so it doesn't shift once the lift finishes */}
                                 <BoostTooltip anchor={showDevelopAllTip} lines={developAllLines} liftTo={developAllPlan.toBuy.length > 0 ? 1 : 0} />
                             </button>
+                            {/* Only when there's an upgrade ready to develop: without one it would be the same as the button beside it */}
+                            {available.some(item => !item.revenue) && (
                             <button className="cg-bulk cg-bulk-secondary" aria-disabled={developAllExcludingUpgradesPlan.toBuy.length === 0}
                                 onMouseEnter={(e) => { if (developAllExcludingUpgradesPlan.toBuy.length !== 0) playHoverSound(); setShowDevelopAllExclTip(e.currentTarget) }}
                                 onMouseLeave={() => setShowDevelopAllExclTip(null)}
@@ -778,6 +780,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                                 )}
                                 <BoostTooltip anchor={showDevelopAllExclTip} lines={developAllExcludingUpgradesLines} liftTo={developAllExcludingUpgradesPlan.toBuy.length > 0 ? 1 : 0} />
                             </button>
+                            )}
                         </div>
                         <div className="cg-grid">{(showAllReady ? shownAvailable : shownAvailable.slice(0, gridColumns * 2)).map(d => renderDevCard(d, true))}</div>
                         {sortedAvailable.length > gridColumns * 2 && (

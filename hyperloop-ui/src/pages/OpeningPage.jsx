@@ -8,7 +8,7 @@ import { allCities } from '../../../CityManager/CityRegistry'
 import CityPickerModal from '../components/CityPickerModal.jsx'
 import ArrowIcon from '../components/ArrowIcon.jsx'
 import { PrestigeManager } from 'Managers/PrestigeManager/PrestigeManager.js'
-import officialLogo from '../assets/misc/officialLogo.png'
+import { Wordmark } from '../components/Splash.jsx'
 import rightArrow from '../assets/misc/rightArrow.png'
 import './OpeningPage.css'
 import { flagSrc } from '../utils/flagSrc.js'
@@ -96,7 +96,7 @@ function OpeningPage({ constructionManager, setPickedCity, setTerminalName, runS
         return (
             <div className="opening-background">
                 <div className="opening-card">
-                    <div className="opening-logo"><img src={officialLogo} alt="Hyperloop Empire" /></div>
+                    <div className="opening-logo"><Wordmark small /></div>
                     <h1 className="opening-welcome">Welcome!</h1>
                     <p className="opening-tagline">
                         You're in charge of the world's first hyperloop network.<br />
@@ -133,7 +133,7 @@ function OpeningPage({ constructionManager, setPickedCity, setTerminalName, runS
         return (
             <div className="opening-background">
                 <div className="opening-card">
-                    <div className="opening-logo"><img src={officialLogo} alt="Hyperloop Empire" /></div>
+                    <div className="opening-logo"><Wordmark small /></div>
                     <h1 className="opening-welcome opening-welcome-small">What should we call you?</h1>
                     <div className="opening-divider" />
                     <div className="opening-title-row" role="group" aria-label="Title">
@@ -179,7 +179,7 @@ function OpeningPage({ constructionManager, setPickedCity, setTerminalName, runS
     return (
         <div className="opening-background">
             <div className="opening-city-step">
-                <div className="opening-logo"><img src={officialLogo} alt="Hyperloop Empire" /></div>
+                <div className="opening-logo"><Wordmark small /></div>
                 <h1 className="opening-welcome">{runStart ? 'A fresh start.' : 'Good name.'}</h1>
                 {runStart ? (
                     <p className="opening-tagline">

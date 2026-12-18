@@ -139,7 +139,10 @@ function DepartureBoard({ purchasedCities, homeCity, terminalName, purchasedUpgr
     const lagMapRef = useRef({})
     const [boardInitialized, setBoardInitialized] = useState(false)
     // The Schedule loop screen, how many connected cities are on the departure timetable, and the last Automate result
-    const [showSchedule, setShowSchedule] = useState(openScheduleOnMount)
+    // Asked to open on Schedule loop (the "schedule a loop" nudge) on the very first visit: the board's intro comes first, and
+    // the Schedule screen opens as it's closed, so the two never sit one on top of the other
+    const [introFirst] = useState(() => PrestigeManager.getHistory().length === 0 && localStorage.getItem('hyperloop_board_intro_seen') !== 'true')
+    const [showSchedule, setShowSchedule] = useState(openScheduleOnMount && !introFirst)
     // A departure clicked on the board: the Schedule screen opens on it, to move it or take it off
     const [editCity, setEditCity] = useState(null)
     const [hoverRow, setHoverRow] = useState(null)
@@ -151,10 +154,12 @@ function DepartureBoard({ purchasedCities, homeCity, terminalName, purchasedUpgr
     const clearGuard = useDoubleClickGuard()
     // Shown once, the first time a player opens the board - skipped entirely once they've retired, since by
     // then they already know how scheduling and the board itself work.
-    const [showIntro, setShowIntro] = useState(() =>
-        PrestigeManager.getHistory().length === 0 && localStorage.getItem('hyperloop_board_intro_seen') !== 'true'
-    )
-    const closeIntro = () => { localStorage.setItem('hyperloop_board_intro_seen', 'true'); setShowIntro(false) }
+    const [showIntro, setShowIntro] = useState(introFirst)
+    const closeIntro = () => {
+        localStorage.setItem('hyperloop_board_intro_seen', 'true')
+        setShowIntro(false)
+        if (openScheduleOnMount) setShowSchedule(true)
+    }
 
     // Off with Reduce Motion as well as with its own setting
     const splitFlapEnabled = () => localStorage.getItem('splitFlap') !== 'false' && !reduceMotion()

@@ -3176,6 +3176,23 @@ function App() {
     triggerSave();
   };
 
+  const openHyperLink = () => {
+    setHyperLinkOpen(true)
+    setHyperLinkOpenUnread(hyperLinkUnread)
+    setHyperLinkUnread(0)
+    localStorage.setItem('hyperloop_hyperlink_unread', '0')
+  };
+  // "Show me" on a new feature's popup (FeatureUnlockModal): takes the player straight to it. Features with nowhere to go
+  // (the Daily Bonus, Delays, VIPs) just have "Got it"
+  const FEATURE_SHOW_ME = {
+    hyperlink: () => { setActiveTab('Home'); openHyperLink() },
+    hyperlinkPosting: () => { setActiveTab('Home'); openHyperLink() },
+    emails: () => setEmailsOpen(true),
+    globalEvents: () => { markGlobalEventsSeen(); setShowGlobalEvents(true) },
+    shop: () => setShowShop(true),
+    prestige: () => setActiveTab('Prestige'),
+  };
+
   return (
     <>
     {constructionScreen}
@@ -3528,7 +3545,9 @@ function App() {
         />
       )}
       </div>
-      {!quizOn && !coverUp && !videoBannerUp && !bonusBannerUp && <AchievementToast queue={achievementQueue} onShift={() => setAchievementQueue(q => q.slice(1))} onView={(id) => {
+      {/* Held back while the first-game welcome is up, so an achievement earned in the first seconds (Night Owl, say) waits
+          until it's been read */}
+      {!quizOn && !coverUp && !videoBannerUp && !bonusBannerUp && !showOnboarding && <AchievementToast queue={achievementQueue} onShift={() => setAchievementQueue(q => q.slice(1))} onView={(id) => {
         setAchievementQueue(q => q.slice(1));
         setAchievementsFocus(id);
         setAchievementsOpen(true);
@@ -3572,6 +3591,7 @@ function App() {
         <FeatureUnlockModal
           key={featureUnlockQueue[0].map(f => f.id).join()}
           features={featureUnlockQueue[0]}
+          showMe={featureUnlockQueue[0].length === 1 ? FEATURE_SHOW_ME[featureUnlockQueue[0][0].id] : undefined}
           onClose={() => {
             const shown = featureUnlockQueue[0];
             setFeatureUnlockQueue(q => q.slice(1));
@@ -3989,12 +4009,7 @@ function App() {
         <HyperLinkButton
           unread={hyperLinkUnread}
           showBubble={hyperLinkBubble}
-          onClick={() => {
-            setHyperLinkOpen(true)
-            setHyperLinkOpenUnread(hyperLinkUnread)
-            setHyperLinkUnread(0)
-            localStorage.setItem('hyperloop_hyperlink_unread', '0')
-          }}
+          onClick={openHyperLink}
         />
       )}
 
