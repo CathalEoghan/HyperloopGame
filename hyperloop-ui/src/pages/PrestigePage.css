@@ -34,8 +34,7 @@
 }
 
 .prestige-subtitle {
-    font-family: 'Courier New', monospace;
-    font-size: 0.78rem;
+    font-size: 0.82rem;
     color: var(--pt-muted);
 }
 
@@ -53,11 +52,13 @@
 
 .prestige-points-label {
     color: var(--pt-muted);
-    font-size: 0.62rem;
+    font-size: 0.66rem;
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 1.6px;
-    font-family: 'Courier New', monospace;
+    letter-spacing: 1.2px;
 }
+.prestige-points-next { font-size: 0.75rem; color: var(--pt-muted); white-space: nowrap; }
+.prestige-points-next b { color: var(--pt-gold); }
 
 .prestige-points-value {
     color: var(--pt-gold);
@@ -75,10 +76,26 @@
 }
 
 .prestige-tree-wrap-locked .prestige-tree {
-    filter: grayscale(1) brightness(0.4);
+    filter: saturate(0.4) brightness(0.85);
     pointer-events: none;
     user-select: none;
 }
+
+/* "Prestige upgrades are locked" - above the tree, the width of the tree */
+.prestige-lock-banner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 14px max(28px, calc((100% - var(--tree-w)) / 2)) 0;
+    padding: 10px 16px;
+    border: 1px solid color-mix(in srgb, var(--ui-accent, #f5a623) 55%, transparent);
+    border-radius: 10px;
+    background: var(--pt-gold-soft);
+    color: var(--pt-text);
+    font-size: 0.9rem;
+}
+.prestige-lock-banner img { width: 26px; height: 26px; object-fit: contain; border: none; flex: none; }
+.prestige-lock-banner b { color: var(--pt-gold); }
 
 .prestige-tree-lock-overlay {
     position: absolute;
@@ -151,11 +168,13 @@
     border: 2px solid #3a3a3a;
     background: var(--pt-panel);
     color: var(--pt-muted);
-    font-family: 'Courier New', monospace;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     text-align: center;
     transition: border-color 0.4s, color 0.4s, box-shadow 0.4s;
 }
+
+.prestige-gate-bar { width: 90px; height: 6px; border-radius: 3px; background: #333; overflow: hidden; flex: none; }
+.prestige-gate-bar > span { display: block; height: 100%; background: var(--pt-gold); }
 
 .prestige-gate-count {
     background: var(--pt-gold-soft);
@@ -419,7 +438,10 @@
     --card-h: 242px;
     --card-gap: 12px;
     --lane: 26px;
+    /* How wide a layer is: the header, the Early Retirement bar and the lock banner line up with it */
+    --tree-w: calc(6 * var(--card-w) + 5 * var(--card-gap) + 2 * var(--lane) + 36px);
 }
+
 
 /* Six cards to a row (a layer of eleven is rows of six and five), in about the width five used to take.
    --card-h is sized to fit the longest upgrade description at each card width, so every
@@ -798,3 +820,9 @@
 .prestige-runs-total { font-weight: 700; border-bottom: none; border-top: 1.5px solid color-mix(in srgb, var(--ui-accent, #f5a623) 35%, transparent); position: sticky; bottom: 0; background: var(--pt-panel); }
 .prestige-runs-total span:first-child { color: var(--ui-accent, #f5a623); }
 .prestige-modal-actions.prestige-runs-actions { justify-content: center; }
+
+/* The header and the Early Retirement bar line up with the tree (--tree-w) rather than running to the window's edges */
+.prestige-page .prestige-header, .prestige-page .prestige-retire {
+    padding-left: max(28px, calc((100% - var(--tree-w)) / 2));
+    padding-right: max(28px, calc((100% - var(--tree-w)) / 2));
+}

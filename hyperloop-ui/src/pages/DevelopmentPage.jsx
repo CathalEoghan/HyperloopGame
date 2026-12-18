@@ -46,9 +46,13 @@ const fmtCash = (n) => formatCompact(n, 1e9)
 
 const CATEGORIES = ['All', 'Upgrades', 'Food', 'Shopping', 'Recreation', 'Service', 'Infrastructure', 'Enterprise']
 
-function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlockedUpgrades, developmentsUnderConstruction, constructionManager, reputation, purchasedCities, purchasedUpgrades, economyManager, onUpgrade, onSave, onRename, onRemove, topOffset = 113 }) {
+function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlockedUpgrades, developmentsUnderConstruction, constructionManager, reputation, purchasedCities, purchasedUpgrades, economyManager, onUpgrade, onSave, onRename, onRemove, topOffset = 113, openRetirementOnMount = false, onRetirementOpened = () => {} }) {
     const tip = useHoverTip()   // the game's own tooltips, in place of the browser's plain ones
-    const [selectedDevelopment, setSelectedDevelopment] = useState(null)
+    // Opened from the Prestige page's "Go to Early Retirement": straight onto Early Retirement's popup, if it's there to buy
+    const [selectedDevelopment, setSelectedDevelopment] = useState(() => (openRetirementOnMount
+        ? (unlockedUpgrades || []).find(u => u.effectType === 'earlyRetirement' && !purchasedUpgrades.some(p => p.name === u.name)) || null
+        : null))
+    useEffect(() => { if (openRetirementOnMount) onRetirementOpened() }, [])   // eslint-disable-line react-hooks/exhaustive-deps
     const [showNoFunds, setShowNoFunds] = useState(false)
     const [activeCategory, setActiveCategory] = usePersistedChoice('developmentsCategory', CATEGORIES, 'All')
     const [sortBy, setSortBy] = usePersistedChoice('developmentsSort', ['alphabetical', 'revenue-high', 'revenue-low', 'category', 'upgrades-first'], 'alphabetical')

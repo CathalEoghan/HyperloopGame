@@ -870,6 +870,8 @@ function App() {
   const [firstCityToCities, setFirstCityToCities] = useState(false);
   // The Progress page's "You've collected N rewards!" popup is up: milestones and other popups wait for it
   const [progressClaimOpen, setProgressClaimOpen] = useState(false);
+  // The Prestige page's "Go to Early Retirement": the Development page opens with Early Retirement's popup up
+  const [openRetirementOnDev, setOpenRetirementOnDev] = useState(false);
   const [showDepartureBoard, setShowDepartureBoard] = useState(false)
   // The prompt after the first city is connected (nothing departs until it is scheduled), and whether the board opens
   // straight onto the Schedule loop screen
@@ -3363,6 +3365,8 @@ function App() {
       {activeTab === "Development" && (
         <DevelopmentPage
           topOffset={topOffset}
+          openRetirementOnMount={openRetirementOnDev}
+          onRetirementOpened={() => setOpenRetirementOnDev(false)}
           purchasedDevelopments={progressionManager.purchasedDevelopments}
           unlockedDevelopments={progressionManager.unlockedDevelopments}
           unlockedUpgrades={progressionManager.unlockedUpgrades}
@@ -3526,6 +3530,7 @@ function App() {
             startedAt: createdAt,
           }}
           onPrestige={handlePrestige}
+          onGoToEarlyRetirement={() => { setOpenRetirementOnDev(true); setActiveTab('Development') }}
         />
       )}
       {activeTab === "Settings" && (

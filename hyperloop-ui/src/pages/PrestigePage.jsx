@@ -77,7 +77,7 @@ function UpgradeArt({ upgrade, className }) {
 // The page tucks 2px behind the ticker (which sits on top of it), so rounding or a late banner resize can never leave a gap
 const BOTTOM_BARS = 100
 
-function PrestigePage({ rank = 1, hasEarlyRetirement = false, runStats = null, onPrestige = () => {} }) {
+function PrestigePage({ rank = 1, hasEarlyRetirement = false, runStats = null, onPrestige = () => {}, onGoToEarlyRetirement = null }) {
     const [modalFade] = useScrollFade()
     const [runsFade] = useScrollFade()
     const pageRef = useRef(null)
@@ -194,6 +194,8 @@ function PrestigePage({ rank = 1, hasEarlyRetirement = false, runStats = null, o
                 <div className="prestige-points">
                     <span className="prestige-points-label">Prestige Points</span>
                     <span className="prestige-points-value">{formatCompact(prestige.points, 1e9)}</span>
+                    {/* What retiring right now would add, so the decision has a number on it */}
+                    {rank >= PRESTIGE_MIN_RANK && <span className="prestige-points-next">Retire now: <b>+{fmtPoints(retirePoints)}</b></span>}
                 </div>
             </div>
 
@@ -208,10 +210,13 @@ function PrestigePage({ rank = 1, hasEarlyRetirement = false, runStats = null, o
                 </div>
                 <div className="prestige-retire-actions">
                     {history.length > 0 && <button className="prestige-retire-btn prestige-retire-btn-quiet" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setShowRuns(true) }}>Past Runs ({history.length})</button>}
-                    <button className={`prestige-retire-btn ${canRetire ? '' : 'prestige-buy-btn-disabled'}`} aria-disabled={!canRetire} onMouseEnter={() => { if (canRetire) playHoverSound() }}
-                        onClick={() => { if (!canRetire) { playNotEnoughFundsSound(); return } playClickSound2(); setConfirming(true) }}>
-                        Retire…
-                    </button>
+                    {/* Past Rank 50 without Early Retirement bought: a way straight to it, rather than a Retire… that can't work yet */}
+                    {!canRetire && rank >= PRESTIGE_MIN_RANK && onGoToEarlyRetirement
+                        ? <button className="prestige-retire-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onGoToEarlyRetirement() }}>Go to Early Retirement</button>
+                        : <button className={`prestige-retire-btn ${canRetire ? '' : 'prestige-buy-btn-disabled'}`} aria-disabled={!canRetire} onMouseEnter={() => { if (canRetire) playHoverSound() }}
+                            onClick={() => { if (!canRetire) { playNotEnoughFundsSound(); return } playClickSound2(); setConfirming(true) }}>
+                            Retire…
+                        </button>}
                 </div>
             </div>
 
@@ -331,16 +336,15 @@ function PrestigePage({ rank = 1, hasEarlyRetirement = false, runStats = null, o
                 </div>
             )}
 
-            <div className={`prestige-tree-wrap ${history.length === 0 ? 'prestige-tree-wrap-locked' : ''}`}>
+            {/* Before the first retirement: a banner above the tree rather than a panel over it, and the tree itself only
+                lightly faded, so the upgrades on offer can be read (it was dimmed almost to black behind a lock) */}
             {history.length === 0 && (
-                <div className="prestige-tree-lock-overlay">
-                    {/* A solid panel, so the message never sits on top of the dimmed card text behind it */}
-                    <div className="prestige-tree-lock-panel">
-                        <img className="prestige-tree-lock-icon" src={padlockIcon} alt="" style={{ width: '42px', height: '42px', objectFit: 'contain', border: 'none' }} />
-                        <span className="prestige-tree-lock-text">PRESTIGE UPGRADES LOCKED.<br />{rank >= PRESTIGE_MIN_RANK ? 'RETIRE ONCE TO UNLOCK THEM.' : `REACH RANK ${PRESTIGE_MIN_RANK} AND RETIRE TO UNLOCK THEM.`}</span>
-                    </div>
+                <div className="prestige-lock-banner">
+                    <img src={padlockIcon} alt="" />
+                    <span><b>Prestige upgrades are locked.</b> {rank >= PRESTIGE_MIN_RANK ? 'Retire once to unlock them.' : `Reach Rank ${PRESTIGE_MIN_RANK} and retire to unlock them.`} Here's what you'll be able to buy.</span>
                 </div>
             )}
+            <div className={`prestige-tree-wrap ${history.length === 0 ? 'prestige-tree-wrap-locked' : ''}`}>
             <div className={`prestige-tree${popNeedsRoom ? ' prestige-tree-pop-room' : ''}`}>
                 {PRESTIGE_LAYERS.map(({ layer, cost }) => {
                     const unlocked = prestige.layerUnlocked(layer)
@@ -359,6 +363,7 @@ function PrestigePage({ rank = 1, hasEarlyRetirement = false, runStats = null, o
                                                 : <img src={padlockIcon} alt="" style={{ width: '14px', height: '14px', objectFit: 'contain', border: 'none', verticalAlign: 'middle' }} />}
                                         </span>
                                         <span>{unlocked ? `Layer ${layer} open` : `Own all ${prevTotal} Layer ${layer - 1} upgrade${prevTotal === 1 ? '' : 's'} to open Layer ${layer}`}</span>
+                                        {!unlocked && <span className="prestige-gate-bar" aria-hidden="true"><span style={{ width: `${prevTotal ? (prevOwned / prevTotal) * 100 : 0}%` }} /></span>}
                                         {!unlocked && <span className="prestige-gate-count">{prevOwned}/{prevTotal}</span>}
                                     </div>
                                 </div>
