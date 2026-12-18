@@ -19,6 +19,14 @@ export const LOOP_MPH_MAX = 760
 export const NUM_GATES = 30
 // An arrival's delay is shorter than a departure's: the loop is already on its way
 export const ARRIVAL_DELAY_MAX_MINUTES = 60
+
+// How long a delay holds back a loop due at `minuteOfDay`: anything from 10 minutes to `longest`, on the 5 minutes, within
+// the room left before the day's last slot (23:55). Picking from the whole range and then capping it sent most of the
+// evening's delays to exactly 23:55. Needs at least 10 minutes of room (App.jsx checks that first).
+export function pickDelayMinutes(minuteOfDay, longest, random = Math.random) {
+    const room = Math.min(longest, Math.floor(((23 * 60 + 55) - minuteOfDay) / 5) * 5)
+    return 10 + 5 * Math.floor(random() * ((room - 10) / 5 + 1))
+}
 // The board shows ARRIVING for the last few minutes before a loop gets in
 export const ARRIVING_MINUTES = 10
 

@@ -98,7 +98,7 @@ import starterCities from "./data/starterCities.js"
 import { allCities } from "../../CityManager/CityRegistry.js";
 import { departureTimestamp, minutesUntilDeparture, skipMissingMinutes, gapAfterClockChange, markLastSeen } from './utils/time.js'
 import { pickCelebrityDeparture } from './utils/celebrity.js'
-import { NUM_GATES, ensureSchedules, tallyLoops, injectCityIntoSchedules, pruneSchedules, arrivalsKey, departuresKey, shiftDays, readSchedule, writeSchedule, entryTimestamp, entryDuration, farewellWindowMinutes, ARRIVAL_DELAY_MAX_MINUTES, getActiveLoops, getTerminalFootfallBreakdown, makeFootfallEstimator, distanceMiles, trafficBetween } from './utils/loops.js'
+import { NUM_GATES, ensureSchedules, tallyLoops, injectCityIntoSchedules, pruneSchedules, arrivalsKey, departuresKey, shiftDays, readSchedule, writeSchedule, entryTimestamp, entryDuration, farewellWindowMinutes, ARRIVAL_DELAY_MAX_MINUTES, pickDelayMinutes, getActiveLoops, getTerminalFootfallBreakdown, makeFootfallEstimator, distanceMiles, trafficBetween } from './utils/loops.js'
 import { readStoredList, readPfpShown, PFP_SHOWN_KEY } from './utils/storedList.js'
 import { playRankUpSound, playReputationWorkBonusSound, playGlobalEventSound, playEventSound, playClickSound2, playClickSound3, playHoverSound, playOpeningAudio, resetSoundSettings, setEntered } from './utils/sound.js'
 import { saveGame, buildSave, loadGame, hasSave, deleteSave, exportSave, importSave, clearGameState, clearSettings, startPrestigeRun, readRunStart, getLifetimeCreatedAt } from 'Managers/SaveManager.js'
@@ -2560,6 +2560,9 @@ function App() {
         finalCallsAnnounced.current = new Set([...finalCallsAnnounced.current].filter(key => key.startsWith(`${todayKey}_`)));
         localStorage.setItem(FINAL_CALLS_ANNOUNCED_KEY, JSON.stringify([...finalCallsAnnounced.current]));
         localStorage.removeItem(CELEBRITY_DEPARTURE_KEY);
+        // Delays are noted by time and city, which repeat every day: kept, a loop delayed yesterday could never be
+        // delayed again while the game stayed open
+        triggeredDelays.current = new Set();
         // A new day while the game is open: build its schedule and offer the daily bonus (bug #66),
         // and drop earlier days' schedules so they don't pile up in storage (bug #78).
         // Yesterday's departures are kept: some of those loops are still travelling (they show on the globe).
@@ -2696,13 +2699,10 @@ function App() {
         if (eligible.length > 0) {
           const { entry, kind } = eligible[Math.floor(Math.random() * eligible.length)];
           const isArrival = kind === 'arrival';
-          const maxDelay = (23 * 60 + 55) - (entry.hour * 60 + entry.minute);
+          const oldMinuteOfDay = entry.hour * 60 + entry.minute;
           // A departure can be held back up to 4 hours; an arrival, already on its way, up to an hour
           const longest = isArrival ? ARRIVAL_DELAY_MAX_MINUTES : 240;
-          const delayMinutes = Math.min(
-            Math.ceil((Math.floor(Math.random() * (longest - 10)) + 10) / 5) * 5,
-            Math.floor(maxDelay / 5) * 5
-          );
+          const delayMinutes = pickDelayMinutes(oldMinuteOfDay, longest);
           // Never into the hour the clocks skip (bug #176)
           const oldTotalMins = entry.hour * 60 + entry.minute;
           const newTotalMins = Math.min(skipMissingMinutes(oldTotalMins + delayMinutes), 23 * 60 + 55);

@@ -95,14 +95,16 @@ function DailyLoginModal({ cashBonus, repBonus, onCollect, reputation, onSpendRe
     const displayBonus = doubled ? cashBonus * 2 : cashBonus
     const counted = useCountUp(displayBonus)
     const [title] = useState(() => greeting())
-    const [owed] = useState(() => owedFrom(day))
+    // Both kept up to date while the popup is open: one left up over midnight becomes yesterday's bonus, with today's
+    // straight after it, rather than still saying "Next bonus in 23h 59m"
+    const [owed, setOwed] = useState(() => owedFrom(day))
     const [countdown, setCountdown] = useState(() => untilMidnight())
 
+    useEffect(() => { playDailyLoginSound() }, [])
     useEffect(() => {
-        playDailyLoginSound()
-        const id = setInterval(() => setCountdown(untilMidnight()), 30000)
+        const id = setInterval(() => { setCountdown(untilMidnight()); setOwed(owedFrom(day)) }, 30000)
         return () => clearInterval(id)
-    }, [])
+    }, [day])
 
     const collect = () => { playClickSound2(); playCollectSound(); onCollect(displayBonus) }
     // Collecting ends today's press conference too, so while it hasn't been attended, Collect asks first
