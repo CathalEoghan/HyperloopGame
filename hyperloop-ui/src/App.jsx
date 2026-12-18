@@ -2589,8 +2589,17 @@ function App() {
         const depTs = departureTimestamp(entry, dayMs);
         const windowStartTs = depTs - windowMinutes * 60000;
         const nowMinuteTs = Math.floor(now.getTime() / 60000) * 60000;
-        // The final call over the speakers (utils/announcer.js), as the loop enters the board's FINAL CALL stage, 10
-        // minutes before it leaves; not said once the gate has closed, 5 minutes before
+        // The boarding call over the speakers (utils/announcer.js), as the loop enters the board's BOARDING stage, 30 minutes
+        // before it leaves; not said once its final call is due
+        const finalCallTs = depTs - 10 * 60000;
+        const boardingKey = `${key}_boarding`;
+        if (nowMinuteTs >= depTs - 30 * 60000 && now.getTime() < finalCallTs && !finalCallsAnnounced.current.has(boardingKey)) {
+          finalCallsAnnounced.current.add(boardingKey);
+          localStorage.setItem(FINAL_CALLS_ANNOUNCED_KEY, JSON.stringify([...finalCallsAnnounced.current]));
+          announce({ kind: 'boarding', city: entry.name, time: entry.time, gate: entry.gate, until: finalCallTs });
+        }
+        // The final call over the speakers, as the loop enters the board's FINAL CALL stage, 10 minutes before it leaves;
+        // not said once the gate has closed, 5 minutes before
         const gateClosesTs = depTs - 5 * 60000;
         if (nowMinuteTs >= depTs - 10 * 60000 && now.getTime() < gateClosesTs && !finalCallsAnnounced.current.has(key)) {
           finalCallsAnnounced.current.add(key);
@@ -2633,11 +2642,12 @@ function App() {
       });
       checkDepartures(schedule, todayKey, now.getTime());
       // A departure just after midnight can have a farewell window that opens before it (00:05 with a 10-minute
-      // window opens at 23:55), while today's board is still the one being read. Tomorrow's first departures are
-      // checked too in those last minutes, so the farewell opens on time rather than at midnight with half its
-      // window gone. Tomorrow's board isn't written until the day starts, so it comes from the timetable.
+      // window opens at 23:55), and its boarding and final calls come before it too (00:05 boards from 23:35), while
+      // today's board is still the one being read. Tomorrow's first departures are checked too in the last half hour,
+      // so those come on time rather than at midnight, part-way through or too late. Tomorrow's board isn't written until
+      // the day starts, so it comes from the timetable.
       const msToMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime() - now.getTime();
-      if (msToMidnight <= windowMinutes * 60000) {
+      if (msToMidnight <= Math.max(windowMinutes, 30) * 60000) {
         const tomorrowMs = shiftDays(now.getTime(), 1);
         const tomorrowKey = departuresKey(tomorrowMs);
         const tomorrowList = localStorage.getItem(tomorrowKey) !== null

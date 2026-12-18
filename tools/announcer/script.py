@@ -100,6 +100,19 @@ WHOLE = {
     **{f'delay{d}': f'This service has been delayed by {duration_words(d)}.' for d in DELAYS},
 }
 
+# Boarding calls, as a loop starts boarding: "We are now boarding the thirteen thirty-five service to Helsinki. Please make
+# your way to Gate twelve." Each opening runs into the time, and each gate lead-in into a gate number that ends the sentence
+BOARDING_OPENINGS = {
+    'b_now': 'We are now boarding the',
+    'b_begun': 'Boarding has now begun for the',
+    'b_trav': 'Passengers travelling on the',
+}
+BOARDING_GATES = {
+    'bg_way': 'Please make your way to Gate',
+    'bg_proceed': 'Passengers should proceed to Gate',
+    'bg_taking': 'Boarding is now taking place at Gate',
+}
+
 # Filler announcements, said whole when the terminal is quiet (utils/announcerScript.js FILLERS says which need a
 # facility built first, and which are rare)
 FILLERS = {

@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
-    VOICES, WISHES, FILLERS, WELCOMES, pickFiller, pickWelcome, modeFrom, citySlug, timeClips, delayClip, finalCallSteps, delaySteps, stepsFor, takeNext,
+    VOICES, WISHES, FILLERS, WELCOMES, BOARDINGS, pickFiller, pickWelcome, pickBoarding, boardingSteps, modeFrom, citySlug, timeClips, delayClip, finalCallSteps, delaySteps, stepsFor, takeNext,
 } from './announcerScript.js'
 import cityCoordinates from '../data/cityCoordinates.js'
 import { allUpgrades } from 'UpgradeManager/UpgradeRegistry.js'
@@ -102,6 +102,32 @@ describe('station announcements: what is said', () => {
         expect(takeNext(first.rest, 1000)).toEqual({ next: null, rest: [] })
     })
 
+    it('calls boarding with the time, the city and a gate that ends the sentence, in three wordings', () => {
+        expect(clipsOf(boardingSteps({ city: 'Helsinki', time: '13:35', gate: 12, variant: 0 })))
+            .toEqual(['b_now', 'h13', 'm35', 'service', 'to-helsinki', 'bg_way', 'gf12'])
+        expect(clipsOf(boardingSteps({ city: 'Helsinki', time: '13:35', gate: 12, variant: 2 }))[0]).toBe('b_trav')
+        expect(boardingSteps({ city: 'Helsinki', time: '13:35', gate: 31 })).toBeNull()
+        // never the same wording twice running
+        for (let last = 0; last < BOARDINGS.length; last++) {
+            for (const r of [0, 0.5, 0.99]) expect(pickBoarding(last, () => r)).not.toBe(last)
+        }
+    })
+
+    it('says a delay first, then the oldest, and boarding calls once nothing else is waiting', () => {
+        const queue = [
+            { kind: 'boarding', city: 'Lagos', until: 500 },
+            { kind: 'greeting', wish: WISHES[0], until: 500 },
+            { kind: 'delay', city: 'Tokyo', until: 500 },
+            { kind: 'boarding', city: 'Hilo', until: 500 },
+        ]
+        const order = []
+        let rest = queue
+        while (rest.length) { const t = takeNext(rest, 100); order.push(t.next); rest = t.rest }
+        expect(order).toEqual([queue[2], queue[1], queue[0], queue[3]])
+        // and a boarding call is dropped once its final call is due
+        expect(takeNext([{ kind: 'boarding', city: 'Lagos', until: 500 }], 600).next).toBeNull()
+    })
+
     it('has a clip name for every city, and no two cities share one by accident', () => {
         const byClip = new Map()
         Object.keys(cityCoordinates).forEach(name => {
@@ -118,7 +144,8 @@ describe('station announcements: what is said', () => {
         WELCOMES.flat().forEach(id => ids.add(id))
         for (let h = 0; h < 24; h++) ids.add(`h${h}`)
         for (let m = 0; m < 60; m++) { ids.add(`m${m}`); ids.add(`mf${m}`) }
-        for (let g = 1; g <= 30; g++) ids.add(`g${g}`)
+        for (let g = 1; g <= 30; g++) { ids.add(`g${g}`); ids.add(`gf${g}`) }
+        BOARDINGS.flat().forEach(id => ids.add(id))
         for (let n = 1; n <= 59; n++) ids.add(`others${n}`)
         for (let d = 5; d <= 240; d += 5) ids.add(`delay${d}`)
         WISHES.forEach((w, i) => ids.add(`greet${i}`))
@@ -131,6 +158,7 @@ describe('station announcements: what is said', () => {
             stepsFor({ kind: 'delay', city: 'Tokyo', originalTime: '00:05', time: '04:00', minutes: 235 }),
             stepsFor({ kind: 'finalCalls', calls: ['Helsinki', 'Lagos', 'Tokyo'].map(city => ({ city })) }),
             ...WELCOMES.map((w, variant) => stepsFor({ kind: 'welcome', city: 'London', variant })),
+            ...BOARDINGS.map((b, variant) => stepsFor({ kind: 'boarding', city: 'Helsinki', time: '13:35', gate: 12, variant })),
             ...WISHES.map(wish => stepsFor({ kind: 'greeting', wish })),
         ]
         samples.forEach(steps => clipsOf(steps).forEach(id => expect(ids.has(id), id).toBe(true)))

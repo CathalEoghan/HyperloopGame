@@ -78,6 +78,11 @@ def run(vid):
         cut([FC_TRAV, ph('to Lagos.')], {0: 'fc_travelling'})
         cut([ph('Please proceed to Gate'), ph('twenty-four'), ph('immediately.')], {0: 'proceed_gate', 2: 'immediately'})
         cut([ph('It is now expected to depart at'), ph('fourteen'), ph('fifteen.')], {0: 'expect_depart'})
+        # boarding calls (utils/announcerScript.js BOARDINGS): an opening that runs into the time, and the gate's lead-in
+        for cid, text in BOARDING_OPENINGS.items():
+            cut([ph(text), ph('thirteen'), ph('thirty-five'), ph('service'), ph('to Lagos.')], {0: cid})
+        for cid, text in BOARDING_GATES.items():
+            cut([ph(text), ph('twelve.')], {0: cid})
         cut([ph('Welcome'), ph('to London.')], {0: 'welcome'})
         cut([ph('Ladies and gentlemen, welcome'), ph('to London.')], {0: 'welcome_lg'})
         cut([ph('A warm welcome'), ph('to London.')], {0: 'welcome_warm'})
@@ -86,6 +91,9 @@ def run(vid):
             if not os.path.exists(f'{out}/{cid}.wav'): sf.write(f'{out}/{cid}.wav', say(ph(text)), SR)
         for g in range(1, 31):
             cut([ph('Please proceed to Gate'), ph(number_words(g)), ph('immediately.')], {1: f'g{g}'})
+        for g in range(1, 31):
+            # a gate number ending the sentence ("...make your way to Gate twelve.")
+            cut([ph('Please make your way to Gate'), ph(number_words(g) + '.')], {1: f'gf{g}'})
         for h in range(24):
             cut([FC_ON, ph(hour_words(h)), ph('forty-two'), ph('service to Lagos.')], {1: f'h{h}'})
         for m in range(60):

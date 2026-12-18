@@ -909,10 +909,15 @@ html.reduce-motion .pm-flashes { display: none; }
 .pm-paper-lead-text { flex: 1; min-width: 0; }
 .pm-paper .pm-verdict { margin: 0 0 6px; font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 1.02rem; font-weight: 400; color: #2b241e; }
 .pm-paper .pm-summary-total { justify-content: flex-start; margin: 0; }
-.pm-paper .pm-summary-total span:first-of-type { font-size: 1.5rem; }
+/* smaller on a narrow screen, and "out of 50" goes under it if need be, so the figure isn't cut off at the edge */
+.pm-paper .pm-summary-total { flex-wrap: wrap; row-gap: 0; }
+.pm-paper .pm-summary-total span:first-of-type { font-size: clamp(1.15rem, 5vw, 1.5rem); }
 .pm-paper .pm-summary-of { margin: 0 0 0 4px; font-size: 0.8rem; color: #8a7a6a; font-family: 'Inter', sans-serif; font-weight: 600; }
-/* "Perfect!" as a red rubber stamp in the corner */
-.pm-paper .pm-perfect { position: absolute; right: 0; top: -2px; margin: 0; transform: rotate(-8deg); }
+/* "Perfect!" as a stamp at the right of the lead, with the verdict's words wrapping beside it (placed over the corner, it
+   covered them); on a narrow screen, where that would squeeze the words, it goes under them instead */
+.pm-paper-lead.pm-paper-lead { flex-wrap: wrap; }
+.pm-paper-lead .pm-paper-lead-text { flex: 1 1 180px; }
+.pm-paper .pm-perfect { flex: none; align-self: center; margin: 0 4px 0 auto; transform: rotate(-8deg); }
 .pm-paper-section { margin: 12px 0 0; font-size: 0.68rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: #8a7a6a; }
 .pm-paper .pm-breakdown { margin-top: 6px; }
 .pm-paper .pm-next, .pm-paper .pm-record { text-align: center; }

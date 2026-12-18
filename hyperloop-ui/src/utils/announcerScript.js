@@ -99,6 +99,25 @@ export function finalCallSteps(calls) {
     return steps
 }
 
+// Boarding calls, as a loop starts boarding (in "All announcements" only), in one of three wordings, never the same twice
+// running:
+export const BOARDINGS = [
+    ['b_now', 'bg_way'],          // We are now boarding the thirteen thirty-five service to Helsinki. Please make your way to Gate twelve.
+    ['b_begun', 'bg_proceed'],    // Boarding has now begun for the thirteen thirty-five service to Helsinki. Passengers should proceed to Gate twelve.
+    ['b_trav', 'bg_taking'],      // Passengers travelling on the thirteen thirty-five service to Helsinki. Boarding is now taking place at Gate twelve.
+]
+export function pickBoarding(last, random = Math.random) {
+    const choices = BOARDINGS.map((_, i) => i).filter(i => i !== last)
+    return choices[Math.floor(random() * choices.length)] ?? 0
+}
+const gateEnd = (g) => (Number.isInteger(g) && g >= 1 && g <= 30 ? `gf${g}` : null)
+export function boardingSteps({ city: name, time, gate: g, variant = 0 }) {
+    const [opening, gateLead] = BOARDINGS[variant] || BOARDINGS[0]
+    const t = timeClips(time), place = city('to', name), end = gateEnd(g)
+    if (!t || !place || !end) return null
+    return [...run([opening, ...t], BEAT), ...run(['service', place], STOP), ...run([gateLead, end])]
+}
+
 // "We regret to announce a delay to the thirteen thirty-five service to Helsinki. This service has been delayed by forty
 //  minutes. It is now expected to depart at fourteen fifteen. We apologise for any inconvenience."
 // Departures only: an arriving loop's delay isn't announced
@@ -194,13 +213,14 @@ export function stepsFor(announcement) {
         case 'welcome': return welcomeSteps(announcement)
         case 'finalCalls': return finalCallSteps(announcement.calls || [])
         case 'delay': return delaySteps(announcement)
+        case 'boarding': return boardingSteps(announcement)
         case 'greeting': return greetingSteps(announcement)
         default: return null
     }
 }
 
 // What to say next from what's waiting: the welcome first, then every final call still in time as one announcement;
-// otherwise the oldest other announcement still in time, a filler only when nothing else is waiting (and dropped then). Anything whose moment has passed is dropped.
+// otherwise a delay, then the oldest other announcement still in time, boarding calls after the rest, a filler only when nothing else is waiting (and dropped then). Anything whose moment has passed is dropped.
 // Returns { next, rest } (next is null when nothing is left).
 export function takeNext(queue, nowMs) {
     const live = (queue || []).filter(item => !(Number.isFinite(item.until) && item.until <= nowMs))
@@ -208,7 +228,10 @@ export function takeNext(queue, nowMs) {
     if (welcome) return { next: welcome, rest: live.filter(item => item !== welcome) }
     const calls = live.filter(item => item.kind === 'finalCall')
     if (calls.length) return { next: { kind: 'finalCalls', calls }, rest: live.filter(item => item.kind !== 'finalCall' && item.kind !== 'filler') }
-    const real = live.filter(item => item.kind !== 'filler')
+    // A delay before anything else, then the oldest; a boarding call only once nothing else is waiting
+    const rank = (item) => (item.kind === 'delay' ? 0 : item.kind === 'boarding' ? 2 : 1)
+    const real = live.filter(item => item.kind !== 'filler').map((item, i) => [item, i])
+        .sort(([a, i], [b, j]) => rank(a) - rank(b) || i - j).map(([item]) => item)
     if (real.length) return { next: real[0], rest: real.slice(1) }
     if (!live.length) return { next: null, rest: [] }
     return { next: live[0], rest: [] }

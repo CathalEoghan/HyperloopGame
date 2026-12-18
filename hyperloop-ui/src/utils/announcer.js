@@ -19,7 +19,7 @@ import chimeSrc from '../assets/sounds/automatedSchedule.mp3'
 import crowdSrc from '../assets/sounds/departureBoard.mp3'
 import { soundLevel, onEnter, hasEntered, fadeOutAllSounds } from './sound.js'
 import { setAmbientAnnouncing, quizMusicOn, shopIsOpen } from './ambient.js'
-import { VOICES, DEFAULT_VOICE, WISHES, stepsFor, takeNext, modeFrom, pickFiller, pickWelcome } from './announcerScript.js'
+import { VOICES, DEFAULT_VOICE, WISHES, stepsFor, takeNext, modeFrom, pickFiller, pickWelcome, pickBoarding } from './announcerScript.js'
 import { specialDayWishes } from './hyperLinkEngine.js'
 
 export const ANNOUNCEMENTS_KEY = 'hyperloop_announcements'      // 'off' | 'finalCalls' | 'all' (nothing stored: 'all')
@@ -340,11 +340,17 @@ async function speakNext() {
     if (queue.length) wakeAt(nextChance(queue))
 }
 
-// Something to announce (App.jsx): { kind: 'finalCall', city, time, gate, until }, { kind: 'delay', city,
+// Something to announce (App.jsx): { kind: 'finalCall', city, time, gate, until }, { kind: 'boarding', city, time, gate,
+// until }, { kind: 'delay', city,
 // originalTime, time, minutes, until } (departures only), { kind: 'welcome', city, until }, { kind: 'greeting', wish,
 // until } or { kind: 'filler', id, until }. `until` is when it stops being worth saying. Ignored unless the setting asks for that kind.
+let lastBoarding = null   // which wording the last boarding call had, so the next has another
 export function announce(item) {
     if (!item || !wanted(item.kind)) return
+    if (item.kind === 'boarding' && !Number.isInteger(item.variant)) {
+        lastBoarding = pickBoarding(lastBoarding)
+        item = { ...item, variant: lastBoarding }
+    }
     queue.push(item)
     wakeAt(nextChance([item]))
 }
