@@ -884,17 +884,30 @@ html.reduce-motion .pm-zoom { animation: none; }
 @keyframes pm-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
 
 /* Camera flashes for a right answer: two small soft glints near the edge, never the whole popup (see CameraFlashes) */
-.pm-flashes { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; z-index: 5; }
+.pm-flashes { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 100000; }
+/* A soft burst with a thin starburst glint across it, like a flashgun going off across the room */
 .pm-flash {
     position: absolute;
-    width: 170px;
-    height: 170px;
-    margin: -85px 0 0 -85px;
+    width: 240px;
+    height: 240px;
+    margin: -120px 0 0 -120px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 255, 255, 0.7) 0%, rgba(255, 248, 230, 0.32) 22%, rgba(255, 255, 255, 0) 62%);
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(240, 245, 255, 0.6) 14%, rgba(255, 250, 235, 0.18) 38%, rgba(255, 255, 255, 0) 64%);
     opacity: 0;
-    animation: pm-flash 0.34s ease-out forwards;
+    animation: pm-flash 0.36s ease-out forwards;
 }
+.pm-flash::before,
+.pm-flash::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 150px;
+    height: 2px;
+    margin: -1px 0 0 -75px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0));
+}
+.pm-flash::after { transform: rotate(90deg); }
 @keyframes pm-flash { 0% { opacity: 0; transform: scale(0.6); } 20% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.15); } }
 html.reduce-motion .pm-flashes { display: none; }
 

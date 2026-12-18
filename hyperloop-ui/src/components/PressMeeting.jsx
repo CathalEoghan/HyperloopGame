@@ -211,15 +211,19 @@ const NeedToKnow = ({ reporter }) => (reporter ? <span className="pm-need">To an
 // three-flashes-a-second limit in the accessibility guidelines (WCAG 2.3.1). None at all with Reduce Motion or with Camera
 // Flashes switched off in Settings (utils/cameraFlashes.js).
 function CameraFlashes() {
+    // On the dark backdrop either side of the popup, where the photographers stand: one on the left, one on the right,
+    // somewhere between a fifth and three quarters of the way down. (Drawn inside the popup they were white on cream and
+    // hardly showed.) Still two, 450ms apart: well under three flashes a second
     const [spots] = useState(() => [0, 1].map(i => ({
-        left: `${i === 0 ? 8 + Math.random() * 22 : 70 + Math.random() * 22}%`,
-        top: `${10 + Math.random() * 30}%`,
+        left: `${i === 0 ? 4 + Math.random() * 13 : 83 + Math.random() * 13}vw`,
+        top: `${20 + Math.random() * 55}vh`,
         delay: `${i * 450}ms`,
     })))
-    return (
+    return createPortal(
         <div className="pm-flashes" aria-hidden="true">
             {spots.map((s, i) => <span key={i} className="pm-flash" style={{ left: s.left, top: s.top, animationDelay: s.delay }} />)}
-        </div>
+        </div>,
+        document.body,
     )
 }
 
