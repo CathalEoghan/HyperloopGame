@@ -116,6 +116,10 @@
 .journal-entry { display: flex; flex-direction: column; gap: 8px; }
 .journal-entry h3 { margin: 4px 0 0; font-size: 1.3rem; font-weight: 800; color: #222; }
 .journal-entry-img { width: 100%; height: 170px; object-fit: cover; border-radius: 9px; border: 1.5px solid #222; }
+.journal-entry-flagrow { display: flex; align-items: center; gap: 10px; }
+.journal-outline { display: flex; align-items: center; justify-content: center; width: 90px; height: 90px; flex: none; border-radius: 6px; background: #f4ece3; }
+.journal-outline svg { width: 76px; height: 76px; overflow: visible; }
+.journal-outline path { fill: var(--ui-accent, #f5a623); stroke: #222; stroke-width: 1.6; stroke-linejoin: round; }
 .journal-entry-flag { height: 90px; width: auto; align-self: flex-start; border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,0.3); border: none; }
 .journal-greyscale { filter: grayscale(1); opacity: 0.8; }
 .journal-entry-sub { margin: -4px 0 2px; display: flex; align-items: center; gap: 6px; font-size: 0.85rem; color: #666; }

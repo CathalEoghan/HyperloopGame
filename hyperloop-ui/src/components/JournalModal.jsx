@@ -10,6 +10,7 @@ import developmentThumbnails from '../data/developmentThumbnails.js'
 import countryFlags from '../data/countryFlags.js'
 import COUNTRY_FACTS from '../data/countryFacts.js'
 import COUNTRY_DESCRIPTIONS from '../data/countryDescriptions.js'
+import COUNTRY_OUTLINES from '../data/countryOutlines.json'
 import cityIcon from '../assets/misc/city.png'
 import globeIcon from '../assets/misc/globe.png'
 import starIcon from '../assets/misc/star.png'
@@ -254,7 +255,16 @@ function JournalPage({ tab, name, journal, cityState, devState, countryState, pi
         if (state === 'unknown') return <div className="journal-page-blank"><p className="journal-page-q">?</p><p>A country in <b>{COUNTRY_CONTINENT[name]}</b> with {cities.length} {cities.length === 1 ? 'city' : 'cities'} you haven't come across yet.</p></div>
         return (
             <div className="journal-entry">
-                {countryFlags[name] && <img className={`journal-entry-flag${state === 'seen' ? ' journal-greyscale' : ''}`} src={flagSrc(countryFlags[name], 80)} alt="" />}
+                {/* The flag, and once a city there is connected its outline (the press conference's, data/countryOutlines.json:
+                    main land only, and only countries big enough to know by shape), so browsing is practice for that question */}
+                <div className="journal-entry-flagrow">
+                    {countryFlags[name] && <img className={`journal-entry-flag${state === 'seen' ? ' journal-greyscale' : ''}`} src={flagSrc(countryFlags[name], 80)} alt="" />}
+                    {state === 'done' && COUNTRY_OUTLINES[name] && (
+                        <div className="journal-outline" role="img" aria-label={`Outline of ${name}`}>
+                            <svg viewBox="-2 -2 104 104" aria-hidden="true"><path d={COUNTRY_OUTLINES[name]} fillRule="evenodd" /></svg>
+                        </div>
+                    )}
+                </div>
                 <h3>{name}</h3>
                 <p className="journal-entry-sub">{COUNTRY_CONTINENT[name]}</p>
                 {state === 'seen' ? <p className="journal-locked">Connect a city in {name} to fill in this page.</p> : facts && (
