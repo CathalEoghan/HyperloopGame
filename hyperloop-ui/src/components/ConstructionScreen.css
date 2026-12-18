@@ -183,6 +183,11 @@ html.reduce-motion .construction-step-now .construction-step-mark { animation: n
     font-size: 1rem;
     color: #ddd;
     line-height: 1.4;
+    /* Always two lines tall (a one-line tip sits in the middle), so the screen above doesn't jump up and down as the tips
+       change between one and two lines */
+    display: flex;
+    align-items: center;
+    min-height: 2.8em;
 }
 /* A short window: tighter spacing (with the smaller logo in Splash.css), so the tip fits without scrolling */
 @media (max-height: 700px) {
