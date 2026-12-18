@@ -93,8 +93,9 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
             return next
         })
     }
-    // A full-width bar that reads as a button: round chevron badge, title, optional count, and a Show/Hide label
-    const sectionHeader = (id, title, style, extra) => (
+    // A full-width bar that reads as a button: round chevron badge (which turns to show folded or not), title, optional
+    // count, and for a collection, its progress as a slim bar along the bottom edge (it was a separate bar underneath)
+    const sectionHeader = (id, title, style, extra, progress = null) => (
         <h2
             className={`progress-section-header progress-section-toggle${collapsed[id] ? ' progress-section-closed' : ''}`}
             key={id}
@@ -127,7 +128,11 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
                     Claim all ({claimable[id]})
                 </button>
             )}
-            <span className="progress-toggle-hint">{collapsed[id] ? 'Show' : 'Hide'}</span>
+            {progress !== null && (
+                <span className="progress-header-bar" aria-hidden="true">
+                    <span className="progress-header-bar-fill" style={{ width: `${progress}%` }} />
+                </span>
+            )}
         </h2>
     )
 
@@ -240,8 +245,8 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
     // clicked (same odds, same boosts), but paid as one total and reported in one popup rather than a float per card.
     // As with a single claim, the claimed keys are saved in the same moment the reward is paid (bug #59), and a key
     // already claimed - or fading out after a click a moment ago - is skipped, so a double click can't pay twice.
-    const claimAll = (sectionId, title) => {
-        const groups = {
+    const claimAll = (sectionIds, title) => {
+        const groups = [].concat(sectionIds).flatMap(sectionId => ({
             countries: [{ ref: claimedRef, set: setClaimed, storageKey: 'hyperloop_progress_rewards',
                 keys: [...purchasedCountries].filter(c => sortedCountries.includes(c)).map(c => 'country:' + c) }],
             cities: [{ ref: claimedRef, set: setClaimed, storageKey: 'hyperloop_progress_rewards',
@@ -252,7 +257,7 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
                 { ref: claimedPrestigeRef, set: setClaimedPrestige, storageKey: 'hyperloop_prestige_upgrade_rewards',
                     keys: PRESTIGE_UPGRADES.filter(u => PrestigeManager.owns(u.id)).map(u => 'prestige:' + u.id) },
             ],
-        }[sectionId] || []
+        }[sectionId] || []))
         const factor = getRewardFactor()
         let cash = 0, rep = 0, count = 0
         groups.forEach(({ ref, set, storageKey, keys }) => {
@@ -349,6 +354,10 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
 
     // Rewards still waiting on each grid, shown on its header while it's folded away so they aren't missed
     const claimable = waitingRewards({ purchasedCities, purchasedDevelopments, purchasedUpgrades, claimed, claimedPrestige })
+    const waitingSections = ['countries', 'cities', 'developments'].filter(id => claimable?.[id] > 0)
+    const totalWaiting = waitingSections.reduce((n, id) => n + claimable[id], 0)
+    const waitingSectionsLabel = waitingSections.length === 1 ? waitingSections[0]
+        : `${waitingSections.slice(0, -1).join(', ')} and ${waitingSections[waitingSections.length - 1]}`
 
     // Worked out on every render (the page re-renders each second). These lists are added to in place, so a memo
     // keyed on them never noticed a new city or development, and boosts that follow the clock froze too (bug #157).
@@ -661,6 +670,8 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
     }
 
     const upgradeStats = getUpgradeStats()
+    // "<1%" rather than "0%" once there's anything at all, as the first country of 155 is
+    const pctText = pct => (pct > 0 && pct < 1 ? '<1%' : `${Math.floor(pct)}%`)
     const cityProgress = (purchasedCities.length / totalCitiesCount) * 100
     const countryProgress = (purchasedCountries.size / totalCountriesCount) * 100
     const developmentProgress = (combinedOwnedDevelopmentsCount / totalDevelopmentsCount) * 100
@@ -675,6 +686,18 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
             )}
             <div className="progress-page" style={{ height: `calc(100vh - ${topOffset + 141}px)` }}>
                 <div className="progress-content">
+                    {/* Everything waiting, across all three collections, in one click - the tab's red count, made easy to act on */}
+                    {totalWaiting > 0 && (
+                        <div className="progress-claim-banner">
+                            <img src={giftIcon} alt="" />
+                            <span><strong>{totalWaiting} {totalWaiting === 1 ? 'reward' : 'rewards'}</strong> waiting to be collected</span>
+                            <button type="button" className="progress-claim-banner-btn"
+                                onMouseEnter={() => playHoverSound()}
+                                onClick={() => { playClickSound2(); claimAll(waitingSections, waitingSectionsLabel) }}>
+                                Claim all
+                            </button>
+                        </div>
+                    )}
                     {sectionHeader('lifetime', 'Lifetime Stats')}
                     {!collapsed.lifetime && (
                         <div className="progress-stats">
@@ -713,11 +736,7 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
                         </div>
                     )}
 
-                    {sectionHeader('countries', 'Countries collected', { marginTop: '24px' }, <span className="progress-fraction">{purchasedCountries.size} / {totalCountriesCount}</span>)}
-                    <div className="progress-bar-container">
-                        <div className="progress-bar-fill" style={{ width: `${countryProgress}%` }} />
-                        <span className="progress-bar-label">{Math.round(countryProgress)}%</span>
-                    </div>
+                    {sectionHeader('countries', 'Countries collected', { marginTop: '24px' }, <span className="progress-fraction">{purchasedCountries.size} / {totalCountriesCount} · {pctText(countryProgress)}</span>, countryProgress)}
                     {!collapsed.countries && <div className="progress-country-grid" ref={countriesFade}>
                         {sortedCountries.map(country => {
                             const state = getCountryState(country)
@@ -744,11 +763,7 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
                         })}
                     </div>}
 
-                    {sectionHeader('cities', 'Cities collected', { marginTop: '24px' }, <span className="progress-fraction">{purchasedCities.length} / {totalCitiesCount}</span>)}
-                    <div className="progress-bar-container">
-                        <div className="progress-bar-fill" style={{ width: `${cityProgress}%` }} />
-                        <span className="progress-bar-label">{Math.round(cityProgress)}%</span>
-                    </div>
+                    {sectionHeader('cities', 'Cities collected', { marginTop: '24px' }, <span className="progress-fraction">{purchasedCities.length} / {totalCitiesCount} · {pctText(cityProgress)}</span>, cityProgress)}
                     {!collapsed.cities && <div className="progress-city-grid" ref={citiesFade}>
                         {sortedCities.map(city => {
                             const state = getCityState(city)
@@ -777,11 +792,7 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
                         })}
                     </div>}
 
-                    {sectionHeader('developments', 'Developments collected', { marginTop: '24px' }, <span className="progress-fraction">{combinedOwnedDevelopmentsCount} / {totalDevelopmentsCount}</span>)}
-                    <div className="progress-bar-container">
-                        <div className="progress-bar-fill" style={{ width: `${developmentProgress}%` }} />
-                        <span className="progress-bar-label">{Math.round(developmentProgress)}%</span>
-                    </div>
+                    {sectionHeader('developments', 'Developments collected', { marginTop: '24px' }, <span className="progress-fraction">{combinedOwnedDevelopmentsCount} / {totalDevelopmentsCount} · {pctText(developmentProgress)}</span>, developmentProgress)}
                     {!collapsed.developments && <div className="progress-city-grid" ref={developmentsFade}>
                         {sortedDevelopments.map(({ isPrestige, item }) => {
                             const state = isPrestige ? getPrestigeUpgradeState(item) : getDevelopmentState(item)
