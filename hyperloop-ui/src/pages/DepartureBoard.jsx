@@ -109,7 +109,7 @@ function BoardClock() {
     )
 }
 
-function DepartureBoard({ purchasedCities, homeCity, terminalName, purchasedUpgrades, openScheduleOnMount = false, reputation = 0, progressionManager = null, onSave = () => {}, onAutomated = () => {}, onClose }) {
+function DepartureBoard({ purchasedCities, homeCity, terminalName, purchasedUpgrades, openScheduleOnMount = false, reputation = 0, progressionManager = null, incomeMultiplier = () => 1, onSave = () => {}, onAutomated = () => {}, onClose }) {
     const tip = useHoverTip()   // the game's own tooltips, in place of the browser's plain ones
     // Escape leaves the board (the Schedule and the page intro, being opened later, close first)
     useEscapeToClose(() => { playClickSound2(); onClose?.() }, !!onClose)
@@ -632,6 +632,7 @@ function DepartureBoard({ purchasedCities, homeCity, terminalName, purchasedUpgr
                     key={editCity || 'new'}
                     purchasedCities={purchasedCities}
                     terminalName={terminalName}
+                    incomeMultiplier={incomeMultiplier}
                     initialCity={editCity || undefined}
                     onChange={afterScheduleChange}
                     onClose={() => { setShowSchedule(false); setEditCity(null) }}

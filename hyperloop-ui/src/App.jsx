@@ -864,6 +864,12 @@ function App() {
   // milestone that item reaches says "You now have" rather than "You've built" (see checkDevelopmentMilestones)
   const rankGiftCategories = useRef(new Set());
   const [cityClaimPending, setCityClaimPending] = useState(false);
+  // The very first city of a first game, picked by the player: Accept on its "You've unlocked ...!" card goes straight to the
+  // Cities page, where it's waiting to be connected (and its intro explains what to do), rather than a "Congratulations on
+  // your first new city! Take me there" popup first (FirstUnlockModal, still there if the first city comes any other way)
+  const [firstCityToCities, setFirstCityToCities] = useState(false);
+  // The Progress page's "You've collected N rewards!" popup is up: milestones and other popups wait for it
+  const [progressClaimOpen, setProgressClaimOpen] = useState(false);
   const [showDepartureBoard, setShowDepartureBoard] = useState(false)
   // The prompt after the first city is connected (nothing departs until it is scheduled), and whether the board opens
   // straight onto the Schedule loop screen
@@ -1629,6 +1635,11 @@ function App() {
       claimedCityRef.current = newCity;
       setCityClaimPending(true);
       setTimeout(() => setClaimedCity(newCity), 300);
+      if (chosen && !firstUnlockDone && localStorage.getItem(FIRST_UNLOCK_KEY) !== '1' && PrestigeManager.getHistory().length === 0
+          && progressionManager.purchasedCities.length === 1) {
+        finishFirstUnlock();
+        setFirstCityToCities(true);
+      }
     }
     // A chosen city is final, so a free re-roll has nothing to act on
     if (!chosen && economyManager.hasUpgrade('freeRerollOnRankUp')) setHasFreeReroll(true);
@@ -2934,7 +2945,7 @@ function App() {
     // open ran its course hidden (and Escape closed the hidden event instead of the panel or phone)
     || achievementsOpen || hyperLinkOpen || showGlobalEvents
     // The inbox too: an event fired while it was open ran its course behind it
-    || emailsOpen
+    || emailsOpen || progressClaimOpen
   // A "You've unlocked ...!" popup waits its turn behind every other popup (and the rank-up's own city choice)
   // (cityClaimPending covers the moment between picking a city and its "You've unlocked ...!" card: the card follows 300ms
   // later, and the feature popup used to slip into that gap)
@@ -3409,6 +3420,7 @@ function App() {
         <ProgressPage
           topOffset={topOffset}
           onRefreshCounts={() => { if (!blockedRef.current) countLoops() }}
+          onClaimedSummaryOpen={setProgressClaimOpen}
           purchasedCities={progressionManager.purchasedCities}
           unlockedCities={progressionManager.unlockedCities}
           economyManager={economyManager}
@@ -3480,6 +3492,8 @@ function App() {
               openScheduleOnMount={boardOpensSchedule}
               reputation={reputation}
               progressionManager={progressionManager}
+              // The Schedule's income estimate with the player's boosts on it, the way the city cards show it
+              incomeMultiplier={(city) => { const base = economyManager.getCityBaseIncome(city); return base > 0 ? economyManager.withFoundersHall(economyManager.calculateCityIncome(city)) / base : 1 }}
               onSave={triggerSave}
               onAutomated={() => unlockAchievement('beepBoop')}
               preSelectedCity={preSelectedCity}
@@ -3930,6 +3944,7 @@ function App() {
             setCityClaimPending(false);
             setClaimedCity(null)
             if (paBonusPending.current) { queuePassengerBonus(paBonusPending.current); paBonusPending.current = null }
+            if (firstCityToCities) { setFirstCityToCities(false); setShowDepartureBoard(false); setActiveTab('Cities') }
           }}
         />
       )}
@@ -3962,7 +3977,7 @@ function App() {
         <ClaimedCitiesModal cities={claimAllCities} onClose={() => { setClaimAllCities(null); if (paBonusPending.current) { queuePassengerBonus(paBonusPending.current); paBonusPending.current = null } }} />
       )}
 
-      {!dailyLoginData && !showOfflineModal && milestoneQueue.length > 0 && devRevealQueue.length === 0 && revealedUpgradeQueue.length === 0 && !claimedCity && !claimAllCities && !claimAllDevs && !cityClaimPending && pendingRankUps === 0 && !showShop && !emailsOpen && !showDepartureBoard && (
+      {!dailyLoginData && !showOfflineModal && !progressClaimOpen && milestoneQueue.length > 0 && devRevealQueue.length === 0 && revealedUpgradeQueue.length === 0 && !claimedCity && !claimAllCities && !claimAllDevs && !cityClaimPending && pendingRankUps === 0 && !showShop && !emailsOpen && !showDepartureBoard && (
         <MilestoneModal
           milestone={milestoneQueue[0]}
           onContinue={() => {
@@ -3976,7 +3991,7 @@ function App() {
 
       {/* A development milestone (Reputation for the first, 5th, 10th... of a category) waits for everything else on screen,
           including a rank milestone still waiting, and lands before the secret-city finale */}
-      {!dailyLoginData && !showOfflineModal && !activeDelay && !activeDeparture && devMilestoneQueue.length > 0 && milestoneQueue.length === 0 && devRevealQueue.length === 0 && revealedUpgradeQueue.length === 0 && !claimedCity && !claimAllCities && !claimAllDevs && !cityClaimPending && pendingRankUps === 0 && !cityChoices && !showCityPicker && !showShop && !emailsOpen && !showDepartureBoard && (
+      {!dailyLoginData && !showOfflineModal && !progressClaimOpen && !activeDelay && !activeDeparture && devMilestoneQueue.length > 0 && milestoneQueue.length === 0 && devRevealQueue.length === 0 && revealedUpgradeQueue.length === 0 && !claimedCity && !claimAllCities && !claimAllDevs && !cityClaimPending && pendingRankUps === 0 && !cityChoices && !showCityPicker && !showShop && !emailsOpen && !showDepartureBoard && (
         <DevelopmentMilestoneModal
           key={devMilestoneQueue[0].category + devMilestoneQueue[0].count}
           milestone={devMilestoneQueue[0]}

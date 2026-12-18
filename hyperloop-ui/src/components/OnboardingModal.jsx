@@ -22,7 +22,7 @@ function OnboardingModal({ onDismiss }) {
                     You're now the manager of the world's first <strong>hyperloop terminal</strong>. Here's how to get started:
                 </p>
                 <div className="pk-points">
-                    <div className="pk-point"><img src={portfolioIcon} alt="" /><p><strong>Tap Work</strong> at the top of the screen to earn cash and XP.</p></div>
+                    <div className="pk-point"><img src={portfolioIcon} alt="" /><p><strong>Click Work</strong> at the top of the screen to earn cash and XP.</p></div>
                     <div className="pk-point"><img src={growthIcon} alt="" /><p><strong>Rank up</strong> to unlock new cities for your network.</p></div>
                     <div className="pk-point"><img src={planetEarthIcon} alt="" /><p><strong>Connect cities</strong> to earn income and grow your empire.</p></div>
                     <div className="pk-point"><img src={constructionIcon} alt="" /><p><strong>Build developments</strong> in your terminal to boost revenue.</p></div>

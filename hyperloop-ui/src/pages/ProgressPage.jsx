@@ -52,7 +52,7 @@ const CashValue = ({ amount, suffix = '' }) => (
     <AbbreviatedNumber value={amount} icon={cashIcon} iconAlt="£" suffix={suffix} threshold={1_000_000} />
 )
 
-function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchasedDevelopments, purchasedUpgrades, unlockedDevelopments, unlockedUpgrades, farewellsGiven, achievementManager, createdAt, lifetimeCreatedAt, onCollectReward, onRefreshCounts, topOffset = 113 }) {
+function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchasedDevelopments, purchasedUpgrades, unlockedDevelopments, unlockedUpgrades, farewellsGiven, achievementManager, createdAt, lifetimeCreatedAt, onCollectReward, onRefreshCounts, onClaimedSummaryOpen = () => {}, topOffset = 113 }) {
     const tip = useHoverTip()   // the game's own tooltips, in place of the browser's plain ones
     // The three grids scroll inside their sections, so their edges fade where there's more (components/useScrollFade.js)
     const [countriesFade] = useScrollFade()
@@ -182,6 +182,10 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
     const [floats, setFloats] = useState([])
     const [fading, setFading] = useState(new Set())
     const [claimedSummary, setClaimedSummary] = useState(null)
+    // Tells the app while "You've collected N rewards!" is up, so a milestone (or any other popup) waits for it to close
+    // rather than landing on top of it
+    useEffect(() => { onClaimedSummaryOpen(!!claimedSummary) }, [claimedSummary])   // eslint-disable-line react-hooks/exhaustive-deps
+    useEffect(() => () => onClaimedSummaryOpen(false), [])   // eslint-disable-line react-hooks/exhaustive-deps
 
     // Halved again from 1250/2500/5000/12500/25000 (themselves already halved once, see git history) now that
     // Developments and Prestige upgrades have their own claimable cards alongside Cities and Countries: the

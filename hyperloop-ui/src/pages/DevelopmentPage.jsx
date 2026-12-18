@@ -520,7 +520,8 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                                     onClick={(e) => { e.stopPropagation(); setEnlargedImage(photo) }} />
                                 {dev.revenue ? (
                                     <div className="pk-pills">
-                                        <span className="pk-pill"><img src={cashIcon} alt="£" /><AbbreviatedNumber value={perHour(dev.revenue)} prefix="+" suffix="/hr" /></span>
+                                        {/* Its most: it earns 10-100% of this, with how busy the terminal is (the footfall above) */}
+                                        <span className="pk-pill"><img src={cashIcon} alt="£" /><AbbreviatedNumber value={perHour(dev.revenue)} prefix="up to +" suffix="/hr" /></span>
                                     </div>
                                 ) : EFFECT_DESCRIPTIONS[dev.effectType] ? (
                                     <div className="devbuild-effect">

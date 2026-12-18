@@ -126,7 +126,7 @@ function suggestSlot(timetable, name, nowMs = Date.now()) {
 // `onChange` is called after every change so the board can redraw.
 // initialCity (optional): open straight onto that city - to add its departure, or to move it if it already has one. Used by
 // the city card; the Terminal Board opens the modal without it.
-export default function ScheduleModal({ purchasedCities, terminalName, onChange = () => {}, onClose, initialCity }) {
+export default function ScheduleModal({ purchasedCities, terminalName, incomeMultiplier = () => 1, onChange = () => {}, onClose, initialCity }) {
     const [bodyFade] = useScrollFade()
     const tip = useHoverTip()   // the game's own tooltips, in place of the browser's plain ones
     useEscapeToClose(() => { playClickSound2(); onClose() })
@@ -164,6 +164,10 @@ export default function ScheduleModal({ purchasedCities, terminalName, onChange 
     const busy = busyGates(timetable, city, slot.minuteOfDay)
     const problem = city ? slotProblem(timetable, { name: city, ...slot }) : null
     const preview = city ? previewLoop(home.name, city, slot.minuteOfDay) : null
+    // The estimate with the player's boosts on it (upgrades, line levels, the only-city-in-its-country bonus, Global Events, Founders' Hall), so it
+    // agrees with what the city's card says once it's scheduled; before this it was always the unboosted figure
+    const cityObj = city ? purchasedCities.find(c => c.name === city) : null
+    const boost = cityObj ? incomeMultiplier(cityObj) : 1
     const tooSoonToday = city && entryTimestamp({ hour, minute }, Date.now()) - Date.now() < MIN_LEAD * 60000
     const formVisible = editing !== null || open.length > 0
     const loopPool = getDeparturePool(purchasedCities)
@@ -348,7 +352,7 @@ export default function ScheduleModal({ purchasedCities, terminalName, onChange 
                                     <div><span>Should arrive</span><b>{preview.arriveClock}{preview.nextDay ? ' (next day)' : ''}</b><em>{formatDuration(preview.durationMin * 60000)} trip, not counting delays</em></div>
                                     <div><span>Expected passengers</span><b>about {preview.passengers.toLocaleString('en-GB')}{preview.capacity ? ` / ${preview.capacity.toLocaleString('en-GB')}` : ''}</b><em>{preview.band} · {Math.round(preview.capacityPercent)}% capacity</em></div>
                                     {Number.isFinite(preview.estimatedDailyIncome) && (
-                                        <div><span>Estimated income</span><b style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}><span>about</span><span style={{ display: 'inline-flex', alignItems: 'center' }}><img src={cashIcon} alt="£" className="cash-icon" style={{ width: '14px', height: '14px', border: 'none', borderRadius: '0', marginRight: '2px' }} />{formatPerHour(preview.estimatedDailyIncome)}/hr</span></b><em>before any boosts you own</em></div>
+                                        <div><span>Estimated income</span><b style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}><span>about</span><span style={{ display: 'inline-flex', alignItems: 'center' }}><img src={cashIcon} alt="£" className="cash-icon" style={{ width: '14px', height: '14px', border: 'none', borderRadius: '0', marginRight: '2px' }} />{formatPerHour(preview.estimatedDailyIncome * boost)}/hr</span></b><em>{boost > 1.001 ? 'with its current boosts' : boost < 0.999 ? 'with its Global Event' : 'no boosts yet'}</em></div>
                                     )}
                                 </div>
                             )}

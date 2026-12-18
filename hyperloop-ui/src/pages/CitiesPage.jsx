@@ -361,6 +361,8 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                     { icon: boardIcon, text: <>Connect cities, then schedule a loop for each one. <strong>A city only earns once it has a loop scheduled.</strong></> },
                     { icon: clockIcon, text: <><strong>Afternoon departures earn the most.</strong></> },
                     { icon: growthIcon, text: <>Upgrade a city's line to <strong>boost its ticket revenue</strong>.</> },
+                    // Tiers were never explained anywhere: the T1-T3 badge on every card
+                    { icon: cashIcon, text: <>The <strong>T1, T2 or T3</strong> on a card is the city's tier: a higher tier costs more to connect and earns more.</> },
                 ]} />
             )}
             {/* One toolbar: search, continents, sort - and, on the right, what the shown cities add up to */}
@@ -434,6 +436,7 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                     <ConnectCityModal
                         city={selectedCity}
                         cityEvent={economyManager.getCityEvent(selectedCity)}
+                        earnsPerHour={perHour(cityIncome(selectedCity))}
                         cost={constructionManager.calculateTierConnectionCost(selectedCity)}
                         balance={balance}
                         onClose={closeModal}
