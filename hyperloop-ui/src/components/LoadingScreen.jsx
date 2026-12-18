@@ -243,9 +243,13 @@ function LoadingScreen({ onComplete, globeReady = true, welcome = null, prepare 
                     {ready && <EnterButton />}
                 </div>
             </div>
-            <div className={`loading-tip ${tipVisible ? 'tip-visible' : 'tip-hidden'}`}>
-                <span className="loading-tip-label">TIP</span>
-                <span className="loading-tip-text">{withCashIcon(TIPS[tipIndex])}</span>
+            {/* A fixed-height slot, as tall as the longest tip: the pill sits in its middle, so the logo and panel above
+                (centred in the space the tip leaves) don't jump up and down as the tips change length */}
+            <div className="loading-tip-slot">
+                <div className={`loading-tip ${tipVisible ? 'tip-visible' : 'tip-hidden'}`}>
+                    <span className="loading-tip-label">TIP</span>
+                    <span className="loading-tip-text">{withCashIcon(TIPS[tipIndex])}</span>
+                </div>
             </div>
             {/* Pulled from the same VERSION_LOG Settings' Update History reads, so this can't fall out of
                 sync with it. Absolutely positioned (not a flow sibling) so it can't add to the content
