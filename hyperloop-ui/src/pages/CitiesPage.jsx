@@ -25,6 +25,7 @@ import cityThumbnails from '../data/cityThumbnails.js'
 import countryFlags from '../data/countryFlags.js'
 import { matchesPlace } from '../utils/search.js'
 import cashIcon from '../assets/misc/cash.png'
+import crowdIcon from '../assets/misc/crowd.png'
 import { perHour } from '../utils/income.js'
 import boardIcon from '../assets/misc/board.png'
 import clockIcon from '../assets/misc/clock.png'
@@ -336,7 +337,13 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                     ) : (
                         <div className="cg-line">
                             <span className="cg-cash"><AbbreviatedNumber value={perHour(dailyIncome)} icon={cashIcon} iconAlt="£" iconSize={13} suffix="/hr" /></span>
-                            <span className="cg-pop">{city.tier === 0 ? 'Secret city' : shortPopulation(city.population)}</span>
+                            {city.tier === 0
+                                ? <span className="cg-pop">Secret city</span>
+                                // The people icon says what the figure is (it was a bare "2.3M"), and the tooltip spells it out
+                                : <span className="cg-pop" onMouseEnter={e => tip.enter(e, `pop-${city.name}`)} onMouseLeave={tip.leave}>
+                                    <img src={crowdIcon} alt="Population" />{shortPopulation(city.population)}
+                                    {tip.show(`pop-${city.name}`, `Population: ${Number(city.population).toLocaleString('en-GB')}`)}
+                                </span>}
                         </div>
                     )}
                 </div>

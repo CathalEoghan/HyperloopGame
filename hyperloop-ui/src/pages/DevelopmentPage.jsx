@@ -286,9 +286,6 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                     <span className={`cg-tier${isUpgrade ? ' cg-tier-upgrade' : ''}`}>{isUpgrade ? 'UPGRADE' : development.category.toUpperCase()}</span>
                     {level > 0 && !isUnderConstruction && <span className="cg-lvl">LVL {level}</span>}
                     {isAvailable && isNewUnlock(seenUnlocks, devKey(development.name)) && <NewTag seenKey={devKey(development.name)} />}
-                    {isAvailable && !isUpgrade && (
-                        <span className="cg-earns"><AbbreviatedNumber value={perHour(development.revenue)} icon={cashIcon} iconAlt="£" iconSize={11} prefix="+" suffix="/hr" /></span>
-                    )}
                     {isUnderConstruction && (
                         <div className="cg-building">
                             <b>{launches ? 'LAUNCHING' : 'BUILDING'}</b>
@@ -302,6 +299,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                         {tip.show(`name-${development.name}`, `${nameOf(development)} (${development.name})`)}
                     </div>
                     {isAvailable ? (
+                        <>
                         <div className="cg-line">
                             {isRetirement
                                 ? <span className={`cg-cash${canAfford ? '' : ' cg-cash-short'}`}><img src={reputationIcon} alt="rep" />{development.effectValue}</span>
@@ -311,6 +309,13 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                                 {isRetirement ? 'Buy' : developmentVerb(development.name)}
                             </span>
                         </div>
+                        {/* What it earns once built, under the cost as on the Cities page (it was a badge over the photo) */}
+                        {!isUpgrade && development.revenue > 0 && (
+                            <div className="cg-line cg-would-earn">
+                                <AbbreviatedNumber value={perHour(development.revenue)} prefix="+" suffix="/hr" />
+                            </div>
+                        )}
+                        </>
                     ) : isUnderConstruction ? (
                         <div className="cg-line cg-muted">{launches ? 'Launching soon' : 'Opening soon'}</div>
                     ) : isUpgrade ? (
@@ -363,9 +368,9 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                             <span><b>{categoryCompleted(activeCategory)}</b> / {categoryTotal(activeCategory)} developed</span>
                             {purchased.length > 0 && (
                                 <span className="cg-summary-help"
-                                    onMouseEnter={(e) => setShowBusyTooltip({ anchor: e.currentTarget, text: `How busy the terminal is right now: every development's income scales with this. ${busy.explanation}` })}
+                                    onMouseEnter={(e) => setShowBusyTooltip({ anchor: e.currentTarget, text: `Footfall: how busy the terminal is right now. Every development's income scales with this. ${busy.explanation}` })}
                                     onMouseLeave={() => setShowBusyTooltip(null)}>
-                                    Footfall: <b style={{ color: busy.color }}>{busy.label} {busyPct}%</b>
+                                    <img className="cg-summary-icon" src={crowdIcon} alt="Footfall:" /><b style={{ color: busy.color }}>{busy.label} {busyPct}%</b>
                                 </span>
                             )}
                             <span className="cg-summary-income" onMouseEnter={e => setShowIncomeTip(e.currentTarget)} onMouseLeave={() => setShowIncomeTip(null)}>
