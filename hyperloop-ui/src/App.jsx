@@ -25,6 +25,8 @@ import FeatureUnlockModal from './components/FeatureUnlockModal.jsx'
 import FirstUnlockModal from './components/FirstUnlockModal.jsx'
 import { useSeenUnlocks, primeSeenUnlocks, isNewUnlock, cityKey, devKey } from './utils/newUnlocks.js'
 import { isFeatureUnlocked, takeNewlyUnlocked, highestRankReached, FEATURES } from './utils/featureUnlocks.js'
+import JournalModal from './components/JournalModal.jsx'
+import { syncJournal } from './utils/journal.js'
 import { ensureDepartures, departuresForDay, readTimetable, dropCityFromTimetable, autoScheduleExisting, markTimetableAutofilled, numberUnnumberedLoops, GATE_COOLDOWN } from './utils/timetable.js'
 import { useKeepFocusInPagePopups } from './utils/pagePopupFocus.js'
 import { loopCode } from './utils/loopCodes.js'
@@ -86,7 +88,7 @@ import { autoClaimRankUpsEnabled, AUTO_CLAIM_RANKUPS_KEY } from "./utils/autoCla
 import { videoMessagePopupsEnabled } from "./utils/videoMessagePopups.js";
 import { bumpLivestreamClicks, livestreamRepFor } from "Managers/PrestigeManager/livestream.js";
 import { isBirthday, BIRTHDAY_PAID_KEY } from "Managers/PrestigeManager/birthday.js";
-import { PRESTIGE_VALUES } from "Managers/PrestigeManager/prestigeUpgrades.js";
+import { PRESTIGE_VALUES, PRESTIGE_UPGRADES } from "Managers/PrestigeManager/prestigeUpgrades.js";
 import { readGrantedCities, writeGrantedCities } from "./utils/grantedCities.js";
 import { applyGovernmentGrant } from "Managers/PrestigeManager/governmentGrants.js";
 import { perkActive } from "Managers/PrestigeManager/perkToggles.js";
@@ -833,6 +835,8 @@ function App() {
   // The Shop (opened from the top bar) and what the player owns and has equipped from it
   const [showShop, setShowShop] = useState(false);
   const [showGlobalEvents, setShowGlobalEvents] = useState(false);
+  // The Journal: null when closed, or { offered } - the cities on offer, when it was opened from the city choice
+  const [showJournal, setShowJournal] = useState(null);
   const [cosmetics, setCosmetics] = useState(() => readCosmetics());
   const [revealedUpgradeQueue, setRevealedUpgradeQueue] = useState([]);
   // The bonus banner due next: a milestone's waits until the upgrade reveal queue is empty
@@ -1461,6 +1465,26 @@ function App() {
     const rank = Math.min(...upcoming.map(u => u.rank));
     return { rank, text: upcoming.filter(u => u.rank === rank).map(u => u.text).join(' and ') };
   })();
+  // The Journal (utils/journal.js) notes every city and development as it's first offered, unlocked, connected or built.
+  // Checked after each render, but only written when something has changed (the counts and the offer, compared first)
+  const journalSig = useRef('');
+  useEffect(() => {
+    const pm = progressionManager;
+    const sig = [pm.unlockedCities.length, pm.purchasedCities.length, pm.citiesUnderConstruction.length, pm.unlockedDevelopments.length,
+      pm.unlockedUpgrades.length, pm.purchasedDevelopments.length, pm.purchasedUpgrades.length, (cityChoices || []).map(c => c.name).join(','),
+      PrestigeManager.getHistory().length, rankSet >= 40].join('|') + '|' + PRESTIGE_UPGRADES.filter(u => PrestigeManager.owns(u.id)).length;
+    if (sig === journalSig.current) return;
+    journalSig.current = sig;
+    syncJournal({
+      seenCities: [...pm.unlockedCities, ...pm.purchasedCities, ...pm.citiesUnderConstruction, ...(cityChoices || [])].map(c => c.name),
+      connectedCities: pm.purchasedCities.map(c => c.name),
+      // Every Prestige upgrade is on show once the Prestige tab is open
+      seenDevs: [...pm.unlockedDevelopments, ...pm.unlockedUpgrades, ...pm.developmentsUnderConstruction, ...pm.purchasedDevelopments, ...pm.purchasedUpgrades].map(d => d.name)
+        .concat(highestRankReached(rankSet) >= 40 ? PRESTIGE_UPGRADES.map(u => u.name) : []),
+      builtDevs: [...pm.purchasedDevelopments, ...pm.purchasedUpgrades].map(d => d.name)
+        .concat(PRESTIGE_UPGRADES.filter(u => PrestigeManager.owns(u.id)).map(u => u.name)),
+    });
+  });
   // A milestone can be noticed by more than one path (the load check, a rank-up while playing, a skipped rank), so it
   // goes into the queue once however often it is asked for: a second entry handed the reward over twice.
   const queueMilestone = (milestone) => setMilestoneQueue(prev => prev.some(m => m.rank === milestone.rank) ? prev : [...prev, milestone]);
@@ -2957,7 +2981,7 @@ function App() {
     || milestoneQueue.length > 0 || devMilestoneQueue.length > 0 || showSecretCityModal
     // The Achievements panel and the Hyper-Link phone sit above the event popup, so an event fired while either was
     // open ran its course hidden (and Escape closed the hidden event instead of the panel or phone)
-    || achievementsOpen || hyperLinkOpen || showGlobalEvents
+    || achievementsOpen || hyperLinkOpen || showGlobalEvents || !!showJournal
     // The inbox too: an event fired while it was open ran its course behind it
     || emailsOpen || progressClaimOpen
   // A "You've unlocked ...!" popup waits its turn behind every other popup (and the rank-up's own city choice)
@@ -3216,6 +3240,7 @@ function App() {
     hyperlinkPosting: () => { setActiveTab('Home'); openHyperLink() },
     emails: () => setEmailsOpen(true),
     globalEvents: () => { markGlobalEventsSeen(); setShowGlobalEvents(true) },
+    journal: () => setShowJournal({}),
     shop: () => setShowShop(true),
     prestige: () => setActiveTab('Prestige'),
   };
@@ -3229,6 +3254,7 @@ function App() {
         onOpenShop={featureOn('shop') ? () => setShowShop(true) : undefined}
         onOpenEmails={featureOn('emails') ? () => setEmailsOpen(true) : undefined}
         onOpenGlobalEvents={featureOn('globalEvents') ? () => { markGlobalEventsSeen(); setShowGlobalEvents(true) } : undefined}
+        onOpenJournal={featureOn('journal') ? () => setShowJournal({}) : undefined}
         globalEventsMine={featureOn('globalEvents') ? myGlobalEvents().filter(e => !globalEventsBadgeSeen.has(globalEventKey(e))) : []}
         unreadEmails={unreadEmails}
         emailBubble={emailBubble}
@@ -3893,8 +3919,9 @@ function App() {
         return (
           <CityChoiceModal
             // Hidden, not removed, while another popup is on top, so the offer survives it
-            hidden={!!dailyLoginData || showOfflineModal || !!activeDelay || !!activeDeparture || devRevealQueue.length > 0 || revealedUpgradeQueue.length > 0}
+            hidden={!!dailyLoginData || showOfflineModal || !!activeDelay || !!activeDeparture || devRevealQueue.length > 0 || revealedUpgradeQueue.length > 0 || !!showJournal}
             cities={cityChoices}
+            onOpenJournal={featureOn('journal') ? () => setShowJournal({ offered: cityChoices }) : undefined}
             waiting={pendingRankUps}
             reputation={reputation}
             rerollCost={rerollCost}
@@ -4067,6 +4094,10 @@ function App() {
           onSeenAll={() => { achievements.markAllSeen(); setUnseenAchievements(achievements.unseenCount); }}
           onClose={() => setAchievementsOpen(false)}
         />
+      )}
+
+      {showJournal && (
+        <JournalModal offered={showJournal.offered || null} onClose={() => setShowJournal(null)} />
       )}
 
       {showGlobalEvents && (

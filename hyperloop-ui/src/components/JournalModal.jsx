@@ -1,0 +1,286 @@
+import { useMemo, useState } from 'react'
+import './PopupKit.css'
+import './JournalModal.css'
+import { allCities } from '../../../CityManager/CityRegistry.js'
+import { allDevelopments } from '../../../DevelopmentManager/DevelopmentRegistry'
+import { allUpgrades } from '../../../UpgradeManager/UpgradeRegistry.js'
+import { PRESTIGE_UPGRADES, PRESTIGE_LAYERS } from 'Managers/PrestigeManager/prestigeUpgrades.js'
+import cityThumbnails from '../data/cityThumbnails.js'
+import developmentThumbnails from '../data/developmentThumbnails.js'
+import countryFlags from '../data/countryFlags.js'
+import COUNTRY_FACTS from '../data/countryFacts.js'
+import { flagSrc } from '../utils/flagSrc.js'
+import { EFFECT_DESCRIPTIONS } from '../utils/effectDescriptions.js'
+import { perHour } from '../utils/income.js'
+import { withCashIcon } from '../utils/cashText.js'
+import { readJournal } from '../utils/journal.js'
+import { playClickSound2, playHoverSound } from '../utils/sound.js'
+import { useEscapeToClose } from '../utils/useEscapeToClose.js'
+import { useScrollFade } from './useScrollFade.js'
+
+// The Journal: every city, country and development (Prestige upgrades included) the player has come across in the life of
+// the save (utils/journal.js). Each has a place from the start - "?" until it's been offered or unlocked, then its name,
+// and its full page once it's been connected or built. Opened from the top bar, and from the rank-up's city choice (with
+// `offered`, the cities on offer, so they can be looked up before picking).
+
+const PRESTIGE_IMAGES = import.meta.glob('../assets/prestige-upgrades-thumb/*.jpg', { eager: true, import: 'default' })
+const PRESTIGE_IMAGES_BY_NAME = Object.fromEntries(Object.entries(PRESTIGE_IMAGES).map(([path, src]) => [path.split('/').pop().replace('.jpg', '').toLowerCase(), src]))
+const prestigeImage = u => PRESTIGE_IMAGES_BY_NAME[u.name.replace(/[^A-Za-z0-9]/g, '').toLowerCase()]
+
+const CONTINENTS = ['Europe', 'Asia', 'Africa', 'North America', 'South America', 'Oceania', 'Antarctica']
+const CATEGORIES = ['Food', 'Shopping', 'Recreation', 'Service', 'Infrastructure', 'Enterprise', 'Prestige']
+const STATES = [['all', 'All'], ['done', 'Complete'], ['seen', 'Found'], ['unknown', 'Not found']]
+
+// Which city unlocks each development ("Car Museum" -> ["Detroit"]): the combos the Journal is for
+const UNLOCKED_BY = {}
+allCities.forEach(c => (c.rewards || []).forEach(r => { (UNLOCKED_BY[r.name] = UNLOCKED_BY[r.name] || []).push(c.name) }))
+const ITEMS = [
+    ...[...allDevelopments, ...allUpgrades].map(d => ({ kind: 'dev', name: d.name, item: d, category: d.category, image: developmentThumbnails[d.name] })),
+    ...PRESTIGE_UPGRADES.map(u => ({ kind: 'prestige', name: u.name, item: u, category: 'Prestige', image: prestigeImage(u) })),
+].sort((a, b) => a.name.localeCompare(b.name))
+const COUNTRIES = [...new Set(allCities.map(c => c.country))].sort((a, b) => a.localeCompare(b))
+const CITY_BY_NAME = Object.fromEntries(allCities.map(c => [c.name, c]))
+// A country's continent(s): Russia and Turkey have cities in Europe and Asia, the USA in North America and (Honolulu) Oceania
+const COUNTRY_CONTINENTS = {}
+allCities.forEach(c => { (COUNTRY_CONTINENTS[c.country] = COUNTRY_CONTINENTS[c.country] || new Set()).add(c.continent) })
+const continentsOf = country => [...(COUNTRY_CONTINENTS[country] || [])].sort((a, b) => CONTINENTS.indexOf(a) - CONTINENTS.indexOf(b))
+const COUNTRY_CONTINENT = Object.fromEntries(Object.keys(COUNTRY_CONTINENTS).map(n => [n, continentsOf(n).join(' and ')]))
+
+const fmtDate = ms => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+const fmtPop = n => n >= 1e6 ? `${+(n / 1e6).toFixed(n >= 1e7 ? 1 : 2)} million` : n.toLocaleString('en-GB')
+
+export default function JournalModal({ onClose, offered = null, initialTab = 'cities' }) {
+    const close = () => { playClickSound2(); onClose() }
+    useEscapeToClose(close)
+    const [fade] = useScrollFade()
+    const journal = useMemo(() => readJournal(), [])
+    const [tab, setTab] = useState(initialTab)
+    const [search, setSearch] = useState('')
+    const [group, setGroup] = useState('All')        // continent (cities, countries) or category (developments)
+    const [show, setShow] = useState('all')
+    const [selected, setSelected] = useState(offered?.[0]?.name ? { tab: 'cities', name: offered[0].name } : null)
+
+    const cityState = name => journal.cities[name]?.connected ? 'done' : journal.cities[name]?.seen ? 'seen' : 'unknown'
+    const devState = name => journal.devs[name]?.built ? 'done' : journal.devs[name]?.seen ? 'seen' : 'unknown'
+    const countryCities = country => allCities.filter(c => c.country === country)
+    const countryState = country => {
+        const states = countryCities(country).map(c => cityState(c.name))
+        return states.includes('done') ? 'done' : states.includes('seen') ? 'seen' : 'unknown'
+    }
+
+    // The rows of the open tab, filtered, each with its state
+    const rows = (() => {
+        const q = search.trim().toLowerCase()
+        let list
+        if (tab === 'cities') list = allCities.map(c => ({ name: c.name, state: cityState(c.name), group: c.continent, sub: c.country, image: cityThumbnails[c.name], flag: countryFlags[c.country] }))
+            .sort((a, b) => a.name.localeCompare(b.name))
+        else if (tab === 'countries') list = COUNTRIES.map(n => ({ name: n, state: countryState(n), group: COUNTRY_CONTINENT[n], groups: continentsOf(n), sub: COUNTRY_CONTINENT[n], flag: countryFlags[n] }))
+        else list = ITEMS.map(d => ({ name: d.name, state: devState(d.name), group: d.category, sub: d.kind === 'prestige' ? `Prestige · Layer ${d.item.layer}` : d.category, image: d.image }))
+        // Complete first, then found, then the ones still to find (grouped by continent or category, so their order doesn't
+        // give their names away)
+        const rank = { done: 0, seen: 1, unknown: 2 }
+        list = list.sort((a, b) => rank[a.state] - rank[b.state] || (a.state === 'unknown' ? String(a.group).localeCompare(String(b.group)) : 0) || a.name.localeCompare(b.name))
+        const all = list
+        list = list.filter(r => (group === 'All' || r.group === group || r.groups?.includes(group)) && (show === 'all' || r.state === show)
+            // Something not found yet can't be searched for by name (that would give it away)
+            && (!q || (r.state !== 'unknown' && (r.name.toLowerCase().includes(q) || String(r.sub).toLowerCase().includes(q)))))
+        return { list, done: all.filter(r => r.state === 'done').length, seen: all.filter(r => r.state !== 'unknown').length, total: all.length }
+    })()
+    const counts = {
+        cities: allCities.filter(c => cityState(c.name) === 'done').length,
+        countries: COUNTRIES.filter(n => countryState(n) === 'done').length,
+        devs: ITEMS.filter(d => devState(d.name) === 'done').length,
+    }
+    // Everything found so far, over all three tabs, for the line under the title
+    const foundTotal = allCities.filter(c => cityState(c.name) !== 'unknown').length + COUNTRIES.filter(n => countryState(n) !== 'unknown').length
+        + ITEMS.filter(d => devState(d.name) !== 'unknown').length
+    const groups = tab === 'devs' ? CATEGORIES : CONTINENTS
+    const pick = (t, name) => { playClickSound2(); setTab(t); setSelected({ tab: t, name }) }
+    const switchTab = t => { playClickSound2(); setTab(t); setGroup('All'); setSearch('') }
+
+    return (
+        <div className="journal-overlay" onClick={close}>
+            <div className="pk-panel journal-panel" role="dialog" aria-label="Journal" onClick={e => e.stopPropagation()}>
+                <div className="journal-head">
+                    <div className="journal-titleblock">
+                        <p className="pk-tag journal-tag">Your travels</p>
+                        <h2 className="pk-title journal-title">Journal</h2>
+                        <p className="journal-found">{foundTotal.toLocaleString('en-GB')} of {(allCities.length + COUNTRIES.length + ITEMS.length).toLocaleString('en-GB')} found</p>
+                    </div>
+                    <div className="journal-tabs" role="tablist">
+                        {[['cities', 'Cities', counts.cities, allCities.length], ['countries', 'Countries', counts.countries, COUNTRIES.length], ['devs', 'Developments', counts.devs, ITEMS.length]].map(([id, label, n, total]) => (
+                            <button key={id} role="tab" aria-selected={tab === id} className={`journal-tab${tab === id ? ' journal-tab-on' : ''}`}
+                                onMouseEnter={() => playHoverSound()} onClick={() => switchTab(id)}>
+                                {label} <span className="journal-tab-count">{n} / {total}</span>
+                            </button>
+                        ))}
+                    </div>
+                    <button className="journal-close" aria-label="Close" onClick={close}>×</button>
+                </div>
+
+                {offered?.length > 0 && (
+                    <div className="journal-offered">
+                        <span>On offer now:</span>
+                        {offered.map(c => (
+                            <button key={c.name} className="journal-offered-city" onMouseEnter={() => playHoverSound()} onClick={() => pick('cities', c.name)}>
+                                {countryFlags[c.country] && <img src={flagSrc(countryFlags[c.country])} alt="" />}{c.name}
+                            </button>
+                        ))}
+                    </div>
+                )}
+
+                <div className="journal-filters">
+                    <input className="journal-search" type="text" placeholder={`Search ${tab === 'devs' ? 'developments' : tab}...`} value={search} onChange={e => setSearch(e.target.value)} />
+                    <div className="journal-chips">
+                        {['All', ...groups].map(g => (
+                            <button key={g} className={`journal-chip${group === g ? ' journal-chip-on' : ''}`} onClick={() => { playClickSound2(); setGroup(g) }}>{g}</button>
+                        ))}
+                    </div>
+                    <select className="journal-show" aria-label="Show" value={show} onChange={e => setShow(e.target.value)}>
+                        {STATES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                    </select>
+                </div>
+
+                <div className="journal-body">
+                    <div className="journal-grid-wrap" ref={fade}>
+                        {rows.list.length === 0 && <p className="journal-empty">Nothing here yet.</p>}
+                        <div className="journal-grid">
+                            {rows.list.map(r => (
+                                <button key={r.name} className={`journal-card journal-card-${r.state}${selected?.tab === tab && selected.name === r.name ? ' journal-card-on' : ''}${tab === 'countries' ? ' journal-card-country' : ''}`}
+                                    onMouseEnter={() => playHoverSound()} onClick={() => pick(tab, r.name)}>
+                                    {r.state === 'unknown' ? (
+                                        <>
+                                            <span className="journal-card-art journal-card-unknown">?</span>
+                                            <span className="journal-card-name journal-card-name-unknown">Not found</span>
+                                            <span className="journal-card-sub">{tab === 'cities' ? r.group : r.sub}</span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            {tab === 'countries'
+                                                ? <span className="journal-card-art journal-card-flagart">{r.flag && <img src={flagSrc(r.flag, 80)} alt="" />}</span>
+                                                : <span className="journal-card-art">{r.image && <img src={r.image} alt="" loading="lazy" />}</span>}
+                                            <span className="journal-card-name">{tab === 'cities' && r.flag && <img className="journal-card-flag" src={flagSrc(r.flag)} alt="" />}{r.name}</span>
+                                            <span className="journal-card-sub">{r.sub}</span>
+                                        </>
+                                    )}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                    <aside className="journal-page">
+                        {selected?.tab === tab
+                            ? <JournalPage tab={tab} name={selected.name} journal={journal} cityState={cityState} devState={devState} countryState={countryState} pick={pick} />
+                            : <div className="journal-page-blank"><p>Pick anything on the left to read its page.</p><p className="journal-page-note">{rows.seen} of {rows.total} found, {rows.done} complete. A city's page fills in once you've connected it, a development's once you've built it. The Journal is kept for good, even when you retire.</p></div>}
+                    </aside>
+                </div>
+            </div>
+        </div>
+    )
+}
+
+function Fact({ label, children }) {
+    return <div className="journal-fact"><span>{label}</span><b>{children}</b></div>
+}
+
+function JournalPage({ tab, name, journal, cityState, devState, countryState, pick }) {
+    if (tab === 'cities') {
+        const city = CITY_BY_NAME[name]
+        const state = cityState(name)
+        const entry = journal.cities[name] || {}
+        if (state === 'unknown') return <div className="journal-page-blank"><p className="journal-page-q">?</p><p>A city in <b>{city.continent}</b> you haven't come across yet. Keep ranking up to be offered it.</p></div>
+        return (
+            <div className="journal-entry">
+                <img className={`journal-entry-img${state === 'seen' ? ' journal-greyscale' : ''}`} src={cityThumbnails[name]} alt="" />
+                <h3>{name}</h3>
+                <p className="journal-entry-sub">{countryFlags[city.country] && <img src={flagSrc(countryFlags[city.country])} alt="" />}<button className="journal-link" onClick={() => pick('countries', city.country)}>{city.country}</button> · {city.continent}</p>
+                {state === 'seen' ? (
+                    <p className="journal-locked">Connect {name} to fill in this page.<span>First found {fmtDate(entry.seen)}</span></p>
+                ) : (
+                    <>
+                        <Fact label="Hemisphere">{city.isSouthern ? 'Southern' : 'Northern'}</Fact>
+                        <Fact label="Population">{city.population > 0 ? fmtPop(city.population) : 'No permanent population'}</Fact>
+                        {city.tier > 0 && <Fact label="Tier">{city.tier}</Fact>}
+                        <Fact label="First connected">{fmtDate(entry.connected)}</Fact>
+                        {city.fact && <p className="journal-quote">{city.fact}</p>}
+                        <p className="journal-section">Unlocks</p>
+                        {(city.rewards || []).length === 0 ? <p className="journal-muted">Nothing</p> : (
+                            <div className="journal-links">
+                                {city.rewards.map(r => (
+                                    <button key={r.name} className="journal-chip-link" onClick={() => pick('devs', r.name)}>
+                                        {devState(r.name) !== 'unknown' && developmentThumbnails[r.name] && <img src={developmentThumbnails[r.name]} alt="" />}
+                                        {devState(r.name) === 'unknown' ? 'Not found yet' : r.name}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </>
+                )}
+            </div>
+        )
+    }
+    if (tab === 'countries') {
+        const state = countryState(name)
+        const cities = allCities.filter(c => c.country === name).sort((a, b) => a.name.localeCompare(b.name))
+        const facts = COUNTRY_FACTS[name]
+        if (state === 'unknown') return <div className="journal-page-blank"><p className="journal-page-q">?</p><p>A country in <b>{COUNTRY_CONTINENT[name]}</b> with {cities.length} {cities.length === 1 ? 'city' : 'cities'} you haven't come across yet.</p></div>
+        return (
+            <div className="journal-entry">
+                {countryFlags[name] && <img className={`journal-entry-flag${state === 'seen' ? ' journal-greyscale' : ''}`} src={flagSrc(countryFlags[name], 80)} alt="" />}
+                <h3>{name}</h3>
+                <p className="journal-entry-sub">{COUNTRY_CONTINENT[name]}</p>
+                {state === 'seen' ? <p className="journal-locked">Connect a city in {name} to fill in this page.</p> : facts && (
+                    <>
+                        <Fact label="Capital">{facts.capital}</Fact>
+                        <Fact label="Currency">{facts.currency}</Fact>
+                        <Fact label="Language">{facts.language}</Fact>
+                    </>
+                )}
+                <p className="journal-section">Cities ({cities.filter(c => cityState(c.name) === 'done').length} / {cities.length} connected)</p>
+                <div className="journal-links">
+                    {cities.map(c => (
+                        <button key={c.name} className={`journal-chip-link journal-chip-${cityState(c.name)}`} onClick={() => pick('cities', c.name)}>
+                            {cityState(c.name) === 'unknown' ? '?' : c.name}
+                        </button>
+                    ))}
+                </div>
+            </div>
+        )
+    }
+    const d = ITEMS.find(x => x.name === name)
+    const state = devState(name)
+    const entry = journal.devs[name] || {}
+    const isPrestige = d.kind === 'prestige'
+    const layer = isPrestige ? PRESTIGE_LAYERS.find(l => l.layer === d.item.layer) : null
+    if (state === 'unknown') return <div className="journal-page-blank"><p className="journal-page-q">?</p><p>{isPrestige ? `A Layer ${d.item.layer} Prestige upgrade` : `A ${d.category} development`} you haven't come across yet.</p></div>
+    const effect = isPrestige ? d.item.description : (EFFECT_DESCRIPTIONS[d.item.effectType]?.(d.item.effectValue, d.item, false) || null)
+    const by = UNLOCKED_BY[name] || []
+    return (
+        <div className="journal-entry">
+            {d.image && <img className={`journal-entry-img${state === 'seen' ? ' journal-greyscale' : ''}`} src={d.image} alt="" />}
+            <h3>{name}</h3>
+            <p className="journal-entry-sub">{isPrestige ? `Prestige upgrade · Layer ${d.item.layer} · ${layer?.cost} point${layer?.cost === 1 ? '' : 's'}` : d.category}</p>
+            {state === 'seen' && <p className="journal-locked">{isPrestige ? 'Buy' : 'Build'} {name} to fill in this page.</p>}
+            {state === 'done' && (
+                <>
+                    {effect ? <p className="journal-quote journal-effect">{withCashIcon(effect)}</p>
+                        : d.item.revenue > 0 && <Fact label="Earns up to">+{perHour(d.item.revenue).toLocaleString('en-GB')}/hr</Fact>}
+                    <Fact label={isPrestige ? 'First bought' : 'First built'}>{fmtDate(entry.built)}</Fact>
+                </>
+            )}
+            {!isPrestige && (
+                <>
+                    <p className="journal-section">Unlocked by</p>
+                    {by.length === 0 ? <p className="journal-muted">Not a city: it comes from a rank reward or another part of the game</p> : (
+                        <div className="journal-links">
+                            {by.map(c => (
+                                <button key={c} className={`journal-chip-link journal-chip-${cityState(c)}`} onClick={() => pick('cities', c)}>
+                                    {cityState(c) === 'unknown' ? `A city in ${CITY_BY_NAME[c].continent}` : c}
+                                </button>
+                            ))}
+                        </div>
+                    )}
+                </>
+            )}
+        </div>
+    )
+}

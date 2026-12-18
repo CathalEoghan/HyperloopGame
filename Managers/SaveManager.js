@@ -165,6 +165,8 @@ const AUX_KEYS = [
     'hyperloop_achievement_dates',
     // The daily streak (for show: utils/dailyStreak.js)
     'hyperloop_daily_streak',
+    // The Journal: every city and development ever come across (utils/journal.js)
+    'hyperloop_journal',
     'hyperloop_hyperlink_muted',
     'hyperloop_emails_muted',
     // Lifetime cash/Reputation earned (ProgressionManager's own keys - see its LIFETIME_CASH_KEY/LIFETIME_REP_KEY)
@@ -408,6 +410,8 @@ const PRESTIGE_KEEP_KEYS = [
     'hyperloop_achievements_unseen',
     'hyperloop_achievement_dates',
     'hyperloop_daily_streak',
+    // The Journal is for the life of the save, not one run
+    'hyperloop_journal',
     'hyperloop_hyperlink_muted',
     'hyperloop_emails_muted',
     'hyperloop_progress_collapsed',
@@ -567,6 +571,8 @@ const AUX_SHAPES = {
     // failed it and was dropped, so an import paid every milestone the save had reached a second time.
     hyperloop_dev_milestones: v => isObj(v) && Object.values(v).every(n => Number.isFinite(n) && n >= 0),
     hyperloop_birthday_paid: v => Number.isInteger(v) && v > 2000 && v < 3000,
+    // { cities: { name: { seen, connected } }, devs: { name: { seen, built } } } - utils/journal.js
+    hyperloop_journal: v => isObj(v) && [v.cities || {}, v.devs || {}].every(book => isObj(book) && Object.values(book).every(e => isObj(e) && Object.values(e).every(Number.isFinite))),
     // These four fell through to the list-of-names check too, failed it and were dropped from every import: the press
     // corps (a list of reporters) was made afresh with new names and faces, the Journalist's cameo face was picked again,
     // the Hyper-Link profile pictures started their rotation over, and "Your first unlock!" could show a second time.

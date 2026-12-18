@@ -3,6 +3,7 @@ import { refuseForReputation } from '../utils/notEnoughRep.js'
 import cityThumbnails from '../data/cityThumbnails.js'
 import countryFlags from '../data/countryFlags.js'
 import reputationIcon from '../assets/misc/reputation.png'
+import journalIcon from '../assets/misc/guide.png'
 import checkIcon from '../assets/misc/check.png'
 import { flagSrc } from '../utils/flagSrc.js'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
@@ -14,7 +15,7 @@ import './CityChoiceModal.css'
 // few cities are left). Choosing is a two-step (pick, then confirm) because the choice is final.
 // onReroll is left out when there is nothing else to offer. rerollCost is what the game will actually charge:
 // 0 with a free re-roll, less with the re-roll discount.
-function CityChoiceModal({ hidden = false, cities, waiting = 0, reputation, rerollCost = 15, rerollDiscount = 0, onPick, onReroll, onClaimAll }) {
+function CityChoiceModal({ hidden = false, cities, waiting = 0, reputation, rerollCost = 15, rerollDiscount = 0, onPick, onReroll, onClaimAll, onOpenJournal }) {
     const [selected, setSelected] = useState(null)
     // Escape must not pick a city (the choice is final), but it must not reach a dialog underneath either, so it is
     // held here and does nothing. Not while hidden: then the popup on top of this one gets Escape.
@@ -78,6 +79,12 @@ function CityChoiceModal({ hidden = false, cities, waiting = 0, reputation, rero
                                 {rerollDiscount > 0 && <span style={{ color: 'var(--ui-accent-on-light, var(--ui-accent, #f5a623))', fontSize: '0.78rem', marginLeft: '2px' }}>(-{rerollDiscount} Rep)</span>}
                                 {!canReroll && ` to re-roll (you have ${reputation})`}
                             </span>}
+                    </button>
+                )}
+                {/* Look the offer up before picking: what each city unlocks, and which countries and cities are still to find */}
+                {onOpenJournal && (
+                    <button className="citychoice-journal" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onOpenJournal() }}>
+                        <img src={journalIcon} alt="" />Check the Journal
                     </button>
                 )}
                 <div className="citychoice-actions">

@@ -1,0 +1,33 @@
+import { describe, it, expect, beforeEach } from 'vitest'
+import { allCities } from '../../../CityManager/CityRegistry'
+import COUNTRY_FACTS from '../data/countryFacts.js'
+import { readJournal, syncJournal, JOURNAL_KEY } from './journal.js'
+
+describe('Journal', () => {
+    beforeEach(() => localStorage.removeItem(JOURNAL_KEY))
+
+    it('has currency, language and capital for every country a city is in', () => {
+        const countries = [...new Set(allCities.map(c => c.country))]
+        const missing = countries.filter(c => !COUNTRY_FACTS[c] || !COUNTRY_FACTS[c].currency || !COUNTRY_FACTS[c].language || !COUNTRY_FACTS[c].capital)
+        expect(missing).toEqual([])
+    })
+
+    it('records when things are first seen, connected and built, and keeps the first time', () => {
+        expect(syncJournal({ seenCities: ['Paris'], seenDevs: ['Cinema'] }, 1000)).toBe(true)
+        expect(syncJournal({ connectedCities: ['Paris'], builtDevs: ['Cinema'] }, 2000)).toBe(true)
+        expect(syncJournal({ seenCities: ['Paris'], connectedCities: ['Paris'] }, 3000)).toBe(false)
+        const j = readJournal()
+        expect(j.cities.Paris).toEqual({ seen: 1000, connected: 2000 })
+        expect(j.devs.Cinema).toEqual({ seen: 1000, built: 2000 })
+    })
+
+    it('counts something connected or built as seen too', () => {
+        syncJournal({ builtDevs: ['Gym'] }, 5)
+        expect(readJournal().devs.Gym).toEqual({ seen: 5, built: 5 })
+    })
+
+    it('starts again from an unreadable store', () => {
+        localStorage.setItem(JOURNAL_KEY, '{oops')
+        expect(readJournal()).toEqual({ cities: {}, devs: {} })
+    })
+})
