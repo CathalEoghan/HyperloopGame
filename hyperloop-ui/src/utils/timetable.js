@@ -308,9 +308,9 @@ const shuffle = list => {
     return a
 }
 
-// A random free time, gate and loop number for a city, always later today (at least MIN_LEAD from now) so every
-// loop starts today. A time earlier in the day, which only starts tomorrow, is used only when nothing is free for
-// the rest of today. A minute with a free gate but no free loop number (every pool number already out on an
+// A free time, gate and loop number for a city, at one of the quietest times on the timetable. Later today (at least
+// MIN_LEAD from now) comes first while a quarter of the day or more is left, so the loop starts today; a time earlier
+// in the day only starts tomorrow. A minute with a free gate but no free loop number (every pool number already out on an
 // overlapping round trip) is skipped just like a minute with no free gate - picking a gate there would only have
 // to be thrown away once nothing was left to assign a number from.
 function pickSlot(timetable, name, nowMs, purchasedCities) {
@@ -318,9 +318,17 @@ function pickSlot(timetable, name, nowMs, purchasedCities) {
     const earliestToday = now.getHours() * 60 + now.getMinutes() + MIN_LEAD
     const minutes = []
     for (let m = FIRST_MINUTE; m <= LAST_MINUTE; m += 5) minutes.push(m)
-    const rest = shuffle(minutes.filter(m => m >= earliestToday))
-    const earlier = shuffle(minutes.filter(m => m < earliestToday))
-    for (const minuteOfDay of [...rest, ...earlier]) {
+    // How busy the hour around each minute already is, the closest loops counting most: the quietest come first, so
+    // loops spread out over the day instead of bunching (in random order among equally quiet minutes)
+    const nearby = (m) => timetable.reduce((n, e) => n + Math.max(0, 35 - gapBetween(e.minuteOfDay, m)), 0)
+    const byQuiet = (list) => shuffle(list).map(m => [m, nearby(m)]).sort((a, b) => a[1] - b[1]).map(([m]) => m)
+    // The rest of today first, so loops leave today - but only while a fair part of the day is left: late in the
+    // evening "the rest of today" is a few minutes, and every loop would be sent then (30 cities automated at 23:40 all
+    // left at 23:55, every day after too)
+    const rest = minutes.filter(m => m >= earliestToday)
+    const earlier = minutes.filter(m => m < earliestToday)
+    const order = rest.length >= minutes.length / 4 ? [...byQuiet(rest), ...byQuiet(earlier)] : byQuiet(minutes)
+    for (const minuteOfDay of order) {
         const freeNumbers = availableLoopNumbers(timetable, name, minuteOfDay, purchasedCities)
         if (freeNumbers.length === 0) continue
         for (const gate of shuffle(Array.from({ length: NUM_GATES }, (_, i) => i + 1))) {
