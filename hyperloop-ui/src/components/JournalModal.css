@@ -143,6 +143,7 @@
 .journal-chip-link img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; border: none; }
 .journal-chip-done { border-color: color-mix(in srgb, var(--ui-accent, #f5a623) 70%, white); }
 .journal-chip-unknown { color: #aaa; font-style: italic; }
+.journal-chip-link img.journal-chip-unknown-icon { object-fit: contain; padding: 3px; box-sizing: border-box; background: #e4dbd1; opacity: 0.6; filter: grayscale(1); }
 .journal-minis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .journal-mini {
     display: flex; flex-direction: column; gap: 4px; padding: 4px 4px 5px; font-family: inherit; text-align: left;

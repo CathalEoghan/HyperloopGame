@@ -312,7 +312,9 @@ function JournalPage({ tab, name, journal, cityState, devState, countryState, pi
                         <div className="journal-links">
                             {by.map(c => (
                                 <button key={c} className={`journal-chip-link journal-chip-${cityState(c)}`} onClick={() => pick('cities', c)}>
-                                    {cityState(c) === 'unknown' ? `A city in ${CITY_BY_NAME[c].continent}` : c}
+                                    {cityState(c) === 'unknown'
+                                        ? <><img className="journal-chip-unknown-icon" src={cityIcon} alt="" />{`A city in ${CITY_BY_NAME[c].continent}`}</>
+                                        : <>{cityThumbnails[c] && <img className={cityState(c) === 'seen' ? 'journal-greyscale' : ''} src={cityThumbnails[c]} alt="" />}{c}</>}
                                 </button>
                             ))}
                         </div>
