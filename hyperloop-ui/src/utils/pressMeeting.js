@@ -1,6 +1,6 @@
 // The daily press conference: an optional geography quiz in the Daily Bonus popup. Four questions (5 Reputation each for
-// a right answer, 15 seconds each, 20 for a photo, flag or pins, 25 for a fact to read), each a different kind picked from the
-// seventeen below, then
+// a right answer, 15 seconds each, 20 for a photo, flag, country outline or pins, 25 for a fact to read), each a different kind picked from the
+// eighteen below, then
 // "Find <city> on the map!" on a globe against a 30-second clock (30 Reputation within 50 km, 20 within 100 km, 10 within
 // 500 km, 5 within 1,000 km; or, for a player who shows distances in miles, within 30, 60, 300 and 600 miles). Any question
 // can be skipped, for nothing.
@@ -10,6 +10,7 @@
 // unless a test passes its own.
 
 import { REPORTER_LINES, CAMEO_OPENERS } from '../data/pressReporters.js'
+import COUNTRY_OUTLINES from '../data/countryOutlines.json'
 import { makeCorps, CAMEO_CHANCE } from './pressCorps.js'
 
 export const QUESTION_REP = 5
@@ -33,11 +34,11 @@ export function distanceText(km, unit) {
 export const bandLabel = (within, unit) => `${within.toLocaleString('en-GB')} ${unit === 'mi' ? 'miles' : 'km'}`
 export const MAP_SECONDS = 30
 export const QUESTION_SECONDS = 15           // each of the first four questions...
-export const PICTURE_QUESTION_SECONDS = 20   //   ...but a photo, flag or map of pins, which takes longer to look at (and zoom in on)
+export const PICTURE_QUESTION_SECONDS = 20   //   ...but a photo, flag, country outline or map of pins, which takes longer to look at
 export const READING_QUESTION_SECONDS = 25   //   ...or a "Did you know?" fact to read first
 // How long a question gives
 export const questionSeconds = (q) => (q.quote ? READING_QUESTION_SECONDS
-    : q.kind === 'photo' || q.kind === 'flag' || q.kind === 'pins' ? PICTURE_QUESTION_SECONDS : QUESTION_SECONDS)
+    : q.kind === 'photo' || q.kind === 'flag' || q.kind === 'outline' || q.kind === 'pins' ? PICTURE_QUESTION_SECONDS : QUESTION_SECONDS)
 export const MAX_REP = QUESTION_REP * 4 + MAP_REP_BEST   // 50
 
 // Saved while a meeting is under way, so a reload carries on where it was (and can't be used to try a question again).
@@ -45,6 +46,11 @@ export const MAX_REP = QUESTION_REP * 4 + MAP_REP_BEST   // 50
 export const PRESS_MEETING_KEY = 'hyperloop_press_meeting'
 
 // Countries that cross two continents, where "Which of these cities is in Asia?" has no fair answer for their cities
+// For "Which continent is Lima in?": the continents a city's could most easily be mistaken for, offered first
+const NEIGHBOUR_CONTINENTS = {
+    Europe: ['Asia', 'Africa'], Asia: ['Europe', 'Oceania'], Africa: ['Europe', 'Asia'],
+    'North America': ['South America', 'Europe'], 'South America': ['North America', 'Africa'], Oceania: ['Asia', 'South America'],
+}
 const TRANSCONTINENTAL = new Set(['Russia', 'Turkey', 'Kazakhstan', 'Georgia', 'Azerbaijan', 'Armenia', 'Cyprus'])
 // The game lists Belfast and Derry under Ireland, which would make "Which of these is in Ireland?" a trick question
 const NO_COUNTRY_QUESTION = new Set(['Ireland'])
@@ -308,9 +314,26 @@ const QUESTION_MAKERS = {
             city: city.name,
         }
     },
-    // "Which of these cities is in Asia?"
+    // "Which of these cities is in Asia?", or half the time the other way round: "Which continent is Lima in?" (four
+    // continents to choose from, the city's own neighbours among them so it isn't too easy)
     continent(cities, random, used) {
         const fair = cities.filter(c => !TRANSCONTINENTAL.has(c.country) && !(c.country === 'United States of America' && c.continent !== 'North America'))
+        if (random() < 0.5) {
+            const city = pick(fair.filter(c => !used.has(c.name)), random)
+            if (!city) return null
+            const continents = [...new Set(fair.map(c => c.continent))]
+            const near = shuffle((NEIGHBOUR_CONTINENTS[city.continent] || []).filter(x => continents.includes(x)), random)
+            const rest = shuffle(continents.filter(x => x !== city.continent && !near.includes(x)), random)
+            const wrong = [...near, ...rest].slice(0, 3)
+            if (wrong.length < 3) return null
+            return {
+                kind: 'choice',
+                text: `Which continent is ${cityLabel(city)} in?`,
+                options: shuffle([city.continent, ...wrong], random),
+                answer: city.continent,
+                city: city.name,
+            }
+        }
         const continent = pick([...new Set(fair.filter(c => !used.has(c.name)).map(c => c.continent))], random)
         const answer = pick(fair.filter(c => c.continent === continent && !used.has(c.name)), random)
         const wrong = pickSome(fair.filter(c => c.continent !== continent), 3, random, used, [answer])
@@ -596,6 +619,34 @@ const QUESTION_MAKERS = {
         }
         return null
     },
+    // "Which country is this?" with its outline (data/countryOutlines.json: main land only, and only countries big enough
+    // to know by shape). The wrong answers are three of its six nearest neighbours on the same continent, so it's Chile
+    // against Peru, Bolivia and Argentina rather than against Japan
+    outline(cities, random, used) {
+        const continentOf = {}
+        for (const c of cities) continentOf[c.country] ||= c.continent
+        const outlined = Object.keys(COUNTRY_OUTLINES).filter(k => continentOf[k] && !NOT_COUNTRIES.has(k))
+        const country = pick(outlined.filter(k => !used.has(countryKey(k))), random)
+        if (!country) return null
+        const home = cities.filter(c => c.country === country)
+        const nearest = {}
+        for (const c of cities) {
+            if (c.country === country || !COUNTRY_OUTLINES[c.country] || NOT_COUNTRIES.has(c.country)
+                || continentOf[c.country] !== continentOf[country] || related(c.country, country)) continue
+            const km = Math.min(...home.map(h => kmBetween(h, c)))
+            if (!(c.country in nearest) || km < nearest[c.country]) nearest[c.country] = km
+        }
+        const others = Object.keys(nearest).sort((a, b) => nearest[a] - nearest[b]).slice(0, 6)
+        if (others.length < 3) return null
+        return {
+            kind: 'outline',
+            text: 'Which country is this?',
+            outline: country,
+            country,
+            options: shuffle([country, ...shuffle(others, random).slice(0, 3)], random).map(countryLabel),
+            answer: countryLabel(country),
+        }
+    },
     // "Whose flag is this?" with four countries to choose from, none with a look-alike flag
     flag(cities, random, used) {
         const flags = {}
@@ -633,6 +684,7 @@ function reporterVars(key, q) {
         case 'hemisphereTrueFalse': return { city: q.city, hemisphere: grab(/in the (\w+) Hemisphere/) }
         case 'hemisphereChoice': return { hemisphere: grab(/in the (\w+) Hemisphere/) }
         case 'continent': return { continent: grab(/is in (.+)\?$/) }
+        case 'continentOf': return { city: grab(/^Which continent is (.+) in\?$/) }
         case 'country': case 'notInCountry': case 'capital': case 'currency': return { country: q.country && countryName(q.country) }
         case 'extreme': { const direction = grab(/furthest (\w+)\?/); return { direction, directionly: DIRECTIONLY[direction] } }
         case 'closest': return { city: grab(/closest to (.+)\?$/) }
@@ -676,7 +728,10 @@ export function makeMeeting(cities, random = Math.random, unit = 'km', press = {
         if (q.city) used.add(q.city)
         if (q.target) used.add(q.target)
         if (q.country) used.add(countryKey(q.country))
-        const asker = reporterFor(key === 'population' && q.kind !== 'trueFalse' ? 'populationChoice' : key, q, random, reporters, corps)
+        // A kind with two forms has lines for each: the population question as a choice, and the continent one the other way round
+        const linesKey = key === 'population' && q.kind !== 'trueFalse' ? 'populationChoice'
+            : key === 'continent' && q.text.startsWith('Which continent') ? 'continentOf' : key
+        const asker = reporterFor(linesKey, q, random, reporters, corps)
         if (asker) q.reporter = asker
         questions.push(q)
     }

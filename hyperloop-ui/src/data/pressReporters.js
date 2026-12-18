@@ -47,6 +47,17 @@ export const CAMEO_OPENERS = {
 }
 
 export const REPORTER_LINES = {
+    // "Which continent is {city} in?" (the continent question's other form)
+    continentOf: [
+        'Your proposed route map puts {city} on the wrong continent. Can you set the record straight?',
+        "We hear {city} is in line for investment. Which continent's budget is that coming out of?",
+        'Investors want to know which regional office looks after {city}. Is the regional office continent-based?',
+    ],
+    outline: [
+        'Someone left this outline on the whiteboard in your planning office. Which country are you eyeing up?',
+        'A leaked investment map has just one country shaded in. Can you tell our readers which one?',
+        "Your marketing team's latest poster only shows this outline. Which country is it meant to be?",
+    ],
     // "Asunción is in the Northern Hemisphere. True or false?"
     hemisphereTrueFalse: [
         'Has the loop decided to invest further in the {hemisphere} Hemisphere? What is the plan for {city}?',

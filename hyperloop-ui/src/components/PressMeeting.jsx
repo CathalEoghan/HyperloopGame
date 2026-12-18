@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { PrestigeManager } from 'Managers/PrestigeManager/PrestigeManager.js'
 import { PRESTIGE_VALUES } from 'Managers/PrestigeManager/prestigeUpgrades.js'
 import cityThumbnails from '../data/cityThumbnails.js'
+import COUNTRY_OUTLINES from '../data/countryOutlines.json'
 import { cityZoomPicture } from '../data/cityZoom.js'
 import {
     QUESTION_REP, QUESTION_SECONDS, MAP_SECONDS, MAP_REP_BEST, MAX_REP, questionSeconds,
@@ -210,6 +211,20 @@ const NeedToKnow = ({ reporter }) => (reporter ? <span className="pm-need">To an
 // popup's edge (never the whole screen), each fading out in about a third of a second, 0.45 seconds apart, so well under the
 // three-flashes-a-second limit in the accessibility guidelines (WCAG 2.3.1). None at all with Reduce Motion or with Camera
 // Flashes switched off in Settings (utils/cameraFlashes.js).
+// A country's outline (data/countryOutlines.json), in the theme's colour with a dark edge, for the "Which country is this?"
+// question and its row on the front page
+function CountryOutline({ country, className }) {
+    const d = COUNTRY_OUTLINES[country]
+    if (!d) return null
+    return (
+        <div className={className} role="img" aria-label="A country's outline">
+            <svg viewBox="-2 -2 104 104" aria-hidden="true">
+                <path d={d} fillRule="evenodd" />
+            </svg>
+        </div>
+    )
+}
+
 function CameraFlashes() {
     // On the dark backdrop either side of the popup, where the photographers stand: one on the left, one on the right,
     // somewhere between a fifth and three quarters of the way down. (Drawn inside the popup they were white on cream and
@@ -352,9 +367,9 @@ function ChoiceQuestion({ index, question, answer, city, cities, meeting, update
     let fact = ''
     if (question.fact) {
         fact = question.fact   // made with the question: the latitudes, distances or populations behind the answer
-    } else if (question.kind === 'flag') {
+    } else if (question.kind === 'flag' || question.kind === 'outline') {
         const home = cities.filter(c => c.country === question.country).map(c => c.name)
-        fact = `This is the flag of ${countryName(question.country)}${home.length ? `, home to ${listCities(home)}` : ''}.`
+        fact = `This is ${question.kind === 'flag' ? 'the flag' : 'the outline'} of ${countryName(question.country)}${home.length ? `, home to ${listCities(home)}` : ''}.`
     } else if (city) {
         fact = `${city.name} is in ${countryName(city.country)}, in ${city.continent}, in the ${city.lat >= 0 ? 'Northern' : 'Southern'} Hemisphere.`
     }
@@ -377,6 +392,7 @@ function ChoiceQuestion({ index, question, answer, city, cities, meeting, update
             {question.kind === 'flag' && (
                 <ZoomablePicture className="pm-flag" src={LARGE_FLAGS[question.flag]} zoomSrc={LARGE_FLAGS[question.flag]} onLoad={() => setPictureShown(true)} clock={!answer && clock} title={question.text} open={zoomOpen} onOpen={() => { if (!tooSoon()) setZoom(true) }} onClose={() => setZoom(false)} />
             )}
+            {question.kind === 'outline' && <CountryOutline country={question.outline} className="pm-outline" />}
             {question.quote && <blockquote className="pm-quote">{question.quote}</blockquote>}
             {isPins && (
                 <div className="pm-pins-map">
@@ -541,12 +557,14 @@ function Summary({ meeting, onBack, onReacted, live, stats }) {
                     }
                     // The photo or flag the question showed, small, to jog the memory
                     const thumb = q.kind === 'photo' ? cityThumbnails[q.city] : q.kind === 'flag' ? LARGE_FLAGS[q.flag] : null
+                    const outline = q.kind === 'outline' && COUNTRY_OUTLINES[q.outline]
                     return (
                         <li key={i} className={`pm-breakdown-row pm-breakdown-${tone}`}>
                             <span className="pm-breakdown-mark" aria-label={tone === 'right' ? 'Right' : tone === 'skipped' ? 'Skipped' : 'Wrong'}>
                                 {tone === 'right' ? '✓' : tone === 'skipped' ? '–' : '✗'}
                             </span>
                             {thumb && <img className={`pm-breakdown-thumb${q.kind === 'flag' ? ' pm-breakdown-thumb-flag' : ''}`} src={thumb} alt="" />}
+                            {outline && <CountryOutline country={q.outline} className="pm-breakdown-thumb pm-breakdown-thumb-outline" />}
                             <span className="pm-breakdown-text">
                                 {/* A fact question names a little of its fact, to tell it apart */}
                                 <span className="pm-breakdown-q">{q.quote ? `${q.text} “${q.quote.length > 60 ? `${q.quote.slice(0, 57).trimEnd()}…` : q.quote}”` : q.text}</span>
