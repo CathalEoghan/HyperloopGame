@@ -232,7 +232,10 @@ function JournalPage({ tab, name, journal, cityState, devState, countryState, pi
     }
     if (tab === 'countries') {
         const state = countryState(name)
-        const cities = allCities.filter(c => c.country === name).sort((a, b) => a.name.localeCompare(b.name))
+        // Connected first, then seen, then still to find, alphabetical within each
+        const ORDER = { done: 0, seen: 1, unknown: 2 }
+        const cities = allCities.filter(c => c.country === name)
+            .sort((a, b) => ORDER[cityState(a.name)] - ORDER[cityState(b.name)] || a.name.localeCompare(b.name))
         const facts = COUNTRY_FACTS[name]
         if (state === 'unknown') return <div className="journal-page-blank"><p className="journal-page-q">?</p><p>A country in <b>{COUNTRY_CONTINENT[name]}</b> with {cities.length} {cities.length === 1 ? 'city' : 'cities'} you haven't come across yet.</p></div>
         return (
@@ -249,12 +252,19 @@ function JournalPage({ tab, name, journal, cityState, devState, countryState, pi
                     </>
                 )}
                 <p className="journal-section">Cities ({cities.filter(c => cityState(c.name) === 'done').length} / {cities.length} connected)</p>
-                <div className="journal-links">
-                    {cities.map(c => (
-                        <button key={c.name} className={`journal-chip-link journal-chip-${cityState(c.name)}`} onClick={() => pick('cities', c.name)}>
-                            {cityState(c.name) === 'unknown' ? '?' : c.name}
-                        </button>
-                    ))}
+                <div className="journal-minis">
+                    {cities.map(c => {
+                        const st = cityState(c.name)
+                        return (
+                            <button key={c.name} className={`journal-mini journal-mini-${st}`} title={st === 'unknown' ? 'Not found yet' : c.name}
+                                onMouseEnter={() => playHoverSound()} onClick={() => pick('cities', c.name)}>
+                                <span className="journal-mini-art">
+                                    {st === 'unknown' ? '?' : cityThumbnails[c.name] && <img className={st === 'seen' ? 'journal-greyscale' : ''} src={cityThumbnails[c.name]} alt="" loading="lazy" />}
+                                </span>
+                                <span className="journal-mini-name">{st === 'unknown' ? 'Not found' : c.name}</span>
+                            </button>
+                        )
+                    })}
                 </div>
             </div>
         )

@@ -137,6 +137,21 @@
 .journal-chip-link img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; border: none; }
 .journal-chip-done { border-color: color-mix(in srgb, var(--ui-accent, #f5a623) 70%, white); }
 .journal-chip-unknown { color: #aaa; font-style: italic; }
+.journal-minis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.journal-mini {
+    display: flex; flex-direction: column; gap: 4px; padding: 4px 4px 5px; font-family: inherit; text-align: left;
+    background: #fff; border: 1.5px solid #e2d8cd; border-radius: 8px; cursor: var(--cursor-pointer, pointer); color: #222; min-width: 0;
+}
+.journal-mini:hover { border-color: #222; }
+.journal-mini-done { border-color: color-mix(in srgb, var(--ui-accent, #f5a623) 70%, white); }
+.journal-mini-art {
+    display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 3; border-radius: 5px; overflow: hidden;
+    background: #f1ebe4; color: #bbb; font-size: 1.1rem; font-weight: 800;
+}
+.journal-mini-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.journal-mini-name { font-size: 0.7rem; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.journal-mini-unknown { background: #f6f1ec; border-style: dashed; }
+.journal-mini-unknown .journal-mini-name { color: #aaa; font-style: italic; font-weight: 600; }
 
 @media (max-width: 900px) {
     .journal-head { flex-wrap: wrap; }
