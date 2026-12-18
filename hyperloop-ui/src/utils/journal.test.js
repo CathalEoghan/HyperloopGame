@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { allCities } from '../../../CityManager/CityRegistry'
 import COUNTRY_FACTS from '../data/countryFacts.js'
+import COUNTRY_DESCRIPTIONS from '../data/countryDescriptions.js'
 import { readJournal, syncJournal, JOURNAL_KEY } from './journal.js'
 
 describe('Journal', () => {
@@ -10,6 +11,12 @@ describe('Journal', () => {
         const countries = [...new Set(allCities.map(c => c.country))]
         const missing = countries.filter(c => !COUNTRY_FACTS[c] || !COUNTRY_FACTS[c].currency || !COUNTRY_FACTS[c].language || !COUNTRY_FACTS[c].capital)
         expect(missing).toEqual([])
+    })
+
+    it('has a one-line description for every country, and none for countries not in the game', () => {
+        const countries = new Set(allCities.map(c => c.country))
+        expect([...countries].filter(c => !COUNTRY_DESCRIPTIONS[c])).toEqual([])
+        expect(Object.keys(COUNTRY_DESCRIPTIONS).filter(c => !countries.has(c))).toEqual([])
     })
 
     it('records when things are first seen, connected and built, and keeps the first time', () => {

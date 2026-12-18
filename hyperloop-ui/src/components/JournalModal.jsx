@@ -9,6 +9,7 @@ import cityThumbnails from '../data/cityThumbnails.js'
 import developmentThumbnails from '../data/developmentThumbnails.js'
 import countryFlags from '../data/countryFlags.js'
 import COUNTRY_FACTS from '../data/countryFacts.js'
+import COUNTRY_DESCRIPTIONS from '../data/countryDescriptions.js'
 import { flagSrc } from '../utils/flagSrc.js'
 import { EFFECT_DESCRIPTIONS } from '../utils/effectDescriptions.js'
 import { perHour } from '../utils/income.js'
@@ -29,6 +30,16 @@ const prestigeImage = u => PRESTIGE_IMAGES_BY_NAME[u.name.replace(/[^A-Za-z0-9]/
 
 const CONTINENTS = ['Europe', 'Asia', 'Africa', 'North America', 'South America', 'Oceania', 'Antarctica']
 const CATEGORIES = ['Food', 'Shopping', 'Recreation', 'Service', 'Infrastructure', 'Enterprise', 'Prestige']
+// One line per category: shown above the grid when its filter is on, and on each development's page
+const CATEGORY_NOTES = {
+    Food: 'Cafés, restaurants and bars. Almost all of them simply earn money, so they are the steady base of a terminal\'s income.',
+    Shopping: 'Shops and boutiques. Nearly all of them earn money, and a few upgrades elsewhere raise shopping income further.',
+    Recreation: 'Cinemas, museums, clubs and courts. Mostly earners, with a handful of seasonal and terminal-wide boosts.',
+    Service: 'Hotels, clinics and other services. About half earn money; the rest are boosts, like stronger connections, longer bonuses or better events.',
+    Infrastructure: 'Upgrades to the terminal itself. None earn money directly: each one boosts something else, from Work clicks to offline earnings.',
+    Enterprise: 'Business deals and campaigns. None earn money directly: they are boosts, from country advertising to seasonal and time-of-day deals.',
+    Prestige: 'Permanent upgrades bought with Prestige points from retiring. They carry over into every future run.',
+}
 const STATES = [['all', 'All'], ['done', 'Complete'], ['seen', 'Found'], ['unknown', 'Not found']]
 
 // Which city unlocks each development ("Car Museum" -> ["Detroit"]): the combos the Journal is for
@@ -143,6 +154,7 @@ export default function JournalModal({ onClose, offered = null, initialTab = 'ci
 
                 <div className="journal-body">
                     <div className="journal-grid-wrap" ref={fade}>
+                        {tab === 'devs' && CATEGORY_NOTES[group] && <p className="journal-category-note"><b>{group}</b> {CATEGORY_NOTES[group]}</p>}
                         {rows.list.length === 0 && <p className="journal-empty">Nothing here yet.</p>}
                         <div className="journal-grid">
                             {rows.list.map(r => (
@@ -230,6 +242,7 @@ function JournalPage({ tab, name, journal, cityState, devState, countryState, pi
                 <p className="journal-entry-sub">{COUNTRY_CONTINENT[name]}</p>
                 {state === 'seen' ? <p className="journal-locked">Connect a city in {name} to fill in this page.</p> : facts && (
                     <>
+                        {COUNTRY_DESCRIPTIONS[name] && <p className="journal-quote">{COUNTRY_DESCRIPTIONS[name]}</p>}
                         <Fact label="Capital">{facts.capital}</Fact>
                         <Fact label="Currency">{facts.currency}</Fact>
                         <Fact label="Language">{facts.language}</Fact>
@@ -259,6 +272,7 @@ function JournalPage({ tab, name, journal, cityState, devState, countryState, pi
             {d.image && <img className={`journal-entry-img${state === 'seen' ? ' journal-greyscale' : ''}`} src={d.image} alt="" />}
             <h3>{name}</h3>
             <p className="journal-entry-sub">{isPrestige ? `Prestige upgrade · Layer ${d.item.layer} · ${layer?.cost} point${layer?.cost === 1 ? '' : 's'}` : d.category}</p>
+            {CATEGORY_NOTES[d.category] && <p className="journal-category-line">{CATEGORY_NOTES[d.category]}</p>}
             {state === 'seen' && <p className="journal-locked">{isPrestige ? 'Buy' : 'Build'} {name} to fill in this page.</p>}
             {state === 'done' && (
                 <>
