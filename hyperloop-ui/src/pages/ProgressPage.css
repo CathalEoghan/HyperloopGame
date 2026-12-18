@@ -26,10 +26,10 @@
     gap: 12px;
     margin-bottom: 16px;
     padding: 10px 12px 10px 14px;
-    background: #fff8d6;
+    background: var(--ui-accent, #f5a623);
     border: 2px solid #222;
     border-radius: 10px;
-    color: #222;
+    color: var(--ui-accent-contrast, #222222);
     font-size: 1rem;
 }
 .progress-claim-banner img { width: 28px; height: 28px; object-fit: contain; border: none; border-radius: 0; }
@@ -38,17 +38,49 @@
     font-family: 'Inter', sans-serif;
     font-size: 0.95rem;
     font-weight: bold;
-    color: #222;
-    background: #FFD700;
+    color: #fff;
+    background: #222;
     border: 2px solid #222;
     border-radius: 10px;
     padding: 6px 18px;
     white-space: nowrap;
     cursor: var(--cursor-pointer, pointer);
-    animation: gold-pulse 2s ease-in-out infinite;
     transition: transform 0.12s ease, background 0.12s ease;
 }
-.progress-claim-banner-btn:hover { background: #ffe44d; transform: scale(1.04); }
+.progress-claim-banner-btn:hover { background: #3a3a3a; transform: scale(1.04); }
+
+/* Active Bonuses: light cards, an icon each, three or four to a row */
+.progress-bonuses {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 10px;
+    margin-bottom: 24px;
+}
+.bonus-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.14);
+    border-radius: 10px;
+    padding: 12px 14px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    font-family: 'Inter', sans-serif;
+}
+.bonus-card-icon {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--ui-accent, #f5a623) 22%, white);
+}
+.bonus-card-icon img { width: 24px; height: 24px; object-fit: contain; border: none; border-radius: 0; }
+.bonus-card-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.bonus-card-label { font-size: 0.8rem; font-weight: 600; color: #777; }
+.bonus-card-value { font-size: 0.95rem; font-weight: 700; color: #222; line-height: 1.3; }
 
 /* Stats grid */
 .progress-stats {

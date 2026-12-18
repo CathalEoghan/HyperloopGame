@@ -21,9 +21,40 @@ import ClaimedRewardsModal from '../components/ClaimedRewardsModal.jsx'
 import giftIcon from '../assets/misc/gift.png'
 import growthIcon from '../assets/misc/growth.png'
 import checkIcon from '../assets/misc/check.png'
+import clockIcon from '../assets/misc/clock.png'
+import decreaseIcon from '../assets/misc/decrease.png'
+import eventIcon from '../assets/misc/event.png'
+import foodCategoryIcon from '../assets/misc/foodCategory.png'
+import shoppingCategoryIcon from '../assets/misc/shoppingCategory.png'
+import serviceCategoryIcon from '../assets/misc/serviceCategory.png'
+import recreationCategoryIcon from '../assets/misc/recreationCategory.png'
+import enterpriseCategoryIcon from '../assets/misc/enterpriseCategory.png'
+import infrastructureCategoryIcon from '../assets/misc/infrastructureCategory.png'
+import cityIcon from '../assets/misc/city.png'
+import globeIcon from '../assets/misc/globe.png'
+import clickIcon from '../assets/misc/click.png'
+import helloIcon from '../assets/misc/hello.png'
+import wifiIcon from '../assets/misc/wifi.png'
+import starIcon from '../assets/misc/star.png'
+import sparkleIcon from '../assets/misc/sparkle.png'
+import phoneIcon from '../assets/misc/phone.png'
+import crowdIcon from '../assets/misc/crowd.png'
 import './ProgressPage.css'
 
 // Shown after a stat's value when the bonus is active right now, in place of a plain ✓ tick
+// The icon on an Active Bonuses card, from what the bonus is about (first match wins, so the specific ones come first)
+const BONUS_ICONS = [
+    [/Food Category/, foodCategoryIcon], [/Shopping Category/, shoppingCategoryIcon], [/Service/, serviceCategoryIcon],
+    [/Recreation/, recreationCategoryIcon], [/Enterprise/, enterpriseCategoryIcon], [/Infrastructure/, infrastructureCategoryIcon],
+    [/Hyper-Link|Livestream/, phoneIcon], [/Prestige/, sparkleIcon], [/VIP/, starIcon], [/Wi-Fi/, wifiIcon],
+    [/Farewell/, helloIcon], [/Footfall/, crowdIcon], [/Work/, clickIcon],
+    [/Discount|Cut$|Re-roll/, decreaseIcon], [/Reputation|Free Rep\b/, reputationIcon], [/Progress Reward|Daily Bonus/, giftIcon],
+    [/Event/, eventIcon],
+    [/Morning|Afternoon|Evening|Night|Weekend|Week|Month|Season|Special Day|Age|Offline|Window/, clockIcon],
+    [/Continent|Hemisphere|Equator|Arctic|Country/, globeIcon], [/City|Cities|Connection|Rank Up/, cityIcon],
+]
+const bonusIcon = label => (BONUS_ICONS.find(([re]) => re.test(label)) || [null, growthIcon])[1]
+
 const activeCheckEl = <img src={checkIcon} alt="" style={{ width: '11px', height: '11px', verticalAlign: 'middle', margin: '0 3px', border: 'none' }} />
 
 // Same thumbnail artwork and name-matching PrestigePage.jsx uses ("Cult of Celebrity" -> CultOfCelebrity.jpg),
@@ -726,11 +757,16 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
                     {collapsed.bonuses ? null : upgradeStats.length === 0 ? (
                         <p style={{ color: '#888', fontFamily: 'Inter, sans-serif', fontSize: '0.9rem', marginTop: '8px' }}>No upgrades purchased yet.</p>
                     ) : (
-                        <div className="progress-stats">
+                        // Light cards in the game's usual font, each with an icon for what it boosts, like the Development
+                        // cards (the stats above keep the dark departure-board style)
+                        <div className="progress-bonuses">
                             {upgradeStats.map(({ label, value }) => (
-                                <div key={label} className="stat-card" onMouseEnter={() => playHoverSound()}>
-                                    <span className="stat-label">{label}</span>
-                                    <span className="stat-value">{value}</span>
+                                <div key={label} className="bonus-card" onMouseEnter={() => playHoverSound()}>
+                                    <span className="bonus-card-icon"><img src={bonusIcon(label)} alt="" /></span>
+                                    <span className="bonus-card-text">
+                                        <span className="bonus-card-label">{label}</span>
+                                        <span className="bonus-card-value">{value}</span>
+                                    </span>
                                 </div>
                             ))}
                         </div>
