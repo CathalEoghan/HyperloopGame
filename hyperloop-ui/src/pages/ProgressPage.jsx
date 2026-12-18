@@ -762,7 +762,8 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
                         <div className="progress-bonuses">
                             {upgradeStats.map(({ label, value }) => (
                                 <div key={label} className="bonus-card" onMouseEnter={() => playHoverSound()}>
-                                    <span className="bonus-card-icon"><img src={bonusIcon(label)} alt="" /></span>
+                                    {/* The Wi-Fi icon is white, so it's drawn black here to show up on the light circle */}
+                                    <span className="bonus-card-icon"><img src={bonusIcon(label)} alt="" className={bonusIcon(label) === wifiIcon ? 'bonus-card-icon-dark' : undefined} /></span>
                                     <span className="bonus-card-text">
                                         <span className="bonus-card-label">{label}</span>
                                         <span className="bonus-card-value">{value}</span>
