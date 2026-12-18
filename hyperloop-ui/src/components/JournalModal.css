@@ -92,7 +92,13 @@
 .journal-card-flagart { background: #f4f4f4; }
 .journal-card-flagart img { width: auto; height: 46px; object-fit: contain; box-shadow: 0 1px 3px rgba(0,0,0,0.25); }
 .journal-card-seen .journal-card-art img { filter: grayscale(1); opacity: 0.8; }
-.journal-card-unknown { font-size: 1.6rem; font-weight: 800; color: #bbb; background: #f1ece7; }
+.journal-card-unknown { background: #f1ece7; }
+.journal-card-art.journal-card-unknown { position: relative; background: #e4dbd1; }
+.journal-card-art img.journal-unknown-icon { width: 34px; height: 34px; object-fit: contain; opacity: 0.28; filter: grayscale(1); }
+.journal-unknown-badge {
+    position: absolute; top: 5px; right: 5px; width: 18px; height: 18px; border-radius: 50%; background: #fff; color: #aaa;
+    font-size: 0.72rem; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+}
 .journal-card-name { display: flex; align-items: center; gap: 4px; font-size: 0.78rem; font-weight: 700; color: #222; line-height: 1.2; min-height: 2.4em; }
 .journal-card-name-unknown { color: #aaa; font-style: italic; font-weight: 600; min-height: 0; }
 .journal-card-flag { width: 15px; height: 10px; object-fit: cover; border-radius: 1px; border: none; flex: none; }
@@ -151,6 +157,8 @@
 .journal-mini-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .journal-mini-name { font-size: 0.7rem; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .journal-mini-unknown { background: #f6f1ec; border-style: dashed; }
+.journal-mini-unknown .journal-mini-art { background: #e4dbd1; }
+.journal-mini-art img.journal-unknown-icon { width: 22px; height: 22px; object-fit: contain; opacity: 0.28; filter: grayscale(1); }
 .journal-mini-unknown .journal-mini-name { color: #aaa; font-style: italic; font-weight: 600; }
 
 @media (max-width: 900px) {

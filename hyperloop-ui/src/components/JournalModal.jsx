@@ -10,6 +10,15 @@ import developmentThumbnails from '../data/developmentThumbnails.js'
 import countryFlags from '../data/countryFlags.js'
 import COUNTRY_FACTS from '../data/countryFacts.js'
 import COUNTRY_DESCRIPTIONS from '../data/countryDescriptions.js'
+import cityIcon from '../assets/misc/city.png'
+import globeIcon from '../assets/misc/globe.png'
+import starIcon from '../assets/misc/star.png'
+import foodCategoryIcon from '../assets/misc/foodCategory.png'
+import shoppingCategoryIcon from '../assets/misc/shoppingCategory.png'
+import recreationCategoryIcon from '../assets/misc/recreationCategory.png'
+import serviceCategoryIcon from '../assets/misc/serviceCategory.png'
+import infrastructureCategoryIcon from '../assets/misc/infrastructureCategory.png'
+import enterpriseCategoryIcon from '../assets/misc/enterpriseCategory.png'
 import { flagSrc } from '../utils/flagSrc.js'
 import { EFFECT_DESCRIPTIONS } from '../utils/effectDescriptions.js'
 import { perHour } from '../utils/income.js'
@@ -29,6 +38,8 @@ const PRESTIGE_IMAGES_BY_NAME = Object.fromEntries(Object.entries(PRESTIGE_IMAGE
 const prestigeImage = u => PRESTIGE_IMAGES_BY_NAME[u.name.replace(/[^A-Za-z0-9]/g, '').toLowerCase()]
 
 const CONTINENTS = ['Europe', 'Asia', 'Africa', 'North America', 'South America', 'Oceania', 'Antarctica']
+// Faint icon on a card that hasn't been found yet, so the grid isn't a wall of blank boxes
+const CATEGORY_ICONS = { Food: foodCategoryIcon, Shopping: shoppingCategoryIcon, Recreation: recreationCategoryIcon, Service: serviceCategoryIcon, Infrastructure: infrastructureCategoryIcon, Enterprise: enterpriseCategoryIcon, Prestige: starIcon }
 const CATEGORIES = ['Food', 'Shopping', 'Recreation', 'Service', 'Infrastructure', 'Enterprise', 'Prestige']
 // One line per category: shown above the grid when its filter is on, and on each development's page
 const CATEGORY_NOTES = {
@@ -162,7 +173,10 @@ export default function JournalModal({ onClose, offered = null, initialTab = 'ci
                                     onMouseEnter={() => playHoverSound()} onClick={() => pick(tab, r.name)}>
                                     {r.state === 'unknown' ? (
                                         <>
-                                            <span className="journal-card-art journal-card-unknown">?</span>
+                                            <span className="journal-card-art journal-card-unknown">
+                                                <img className="journal-unknown-icon" src={tab === 'cities' ? cityIcon : tab === 'countries' ? globeIcon : CATEGORY_ICONS[r.group] || starIcon} alt="" />
+                                                <span className="journal-unknown-badge">?</span>
+                                            </span>
                                             <span className="journal-card-name journal-card-name-unknown">Not found</span>
                                             <span className="journal-card-sub">{tab === 'cities' ? r.group : r.sub}</span>
                                         </>
@@ -259,7 +273,7 @@ function JournalPage({ tab, name, journal, cityState, devState, countryState, pi
                             <button key={c.name} className={`journal-mini journal-mini-${st}`} title={st === 'unknown' ? 'Not found yet' : c.name}
                                 onMouseEnter={() => playHoverSound()} onClick={() => pick('cities', c.name)}>
                                 <span className="journal-mini-art">
-                                    {st === 'unknown' ? '?' : cityThumbnails[c.name] && <img className={st === 'seen' ? 'journal-greyscale' : ''} src={cityThumbnails[c.name]} alt="" loading="lazy" />}
+                                    {st === 'unknown' ? <img className="journal-unknown-icon" src={cityIcon} alt="" /> : cityThumbnails[c.name] && <img className={st === 'seen' ? 'journal-greyscale' : ''} src={cityThumbnails[c.name]} alt="" loading="lazy" />}
                                 </span>
                                 <span className="journal-mini-name">{st === 'unknown' ? 'Not found' : c.name}</span>
                             </button>

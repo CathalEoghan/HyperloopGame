@@ -402,10 +402,11 @@ function TopBanner({ terminalName, balance, rank, activeTab, onSelect, reputatio
                 before the others, so on an early game it's the first button here */}
             {onOpenJournal && (
                 <div className="EmailsButtonWrap JournalButtonWrap">
-                    <button className="ShopButton JournalButton" onClick={() => { playClickSound2(); tip.leave(); onOpenJournal() }} onMouseEnter={(e) => { playHoverSound(); tip.enter(e, 'journal') }} onMouseLeave={tip.leave} aria-label="Open the Journal">
+                    <button className="ShopButton JournalButton" onClick={() => { playClickSound2(); tip.leave(); onOpenJournal() }} onMouseEnter={(e) => { playHoverSound(); const label = e.currentTarget.querySelector('.JournalLabel'); if (!label || getComputedStyle(label).display === 'none') tip.enter(e, 'journal') }} onMouseLeave={tip.leave} aria-label="Open the Journal">
                         {tip.show('journal', 'Journal')}
                         <img src={journalIcon} alt="" className="ShopButtonIcon" />
-                        <span>Journal</span>
+                        {/* Named on hover only when the label is hidden (the round icon on narrower windows) */}
+                        <span className="JournalLabel">Journal</span>
                     </button>
                 </div>
             )}
