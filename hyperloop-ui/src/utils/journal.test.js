@@ -4,15 +4,20 @@ import COUNTRY_FACTS from '../data/countryFacts.js'
 import COUNTRY_DESCRIPTIONS from '../data/countryDescriptions.js'
 import QUIZ_OUTLINES from '../data/countryOutlines.json'
 import EXTRA_OUTLINES from '../data/countryOutlinesExtra.json'
+import CITY_TIME_ZONES from '../data/cityTimeZones.js'
 import { readJournal, syncJournal, JOURNAL_KEY } from './journal.js'
 
 describe('Journal', () => {
     beforeEach(() => localStorage.removeItem(JOURNAL_KEY))
 
-    it('has currency, language and capital for every country a city is in', () => {
+    it('has currency, language, capital, driving side, calling code and domain for every country a city is in', () => {
         const countries = [...new Set(allCities.map(c => c.country))]
-        const missing = countries.filter(c => !COUNTRY_FACTS[c] || !COUNTRY_FACTS[c].currency || !COUNTRY_FACTS[c].language || !COUNTRY_FACTS[c].capital)
+        const missing = countries.filter(c => !['currency', 'language', 'capital', 'drives', 'callingCode', 'domain'].every(k => COUNTRY_FACTS[c]?.[k]))
         expect(missing).toEqual([])
+    })
+
+    it('has a time zone for every city', () => {
+        expect(allCities.filter(c => !/^UTC[+−]\d/.test(CITY_TIME_ZONES[c.name] || '')).map(c => c.name)).toEqual([])
     })
 
     it('has a one-line description for every country, and none for countries not in the game', () => {

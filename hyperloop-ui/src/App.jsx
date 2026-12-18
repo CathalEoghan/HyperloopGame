@@ -4097,7 +4097,7 @@ function App() {
       )}
 
       {showJournal && (
-        <JournalModal offered={showJournal.offered || null} onClose={() => setShowJournal(null)} />
+        <JournalModal offered={showJournal.offered || null} homeCity={progressionManager.purchasedCities[0]?.name || null} onClose={() => setShowJournal(null)} />
       )}
 
       {showGlobalEvents && (

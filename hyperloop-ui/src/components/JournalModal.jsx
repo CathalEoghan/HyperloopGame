@@ -11,6 +11,9 @@ import countryFlags from '../data/countryFlags.js'
 import COUNTRY_FACTS from '../data/countryFacts.js'
 import COUNTRY_DESCRIPTIONS from '../data/countryDescriptions.js'
 import QUIZ_OUTLINES from '../data/countryOutlines.json'
+import cityCoordinates from '../data/cityCoordinates.js'
+import CITY_TIME_ZONES from '../data/cityTimeZones.js'
+import { ARCTIC_BONUS_MIN_LATITUDE, EQUATOR_BONUS_MAX_LATITUDE } from '../../../Managers/EconomyManager/EconomyManager.js'
 import EXTRA_OUTLINES from '../data/countryOutlinesExtra.json'
 import cityIcon from '../assets/misc/city.png'
 import globeIcon from '../assets/misc/globe.png'
@@ -76,7 +79,7 @@ const COUNTRY_CONTINENT = Object.fromEntries(Object.keys(COUNTRY_CONTINENTS).map
 const fmtDate = ms => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 const fmtPop = n => n >= 1e6 ? `${+(n / 1e6).toFixed(n >= 1e7 ? 1 : 2)} million` : n.toLocaleString('en-GB')
 
-export default function JournalModal({ onClose, offered = null, initialTab = 'cities' }) {
+export default function JournalModal({ onClose, offered = null, initialTab = 'cities', homeCity = null }) {
     const close = () => { playClickSound2(); onClose() }
     useEscapeToClose(close)
     const [fade] = useScrollFade()
@@ -200,7 +203,7 @@ export default function JournalModal({ onClose, offered = null, initialTab = 'ci
                     </div>
                     <aside className="journal-page">
                         {selected?.tab === tab
-                            ? <JournalPage tab={tab} name={selected.name} journal={journal} cityState={cityState} devState={devState} countryState={countryState} pick={pick} />
+                            ? <JournalPage tab={tab} name={selected.name} journal={journal} cityState={cityState} devState={devState} countryState={countryState} pick={pick} homeCity={homeCity} />
                             : <div className="journal-page-blank"><p>Pick anything on the left to read its page.</p><p className="journal-page-note">{rows.seen} of {rows.total} found, {rows.done} complete. A city's page fills in once you've connected it, a development's once you've built it. The Journal is kept for good, even when you retire.</p></div>}
                     </aside>
                 </div>
@@ -209,11 +212,75 @@ export default function JournalModal({ onClose, offered = null, initialTab = 'ci
     )
 }
 
+// The upgrades whose boost depends on where a city is, mirroring EconomyManager.getCityBoostBreakdown: its continent's
+// travel package, its country's advertising campaign, the local transport ones in your home country, and the southern,
+// Arctic, equator, small-city and only-city-in-its-country ones. (Boosts every city gets alike aren't listed.)
+const CITY_COUNT = {}
+allCities.forEach(c => { CITY_COUNT[c.country] = (CITY_COUNT[c.country] || 0) + 1 })
+function boostsFor(city, homeCountry) {
+    const lat = cityCoordinates[city.name]?.lat
+    const out = []
+    for (const d of ITEMS) {
+        if (d.kind !== 'dev') continue
+        const u = d.item
+        let note = null, applies = false
+        switch (u.effectType) {
+            case 'continentBoost': applies = u.name.toLowerCase().includes(city.continent.toLowerCase().split(' ')[0]); break
+            case 'countryAdvertisingBoost': applies = u.country === city.country; break
+            case 'localCountryBoost': applies = !!homeCountry && city.country === homeCountry; break
+            case 'southernHemisphereBoost': applies = city.isSouthern; break
+            case 'arcticBoost': applies = typeof lat === 'number' && lat > ARCTIC_BONUS_MIN_LATITUDE; break
+            case 'equatorBoost': applies = typeof lat === 'number' && Math.abs(lat) <= EQUATOR_BONUS_MAX_LATITUDE; break
+            case 'smallCityBoost': applies = city.population < 100000; break
+            case 'soleCityInCountryBoost':
+                applies = true
+                if (CITY_COUNT[city.country] > 1) note = `while it's your only city in ${city.country}`
+                break
+        }
+        if (applies) out.push({ d, note })
+    }
+    return out
+}
+// A country's own: its advertising campaign and its continent's travel package
+function countryBoosts(country) {
+    return ITEMS.filter(d => d.kind === 'dev' && (
+        (d.item.effectType === 'countryAdvertisingBoost' && d.item.country === country)
+        || (d.item.effectType === 'continentBoost' && continentsOf(country).some(c => d.item.name.toLowerCase().includes(c.toLowerCase().split(' ')[0])))
+    )).map(d => ({ d, note: null }))
+}
+// Upgrades as pills: name and photo once found, otherwise a "?" with just its category, like a city not yet found
+function BoostPills({ boosts, devState, pick }) {
+    if (boosts.length === 0) return <p className="journal-muted">None of the location boosts</p>
+    return (
+        <div className="journal-links">
+            {[...boosts].sort((a, b) => (devState(a.d.name) === 'unknown') - (devState(b.d.name) === 'unknown')).map(({ d, note }) => {
+                const known = devState(d.name) !== 'unknown'
+                return (
+                    <button key={d.name} className={`journal-chip-link journal-chip-${devState(d.name)}`} onClick={() => pick('devs', d.name)}
+                        title={known && note ? `${d.name}, ${note}` : undefined}>
+                        {known
+                            ? <>{d.image && <img className={devState(d.name) === 'seen' ? 'journal-greyscale' : ''} src={d.image} alt="" />}{d.name}{note && <span className="journal-chip-note">*</span>}</>
+                            : <><img className="journal-chip-unknown-icon" src={CATEGORY_ICONS[d.category] || starIcon} alt="" />{`${/^[AEIOU]/.test(d.category) ? 'An' : 'A'} ${d.category} upgrade`}</>}
+                    </button>
+                )
+            })}
+        </div>
+    )
+}
+// Straight-line distance between two cities, in km
+function distanceKm(a, b) {
+    const p = cityCoordinates[a], q = cityCoordinates[b]
+    if (!p || !q) return null
+    const rad = x => x * Math.PI / 180
+    const h = Math.sin(rad(q.lat - p.lat) / 2) ** 2 + Math.cos(rad(p.lat)) * Math.cos(rad(q.lat)) * Math.sin(rad(q.lng - p.lng) / 2) ** 2
+    return Math.round(2 * 6371 * Math.asin(Math.sqrt(h)))
+}
+
 function Fact({ label, children }) {
     return <div className="journal-fact"><span>{label}</span><b>{children}</b></div>
 }
 
-function JournalPage({ tab, name, journal, cityState, devState, countryState, pick }) {
+function JournalPage({ tab, name, journal, cityState, devState, countryState, pick, homeCity }) {
     if (tab === 'cities') {
         const city = CITY_BY_NAME[name]
         const state = cityState(name)
@@ -231,6 +298,9 @@ function JournalPage({ tab, name, journal, cityState, devState, countryState, pi
                         <Fact label="Hemisphere">{city.isSouthern ? 'Southern' : 'Northern'}</Fact>
                         <Fact label="Population">{city.population > 0 ? fmtPop(city.population) : 'No permanent population'}</Fact>
                         {city.tier > 0 && <Fact label="Tier">{city.tier}</Fact>}
+                        {CITY_TIME_ZONES[name] && <Fact label="Time zone">{CITY_TIME_ZONES[name]}</Fact>}
+                        {homeCity && (name === homeCity ? <Fact label="Distance">Your home terminal</Fact>
+                            : distanceKm(homeCity, name) !== null && <Fact label={`From ${homeCity}`}>{distanceKm(homeCity, name).toLocaleString('en-GB')} km</Fact>)}
                         <Fact label="First connected">{fmtDate(entry.connected)}</Fact>
                         {city.fact && <p className="journal-quote">{city.fact}</p>}
                         <p className="journal-section">Unlocks</p>
@@ -244,6 +314,16 @@ function JournalPage({ tab, name, journal, cityState, devState, countryState, pi
                                 ))}
                             </div>
                         )}
+                        <p className="journal-section">Boosted by</p>
+                        {(() => {
+                            const boosts = boostsFor(city, homeCity ? CITY_BY_NAME[homeCity]?.country : null)
+                            return (
+                                <>
+                                    <BoostPills boosts={boosts} devState={devState} pick={pick} />
+                                    {boosts.some(b => b.note && devState(b.d.name) !== 'unknown') && <p className="journal-muted journal-small">* only while it's your only city in {city.country}</p>}
+                                </>
+                            )
+                        })()}
                     </>
                 )}
             </div>
@@ -277,6 +357,11 @@ function JournalPage({ tab, name, journal, cityState, devState, countryState, pi
                         <Fact label="Capital">{facts.capital}</Fact>
                         <Fact label="Currency">{facts.currency}</Fact>
                         <Fact label="Language">{facts.language}</Fact>
+                        <Fact label="Drives on the">{facts.drives === 'None' ? 'No roads to speak of' : facts.drives.toLowerCase()}</Fact>
+                        <Fact label="Calling code">{facts.callingCode}</Fact>
+                        <Fact label="Internet domain">{facts.domain}</Fact>
+                        <p className="journal-section">Boosted by</p>
+                        <BoostPills boosts={countryBoosts(name)} devState={devState} pick={pick} />
                     </>
                 )}
                 <p className="journal-section">Cities ({cities.filter(c => cityState(c.name) === 'done').length} / {cities.length} connected)</p>
@@ -288,6 +373,7 @@ function JournalPage({ tab, name, journal, cityState, devState, countryState, pi
                                 onMouseEnter={() => playHoverSound()} onClick={() => pick('cities', c.name)}>
                                 <span className="journal-mini-art">
                                     {st === 'unknown' ? <img className="journal-unknown-icon" src={cityIcon} alt="" /> : cityThumbnails[c.name] && <img className={st === 'seen' ? 'journal-greyscale' : ''} src={cityThumbnails[c.name]} alt="" loading="lazy" />}
+                                    {st !== 'unknown' && c.tier > 0 && <span className="journal-mini-tier" title={`Tier ${c.tier}`}>T{c.tier}</span>}
                                 </span>
                                 <span className="journal-mini-name">{st === 'unknown' ? 'Not found' : c.name}</span>
                             </button>
