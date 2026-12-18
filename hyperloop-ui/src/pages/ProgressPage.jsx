@@ -33,6 +33,7 @@ const PRESTIGE_IMAGES_BY_NAME = Object.fromEntries(Object.entries(PRESTIGE_IMAGE
 const prestigeImageFor = u => PRESTIGE_IMAGES_BY_NAME[u.name.replace(/[^A-Za-z0-9]/g, '').toLowerCase()]
 import { flagSrc } from '../utils/flagSrc.js'
 import { readStoredList } from '../utils/storedList.js'
+import { waitingRewards } from '../utils/progressRewards.js'
 import { readStreak } from '../utils/dailyStreak.js'
 import { distanceMiles } from '../utils/loops.js'
 import { formatDistance, convertDistance, getDistanceUnit } from '../utils/units.js'
@@ -338,12 +339,7 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
     ].sort((a, b) => a.item.name.localeCompare(b.item.name))
 
     // Rewards still waiting on each grid, shown on its header while it's folded away so they aren't missed
-    const claimable = {
-        countries: [...purchasedCountries].filter(c => sortedCountries.includes(c) && !claimed.has('country:' + c)).length,
-        cities: purchasedCities.filter(c => visibleCities.some(v => v.name === c.name) && !claimed.has('city:' + c.name)).length,
-        developments: collectibleDevelopments.filter(d => getDevelopmentState(d) === 'connected' && !claimed.has('dev:' + d.name)).length
-            + PRESTIGE_UPGRADES.filter(u => PrestigeManager.owns(u.id) && !claimedPrestige.has('prestige:' + u.id)).length,
-    }
+    const claimable = waitingRewards({ purchasedCities, purchasedDevelopments, purchasedUpgrades, claimed, claimedPrestige })
 
     // Worked out on every render (the page re-renders each second). These lists are added to in place, so a memo
     // keyed on them never noticed a new city or development, and boosts that follow the clock froze too (bug #157).

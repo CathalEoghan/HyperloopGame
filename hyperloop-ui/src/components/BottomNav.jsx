@@ -7,13 +7,14 @@ import {
 
 import './BottomNav.css'
 
-// How many new cities or developments wait on a page (utils/newUnlocks.js): a small red count beside its name
-function NewCount({ count }) {
+// How many new cities or developments wait on a page (utils/newUnlocks.js), or rewards to claim on Progress
+// (utils/progressRewards.js): a small red count beside its name
+function NewCount({ count, what = 'new' }) {
     if (!(count > 0)) return null
-    return <span className="nav-new-count" title={`${count} new`}>{count > 99 ? '99+' : count}</span>
+    return <span className="nav-new-count" title={`${count} ${what}`}>{count > 99 ? '99+' : count}</span>
 }
 
-function BottomNav({ activeTab, onSelect, showPrestige = true, newCities = 0, newDevelopments = 0 }) {
+function BottomNav({ activeTab, onSelect, showPrestige = true, newCities = 0, newDevelopments = 0, progressRewards = 0 }) {
     const targetCities = activeTab === "Cities" ? "Home" : "Cities"
     const targetDevelopment = activeTab === "Development" ? "Home" : "Development"
     const targetProgress = activeTab === "Progress" ? "Home" : "Progress"
@@ -70,6 +71,7 @@ function BottomNav({ activeTab, onSelect, showPrestige = true, newCities = 0, ne
                 onClick={() => handleClick("Progress", targetProgress)}
             >
                 Progress
+                <NewCount count={progressRewards} what={progressRewards === 1 ? 'reward to claim' : 'rewards to claim'} />
             </button>
 
             {/* Hidden until it opens up with rank (utils/featureUnlocks.js) */}

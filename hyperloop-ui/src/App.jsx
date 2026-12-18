@@ -100,6 +100,7 @@ import { departureTimestamp, minutesUntilDeparture, skipMissingMinutes, gapAfter
 import { pickCelebrityDeparture } from './utils/celebrity.js'
 import { NUM_GATES, ensureSchedules, tallyLoops, injectCityIntoSchedules, pruneSchedules, arrivalsKey, departuresKey, shiftDays, readSchedule, writeSchedule, entryTimestamp, entryDuration, farewellWindowMinutes, ARRIVAL_DELAY_MAX_MINUTES, pickDelayMinutes, getActiveLoops, getTerminalFootfallBreakdown, makeFootfallEstimator, distanceMiles, trafficBetween } from './utils/loops.js'
 import { readStoredList, readPfpShown, PFP_SHOWN_KEY } from './utils/storedList.js'
+import { waitingRewards } from './utils/progressRewards.js';
 import { playRankUpSound, playReputationWorkBonusSound, playGlobalEventSound, playEventSound, playClickSound2, playClickSound3, playHoverSound, playOpeningAudio, resetSoundSettings, setEntered } from './utils/sound.js'
 import { saveGame, buildSave, loadGame, hasSave, deleteSave, exportSave, importSave, clearGameState, clearSettings, startPrestigeRun, readRunStart, getLifetimeCreatedAt } from 'Managers/SaveManager.js'
 import { getRandomEvent } from "./data/events.js"
@@ -1244,12 +1245,7 @@ function App() {
       unlikedPosts: (() => { const liked = new Set(readStoredList('hyperloop_hyperlink_liked')); return readStoredList('hyperloop_hyperlink_feed').filter(p => p && !p.isManager && !liked.has(p.id)).length })(),
       // A development or city milestone is within reach, and how many Progress rewards are waiting to be claimed
       milestoneNear: milestoneState(pm).near,
-      rewardsWaiting: (() => {
-        const done = new Set(readStoredList('hyperloop_progress_rewards'))
-        return pm.purchasedCities.filter(c => !done.has('city:' + c.name)).length
-          + new Set(pm.purchasedCities.map(c => c.country).filter(c => c && !done.has('country:' + c))).size
-          + pm.purchasedDevelopments.filter(d => !done.has('dev:' + d.name)).length
-      })(),
+      rewardsWaiting: waitingRewards(pm).total,
       // Tier 3 cities still waiting to be connected
       tier3Available: pm.unlockedCities.filter(c => c.tier === 3).length,
       // Countries the terminal has no city in yet, among the cities that can still be connected
@@ -2963,6 +2959,8 @@ function App() {
   const newDevelopmentCount = [...progressionManager.unlockedDevelopments, ...progressionManager.unlockedUpgrades]
     .filter(d => isNewUnlock(seenUnlocks, devKey(d.name)) && !purchasedDevNames.has(d.name)
       && !progressionManager.developmentsUnderConstruction.some(u => u.name === d.name)).length;
+  // How many Progress rewards are waiting to be claimed: the count on the Progress tab
+  const progressRewardCount = waitingRewards(progressionManager).total;
   const otherPopupOpen = otherPopupOpenBase || showFeatureUnlock || showFirstUnlock
   const popupOpen = otherPopupOpen || (showEventModal && !!activeEvent)
   // The big popups that wait for a click (and mostly bring their own fanfare) fade the ambient music right out while
@@ -3537,7 +3535,7 @@ function App() {
       }} />}
       <div className="behind-popups" style={BEHIND_POPUPS_STYLE} inert={popupCoversApp}>
       <TickerBar terminalName={terminalName} purchasedCities={progressionManager.purchasedCities} />
-      <BottomNav activeTab={activeTab} showPrestige={featureOn('prestige')} newCities={newCityCount} newDevelopments={newDevelopmentCount} onSelect={(tab) => {
+      <BottomNav activeTab={activeTab} showPrestige={featureOn('prestige')} newCities={newCityCount} newDevelopments={newDevelopmentCount} progressRewards={progressRewardCount} onSelect={(tab) => {
         setShowDepartureBoard(false);
         setActiveTab(tab);
       }} />
