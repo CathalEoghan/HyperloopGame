@@ -214,6 +214,8 @@ const DAY_STATE_KEYS = [
     'hyperloop_active_event',
     'hyperloop_pending_delay',
     'hyperloop_triggered_departures',
+    // The departures whose final call the station announcer has been given today
+    'hyperloop_final_calls_announced',
     'hyperloop_departures_date',
     'hyperloop_pending_injections',
     'hyperloop_onboarding_pending',

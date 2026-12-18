@@ -79,6 +79,9 @@ def run(vid):
         cut([ph('Please proceed to Gate'), ph('twenty-four'), ph('immediately.')], {0: 'proceed_gate', 2: 'immediately'})
         cut([ph('It is now expected to depart at'), ph('fourteen'), ph('fifteen.')], {0: 'expect_depart'})
         cut([ph('Welcome'), ph('to London.')], {0: 'welcome'})
+        cut([ph('Ladies and gentlemen, welcome'), ph('to London.')], {0: 'welcome_lg'})
+        cut([ph('A warm welcome'), ph('to London.')], {0: 'welcome_warm'})
+        cut([ph('Hello, and welcome'), ph('to London.')], {0: 'welcome_hello'})
         for cid, text in {**WHOLE, **FILLERS}.items():
             if not os.path.exists(f'{out}/{cid}.wav'): sf.write(f'{out}/{cid}.wav', say(ph(text)), SR)
         for g in range(1, 31):

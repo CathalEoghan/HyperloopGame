@@ -88,6 +88,10 @@ WHOLE = {
     # said on its own, so "to the" is said clearly rather than run into the time
     'delay_to_the': 'We regret to announce a delay to the',
     'safe_journey': 'We wish all passengers travelling through today a safe and peaceful journey.',
+    # the other closings of the welcome (utils/announcerScript.js WELCOMES)
+    'close_thanks': 'Thank you for travelling with us today. We wish you a pleasant journey.',
+    'close_hyperloop': 'Thank you for choosing to travel by hyperloop. We hope you have a comfortable journey.',
+    'close_boards': 'Please check the departure boards for the latest information on your service.',
     'good_morning': 'Good morning, ladies and gentlemen.',
     'good_afternoon': 'Good afternoon, ladies and gentlemen.',
     'good_evening': 'Good evening, ladies and gentlemen.',

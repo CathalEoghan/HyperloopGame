@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
-    VOICES, WISHES, FILLERS, pickFiller, modeFrom, citySlug, timeClips, delayClip, finalCallSteps, delaySteps, stepsFor, takeNext,
+    VOICES, WISHES, FILLERS, WELCOMES, pickFiller, pickWelcome, modeFrom, citySlug, timeClips, delayClip, finalCallSteps, delaySteps, stepsFor, takeNext,
 } from './announcerScript.js'
 import cityCoordinates from '../data/cityCoordinates.js'
 import { allUpgrades } from 'UpgradeManager/UpgradeRegistry.js'
@@ -41,7 +41,7 @@ describe('station announcements: what is said', () => {
         expect(steps[3].after).toBe(0)
     })
 
-    it('rolls several final calls into one, VIPs first and then the soonest, and no gate', () => {
+    it('rolls several final calls into one, the soonest first, and no gate', () => {
         const two = finalCallSteps([{ city: 'Lagos', until: 2 }, { city: 'Helsinki', until: 1 }])
         expect(clipsOf(two)).toEqual(['fc_travelling', 'lt-helsinki', 'la-lagos', 'proceed_gates'])
         const three = finalCallSteps([{ city: 'Tokyo', until: 3 }, { city: 'Lagos', until: 2 }, { city: 'Helsinki', until: 1 }])
@@ -49,8 +49,9 @@ describe('station announcements: what is said', () => {
         // a beat between the cities
         expect(three[1].after).toBeGreaterThanOrEqual(0.4)
         expect(three[2].after).toBeGreaterThanOrEqual(0.4)
+        // a VIP on board makes no difference: it isn't said, and doesn't go first
         const five = finalCallSteps(['Helsinki', 'Lagos', 'Tokyo', 'Hilo'].map((city, i) => ({ city, until: i })).concat({ city: 'Busan', until: 9, vip: true }))
-        expect(clipsOf(five)).toEqual(['fc_travelling', 'lt-busan', 'lm-helsinki', 'lm-lagos', 'others2', 'proceed_gates'])
+        expect(clipsOf(five)).toEqual(['fc_travelling', 'lt-helsinki', 'lm-lagos', 'lm-tokyo', 'others2', 'proceed_gates'])
         const four = finalCallSteps(['Helsinki', 'Lagos', 'Tokyo', 'Hilo'].map((city, i) => ({ city, until: i })))
         expect(clipsOf(four).slice(-2)).toEqual(['others1', 'proceed_gates'])
     })
@@ -67,8 +68,20 @@ describe('station announcements: what is said', () => {
 
     it('welcomes passengers to the home city when the game opens, ahead of anything waiting', () => {
         expect(clipsOf(stepsFor({ kind: 'welcome', city: 'London' }))).toEqual(['welcome', 'to-london', 'safe_journey'])
+        expect(clipsOf(stepsFor({ kind: 'welcome', city: 'London', variant: 3 }))).toEqual(['welcome_hello', 'to-london', 'close_boards'])
         const queue = [{ kind: 'finalCall', city: 'Lagos', until: 500 }, { kind: 'welcome', city: 'London', until: 500 }]
         expect(takeNext(queue, 100).next).toEqual(queue[1])
+    })
+
+    it('has six welcomes, and never gives the same one twice running', () => {
+        expect(WELCOMES.length).toBe(6)
+        for (let last = 0; last < 6; last++) {
+            const seen = new Set()
+            for (let i = 0; i < 200; i++) seen.add(pickWelcome(last))
+            expect(seen.has(last)).toBe(false)
+            expect(seen.size).toBe(5)
+        }
+        expect(pickWelcome(null, () => 0.999)).toBe(5)
     })
 
     it('no longer announces VIP arrivals', () => {
@@ -102,6 +115,7 @@ describe('station announcements: what is said', () => {
     it('has every recording it can ask for, in every voice', () => {
         const ids = new Set(['fc_on_the', 'fc_travelling', 'service', 'proceed_gate', 'immediately', 'proceed_gates',
             'delay_to_the', 'expect_depart', 'apologise', 'good_morning', 'good_afternoon', 'good_evening', 'welcome', 'safe_journey'])
+        WELCOMES.flat().forEach(id => ids.add(id))
         for (let h = 0; h < 24; h++) ids.add(`h${h}`)
         for (let m = 0; m < 60; m++) { ids.add(`m${m}`); ids.add(`mf${m}`) }
         for (let g = 1; g <= 30; g++) ids.add(`g${g}`)
@@ -116,7 +130,7 @@ describe('station announcements: what is said', () => {
             stepsFor({ kind: 'finalCalls', calls: ['Helsinki', 'Lagos', 'Tokyo', 'Hilo', 'Busan'].map(city => ({ city })) }),
             stepsFor({ kind: 'delay', city: 'Tokyo', originalTime: '00:05', time: '04:00', minutes: 235 }),
             stepsFor({ kind: 'finalCalls', calls: ['Helsinki', 'Lagos', 'Tokyo'].map(city => ({ city })) }),
-            stepsFor({ kind: 'welcome', city: 'London' }),
+            ...WELCOMES.map((w, variant) => stepsFor({ kind: 'welcome', city: 'London', variant })),
             ...WISHES.map(wish => stepsFor({ kind: 'greeting', wish })),
         ]
         samples.forEach(steps => clipsOf(steps).forEach(id => expect(ids.has(id), id).toBe(true)))

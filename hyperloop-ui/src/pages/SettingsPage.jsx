@@ -656,9 +656,9 @@ function SettingsPage({ terminalName, connectedCities = [], onTerminalNameChange
                         <span className="settings-label-desc">A voice over the terminal's speakers for final calls. All adds departure delays, a welcome when you come in, special-day greetings and the terminal's general announcements.</span>
                     </div>
                     <div className="settings-options">
-                        <OptionBtn active={announceMode === 'off'} onClick={() => handleAnnounceMode('off')}>Off</OptionBtn>
-                        <OptionBtn active={announceMode === 'finalCalls'} onClick={() => handleAnnounceMode('finalCalls')}>Final calls</OptionBtn>
                         <OptionBtn active={announceMode === 'all'} onClick={() => handleAnnounceMode('all')}>All</OptionBtn>
+                        <OptionBtn active={announceMode === 'finalCalls'} onClick={() => handleAnnounceMode('finalCalls')}>Final calls</OptionBtn>
+                        <OptionBtn active={announceMode === 'off'} onClick={() => handleAnnounceMode('off')}>Off</OptionBtn>
                     </div>
                 </div>
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>

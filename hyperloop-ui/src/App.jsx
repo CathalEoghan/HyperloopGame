@@ -29,6 +29,7 @@ import { ensureDepartures, departuresForDay, readTimetable, dropCityFromTimetabl
 import { useKeepFocusInPagePopups } from './utils/pagePopupFocus.js'
 import { loopCode } from './utils/loopCodes.js'
 import { announce, startAnnouncer, setDailyBonusWaiting } from './utils/announcer.js'
+const FINAL_CALLS_ANNOUNCED_KEY = 'hyperloop_final_calls_announced'
 import DevelopmentPage from "./pages/DevelopmentPage";
 import OpeningPage from './pages/OpeningPage'
 import SettingsPage from './pages/SettingsPage'
@@ -1578,6 +1579,10 @@ function App() {
   const triggeredDepartures = useRef(new Set(
     readStoredList('hyperloop_triggered_departures').filter(key => typeof key === 'string')
   ));
+  // Departures whose final call has been put to the station announcer (today's, as for the farewells above)
+  const finalCallsAnnounced = useRef(new Set(
+    readStoredList(FINAL_CALLS_ANNOUNCED_KEY).filter(key => typeof key === 'string')
+  ));
   const triggeredDelays = useRef(new Set());
   const tickCount = useRef(0);
   const prevPurchasedCount = useRef(progressionManager.purchasedCities.length);
@@ -2552,6 +2557,8 @@ function App() {
         // departure whose window starts the evening before), or it would open a second time now
         triggeredDepartures.current = new Set([...triggeredDepartures.current].filter(key => key.startsWith(`${todayKey}_`)));
         localStorage.setItem('hyperloop_triggered_departures', JSON.stringify([...triggeredDepartures.current]));
+        finalCallsAnnounced.current = new Set([...finalCallsAnnounced.current].filter(key => key.startsWith(`${todayKey}_`)));
+        localStorage.setItem(FINAL_CALLS_ANNOUNCED_KEY, JSON.stringify([...finalCallsAnnounced.current]));
         localStorage.removeItem(CELEBRITY_DEPARTURE_KEY);
         // A new day while the game is open: build its schedule and offer the daily bonus (bug #66),
         // and drop earlier days' schedules so they don't pile up in storage (bug #78).
@@ -2579,6 +2586,14 @@ function App() {
         const depTs = departureTimestamp(entry, dayMs);
         const windowStartTs = depTs - windowMinutes * 60000;
         const nowMinuteTs = Math.floor(now.getTime() / 60000) * 60000;
+        // The final call over the speakers (utils/announcer.js), as the loop enters the board's FINAL CALL stage, 10
+        // minutes before it leaves; not said once the gate has closed, 5 minutes before
+        const gateClosesTs = depTs - 5 * 60000;
+        if (nowMinuteTs >= depTs - 10 * 60000 && now.getTime() < gateClosesTs && !finalCallsAnnounced.current.has(key)) {
+          finalCallsAnnounced.current.add(key);
+          localStorage.setItem(FINAL_CALLS_ANNOUNCED_KEY, JSON.stringify([...finalCallsAnnounced.current]));
+          announce({ kind: 'finalCall', city: entry.name, time: entry.time, gate: entry.gate, until: gateClosesTs });
+        }
         if (nowMinuteTs >= windowStartTs && nowMinuteTs < depTs && !triggeredDepartures.current.has(key)) {
           triggeredDepartures.current.add(key);
           localStorage.setItem('hyperloop_triggered_departures', JSON.stringify([...triggeredDepartures.current]));
@@ -2591,10 +2606,6 @@ function App() {
           try { celebrity = JSON.parse(localStorage.getItem(CELEBRITY_DEPARTURE_KEY))?.key === key; } catch { /* unreadable: no celebrity */ }
           if (celebrity) localStorage.removeItem(CELEBRITY_DEPARTURE_KEY);
           const depEntry = { ...entry, secondsRemaining, expiresAt, vip: celebrity || (featureOn('vip') && Math.random() < economyManager.getVipChance()), ...(celebrity ? { celebrity: true } : {}) };
-          // The final call over the speakers, if Settings has station announcements on (utils/announcer.js)
-          announce({
-            kind: 'finalCall', city: entry.name, time: entry.time, gate: entry.gate, vip: !!depEntry.vip, until: depTs,
-          });
           // Video Message sends the farewell on the spot, whatever popup is open, instead of queueing it behind them -
           // then queues the SAME entry on the purely cosmetic videoMessageFlashQueue, which VideoMessageToast's banner
           // at the top announces. The credit above can never be missed; the banner can be delayed.

@@ -68,13 +68,13 @@ export function delayClip(minutes) {
 const gate = (g) => (Number.isInteger(g) && g >= 1 && g <= 30 ? `g${g}` : null)
 const run = (ids, after = JOIN) => ids.map((clip, i) => ({ clip, after: i === ids.length - 1 ? after : JOIN }))
 
-// Final calls, VIPs first and then the soonest. One call keeps its time and gate:
+// Final calls, the soonest first. One call keeps its time and gate:
 //   "Final call for passengers travelling on the thirteen thirty-five service to Helsinki. Please proceed to Gate
 //    twenty-four immediately."
 // Several become one: "Final call for passengers travelling to Helsinki, Lagos, and Tokyo. Please proceed to your gates
 // immediately." - with more than three, "... Helsinki, Lagos, Tokyo, and two other destinations."
 export function orderFinalCalls(calls) {
-    return [...calls].sort((a, b) => (b.vip ? 1 : 0) - (a.vip ? 1 : 0) || (a.until ?? 0) - (b.until ?? 0))
+    return [...calls].sort((a, b) => (a.until ?? 0) - (b.until ?? 0))
 }
 export function finalCallSteps(calls) {
     const list = orderFinalCalls(calls).filter(c => citySlug(c.city))
@@ -122,12 +122,26 @@ export function greetingSteps({ wish, hour = new Date().getHours() }) {
     return [...run([part], STOP), ...run([`greet${i}`])]
 }
 
-// When the game opens: "Welcome to London. We wish all passengers travelling through today a safe and peaceful journey."
-// (The home city rather than the terminal's own name: a name the player typed can't have been recorded.)
-export function welcomeSteps({ city: name }) {
+// When the game opens, one of six (the home city rather than the terminal's own name: a name the player typed can't have
+// been recorded), each an opening that runs into "to London." and a closing sentence:
+export const WELCOMES = [
+    ['welcome', 'safe_journey'],          // Welcome to London. We wish all passengers travelling through today a safe and peaceful journey.
+    ['welcome_lg', 'close_thanks'],       // Ladies and gentlemen, welcome to London. Thank you for travelling with us today. We wish you a pleasant journey.
+    ['welcome_warm', 'close_hyperloop'],  // A warm welcome to London. Thank you for choosing to travel by hyperloop. We hope you have a comfortable journey.
+    ['welcome_hello', 'close_boards'],    // Hello, and welcome to London. Please check the departure boards for the latest information on your service.
+    ['welcome', 'close_hyperloop'],       // Welcome to London. Thank you for choosing to travel by hyperloop. We hope you have a comfortable journey.
+    ['welcome_lg', 'safe_journey'],       // Ladies and gentlemen, welcome to London. We wish all passengers travelling through today a safe and peaceful journey.
+]
+// Which welcome to give: any but the last one given
+export function pickWelcome(last, random = Math.random) {
+    const others = WELCOMES.map((w, i) => i).filter(i => i !== last)
+    return others[Math.floor(random() * others.length)]
+}
+export function welcomeSteps({ city: name, variant = 0 }) {
     const place = city('to', name)
+    const [opening, closing] = WELCOMES[variant] || WELCOMES[0]
     if (!place) return null
-    return [...run(['welcome', place], STOP), ...run(['safe_journey'])]
+    return [...run([opening, place], STOP), ...run([closing])]
 }
 
 // Filler announcements, for when the terminal is quiet: a whole sentence each (the words are in tools/announcer/script.py

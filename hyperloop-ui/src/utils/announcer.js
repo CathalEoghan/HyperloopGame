@@ -10,24 +10,28 @@
 // minutes in the game (the press conference's time doesn't count towards them), nor while the daily bonus is waiting to
 // be collected or for two minutes after it is.
 //
-// Several final calls that come close together are one announcement ("Final call for passengers travelling to Helsinki,
-// Lagos and Tokyo..."). Announcements wait COLLECT_MS before they start, so calls that open together are said
-// together, and at least MIN_GAP_MS apart, so the terminal isn't talking all the time. One that has waited past its
-// moment (a loop that has left) is dropped rather than said late.
+// A final call is said as the loop enters the board's Final Call stage, and a delay as its popup appears: they wait only
+// for whatever is being said to finish. Several final calls together are one announcement ("Final call for passengers
+// travelling to Helsinki, Lagos, and Tokyo..."). Everything else (the welcome, greetings, fillers) comes at least
+// MIN_GAP_MS after the last announcement, so the terminal isn't talking all the time. One that has waited past its
+// moment (a gate that has closed) is dropped rather than said late.
 import chimeSrc from '../assets/sounds/automatedSchedule.mp3'
 import crowdSrc from '../assets/sounds/departureBoard.mp3'
 import { soundLevel, onEnter, hasEntered, fadeOutAllSounds } from './sound.js'
 import { setAmbientAnnouncing, quizMusicOn, shopIsOpen } from './ambient.js'
-import { VOICES, DEFAULT_VOICE, WISHES, stepsFor, takeNext, modeFrom, pickFiller } from './announcerScript.js'
+import { VOICES, DEFAULT_VOICE, WISHES, stepsFor, takeNext, modeFrom, pickFiller, pickWelcome } from './announcerScript.js'
 import { specialDayWishes } from './hyperLinkEngine.js'
 
 export const ANNOUNCEMENTS_KEY = 'hyperloop_announcements'      // 'off' | 'finalCalls' | 'all' (nothing stored: 'all')
 export const ANNOUNCER_VOICE_KEY = 'hyperloop_announcer_voice'  // one of VOICES' ids
 const GREETED_KEY = 'hyperloop_announced_greeting'               // the day the special-day greeting was last queued
+const LAST_WELCOME_KEY = 'hyperloop_last_welcome'                // which of the welcomes was given last time
 
 // ---- The numbers to tweak ----
-const COLLECT_MS = 20 * 1000          // wait this long before speaking, so calls that open together are said together
-const MIN_GAP_MS = 3 * 60 * 1000      // at least this long between announcements
+const COLLECT_MS = 20 * 1000          // wait this long before speaking, so things that come together are said together...
+const URGENT_COLLECT_MS = 3 * 1000    //   ...but only this long for a final call or a delay, which are said as they happen
+const MIN_GAP_MS = 3 * 60 * 1000      // at least this long between announcements (a final call or delay doesn't wait for it)
+const URGENT_GAP_MS = 4 * 1000        //   only this long after the last one ends
 const RETRY_MS = 10 * 1000            // not able to speak yet (sound off, press conference on...): look again after this
 const CROWD_IN = 1.6                  // seconds of crowd fading in before the chime
 const CHIME_SKIP = 0.3                // the chime file starts with this much silence
@@ -302,14 +306,24 @@ let queue = []
 let timer = null
 let lastEndedAt = -Infinity
 let started = false
+let timerAt = Infinity
 
+// Final calls and delays are said as they happen: only a short pause after whatever was said last. Anything else waits
+// a few minutes after the last announcement, so the terminal isn't talking all the time.
+const urgent = (item) => item.kind === 'finalCall' || item.kind === 'delay'
+const nextChance = (items) => items.some(urgent)
+    ? Math.max(Date.now() + URGENT_COLLECT_MS, lastEndedAt + URGENT_GAP_MS)
+    : Math.max(Date.now() + COLLECT_MS, lastEndedAt + MIN_GAP_MS)
+
+// Looks at the queue at `ms` (or sooner, if it's already due to look sooner)
 function wakeAt(ms) {
-    if (timer) return
-    timer = setTimeout(speakNext, Math.max(0, ms - Date.now()))
+    if (timer && timerAt <= ms) return
+    if (timer) clearTimeout(timer)
+    timerAt = ms
+    timer = setTimeout(() => { timer = null; timerAt = Infinity; speakNext() }, Math.max(0, ms - Date.now()))
 }
 
 async function speakNext() {
-    timer = null
     if (announcementMode() === 'off') { queue = []; return }
     if (current) { wakeAt(Date.now() + RETRY_MS); return }
     const { next, rest } = takeNext(queue.filter(item => wanted(item.kind)), Date.now())
@@ -323,16 +337,16 @@ async function speakNext() {
         return
     }
     if (result === 'played') lastEndedAt = Date.now()
-    if (queue.length) wakeAt(Math.max(Date.now() + COLLECT_MS, lastEndedAt + MIN_GAP_MS))
+    if (queue.length) wakeAt(nextChance(queue))
 }
 
-// Something to announce (App.jsx): { kind: 'finalCall', city, time, gate, vip, until }, { kind: 'delay', city,
+// Something to announce (App.jsx): { kind: 'finalCall', city, time, gate, until }, { kind: 'delay', city,
 // originalTime, time, minutes, until } (departures only), { kind: 'welcome', city, until }, { kind: 'greeting', wish,
 // until } or { kind: 'filler', id, until }. `until` is when it stops being worth saying. Ignored unless the setting asks for that kind.
 export function announce(item) {
     if (!item || !wanted(item.kind)) return
     queue.push(item)
-    wakeAt(Math.max(Date.now() + COLLECT_MS, lastEndedAt + MIN_GAP_MS))
+    wakeAt(nextChance([item]))
 }
 
 // The special-day greeting, once a day (in "All announcements" only): looked for when the player comes in and then
@@ -401,7 +415,13 @@ export function startAnnouncer(homeCity = () => null, built = () => false) {
         lastCount = Date.now()
         quietSince = Date.now()
         const city = homeCity()
-        if (city && announcementMode() === 'all') announce({ kind: 'welcome', city, until: Date.now() + 10 * 60 * 1000 })
+        if (city && announcementMode() === 'all') {
+            let last = null
+            try { last = Number(localStorage.getItem(LAST_WELCOME_KEY)) } catch { /* not remembered */ }
+            const variant = pickWelcome(Number.isInteger(last) ? last : null)
+            try { localStorage.setItem(LAST_WELCOME_KEY, String(variant)) } catch { /* not remembered */ }
+            announce({ kind: 'welcome', city, variant, until: Date.now() + 10 * 60 * 1000 })
+        }
     })
 }
 
