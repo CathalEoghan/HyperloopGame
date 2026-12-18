@@ -154,7 +154,7 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
     const [categoryId, setCategoryId] = useState('bundles')
     const [shaking, setShaking] = useState(null)
     const [search, setSearch] = useState('')
-    const [viewMode, setViewMode] = useState('shop') // 'shop' (everything) or 'owned' (collection only)
+    const [viewMode, setViewMode] = useState('shop') // 'shop' (everything), 'owned' (collection only) or 'unowned' (what's left to get)
     const [lightbox, setLightbox] = useState(null) // { categoryId, item } for the enlarged preview, { bundle } for a whole bundle's, or null
     // Which card's non-Work-sound Preview is currently audible (its shakeKey) - toggles that one button to a
     // Stop state, and is cleared automatically when the clip ends on its own, not just when Stop is clicked.
@@ -221,17 +221,19 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
     // doubles as a quick "what have I actually collected" view.
     const query = search.trim().toLowerCase()
     const matchesSearch = (name) => !query || name.toLowerCase().includes(query)
-    const visibleItems = items.filter(item => matchesSearch(item.name) && (viewMode !== 'owned' || isOwned(cosmetics, categoryId, item.id)))
+    // Whether something owned (or not) shows in the current view
+    const inView = (owned) => viewMode === 'shop' || (viewMode === 'owned') === owned
+    const visibleItems = items.filter(item => matchesSearch(item.name) && inView(isOwned(cosmetics, categoryId, item.id)))
     const featuredShown = featuredThemes
         .map(theme => ({ theme, item: items.find(item => item.id === theme.id) }))
-        .filter(({ item }) => item && matchesSearch(item.name) && (viewMode !== 'owned' || isOwned(cosmetics, categoryId, item.id)))
+        .filter(({ item }) => item && matchesSearch(item.name) && inView(isOwned(cosmetics, categoryId, item.id)))
     const featuredVisible = featuredShown.length > 0
     const isFeaturedShown = item => featuredShown.some(f => f.item === item)
     // The tab's items by tier, leaving out the Featured one (it already has its own spot at the top)
     const tierGroups = TIERS
         .map(tier => ({ tier, tierItems: visibleItems.filter(item => (item.tier || 'standard') === tier.id && !isFeaturedShown(item)).sort((a, b) => a.name.localeCompare(b.name)) }))
         .filter(g => g.tierItems.length > 0)
-    const visibleBundles = SHOP_BUNDLES.filter(b => matchesSearch(b.name) && (viewMode !== 'owned' || isBundleOwned(cosmetics, b)))
+    const visibleBundles = SHOP_BUNDLES.filter(b => matchesSearch(b.name) && inView(isBundleOwned(cosmetics, b)))
         // Classic (the one set everybody owns) stays on top; the rest go alphabetically
         .sort((a, b) => (b.id === 'default') - (a.id === 'default') || a.name.localeCompare(b.name))
 
@@ -440,6 +442,8 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
                                     onClick={() => { if (viewMode !== 'shop') { playClickSound2(); setViewMode('shop') } }} onMouseEnter={() => playHoverSound()}>All</button>
                                 <button type="button" className={`shop-view-btn${viewMode === 'owned' ? ' shop-view-btn-active' : ''}`}
                                     onClick={() => { if (viewMode !== 'owned') { playClickSound2(); setViewMode('owned') } }} onMouseEnter={() => playHoverSound()}>Owned</button>
+                                <button type="button" className={`shop-view-btn${viewMode === 'unowned' ? ' shop-view-btn-active' : ''}`}
+                                    onClick={() => { if (viewMode !== 'unowned') { playClickSound2(); setViewMode('unowned') } }} onMouseEnter={() => playHoverSound()}>Unowned</button>
                             </div>
                         </div>
 

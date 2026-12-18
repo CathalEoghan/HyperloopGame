@@ -256,3 +256,6 @@
 }
 /* An unlocked card's photo stays grey until it's connected or built, new or not: the NEW tag and the red outline mark it */
 html.reduce-motion .cg-new { animation: none; transition: none; }
+
+/* A city still to connect: what it would earn once connected and on the timetable, under its cost (CitiesPage) */
+.cg-line.cg-would-earn { min-height: 0; margin-top: -3px; justify-content: flex-start; font-size: 0.72rem; font-weight: 600; color: rgba(0, 0, 0, 0.45); }

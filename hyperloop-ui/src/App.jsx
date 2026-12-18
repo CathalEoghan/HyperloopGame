@@ -2954,8 +2954,10 @@ function App() {
   });
   // How many unlocked cities and developments the player hasn't looked at yet: the counts on the Cities and Development tabs
   const purchasedDevNames = new Set([...progressionManager.purchasedDevelopments, ...progressionManager.purchasedUpgrades].map(d => d.name));
+  // A city being connected counts as seen, whether it was connected on its own or with Connect all affordable
   const newCityCount = progressionManager.unlockedCities.filter(c => isNewUnlock(seenUnlocks, cityKey(c.name))
-    && !progressionManager.purchasedCities.some(p => p.name === c.name)).length;
+    && !progressionManager.purchasedCities.some(p => p.name === c.name)
+    && !progressionManager.citiesUnderConstruction.some(u => u.name === c.name)).length;
   const newDevelopmentCount = [...progressionManager.unlockedDevelopments, ...progressionManager.unlockedUpgrades]
     .filter(d => isNewUnlock(seenUnlocks, devKey(d.name)) && !purchasedDevNames.has(d.name)
       && !progressionManager.developmentsUnderConstruction.some(u => u.name === d.name)).length;

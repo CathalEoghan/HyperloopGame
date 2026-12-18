@@ -312,11 +312,17 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                         <span>{city.name}</span>
                     </div>
                     {isAvailable ? (
+                        <>
                         <div className="cg-line">
                             <span className={`cg-cash${canAfford ? '' : ' cg-cash-short'}`}><img src={cashIcon} alt="£" /><AbbreviatedNumber value={cost} /></span>
                             {/* Mouse shortcut to the Connect in the city's popup (a click anywhere else on the card opens that popup) */}
                             <span className="cg-connect" aria-hidden="true" onClick={e => { e.stopPropagation(); connectNow(city) }}>Connect</span>
                         </div>
+                        {/* What it would earn once connected and scheduled, lighter so it doesn't compete with the cost */}
+                        <div className="cg-line cg-would-earn">
+                            <AbbreviatedNumber value={perHour(dailyIncome)} prefix="+" suffix="/hr" />
+                        </div>
+                        </>
                     ) : isUnderConstruction ? (
                         <div className="cg-line cg-muted">Connecting...</div>
                     ) : isHome ? (

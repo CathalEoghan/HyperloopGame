@@ -36,6 +36,8 @@ function AchievementToast({ queue, onShift, onView }) {
             {current.achievement && current.id && onView && (
                 <button type="button" className="achievement-toast-view" onClick={() => onView(current.id)}>View</button>
             )}
+            {/* Dismisses it straight away (on a narrow window it can sit over the top bar's buttons) */}
+            <button type="button" className="achievement-toast-close" aria-label="Dismiss" onClick={() => onShift()}>×</button>
         </div>
     )
 }

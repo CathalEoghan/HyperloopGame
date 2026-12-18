@@ -40,7 +40,10 @@ export default function FirstLoopModal({ purchasedCities, reputation = 0, progre
     const tooPoor = reputation < AUTOMATE_SCHEDULE_REP_COST
     // The city just connected (the newest one; the first in the list is the home terminal)
     const city = purchasedCities.length > 1 ? purchasedCities[purchasedCities.length - 1] : null
-    const flag = city ? flagSrc(countryFlags[city.country]) : null
+    // Several connected together (Connect all affordable, say): they're counted rather than one of them named
+    const connectedCount = Math.max(0, purchasedCities.length - 1)
+    const several = connectedCount > 1
+    const flag = city && !several ? flagSrc(countryFlags[city.country]) : null
 
     // Enter does the main button (Schedule a loop; View the board once automated), unless a button has focus
     const mainRef = useRef(null)
@@ -60,7 +63,7 @@ export default function FirstLoopModal({ purchasedCities, reputation = 0, progre
                 <p className="firstloop-tag">{result ? 'ALL SET' : 'NEXT STEP'}</p>
                 {flag && !result && <img src={flag} alt="" className="firstloop-flag" style={{ width: '40px', height: 'auto', border: '1px solid rgba(0,0,0,0.15)', borderRadius: '3px' }} />}
                 <h2 className="firstloop-title">
-                    {result ? 'Loop scheduled!' : city ? `${city.name} is connected!` : 'Your first city is connected!'}
+                    {result ? (result.added.length > 1 ? 'Loops scheduled!' : 'Loop scheduled!') : several ? `${connectedCount} cities are connected!` : city ? `${city.name} is connected!` : 'Your first city is connected!'}
                 </h2>
                 {result ? (
                     <>
@@ -80,11 +83,13 @@ export default function FirstLoopModal({ purchasedCities, reputation = 0, progre
                 ) : (
                     <>
                         <p className="firstloop-text">
-                            It earns nothing until a loop is scheduled for it. <strong>Schedule one</strong> to get passengers moving!
+                            {several
+                                ? <>They earn nothing until loops are scheduled for them. <strong>Automate</strong> sets them all up at once, or schedule them one by one.</>
+                                : <>It earns nothing until a loop is scheduled for it. <strong>Schedule one</strong> to get passengers moving!</>}
                         </p>
                         <div className="firstloop-actions">
                             <div className="firstloop-choice">
-                                <button className="firstloop-btn firstloop-btn-primary" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onSchedule() }}>Schedule a loop</button>
+                                <button className="firstloop-btn firstloop-btn-primary" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onSchedule() }}>{several ? 'Schedule loops' : 'Schedule a loop'}</button>
                                 <span className="firstloop-caption">Free: you pick the time and gate</span>
                             </div>
                             <div className="firstloop-choice">
@@ -95,8 +100,8 @@ export default function FirstLoopModal({ purchasedCities, reputation = 0, progre
                                     onMouseLeave={tip.leave}
                                     onClick={automate}
                                 >
-                                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                                        Automate it
+                                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', whiteSpace: 'nowrap' }}>
+                                        {several ? 'Automate all' : 'Automate it'}
                                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '2px', fontSize: '0.8rem' }}>
                                             (<img src={reputationIcon} alt="Reputation" style={{ width: '12px', height: '12px', border: 'none', verticalAlign: 'middle' }} />{AUTOMATE_SCHEDULE_REP_COST})
                                         </span>
