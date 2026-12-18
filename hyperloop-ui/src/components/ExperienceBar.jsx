@@ -2,7 +2,9 @@ import AbbreviatedNumber from './AbbreviatedNumber.jsx'
 import './ExperienceBar.css'
 import { blackOrWhiteOn } from '../utils/cosmetics.js'
 
-function ExperienceBar({current, max, nextRank, activeEvent}) {
+// nextReward: { rank, text } - the next thing a rank hands over (a feature opening, or a rank milestone's upgrade), shown
+// small at the bar's right-hand end so every rank-up has something visible to aim for
+function ExperienceBar({current, max, nextRank, activeEvent, nextReward = null}) {
 
     const atMaxRank = !Number.isFinite(max);
     // Rank-ups can wait behind a popup, so for a moment the XP can be past the target: never show a negative amount or an overfull bar
@@ -29,6 +31,7 @@ return (
 
     <div className="fill" style={{ width: `${percent}%`, backgroundColor: fillColour, transition: 'width 0.8s ease-out, background-color 0.5s ease' }}></div>
     <div className="text">{label}</div>
+    {nextReward && <div className="xp-next"><span>Next: <b>{nextReward.text}</b> at Rank {nextReward.rank}</span></div>}
     {/* The same label again in the fill's text colour, clipped to the filled part: where the fill's edge runs through
         the words, each side of it reads (a letter can be half one colour and half the other). Hidden from screen
         readers, and it doesn't take the hover - the one underneath does. */}
@@ -36,6 +39,10 @@ return (
         style={{ color: fillText, clipPath: `inset(0 ${100 - percent}% 0 0)`, transition: 'clip-path 0.8s ease-out' }}>
         {label}
     </div>
+    {nextReward && <div className="xp-next" aria-hidden="true"
+        style={{ color: fillText, clipPath: `inset(0 ${100 - percent}% 0 0)`, transition: 'clip-path 0.8s ease-out' }}>
+        <span className="xp-next-inner">Next: <b>{nextReward.text}</b> at Rank {nextReward.rank}</span>
+    </div>}
 
     </div>
 

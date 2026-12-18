@@ -24,7 +24,7 @@ import FirstLoopModal from './components/FirstLoopModal.jsx'
 import FeatureUnlockModal from './components/FeatureUnlockModal.jsx'
 import FirstUnlockModal from './components/FirstUnlockModal.jsx'
 import { useSeenUnlocks, primeSeenUnlocks, isNewUnlock, cityKey, devKey } from './utils/newUnlocks.js'
-import { isFeatureUnlocked, takeNewlyUnlocked } from './utils/featureUnlocks.js'
+import { isFeatureUnlocked, takeNewlyUnlocked, highestRankReached, FEATURES } from './utils/featureUnlocks.js'
 import { ensureDepartures, departuresForDay, readTimetable, dropCityFromTimetable, autoScheduleExisting, markTimetableAutofilled, numberUnnumberedLoops, GATE_COOLDOWN } from './utils/timetable.js'
 import { useKeepFocusInPagePopups } from './utils/pagePopupFocus.js'
 import { loopCode } from './utils/loopCodes.js'
@@ -1449,6 +1449,18 @@ function App() {
     { rank: 100, upgradeName: "Founders' Hall" },
     { rank: 200, upgradeName: 'VIP Pods' },
   ];
+  // What the XP bar shows at its right-hand end: the nearest rank above this one that opens a feature (one never reached
+  // on any run) or hands over a rank milestone's upgrade (each run). Two on the same rank are named together
+  const nextRankReward = (() => {
+    const highest = highestRankReached(rankSet);
+    const upcoming = [
+      ...FEATURES.filter(f => f.rank > highest).map(f => ({ rank: f.rank, text: f.name })),
+      ...MILESTONES.filter(m => m.rank > rankSet).map(m => ({ rank: m.rank, text: m.upgradeName })),
+    ];
+    if (upcoming.length === 0) return null;
+    const rank = Math.min(...upcoming.map(u => u.rank));
+    return { rank, text: upcoming.filter(u => u.rank === rank).map(u => u.text).join(' and ') };
+  })();
   // A milestone can be noticed by more than one path (the load check, a rank-up while playing, a skipped rank), so it
   // goes into the queue once however often it is asked for: a second entry handed the reward over twice.
   const queueMilestone = (milestone) => setMilestoneQueue(prev => prev.some(m => m.rank === milestone.rank) ? prev : [...prev, milestone]);
@@ -3255,6 +3267,7 @@ function App() {
         max={rankManager.calculateNextRankXP(rankSet)}
         nextRank={rankSet + 1}
         activeEvent={activeEvent}
+        nextReward={nextRankReward}
       />
       {/* Mounted for the whole session, not just while this tab is open: building the globe (scene, renderer,
           the day/night textures) is real CPU/GPU work, and re-running it on every single visit to Home - which is

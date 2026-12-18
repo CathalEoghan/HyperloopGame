@@ -20,6 +20,7 @@ import './CitiesPage.css'
 import './CardGrid.css'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 import { allCities } from '../../../CityManager/CityRegistry'
+import { MAX_LINE_LEVEL } from 'Managers/ProgressionManager/ProgressionManager.js'
 import cityImages from '../data/cityImages.js'
 import cityThumbnails from '../data/cityThumbnails.js'
 import countryFlags from '../data/countryFlags.js'
@@ -307,7 +308,8 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                     <img src={cityThumbnails[city.name] || cityImages[city.name]} alt="" loading="lazy" />
                     {city.tier > 0 && <span className="cg-tier">T{city.tier}</span>}
                     {isAvailable && isNewUnlock(seenUnlocks, cityKey(city.name)) && <NewTag seenKey={cityKey(city.name)} />}
-                    {!isUnderConstruction && !isAvailable && lineLevel > 0 && <span className="cg-lvl">LVL {lineLevel}</span>}
+                    {/* Out of 10, so it's clear how far the line can still go (MAX shows once it's all the way) */}
+                    {!isUnderConstruction && !isAvailable && lineLevel > 0 && <span className="cg-lvl">{lineLevel >= MAX_LINE_LEVEL ? 'LVL MAX' : `LVL ${lineLevel}/${MAX_LINE_LEVEL}`}</span>}
                     {/* A Global Event on in the city (utils/globalEvents.js): its effect in the photo's bottom corner, named on hover */}
                     {(() => {
                         const ev = economyManager.getCityEvent(city)

@@ -42,3 +42,21 @@
 .TopBanner + .ExperienceBar {
     border-top: none;
 }
+/* "Next: Emails at Rank 15" - small, at the bar's right-hand end. A full-width layer (like .text) so the copy over the
+   fill can be clipped at the same point; the words themselves sit on the right */
+.xp-next {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 10px;
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    color: #555;
+    pointer-events: none;
+    white-space: nowrap;
+}
+.xp-next b { font-weight: 800; }
+/* Not enough room beside the main label on a narrow window */
+@media (max-width: 1100px) { .xp-next { display: none; } }
