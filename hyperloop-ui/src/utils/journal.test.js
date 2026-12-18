@@ -2,6 +2,8 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import { allCities } from '../../../CityManager/CityRegistry'
 import COUNTRY_FACTS from '../data/countryFacts.js'
 import COUNTRY_DESCRIPTIONS from '../data/countryDescriptions.js'
+import QUIZ_OUTLINES from '../data/countryOutlines.json'
+import EXTRA_OUTLINES from '../data/countryOutlinesExtra.json'
 import { readJournal, syncJournal, JOURNAL_KEY } from './journal.js'
 
 describe('Journal', () => {
@@ -17,6 +19,12 @@ describe('Journal', () => {
         const countries = new Set(allCities.map(c => c.country))
         expect([...countries].filter(c => !COUNTRY_DESCRIPTIONS[c])).toEqual([])
         expect(Object.keys(COUNTRY_DESCRIPTIONS).filter(c => !countries.has(c))).toEqual([])
+    })
+
+    it('has an outline for every country, with the extra ones kept out of the quiz set', () => {
+        const countries = [...new Set(allCities.map(c => c.country))]
+        expect(countries.filter(c => !QUIZ_OUTLINES[c] && !EXTRA_OUTLINES[c])).toEqual([])
+        expect(Object.keys(EXTRA_OUTLINES).filter(c => QUIZ_OUTLINES[c])).toEqual([])
     })
 
     it('records when things are first seen, connected and built, and keeps the first time', () => {

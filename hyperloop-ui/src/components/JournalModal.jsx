@@ -10,7 +10,8 @@ import developmentThumbnails from '../data/developmentThumbnails.js'
 import countryFlags from '../data/countryFlags.js'
 import COUNTRY_FACTS from '../data/countryFacts.js'
 import COUNTRY_DESCRIPTIONS from '../data/countryDescriptions.js'
-import COUNTRY_OUTLINES from '../data/countryOutlines.json'
+import QUIZ_OUTLINES from '../data/countryOutlines.json'
+import EXTRA_OUTLINES from '../data/countryOutlinesExtra.json'
 import cityIcon from '../assets/misc/city.png'
 import globeIcon from '../assets/misc/globe.png'
 import starIcon from '../assets/misc/star.png'
@@ -40,6 +41,9 @@ const prestigeImage = u => PRESTIGE_IMAGES_BY_NAME[u.name.replace(/[^A-Za-z0-9]/
 
 const CONTINENTS = ['Europe', 'Asia', 'Africa', 'North America', 'South America', 'Oceania', 'Antarctica']
 // Faint icon on a card that hasn't been found yet, so the grid isn't a wall of blank boxes
+// Every country's outline: the press conference's (big enough to know by shape) and, for the Journal only, the rest
+// (generate-journal-outlines.py: small countries, archipelagos, England, Scotland, Wales and Antarctica)
+const COUNTRY_OUTLINES = { ...EXTRA_OUTLINES, ...QUIZ_OUTLINES }
 const CATEGORY_ICONS = { Food: foodCategoryIcon, Shopping: shoppingCategoryIcon, Recreation: recreationCategoryIcon, Service: serviceCategoryIcon, Infrastructure: infrastructureCategoryIcon, Enterprise: enterpriseCategoryIcon, Prestige: starIcon }
 const CATEGORIES = ['Food', 'Shopping', 'Recreation', 'Service', 'Infrastructure', 'Enterprise', 'Prestige']
 // One line per category: shown above the grid when its filter is on, and on each development's page
@@ -255,8 +259,8 @@ function JournalPage({ tab, name, journal, cityState, devState, countryState, pi
         if (state === 'unknown') return <div className="journal-page-blank"><p className="journal-page-q">?</p><p>A country in <b>{COUNTRY_CONTINENT[name]}</b> with {cities.length} {cities.length === 1 ? 'city' : 'cities'} you haven't come across yet.</p></div>
         return (
             <div className="journal-entry">
-                {/* The flag, and once a city there is connected its outline (the press conference's, data/countryOutlines.json:
-                    main land only, and only countries big enough to know by shape), so browsing is practice for that question */}
+                {/* The flag, and once a city there is connected its outline (the press conference's where it has one, so browsing is
+                    practice for that question) */}
                 <div className="journal-entry-flagrow">
                     {countryFlags[name] && <img className={`journal-entry-flag${state === 'seen' ? ' journal-greyscale' : ''}`} src={flagSrc(countryFlags[name], 80)} alt="" />}
                     {state === 'done' && COUNTRY_OUTLINES[name] && (
