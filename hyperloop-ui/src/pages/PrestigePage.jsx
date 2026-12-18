@@ -334,8 +334,11 @@ function PrestigePage({ rank = 1, hasEarlyRetirement = false, runStats = null, o
             <div className={`prestige-tree-wrap ${history.length === 0 ? 'prestige-tree-wrap-locked' : ''}`}>
             {history.length === 0 && (
                 <div className="prestige-tree-lock-overlay">
-                    <img className="prestige-tree-lock-icon" src={padlockIcon} alt="" style={{ width: '42px', height: '42px', objectFit: 'contain', border: 'none' }} />
-                    <span className="prestige-tree-lock-text">PRESTIGE UPGRADES LOCKED.<br />RETIRE AT RANK {PRESTIGE_MIN_RANK} TO UNLOCK PRESTIGE UPGRADES.</span>
+                    {/* A solid panel, so the message never sits on top of the dimmed card text behind it */}
+                    <div className="prestige-tree-lock-panel">
+                        <img className="prestige-tree-lock-icon" src={padlockIcon} alt="" style={{ width: '42px', height: '42px', objectFit: 'contain', border: 'none' }} />
+                        <span className="prestige-tree-lock-text">PRESTIGE UPGRADES LOCKED.<br />{rank >= PRESTIGE_MIN_RANK ? 'RETIRE ONCE TO UNLOCK THEM.' : `REACH RANK ${PRESTIGE_MIN_RANK} AND RETIRE TO UNLOCK THEM.`}</span>
+                    </div>
                 </div>
             )}
             <div className={`prestige-tree${popNeedsRoom ? ' prestige-tree-pop-room' : ''}`}>

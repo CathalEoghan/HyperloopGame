@@ -135,6 +135,9 @@ const BUNDLES_TAB = { id: 'bundles', name: 'Bundles', blurb: 'One item from ever
 
 // How many more Reputation points are needed to afford something, for the "Need N more" note next to a Buy
 // button that's currently out of reach - null when it's already affordable, so callers can skip the note.
+// Reputation with thousands separators, the way the header shows it (20,010 rather than 20010)
+const rep = n => Math.floor(n || 0).toLocaleString('en-GB')
+
 function shortfall(reputation, cost) {
     const need = Math.ceil(cost - reputation)
     return need > 0 ? need : null
@@ -315,10 +318,10 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
         const need = shortfall(reputation, price)
         return (
             <>
-                {need != null && <span className="shop-need-more">Need <strong>{need}</strong> more</span>}
+                {need != null && <span className="shop-need-more">Need <strong>{rep(need)}</strong> more</span>}
                 <button className={`shop-btn shop-btn-buy${reputation < price ? ' shop-btn-poor' : ''}`} aria-disabled={reputation < price} onClick={() => handleBundleBuy(bundle)}>
                     {fullPrice > price && <span className="shop-bundle-original-price">{fullPrice}</span>}
-                    <img src={reputationIcon} alt="" /> {price}
+                    <img src={reputationIcon} alt="" /> {rep(price)}
                 </button>
             </>
         )
@@ -382,10 +385,10 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
                             ) : (
                                 <>
                                     {shortfall(reputation, item.cost) != null && (
-                                        <span className="shop-need-more">Need <strong>{shortfall(reputation, item.cost)}</strong> more</span>
+                                        <span className="shop-need-more">Need <strong>{rep(shortfall(reputation, item.cost))}</strong> more</span>
                                     )}
                                     <button className={`shop-btn shop-btn-buy${reputation < item.cost ? ' shop-btn-poor' : ''}`} aria-disabled={reputation < item.cost} onClick={() => handleBuy(item, shakeKey)}>
-                                        <img src={reputationIcon} alt="" /> {item.cost}
+                                        <img src={reputationIcon} alt="" /> {rep(item.cost)}
                                     </button>
                                 </>
                             )}
@@ -402,7 +405,7 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
             <div className="shop-modal" onClick={e => e.stopPropagation()} role="dialog" aria-label="Shop">
                 <div className="shop-header">
                     <h2 className="shop-title">Shop</h2>
-                    <div className="shop-balance" onMouseEnter={e => tip.enter(e, 'balance')} onMouseLeave={tip.leave}>{tip.show('balance', 'Your Reputation. Earn more from farewells and greetings, Progress rewards, emails and well-received posts.')}<img src={reputationIcon} alt="Reputation" /> {Math.floor(reputation)}</div>
+                    <div className="shop-balance" onMouseEnter={e => tip.enter(e, 'balance')} onMouseLeave={tip.leave}>{tip.show('balance', 'Your Reputation. Earn more from farewells and greetings, Progress rewards, emails and well-received posts.')}<img src={reputationIcon} alt="Reputation" /> {rep(reputation)}</div>
                     <button className="shop-close" aria-label="Close the Shop" onClick={() => { playClickSound2(); onClose() }} onMouseEnter={(e) => { playHoverSound(); tip.enter(e, 'close') }} onMouseLeave={tip.leave}>{tip.show('close', 'Close')}<img src={closeIcon} alt="" className="modal-close-icon modal-close-icon-dark" /></button>
                 </div>
 
@@ -531,8 +534,8 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
             const saving = bundleUnownedTotal(cosmetics, bundle) - bundlePrice(cosmetics, bundle)
             const footerNote = locked || equipped ? null
                 : owned ? 'You own every piece'
-                : ownedPieces === 0 ? <>Save <img src={reputationIcon} alt="Reputation" className="shop-bundle-preview-note-icon" />{saving} vs. buying each piece separately</>
-                : <>Save <img src={reputationIcon} alt="Reputation" className="shop-bundle-preview-note-icon" />{saving} on the {missing} {missing === 1 ? 'piece' : 'pieces'} you don’t have yet</>
+                : ownedPieces === 0 ? <>Save <img src={reputationIcon} alt="Reputation" className="shop-bundle-preview-note-icon" />{rep(saving)} vs. buying each piece separately</>
+                : <>Save <img src={reputationIcon} alt="Reputation" className="shop-bundle-preview-note-icon" />{rep(saving)} on the {missing} {missing === 1 ? 'piece' : 'pieces'} you don’t have yet</>
             const pic = bundleHeroPic(bundle)
             const pieceLabel = (pc) => (
                 <div className="shop-bundle-preview-label">

@@ -962,3 +962,20 @@ html.reduce-motion .pm-flashes { display: none; }
 .pm-breakdown-thumb-outline { display: flex; align-items: center; justify-content: center; background: #f4ece3; }
 .pm-breakdown-thumb-outline svg { width: 30px; height: 30px; }
 .pm-breakdown-thumb-outline path { fill: var(--ui-accent, #f5a623); stroke: #222; stroke-width: 3; stroke-linejoin: round; }
+
+/* On a short window (a 1280×720 or 1366×768 screen), the picture, outline and globe sizes above still left the Next button
+   and the scoring under the bottom edge once an answer was shown. A little smaller here, and the "To answer, you need to
+   know" label goes, so every question and its answer fit without scrolling. Last in the file, so it wins. */
+@media (max-height: 800px) {
+    .pm-reporter ~ .pm-photo-frame .pm-photo, .pm-outline { height: 19vh; }
+    .pm:has(.pm-options-flags) .pm-photo, .pm:has(.pm-options-flags) .pm-outline { height: 15vh; }
+    .pm-option-flag-img { width: 56px; height: 42px; }
+    .pm-need { display: none; }
+    .pm-map .pm-globe { height: 46vh; min-height: 240px; }
+    .pm-pins-map .pm-globe { height: 23vh; min-height: 150px; }
+    .pm-option { min-height: 44px; padding-top: 8px; padding-bottom: 8px; }
+    .pm-feedback, .pm-next { margin-top: 10px; }
+    .daily-login-modal-meeting { padding-bottom: 22px; }
+    .pm-flag-frame, .pm-flag { width: 200px; }
+    .pm-flag { height: 150px; }
+}
