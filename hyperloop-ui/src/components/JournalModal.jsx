@@ -59,7 +59,7 @@ const CATEGORY_NOTES = {
     Enterprise: 'Business deals and campaigns. None earn money directly: they are boosts, from country advertising to seasonal and time-of-day deals.',
     Prestige: 'Permanent upgrades bought with Prestige points from retiring. They carry over into every future run.',
 }
-const STATES = [['all', 'All'], ['done', 'Complete'], ['seen', 'Found'], ['unknown', 'Not found']]
+const STATES = [['all', 'All'], ['done', 'Logged'], ['seen', 'Found'], ['unknown', 'Not found']]
 
 // Which city unlocks each development ("Car Museum" -> ["Detroit"]): the combos the Journal is for
 const UNLOCKED_BY = {}
@@ -86,6 +86,12 @@ const shortContinents = country => {
     return both.join(' & ').length > 17 ? both.join('/') : both.join(' & ')   // "Europe & Asia", "N. America/Oceania"
 }
 const COUNTRY_CONTINENT = Object.fromEntries(Object.keys(COUNTRY_CONTINENTS).map(n => [n, continentsOf(n).join(' and ')]))
+
+// Antarctica is the game's last continent: until one of its cities has turned up, the Journal doesn't name it anywhere (a
+// card, a filter, a "?" page, a development's "Unlocked by") and calls it "Uncharted" instead
+const UNCHARTED = 'Uncharted'
+const antarcticaFound = journal => allCities.some(c => c.continent === 'Antarctica' && journal.cities[c.name]?.seen)
+const placeName = (continents, journal) => antarcticaFound(journal) ? continents : continents.replace(/Antarctica/g, UNCHARTED)
 
 const fmtDate = ms => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 const fmtPop = n => n >= 1e6 ? `${+(n / 1e6).toFixed(n >= 1e7 ? 1 : 2)} million` : n.toLocaleString('en-GB')
@@ -115,9 +121,9 @@ export default function JournalModal({ onClose, offered = null, initialTab = 'ci
     const rows = (() => {
         const q = search.trim().toLowerCase()
         let list
-        if (tab === 'cities') list = allCities.map(c => ({ name: c.name, state: cityState(c.name), group: c.continent, sub: SHORT_COUNTRY[c.country] || c.country, image: cityThumbnails[c.name], flag: countryFlags[c.country] }))
+        if (tab === 'cities') list = allCities.map(c => ({ name: c.name, state: cityState(c.name), group: placeName(c.continent, journal), sub: SHORT_COUNTRY[c.country] || c.country, image: cityThumbnails[c.name], flag: countryFlags[c.country] }))
             .sort((a, b) => a.name.localeCompare(b.name))
-        else if (tab === 'countries') list = COUNTRIES.map(n => ({ name: n, state: countryState(n), group: COUNTRY_CONTINENT[n], groups: continentsOf(n), sub: shortContinents(n), flag: countryFlags[n] }))
+        else if (tab === 'countries') list = COUNTRIES.map(n => ({ name: n, state: countryState(n), group: placeName(COUNTRY_CONTINENT[n], journal), groups: continentsOf(n).map(c => placeName(c, journal)), sub: placeName(shortContinents(n), journal), flag: countryFlags[n] }))
         else list = ITEMS.map(d => ({ name: d.name, state: devState(d.name), group: d.category, sub: d.kind === 'prestige' ? `Prestige · Layer ${d.item.layer}` : d.category, image: d.image }))
         // Complete first, then found, then the ones still to find (grouped by continent or category, so their order doesn't
         // give their names away)
@@ -134,10 +140,10 @@ export default function JournalModal({ onClose, offered = null, initialTab = 'ci
         countries: COUNTRIES.filter(n => countryState(n) === 'done').length,
         devs: ITEMS.filter(d => devState(d.name) === 'done').length,
     }
-    // Everything found so far, over all three tabs, for the line under the title
-    const foundTotal = allCities.filter(c => cityState(c.name) !== 'unknown').length + COUNTRIES.filter(n => countryState(n) !== 'unknown').length
-        + ITEMS.filter(d => devState(d.name) !== 'unknown').length
-    const groups = tab === 'devs' ? CATEGORIES : CONTINENTS
+    // Everything logged so far (a city connected, a country with a city connected, a development built), over all three
+    // tabs, for the line under the title: the same count as the Journalist achievement and the share card
+    const loggedTotal = counts.cities + counts.countries + counts.devs
+    const groups = tab === 'devs' ? CATEGORIES : CONTINENTS.filter(c => c !== 'Antarctica' || antarcticaFound(journal))
     // Jumping to another tab (a country's city, a city's development) turns a page too; staying on the same tab just clicks
     const pick = (t, name) => { if (t !== tab) playJournalPageSound(); else playClickSound2(); setTab(t); setSelected({ tab: t, name }) }
     const switchTab = t => { if (t === tab) return; playJournalPageSound(); setTab(t); setGroup('All'); setSearch('') }
@@ -149,7 +155,7 @@ export default function JournalModal({ onClose, offered = null, initialTab = 'ci
                     <div className="journal-titleblock">
                         <p className="pk-tag journal-tag">Your travels</p>
                         <h2 className="pk-title journal-title">Journal</h2>
-                        <p className="journal-found">{foundTotal.toLocaleString('en-GB')} of {(allCities.length + COUNTRIES.length + ITEMS.length).toLocaleString('en-GB')} found</p>
+                        <p className="journal-found">{loggedTotal.toLocaleString('en-GB')} of {(allCities.length + COUNTRIES.length + ITEMS.length).toLocaleString('en-GB')} logged</p>
                     </div>
                     <div className="journal-tabs" role="tablist">
                         {[['cities', 'Cities', counts.cities, allCities.length], ['countries', 'Countries', counts.countries, COUNTRIES.length], ['devs', 'Developments', counts.devs, ITEMS.length]].map(([id, label, n, total]) => (
@@ -218,7 +224,7 @@ export default function JournalModal({ onClose, offered = null, initialTab = 'ci
                     <aside className="journal-page">
                         {selected?.tab === tab
                             ? <JournalPage tab={tab} name={selected.name} journal={journal} cityState={cityState} devState={devState} countryState={countryState} pick={pick} homeCity={homeCity} />
-                            : <div className="journal-page-blank"><p>Pick anything on the left to read its page.</p><p className="journal-page-note">{rows.seen} of {rows.total} found, {rows.done} complete. A city's page fills in once you've connected it, a development's once you've built it. The Journal is kept for good, even when you retire.</p></div>}
+                            : <div className="journal-page-blank"><p>Pick anything on the left to read its page.</p><p className="journal-page-note">{rows.done} of {rows.total} logged, {rows.seen} found. A city's page fills in once you've connected it, a development's once you've built it. The Journal is kept for good, even when you retire.</p></div>}
                     </aside>
                 </div>
             </div>
@@ -299,7 +305,7 @@ function JournalPage({ tab, name, journal, cityState, devState, countryState, pi
         const city = CITY_BY_NAME[name]
         const state = cityState(name)
         const entry = journal.cities[name] || {}
-        if (state === 'unknown') return <div className="journal-page-blank"><p className="journal-page-q">?</p><p>A city in <b>{city.continent}</b> you haven't come across yet. Keep ranking up to be offered it.</p></div>
+        if (state === 'unknown') return <div className="journal-page-blank"><p className="journal-page-q">?</p><p>A city in <b>{placeName(city.continent, journal)}</b> you haven't come across yet. Keep ranking up to be offered it.</p></div>
         return (
             <div className="journal-entry">
                 <img className={`journal-entry-img${state === 'seen' ? ' journal-greyscale' : ''}`} src={cityThumbnails[name]} alt="" />
@@ -350,7 +356,7 @@ function JournalPage({ tab, name, journal, cityState, devState, countryState, pi
         const cities = allCities.filter(c => c.country === name)
             .sort((a, b) => ORDER[cityState(a.name)] - ORDER[cityState(b.name)] || a.name.localeCompare(b.name))
         const facts = COUNTRY_FACTS[name]
-        if (state === 'unknown') return <div className="journal-page-blank"><p className="journal-page-q">?</p><p>A country in <b>{COUNTRY_CONTINENT[name]}</b> with {cities.length} {cities.length === 1 ? 'city' : 'cities'} you haven't come across yet.</p></div>
+        if (state === 'unknown') return <div className="journal-page-blank"><p className="journal-page-q">?</p><p>A country in <b>{placeName(COUNTRY_CONTINENT[name], journal)}</b> with {cities.length} {cities.length === 1 ? 'city' : 'cities'} you haven't come across yet.</p></div>
         return (
             <div className="journal-entry">
                 {/* The flag, and once a city there is connected its outline (the press conference's where it has one, so browsing is
@@ -427,7 +433,7 @@ function JournalPage({ tab, name, journal, cityState, devState, countryState, pi
                             {by.map(c => (
                                 <button key={c} className={`journal-chip-link journal-chip-${cityState(c)}`} onClick={() => pick('cities', c)}>
                                     {cityState(c) === 'unknown'
-                                        ? <><img className="journal-chip-unknown-icon" src={cityIcon} alt="" />{`A city in ${CITY_BY_NAME[c].continent}`}</>
+                                        ? <><img className="journal-chip-unknown-icon" src={cityIcon} alt="" />{`A city in ${placeName(CITY_BY_NAME[c].continent, journal)}`}</>
                                         : <>{cityThumbnails[c] && <img className={cityState(c) === 'seen' ? 'journal-greyscale' : ''} src={cityThumbnails[c]} alt="" />}{c}</>}
                                 </button>
                             ))}
