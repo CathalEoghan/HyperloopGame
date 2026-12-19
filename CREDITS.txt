@@ -1136,6 +1136,7 @@ windowShopper.png - <a href="https://www.flaticon.com/free-icons/window-display"
 earlyBird.png - <a href="https://www.flaticon.com/free-icons/morning" title="morning icons">Morning icons created by Smashicons - Flaticon</a>
 wrongContinent.png - <a href="https://www.flaticon.com/free-icons/unknown" title="unknown icons">Unknown icons created by Magnific - Flaticon</a>
 chasingTheCrowd.png - <a href="https://www.flaticon.com/free-icons/running" title="running icons">Running icons created by Magnific - Flaticon</a>
+journalist.png - <a href="https://www.flaticon.com/free-icons/journal" title="journal icons">Journal icons created by Magnific - Flaticon</a>
 
 MISC ICONS
 
