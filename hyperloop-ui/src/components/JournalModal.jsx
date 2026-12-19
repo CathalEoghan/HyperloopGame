@@ -194,7 +194,9 @@ export default function JournalModal({ onClose, offered = null, initialTab = 'ci
                 )}
 
                 <div className="journal-filters">
-                    <input className="journal-search" type="text" placeholder={`Search ${tab === 'devs' ? 'developments' : tab}...`} value={search} onChange={e => setSearch(e.target.value)} />
+                    {/* Escape in a search with something typed clears it, rather than closing the Journal (as in Mail) */}
+                    <input className="journal-search" type="text" placeholder={`Search ${tab === 'devs' ? 'developments' : tab}...`} value={search} onChange={e => setSearch(e.target.value)}
+                        onKeyDown={e => { if (e.key === 'Escape' && search) { e.preventDefault(); e.stopPropagation(); setSearch('') } }} />
                     <div className="journal-chips">
                         {['All', ...groups].map(g => (
                             <button key={g} className={`journal-chip${group === g ? ' journal-chip-on' : ''}`} onClick={() => { playClickSound2(); setGroup(g) }}>{g}</button>
@@ -319,7 +321,7 @@ function JournalPage({ tab, name, journal, cityState, devState, countryState, pi
         const city = CITY_BY_NAME[name]
         const state = cityState(name)
         const entry = journal.cities[name] || {}
-        if (state === 'unknown') return <div className="journal-page-blank"><p className="journal-page-q">?</p><p>A city in <b>{placeName(city.continent, journal)}</b> you haven't come across yet. Keep ranking up to be offered it.</p></div>
+        if (state === 'unknown') return <div className="journal-page-blank"><p className="journal-page-q">?</p><p>A city in <b>{placeName(city.continent, journal)}</b> you haven't come across yet. {city.continent === 'Antarctica' ? 'It isn\'t offered at a rank-up: it turns up in its own time.' : 'Keep ranking up to be offered it.'}</p></div>
         return (
             <div className="journal-entry">
                 <img className={`journal-entry-img${state === 'seen' ? ' journal-greyscale' : ''}`} src={cityThumbnails[name]} alt="" />
@@ -349,7 +351,8 @@ function JournalPage({ tab, name, journal, cityState, devState, countryState, pi
                             </div>
                         )}
                         <p className="journal-section">Boosted by</p>
-                        {(() => {
+                        {/* The home terminal earns no income of its own, so no boost applies to it */}
+                        {name === homeCity ? <p className="journal-muted">Nothing: your home terminal earns no income of its own</p> : (() => {
                             const boosts = boostsFor(city, homeCity ? CITY_BY_NAME[homeCity]?.country : null)
                             return (
                                 <>

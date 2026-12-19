@@ -1480,6 +1480,8 @@ function App() {
         .concat(highestRankReached(rankSet) >= 40 ? PRESTIGE_UPGRADES.map(u => u.name) : []),
       builtDevs: [...pm.purchasedDevelopments, ...pm.purchasedUpgrades].map(d => d.name)
         .concat(PRESTIGE_UPGRADES.filter(u => PrestigeManager.owns(u.id)).map(u => u.name)),
+      // When this run connected or built each one, so those from before the Journal keep their real dates
+      dates: { cities: pm.cityConnectedDates || {}, devs: pm.developmentBuiltDates || {} },
     });
   });
   // A milestone can be noticed by more than one path (the load check, a rank-up while playing, a skipped rank), so it
