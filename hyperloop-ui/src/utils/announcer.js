@@ -366,7 +366,10 @@ async function speakNext() {
     const { next, rest } = takeNext(queue.filter(item => wanted(item.kind)), Date.now())
     queue = rest
     if (!next) return
-    const result = settled() ? await play(next, announcerVoice()) : 'waiting'
+    // The general ones (fillers, greetings) wait while the game is out of sight (another tab, or minimised), so a terminal
+    // left open in the background doesn't keep talking; one that waits past its moment is dropped as usual
+    const backgroundOnly = (next.kind === 'filler' || next.kind === 'greeting') && inBackground()
+    const result = settled() && !backgroundOnly ? await play(next, announcerVoice()) : 'waiting'
     if (result === 'waiting') {
         // Back in the queue, ahead of anything newer (the final calls are gathered up again by takeNext)
         queue = [...(next.kind === 'finalCalls' ? next.calls : [next]), ...queue]
@@ -433,10 +436,13 @@ export function setDailyBonusWaiting(on) {
 // chance, so they don't come like clockwork. One about a facility needs it built (`built`). None is repeated until most
 // of what can be said has been heard.
 let fillersHeard = []
+// The game's tab is hidden, or its window minimised (not just unfocused: a game left in view on a second screen while
+// the player works in another window still talks)
+const inBackground = () => typeof document !== 'undefined' && document.hidden
 let quietSince = Date.now()
 let lastFillerAt = 0
 function maybeFiller(built) {
-    if (announcementMode() !== 'all' || current || queue.length || !hasEntered()) return
+    if (announcementMode() !== 'all' || current || queue.length || !hasEntered() || inBackground()) return
     const now = Date.now()
     if (now - Math.max(quietSince, lastEndedAt) < FILLER_QUIET_MS || now - Math.max(quietSince, lastFillerAt) < FILLER_EVERY_MS) return
     if (Math.random() >= FILLER_CHANCE) return
