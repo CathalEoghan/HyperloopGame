@@ -1031,7 +1031,10 @@ function App() {
     try { localStorage.setItem('hyperloop_global_events_badge_seen', JSON.stringify(keys)) } catch { /* storage full: the badge comes back next time */ }
   }
   const globalEventsExperienced = useRef(null)
-  const globalEventsExperienceTick = () => {
+  // locked: Global Events aren't open (before their rank, or after a retire until it's reached again). Nothing is counted,
+  // but the moment counted up to keeps moving: otherwise reaching the rank again counted - and paid a campaign's
+  // Reputation for - the events in the player's cities through the hours it was locked, as if the game had been closed
+  const globalEventsExperienceTick = (locked = false) => {
     const KEY = 'hyperloop_global_events_experienced'
     const now = Date.now()
     if (globalEventsExperienced.current === null) {
@@ -1043,6 +1046,14 @@ function App() {
     }
     const st = globalEventsExperienced.current
     if (now < st.since) return
+    if (locked) {
+      st.since = now
+      if (now - st.written > 60000) {
+        st.written = now
+        try { localStorage.setItem(KEY, JSON.stringify({ since: now, counted: [...st.counted] })) } catch { /* storage full */ }
+      }
+      return
+    }
     const mine = new Set(progressionManager.purchasedCities.filter(c => economyManager.isCityEarning(c)).map(c => c.name))
     const found = new Map()
     if (mine.size > 0) {
@@ -2479,7 +2490,7 @@ function App() {
       // Every tick (about once a second), so a fulfilled request is announced as soon as it happens
       if (!blockedRef.current && !onboarding && featureOn('emails')) emailTickRef.current?.();
       // Counted whatever is on screen (it shows nothing itself; any achievement it brings waits its turn like the rest)
-      if (!onboarding && featureOn('globalEvents')) globalEventsExperienceRef.current?.();
+      if (!onboarding) globalEventsExperienceRef.current?.(!featureOn('globalEvents'));
       if (!onboarding) birthdayTickRef.current?.();
 
       // Hyper-Link post generation every 1-3 minutes, from the first connected city on (it used to wait for a second city,
@@ -4119,6 +4130,7 @@ function App() {
           homeCity={progressionManager.purchasedCities[0]?.name}
           adjust={forPlayer}
           insider={PrestigeManager.owns('insiderKnowledge')}
+          scheduled={new Set(progressionManager.purchasedCities.filter(c => economyManager.isCityEarning(c)).map(c => c.name))}
           onShow={(city) => { setShowGlobalEvents(false); setActiveTab('Home'); setGlobeFocus({ city, nonce: Date.now() }); }}
           onClose={() => setShowGlobalEvents(false)}
         />

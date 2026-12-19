@@ -101,7 +101,9 @@ function readSeen() {
 //   onShow(city)   go to the city on the globe
 //   adjust(event)  the event as it works for the player (Local Promoters: App.jsx forPlayer); unchanged without it
 //   insider        Insider Knowledge: also list the events starting in the next day ("Coming up")
-export default function GlobalEventsModal({ events, connected, unlocked, homeCity, onShow, onClose, adjust = e => e, insider = false }) {
+//   scheduled      the names of the connected cities on the timetable: an event in one that isn't changes nothing yet,
+//                  and its row says so (leave it out to say nothing)
+export default function GlobalEventsModal({ events, connected, unlocked, homeCity, onShow, onClose, adjust = e => e, insider = false, scheduled = null }) {
     const [now, setNow] = useState(() => Date.now())
     const [showAll, setShowAll] = useState(false)
     const [showAllUpcoming, setShowAllUpcoming] = useState(false)
@@ -161,6 +163,8 @@ export default function GlobalEventsModal({ events, connected, unlocked, homeCit
         const isHome = e.city === homeCity
         const isMine = mine(e) || isHome
         const isUnlocked = canConnect(e)
+        // Connected but not on the timetable: it earns nothing, so the event does nothing for the player until it's scheduled
+        const offTimetable = mine(e) && !!scheduled && !scheduled.has(e.city)
         const action = isMine ? 'View' : isUnlocked ? 'Connect' : 'Show'
         const left = e.end - now
         const soon = !upcoming && left < ENDING_SOON_MS
@@ -177,9 +181,10 @@ export default function GlobalEventsModal({ events, connected, unlocked, homeCit
                     onMouseLeave={() => { unhover([e.city]); tip.leave() }}
                     onFocus={() => setHovered([e.city])} onBlur={() => unhover([e.city])}
                     onClick={() => { playClickSound2(); tip.leave(); onShow(e.city) }}
-                    aria-label={`${e.name} in ${e.city}, ${isHome ? 'no effect in your home terminal' : `${formatEventEffect(e.multiplier)} income`}, ${upcoming ? `starts in ${startsIn}` : timeLeft(e.end, now)}. ${action}`}>
+                    aria-label={`${e.name} in ${e.city}, ${isHome ? 'no effect in your home terminal' : `${formatEventEffect(e.multiplier)} income${offTimetable ? ' once it is scheduled' : ''}`}, ${upcoming ? `starts in ${startsIn}` : timeLeft(e.end, now)}. ${action}`}>
                     {tip.show(tipKey, [
                         ...(upcoming ? [`Starts in ${startsIn}, for ${timeLeft(e.end, e.start).replace(' left', '')}`] : []),
+                        ...(offTimetable ? ['Not on the timetable: it does nothing for you until this city has a scheduled departure'] : []),
                         isHome ? 'No effect here: your home terminal earns no income of its own'
                             : action === 'View' ? 'Click to see it on the globe'
                             : action === 'Connect' ? 'Click to connect this city'
@@ -201,6 +206,7 @@ export default function GlobalEventsModal({ events, connected, unlocked, homeCit
                             <span className="global-event-place-name">{e.city}{city ? `, ${city.country}` : ''}</span>
                             {isHome && <span className="global-event-place-tag global-event-home">· Home terminal</span>}
                             {isUnlocked && <span className="global-event-place-tag global-event-unlocked">· Unlocked</span>}
+                            {offTimetable && <span className="global-event-place-tag global-event-unscheduled">· Not scheduled</span>}
                         </span>
                     </span>
                     {/* The effect, and under it how long is left ("1d 4h") */}
