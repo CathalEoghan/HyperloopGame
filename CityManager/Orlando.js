@@ -10,6 +10,6 @@ export const Orlando = new City(
     "United States of America",
     "North America",
     2,
-    "Lake Eola, the centerpiece of downtown Orlando, is actually a giant natural sinkhole that reaches 80 feet deep at its center.",
+    "Lake Eola, the centerpiece of downtown Orlando, is actually a natural sinkhole, about 7 metres (24 feet) deep at its deepest point.",
     false
 );

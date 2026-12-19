@@ -10,6 +10,6 @@ export const Mombasa = new City(
     "Kenya",
     "Africa",
     2,
-    "Mombasa is famous for the giant aluminum elephant tusks arching over Moi Avenue. They were built to commemorate the 1956 visit of Princess Margaret.",
+    "Mombasa is famous for the giant elephant tusks arching over Moi Avenue. The first pair, of wood and canvas, went up for Princess Elizabeth's visit in 1952; the aluminium tusks that stand today were built in 1956.",
     true
 );

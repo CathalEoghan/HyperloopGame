@@ -10,6 +10,6 @@ export const Ljubljana = new City(
     "Slovenia",
     "Europe",
     1,
-    "Ljubljana is home to the world’s oldest wooden wheel, which dates back over 5,200 years and was discovered in the local Ljubljana Marshes.",
+    "Ljubljana is home to the world's oldest known wooden wheel, about 5,150 years old, found in the nearby Ljubljana Marshes.",
     false
 );

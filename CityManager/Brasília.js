@@ -10,6 +10,6 @@ export const Brasília = new City(
     "Brazil",
     "South America",
     2,
-    "Brasília is designed from above to look exactly like a giant airplane.",
+    "Brasília was built from scratch in the late 1950s, laid out in the shape of an aeroplane (or a bird, as its planner Lúcio Costa described it).",
     true
 );

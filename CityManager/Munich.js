@@ -10,6 +10,6 @@ export const Munich = new City(
     "Germany",
     "Europe",
     2,
-    "Munich's oldest building is actually a medieval toilet! During archaeological digs at the Marienhof, researchers uncovered a latrine dating back to around 1260, making it a rather unexpected architectural legacy for the Bavarian capital.",
+    "Archaeologists digging at the Marienhof, behind Munich's Marienplatz, found a medieval latrine from around 1260, full of broken pottery and scraps of leather: one of the oldest structures ever uncovered in the city.",
     false
 );

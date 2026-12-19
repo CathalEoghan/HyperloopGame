@@ -10,6 +10,6 @@ export const Algiers = new City(
     "Algeria",
     "Africa",
     2,
-    "Algiers' initial ancient name was Icosium, established through commercial ports set up by the Carthaginians.",
+    "Algiers was known to the Romans as Icosium, from Ikosim, the name of the trading post the Phoenicians had set up there.",
     false
 );

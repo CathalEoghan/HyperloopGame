@@ -10,6 +10,6 @@ export const İzmir = new City(
     "Turkey",
     "Asia",
     2,
-    "İzmir was home to the legendary ancient Greek poet Homer, who is widely believed to have been born in the city when it was known as Smyrna.",
+    "İzmir, known in ancient times as Smyrna, is one of the places that claim to be the birthplace of the ancient Greek poet Homer.",
     false
 );

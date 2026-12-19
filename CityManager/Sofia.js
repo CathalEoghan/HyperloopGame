@@ -10,6 +10,6 @@ export const Sofia = new City(
     "Bulgaria",
     "Europe",
     2,
-    "Founded around 7000 BC, Sofia is among Europe's oldest continuous settlements alongside Athens.",
+    "People have lived on the site of Sofia for around 7,000 years, making it one of the oldest continuously settled places in Europe.",
     false
 );

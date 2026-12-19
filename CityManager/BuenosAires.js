@@ -10,6 +10,6 @@ export const BuenosAires = new City(
     "Argentina",
     "South America",
     3,
-    "Buenos Aires is the world's psychoanalysis capital, with roughly 222 psychologists per 100,000 people. Part of Palermo around Plaza Güemes has so many therapists that it's nicknamed 'Villa Freud'.",
+    "Buenos Aires is the world's psychoanalysis capital: Argentina has about 222 psychologists per 100,000 people, the most of any country, and most of them practise in the capital. Part of Palermo around Plaza Güemes has so many therapists that it's nicknamed 'Villa Freud'.",
     true
 );

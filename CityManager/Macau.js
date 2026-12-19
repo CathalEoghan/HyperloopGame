@@ -10,6 +10,6 @@ export const Macau = new City(
     "Macau",
     "Asia",
     1,
-    "Macau generates significantly more annual gambling revenue than Las Vegas, often earning three to six times the amount of the famous Nevada strip.",
+    "Macau's casinos usually take in several times as much as those on the Las Vegas Strip, making it the biggest gambling centre in the world.",
     false
     );

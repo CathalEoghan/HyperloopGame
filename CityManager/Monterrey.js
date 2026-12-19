@@ -10,6 +10,6 @@ export const Monterrey = new City(
     "Mexico",
     "North America",
     2,
-    "Monterrey is home to Torres Obispado, which includes Latin America's tallest completed skyscraper at 305.3 meters (1,001 feet) high.",
+    "Monterrey's T.Op Torre 1, at 305 metres (1,001 feet), has been Latin America's tallest building since 2020, and Torre Rise next door is being built to overtake it at 484 metres.",
     false
 );

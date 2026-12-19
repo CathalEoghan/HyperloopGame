@@ -10,6 +10,6 @@ export const Mumbai = new City(
     "India",
     "Asia",
     3,
-    "Mumbai was originally an archipelago of seven separate islands. British engineers merged them in the 19th century through massive land reclamation projects to form the modern city.",
+    "Mumbai was originally an archipelago of seven separate islands. Between the 18th and 19th centuries, British engineers joined them together through massive land reclamation projects to form the modern city.",
     false
 );

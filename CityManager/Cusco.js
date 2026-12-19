@@ -10,6 +10,6 @@ export const Cusco = new City(
     "Peru",
     "South America",
     1,
-    "Cusco was intentionally designed by the Incas to be shaped exactly like a puma. The head was strategically located at the imposing fortress of Sacsayhuamán, while the tail met at the sacred Qoricancha temple.",
+    "Cusco is said to have been laid out by the Incas in the shape of a puma, with the fortress of Sacsayhuamán as its head and the sacred Qoricancha temple near its tail.",
     true
 );

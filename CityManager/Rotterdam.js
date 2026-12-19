@@ -10,6 +10,6 @@ export const Rotterdam = new City(
     "The Netherlands",
     "Europe",
     2,
-    "Around 90% of Rotterdam lies below sea level, protected by a massive system of dikes, levees, and dams.",
+    "Around 85% of Rotterdam lies below sea level, some of it by as much as seven metres, protected by a massive system of dikes, levees, and dams.",
     false
 );

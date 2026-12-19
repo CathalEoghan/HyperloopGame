@@ -10,6 +10,6 @@ export const Ankara = new City(
     "Turkey",
     "Asia",
     2,
-    "The rare Ankara crocus blooms directly out of melting snow, an event ancient Hittites celebrated as a spring festival.",
+    "Ankara's old name, Angora, lives on in the Angora cat, goat and rabbit, all named after the city.",
     false
     );

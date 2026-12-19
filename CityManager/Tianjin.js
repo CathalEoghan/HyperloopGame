@@ -10,6 +10,6 @@ export const Tianjin = new City(
     "China",
     "Asia",
     3,
-    "Tianjin is home to the famous Porcelain House, a historic French-style villa decorated with over 400 million fragments of antique Chinese porcelain and fractured chinaware.",
+    "Tianjin is home to the famous Porcelain House, a historic French-style villa covered in hundreds of millions of fragments of antique Chinese porcelain and thousands of old vases.",
     false
 );
