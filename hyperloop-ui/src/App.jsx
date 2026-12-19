@@ -3879,8 +3879,8 @@ function App() {
           delay={activeDelay}
           economyManager={economyManager}
           balance={balance}
-          onCompensate={(cost) => { if (progressionManager.balance < cost) { playNotEnoughFundsSound(); return; } unlockAchievement('sorry'); achievements.addCounter('delaysCompensated'); progressionManager.addCash(-cost); localStorage.removeItem('hyperloop_pending_delay'); setActiveDelay(null); triggerSave(); hyperLinkTriggerRef.current = { type: activeDelay?.kind === 'arrival' ? 'arrivalDelayCompensated' : 'delayCompensated', data: { delayedCity: activeDelay?.name } }; fireOfficialHyperLinkPost({ type: 'officialDelayCompensated', data: { delayedCity: activeDelay?.name, loopCode: delayLoopCode(activeDelay) } }); }}
-          onDismiss={(repCost) => { unlockAchievement('toughLuck'); achievements.addCounter('delaysRefused'); progressionManager.addReputation(-repCost); setReputation(shownReputation()); localStorage.removeItem('hyperloop_pending_delay'); setActiveDelay(null); triggerSave(); hyperLinkTriggerRef.current = { type: activeDelay?.kind === 'arrival' ? 'arrivalDelayNotCompensated' : 'delayNotCompensated', data: { delayedCity: activeDelay?.name, terminalName } }; fireOfficialHyperLinkPost({ type: 'officialDelay', data: { delayedCity: activeDelay?.name, loopCode: delayLoopCode(activeDelay) } }); }}
+          onCompensate={(cost) => { if (progressionManager.balance < cost) { playNotEnoughFundsSound(); return; } unlockAchievement('sorry'); achievements.addCounter('delaysCompensated'); progressionManager.addCash(-cost); localStorage.removeItem('hyperloop_pending_delay'); setActiveDelay(null); triggerSave(); hyperLinkTriggerRef.current = { type: activeDelay?.kind === 'arrival' ? 'arrivalDelayCompensated' : 'delayCompensated', data: { delayedCity: activeDelay?.name } }; fireOfficialHyperLinkPost({ type: activeDelay?.kind === 'arrival' ? 'officialDelayCompensatedArrival' : 'officialDelayCompensated', data: { delayedCity: activeDelay?.name, loopCode: delayLoopCode(activeDelay) } }); }}
+          onDismiss={(repCost) => { unlockAchievement('toughLuck'); achievements.addCounter('delaysRefused'); progressionManager.addReputation(-repCost); setReputation(shownReputation()); localStorage.removeItem('hyperloop_pending_delay'); setActiveDelay(null); triggerSave(); hyperLinkTriggerRef.current = { type: activeDelay?.kind === 'arrival' ? 'arrivalDelayNotCompensated' : 'delayNotCompensated', data: { delayedCity: activeDelay?.name, terminalName } }; fireOfficialHyperLinkPost({ type: activeDelay?.kind === 'arrival' ? 'officialDelayArrival' : 'officialDelay', data: { delayedCity: activeDelay?.name, loopCode: delayLoopCode(activeDelay) } }); }}
         />
       )}
 
@@ -4189,11 +4189,12 @@ function App() {
               // The counter catches up as the announcement (and its sound) arrives
               if (post.repChange) setReputation(shownReputation());
               // "Bombed" / "Your post is getting virtually no attention… how embarrassing! (-5 Reputation)"
-              const rep = `(${post.repChange >= 0 ? '+' : ''}${post.repChange} Reputation${cult ? ', Cult of Celebrity' : ''})`;
+              // Nothing for a post that changed nothing ("Meh" used to end "(+0 Reputation)")
+              const rep = post.repChange ? ` (${post.repChange > 0 ? '+' : ''}${post.repChange} Reputation${cult ? ', Cult of Celebrity' : ''})` : '';
               setAchievementQueue(prev => [...prev, {
                 key: `post-${post.id}`, label: 'Hyper-Link', icon: phoneIcon,
                 sound: playHyperLinkPostUpdateSound,
-                title: outcome.title, subtitle: `${outcome.subtitle} ${rep}`,
+                title: outcome.title, subtitle: `${outcome.subtitle}${rep}`,
               }]);
               // After the announcement, so the achievement's own toast follows it rather than giving the result away
               if (post.outcome === 'viral') unlockAchievement('fiveMinutesOfFame');

@@ -696,10 +696,9 @@ export function generateOfficialEventPost(gameState) {
     if (!trigger) return null
 
     let pool = null
-    if (trigger.type === 'officialDelay') {
-        pool = POSTS.officialDelay
-    } else if (trigger.type === 'officialDelayCompensated') {
-        pool = POSTS.officialDelayCompensated
+    // A delay's own pool for its direction (officialDelay, officialDelayArrival, and the same for compensation)
+    if (['officialDelay', 'officialDelayArrival', 'officialDelayCompensated', 'officialDelayCompensatedArrival'].includes(trigger.type)) {
+        pool = POSTS[trigger.type]
     } else if (trigger.type === 'officialEvent') {
         const eventId = trigger.data?.eventId
         pool = eventId ? POSTS.officialEvent?.[eventId] : null
