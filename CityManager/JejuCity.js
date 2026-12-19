@@ -10,6 +10,6 @@ export const JejuCity = new City(
     "South Korea",
     "Asia",
     1,
-    "The Jeju-Seoul air route connected to Jeju City's Jeju International Airport is the busiest passenger air route on Earth, handling over 100 flights every single day.",
+    "The route between Jeju International Airport and Seoul's Gimpo Airport is the busiest air route on Earth, with around 240 flights a day in both directions.",
     false
 );
