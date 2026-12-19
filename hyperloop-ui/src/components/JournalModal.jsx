@@ -338,7 +338,8 @@ function JournalPage({ tab, name, journal, cityState, devState, countryState, pi
                         {homeCity && (name === homeCity ? <Fact label="Distance">Your home terminal</Fact>
                             : distanceKm(homeCity, name) !== null && <Fact label={`From ${homeCity}`}>{formatDistance(distanceKm(homeCity, name) / 1.609344)}</Fact>)}
                         <Fact label="First connected">{fmtDate(entry.connected)}</Fact>
-                        {city.fact && <p className="journal-quote">{city.fact}</p>}
+                        {/* "Did you know?", as the same fact is introduced on the screen where a terminal is built */}
+                        {city.fact && <p className="journal-quote"><span className="journal-quote-label"><img src={globeIcon} alt="" />Did you know?</span>{city.fact}</p>}
                         <p className="journal-section">Unlocks</p>
                         {(city.rewards || []).length === 0 ? <p className="journal-muted">Nothing</p> : (
                             <div className="journal-links">
@@ -390,7 +391,8 @@ function JournalPage({ tab, name, journal, cityState, devState, countryState, pi
                 <p className="journal-entry-sub">{COUNTRY_CONTINENT[name]}</p>
                 {state === 'seen' ? <p className="journal-locked">Connect a city in {name} to fill in this page.</p> : facts && (
                     <>
-                        {COUNTRY_DESCRIPTIONS[name] && <p className="journal-quote">{COUNTRY_DESCRIPTIONS[name]}</p>}
+                        {/* An overview of the country rather than one surprising fact, so "About", in the same style */}
+                        {COUNTRY_DESCRIPTIONS[name] && <p className="journal-quote"><span className="journal-quote-label"><img src={globeIcon} alt="" />About {name}</span>{COUNTRY_DESCRIPTIONS[name]}</p>}
                         <Fact label="Capital">{facts.capital}</Fact>
                         <Fact label="Currency">{facts.currency}</Fact>
                         <Fact label="Language">{facts.language}</Fact>
