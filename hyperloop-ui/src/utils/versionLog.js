@@ -3,6 +3,36 @@
 // read from here, so the two can never drift out of sync with each other.
 export const VERSION_LOG = [
     {
+        version: 'v4.4',
+        label: 'Journal Update',
+        date: 'December 2026',
+        notes: [
+            'The Journal: a lifetime record of every city, country and development you come across, kept even when you retire. Opens at Rank 4, from the top bar',
+            'Each entry is found once it\'s offered or unlocked, and logged once you connect the city or build the development. A country is logged once any of its cities is connected',
+            'City pages with facts, population, time zone and distance from your terminal, what the city unlocks, and which upgrades boost it (shown as a ? until you find them)',
+            'Country pages with a description, the flag and outline, which side of the road they drive on, the calling code and web domain, and their cities as small photo cards with tier badges',
+            'Development pages showing which city unlocks each one, and a line explaining each category',
+            'Check the Journal on the city choice, to look up each offer before you pick',
+            'Book sounds for opening and closing the Journal and turning between its tabs',
+            'The Journalist achievement, for logging every entry in the Journal',
+            'Share my terminal, on the Progress page: a picture of your terminal with your rank, cities, countries, earnings and a map of your network, to copy, download or share',
+            'A redesigned Progress page: a summary of your terminal at the top, one Claim all, progress bars in the section headers, and Active Bonuses as cards with icons. The Progress tab shows how many rewards are waiting',
+            'Cities and Development: a Next milestone box for the chosen continent or category, and earnings shown under the cost',
+            'The XP bar shows the next rank reward, and a city\'s line level is shown out of 10',
+            'A clearer Prestige page before it unlocks, showing the points retiring now would give and a button to Early Retirement',
+            'New press conference questions: country outlines, and which continent a city is in',
+            'Station announcements: general announcements now every 7 to 9 minutes, and 13 new ones about bag drop, security, gates, baggage reclaim and more. They wait while the game is in a hidden tab or minimised',
+            'A smoother first session: your first city goes to the Cities page after Accept, tiers are explained, the Terminal Board introduction comes before scheduling, and new features come with a Show me button',
+            'The top bar buttons are now in the order they unlock, with equal gaps between them',
+            'Connecting a city from the globe now shows how much it will earn, as the Cities page does',
+            'Work sounds with several clips now play straight away after buying them, instead of lagging for the first few seconds',
+            'More Hyper-Link posts',
+            'City facts corrected for 26 cities',
+            'Many bug fixes, wording corrections and UI polish',
+        ]
+    },
+
+    {
         version: 'v4.3',
         label: 'Global Events & Daily Press Conference Update',
         date: 'December 2026',
