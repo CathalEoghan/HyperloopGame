@@ -10,6 +10,6 @@ export const Ottawa = new City(
     "Canada",
     "North America",
     2,
-    "Ottawa is a multilingual city. Approximately 62.4% of people consider English to be their mother tongue while 14.2% count French as their mother tongue.",
+    "Ottawa sits on the border between English-speaking Ontario and French-speaking Quebec: around one in seven of its people grew up speaking French, and the city is officially bilingual.",
     false
 );

@@ -10,6 +10,6 @@ export const Montevideo = new City(
     "Uruguay",
     "South America",
     2,
-    "Montevideo is home to the world’s longest continuous sidewalk. Known as the Rambla, this coastal promenade stretches uninterrupted for over 22 kilometers (13.6 miles) along the Río de la Plata, seamlessly linking the city's neighborhoods and beaches.",
+    "Montevideo's Rambla is often called the world's longest continuous sidewalk: this coastal promenade runs for over 22 kilometers (13.6 miles) along the Río de la Plata, linking the city's neighborhoods and beaches.",
     true
 );

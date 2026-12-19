@@ -10,6 +10,6 @@ export const Memphis = new City(
     "United States of America",
     "North America",
     2,
-    "Volney, the famous lion who roared at the start of classic MGM films, lived at the Memphis Zoo until he died in 1944.",
+    "According to the Memphis Zoo, Volney, one of the lions who roared at the start of classic MGM films, lived there until he died in 1944.",
     false
 );
