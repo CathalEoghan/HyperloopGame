@@ -1,4 +1,5 @@
 import ConnectCityModal from '../components/ConnectCityModal.jsx'
+import { perHour } from '../utils/income.js'
 import { reduceMotion, scrollBehavior } from '../utils/reduceMotion.js'
 import { globeEventRingsOn } from '../utils/globeEventRings.js'
 import MaskIcon from '../components/MaskIcon.jsx'
@@ -1752,6 +1753,8 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                     <ConnectCityModal
                         city={selectedUnlockedCity}
                         cityEvent={economyManager?.getCityEvent(selectedUnlockedCity)}
+                        // What it earns at most once scheduled: the same figure the Cities page shows on its card and popup
+                        earnsPerHour={economyManager ? perHour(economyManager.withFoundersHall(economyManager.calculateCityIncome(selectedUnlockedCity))) : 0}
                         cost={constructionManager.calculateTierConnectionCost(selectedUnlockedCity)}
                         balance={balance}
                         onClose={() => setSelectedUnlockedCity(null)}

@@ -31,6 +31,7 @@ const ALL_TIPS = [
     { text: "From Rank 3, check Hyper-Link, the phone icon on the Home screen, to see what passengers are saying about your terminal. Passenger posts and random events only start once you have a loop scheduled for departure." },
     { text: "From Rank 10, post on Hyper-Link from your manager account once every 10 minutes - the more attention a post gets, the more Reputation it earns, and one that bombs costs some." },
     { text: "Write whatever you like on Hyper-Link - how much attention a post gets is down to luck, from bombing (-5 Reputation) to going semi-viral (+15 Reputation)." },
+    { text: "The Journal, unlocked at Rank 4, keeps track of cities, countries and developments encountered throughout your playtime. Entries stay logged even after retiring." },
     { text: "Emails open up at Rank 15 - up to 3 requests arrive a day, and fulfilling one earns Reputation, while missing one costs it." },
     { text: "From Rank 5, claim your Daily Bonus each day - spend 20 Reputation to double it." },
     { text: "From Rank 5, the Daily Bonus comes with a press conference - a quick geography quiz worth up to 50 Reputation. Attend it before you collect, or it's gone until tomorrow." },
