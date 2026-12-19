@@ -62,6 +62,18 @@ const CATEGORY_NOTES = {
     Enterprise: 'Business deals and campaigns. None earn money directly: they are boosts, from country advertising to seasonal and time-of-day deals.',
     Prestige: 'Permanent upgrades bought with Prestige points from retiring. They carry over into every future run.',
 }
+// One line about each continent (kept to one line on screen), shown above the Cities and Countries grids while it's the filter picked (as CATEGORY_NOTES
+// are for Developments). Well-established geography only. Antarctica's is its country line (data/countryDescriptions.js),
+// and its button only shows once it has turned up, so the line can't give the ending away
+const CONTINENT_NOTES = {
+    Europe: 'From Russia, the largest country in the world, to Vatican City, the smallest.',
+    Asia: 'The largest continent by both area and population, home to about three in every five people on Earth.',
+    Africa: 'The second-largest continent, with 54 countries: more than any other continent.',
+    'North America': 'Stretches from the Arctic to the tropics, and includes Greenland, the largest island in the world.',
+    'South America': 'Home to the Amazon rainforest and the Andes, the longest mountain range on land.',
+    Oceania: 'The smallest continent by land: Australia and thousands of Pacific islands.',
+    Antarctica: COUNTRY_DESCRIPTIONS.Antarctica,
+}
 const STATES = [['all', 'All'], ['done', 'Logged'], ['seen', 'Found'], ['unknown', 'Not found']]
 
 // Which city unlocks each development ("Car Museum" -> ["Detroit"]): the combos the Journal is for
@@ -210,6 +222,7 @@ export default function JournalModal({ onClose, offered = null, initialTab = 'ci
                 <div className="journal-body">
                     <div className="journal-grid-wrap" ref={fade}>
                         {tab === 'devs' && CATEGORY_NOTES[group] && <p className="journal-category-note"><b>{group}</b> {CATEGORY_NOTES[group]}</p>}
+                        {tab !== 'devs' && CONTINENT_NOTES[group] && <p className="journal-category-note journal-continent-note"><img src={globeIcon} alt="" /><span><b>{group}</b> {CONTINENT_NOTES[group]}</span></p>}
                         {rows.list.length === 0 && <p className="journal-empty">Nothing here yet.</p>}
                         <div className="journal-grid">
                             {rows.list.map(r => (

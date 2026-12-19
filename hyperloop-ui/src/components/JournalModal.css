@@ -76,6 +76,9 @@
 .journal-empty { color: #888; font-size: 0.9rem; }
 .journal-category-note { margin: 0 0 8px; padding: 8px 12px; border-radius: 8px; background: #fff; border: 1px solid #eadfd3; font-size: 0.82rem; line-height: 1.4; color: #555; }
 .journal-category-note b { color: #222; margin-right: 4px; }
+/* A continent's line: the globe, as on the "Did you know?" and "About" labels */
+.journal-continent-note { display: flex; align-items: flex-start; gap: 8px; }
+.journal-continent-note img { width: 16px; height: 16px; object-fit: contain; flex: none; margin-top: 1px; border: none; border-radius: 0; }
 .journal-category-line { margin: -2px 0 2px; font-size: 0.78rem; font-style: italic; line-height: 1.4; color: #888; }
 
 .journal-card {

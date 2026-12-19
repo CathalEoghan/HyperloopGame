@@ -10,6 +10,6 @@ export const AntarcticPeninsula = new City(
     "Antarctica",
     "Antarctica",
     0,
-    "Antarctica is the coldest, driest, and windiest continent on Earth, covered by an ice sheet that holds about 90% of the world's ice.",
+    "The Antarctic Peninsula is the northernmost part of mainland Antarctica, and its mildest. The tip of South America is only about 1,000 km away across the Drake Passage, and the Peninsula's mountains are thought to continue the Andes beneath the sea.",
     true
     );
