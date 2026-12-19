@@ -42,8 +42,10 @@ const CROWD_OUT = 2.8                 //   ...then the crowd fades out over this
 const CROWD_LEVEL = 0.84              // the crowd's loudness
 const CROWD_WAIT_MS = 4000            // waiting this long at most for the crowd's file to start playing (then none)
 const SETTLE_MS = 2 * 60 * 1000       // nothing in the first two minutes in the game, or after collecting the daily bonus
-const FILLER_QUIET_MS = 12 * 60 * 1000 // a filler announcement only after this long with nothing said...
-const FILLER_CHANCE = 0.15            //   ...and then this likely each minute (so roughly every 15-25 minutes)
+const FILLER_QUIET_MS = 4 * 60 * 1000  // a filler announcement only after this long with nothing said...
+const FILLER_EVERY_MS = 6 * 60 * 1000  //   ...and this long since the last filler (or stepping in)...
+const FILLER_CHANCE = 0.35            //   ...and then this likely each minute (so roughly every 7-9 minutes). Final calls
+                                      //   no longer hold them back for long: they only need the 4 quiet minutes
 const FADE_OTHERS_MS = 1200           // everything else playing fades away over this long as an announcement starts
 const VOICE_LEVEL = 0.69              // the voice's loudness through the PA (under the Station Announcements slider)
 const CHIME_LEVEL = 0.32              //   and the chime's
@@ -432,13 +434,17 @@ export function setDailyBonusWaiting(on) {
 // of what can be said has been heard.
 let fillersHeard = []
 let quietSince = Date.now()
+let lastFillerAt = 0
 function maybeFiller(built) {
     if (announcementMode() !== 'all' || current || queue.length || !hasEntered()) return
-    if (Date.now() - Math.max(quietSince, lastEndedAt) < FILLER_QUIET_MS || Math.random() >= FILLER_CHANCE) return
+    const now = Date.now()
+    if (now - Math.max(quietSince, lastEndedAt) < FILLER_QUIET_MS || now - Math.max(quietSince, lastFillerAt) < FILLER_EVERY_MS) return
+    if (Math.random() >= FILLER_CHANCE) return
     const { id, heard } = pickFiller(built, fillersHeard)
     if (!id) return
     fillersHeard = heard
-    announce({ kind: 'filler', id, until: Date.now() + 2 * 60 * 1000 })
+    lastFillerAt = now
+    announce({ kind: 'filler', id, until: now + 2 * 60 * 1000 })
 }
 
 // Called once, as the game mounts (App.jsx). `homeCity` gives the home city's name for the welcome, said each time the
