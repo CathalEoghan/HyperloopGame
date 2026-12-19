@@ -74,6 +74,17 @@ const CITY_BY_NAME = Object.fromEntries(allCities.map(c => [c.name, c]))
 const COUNTRY_CONTINENTS = {}
 allCities.forEach(c => { (COUNTRY_CONTINENTS[c.country] = COUNTRY_CONTINENTS[c.country] || new Set()).add(c.continent) })
 const continentsOf = country => [...(COUNTRY_CONTINENTS[country] || [])].sort((a, b) => CONTINENTS.indexOf(a) - CONTINENTS.indexOf(b))
+// Shorter names for the small line under a card, so the longest ones fit (the page itself uses the full name)
+const SHORT_COUNTRY = {
+    'United States of America': 'United States', 'Democratic Republic of the Congo': 'DR Congo', 'Republic of the Congo': 'Congo',
+    'United Arab Emirates': 'UAE', 'Federated States of Micronesia': 'Micronesia', 'Bosnia and Herzegovina': 'Bosnia', 'Trinidad and Tobago': 'Trinidad & Tobago',
+}
+const shortContinents = country => {
+    const cs = continentsOf(country)
+    if (cs.length === 1) return cs[0]
+    const both = cs.map(c => c.replace(/^(North|South) /, (m, w) => `${w[0]}. `))
+    return both.join(' & ').length > 17 ? both.join('/') : both.join(' & ')   // "Europe & Asia", "N. America/Oceania"
+}
 const COUNTRY_CONTINENT = Object.fromEntries(Object.keys(COUNTRY_CONTINENTS).map(n => [n, continentsOf(n).join(' and ')]))
 
 const fmtDate = ms => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -102,9 +113,9 @@ export default function JournalModal({ onClose, offered = null, initialTab = 'ci
     const rows = (() => {
         const q = search.trim().toLowerCase()
         let list
-        if (tab === 'cities') list = allCities.map(c => ({ name: c.name, state: cityState(c.name), group: c.continent, sub: c.country, image: cityThumbnails[c.name], flag: countryFlags[c.country] }))
+        if (tab === 'cities') list = allCities.map(c => ({ name: c.name, state: cityState(c.name), group: c.continent, sub: SHORT_COUNTRY[c.country] || c.country, image: cityThumbnails[c.name], flag: countryFlags[c.country] }))
             .sort((a, b) => a.name.localeCompare(b.name))
-        else if (tab === 'countries') list = COUNTRIES.map(n => ({ name: n, state: countryState(n), group: COUNTRY_CONTINENT[n], groups: continentsOf(n), sub: COUNTRY_CONTINENT[n], flag: countryFlags[n] }))
+        else if (tab === 'countries') list = COUNTRIES.map(n => ({ name: n, state: countryState(n), group: COUNTRY_CONTINENT[n], groups: continentsOf(n), sub: shortContinents(n), flag: countryFlags[n] }))
         else list = ITEMS.map(d => ({ name: d.name, state: devState(d.name), group: d.category, sub: d.kind === 'prestige' ? `Prestige · Layer ${d.item.layer}` : d.category, image: d.image }))
         // Complete first, then found, then the ones still to find (grouped by continent or category, so their order doesn't
         // give their names away)
@@ -365,7 +376,7 @@ function JournalPage({ tab, name, journal, cityState, devState, countryState, pi
                     </>
                 )}
                 <p className="journal-section">Cities ({cities.filter(c => cityState(c.name) === 'done').length} / {cities.length} connected)</p>
-                <div className="journal-minis">
+                <div className="journal-minis" lang="en">
                     {cities.map(c => {
                         const st = cityState(c.name)
                         return (
@@ -375,7 +386,7 @@ function JournalPage({ tab, name, journal, cityState, devState, countryState, pi
                                     {st === 'unknown' ? <img className="journal-unknown-icon" src={cityIcon} alt="" /> : cityThumbnails[c.name] && <img className={st === 'seen' ? 'journal-greyscale' : ''} src={cityThumbnails[c.name]} alt="" loading="lazy" />}
                                     {st !== 'unknown' && c.tier > 0 && <span className="journal-mini-tier" title={`Tier ${c.tier}`}>T{c.tier}</span>}
                                 </span>
-                                <span className="journal-mini-name">{st === 'unknown' ? 'Not found' : c.name}</span>
+                                <span className={`journal-mini-name${st !== 'unknown' && Math.max(...c.name.split(/[\s-]+/).map(w => w.length)) >= 10 ? ' journal-mini-name-long' : ''}`}>{st === 'unknown' ? 'Not found' : c.name}</span>
                             </button>
                         )
                     })}

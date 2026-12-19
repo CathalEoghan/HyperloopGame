@@ -530,7 +530,8 @@ html.reduce-motion .MysterySpot:hover::before { transform: none; }
 /* The Journal button: after Global Events. With all four buttons there isn't room for a fourth label until a wide
    window, so it's a round icon (named on hover) like Global Events' narrow form */
 .ShopButton.JournalButton { min-width: 0; margin: 0; position: relative; }
-.TopBanner:has(.GlobalEventsButton) .JournalButtonWrap { margin-left: 0; }
+/* The Journal's wrap keeps the margins every button wrap has (EmailsButtonWrap), so the gaps between Shop, Emails, Global
+   Events and the Journal are all the same whatever their order */
 @media (max-width: 1850px) {
     .TopBanner:has(.GlobalEventsButton) .ShopButton.JournalButton { width: 46px; padding: 0; gap: 0; }
     .TopBanner:has(.GlobalEventsButton) .ShopButton.JournalButton > span { display: none; }

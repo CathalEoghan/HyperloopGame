@@ -152,7 +152,7 @@
 .journal-chip-link img.journal-chip-unknown-icon { object-fit: contain; padding: 3px; box-sizing: border-box; background: #e4dbd1; opacity: 0.6; filter: grayscale(1); }
 .journal-minis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .journal-mini {
-    display: flex; flex-direction: column; gap: 4px; padding: 4px 4px 5px; font-family: inherit; text-align: left;
+    display: flex; flex-direction: column; gap: 4px; padding: 4px 3px 5px; font-family: inherit; text-align: left;
     background: #fff; border: 1.5px solid #e2d8cd; border-radius: 8px; cursor: var(--cursor-pointer, pointer); color: #222; min-width: 0;
 }
 .journal-mini:hover { border-color: #222; }
@@ -167,10 +167,13 @@
     position: absolute; top: 3px; left: 3px; padding: 1px 4px; border-radius: 4px; background: rgba(0, 0, 0, 0.62); color: #fff;
     font-size: 0.58rem; font-weight: 800; line-height: 1.3; letter-spacing: 0.3px;
 }
-.journal-mini-name { font-size: 0.7rem; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Up to two lines, so Saint Petersburg or Ho Chi Minh City show in full; every card keeps room for two */
+.journal-mini-name { font-size: 0.7rem; font-weight: 700; line-height: 1.2; min-height: 2.4em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: break-word; hyphens: auto; }
 .journal-mini-unknown { background: #f6f1ec; border-style: dashed; }
 .journal-mini-unknown .journal-mini-art { background: #e4dbd1; }
 .journal-mini-art img.journal-unknown-icon { width: 22px; height: 22px; object-fit: contain; opacity: 0.28; filter: grayscale(1); }
+/* A single long word (Albuquerque, Antananarivo) a touch smaller rather than split */
+.journal-mini-name-long { font-size: 0.6rem; }
 .journal-mini-unknown .journal-mini-name { color: #aaa; font-style: italic; font-weight: 600; }
 
 @media (max-width: 900px) {
