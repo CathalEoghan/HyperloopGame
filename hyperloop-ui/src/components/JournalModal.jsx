@@ -179,7 +179,7 @@ export default function JournalModal({ onClose, offered = null, initialTab = 'ci
                             </button>
                         ))}
                     </div>
-                    <button className="journal-close" aria-label="Close" onClick={close}>×</button>
+                    <button className="journal-close" aria-label="Close" onMouseEnter={() => playHoverSound()} onClick={close}>×</button>
                 </div>
 
                 {offered?.length > 0 && (
@@ -199,10 +199,10 @@ export default function JournalModal({ onClose, offered = null, initialTab = 'ci
                         onKeyDown={e => { if (e.key === 'Escape' && search) { e.preventDefault(); e.stopPropagation(); setSearch('') } }} />
                     <div className="journal-chips">
                         {['All', ...groups].map(g => (
-                            <button key={g} className={`journal-chip${group === g ? ' journal-chip-on' : ''}`} onClick={() => { playClickSound2(); setGroup(g) }}>{g}</button>
+                            <button key={g} className={`journal-chip${group === g ? ' journal-chip-on' : ''}`} onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setGroup(g) }}>{g}</button>
                         ))}
                     </div>
-                    <select className="journal-show" aria-label="Show" value={show} onChange={e => setShow(e.target.value)}>
+                    <select className="journal-show" aria-label="Show" value={show} onMouseEnter={() => playHoverSound()} onChange={e => { playClickSound2(); setShow(e.target.value) }}>
                         {STATES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                     </select>
                 </div>
@@ -292,7 +292,7 @@ function BoostPills({ boosts, devState, pick }) {
             {[...boosts].sort((a, b) => (devState(a.d.name) === 'unknown') - (devState(b.d.name) === 'unknown')).map(({ d, note }) => {
                 const known = devState(d.name) !== 'unknown'
                 return (
-                    <button key={d.name} className={`journal-chip-link journal-chip-${devState(d.name)}`} onClick={() => pick('devs', d.name)}
+                    <button key={d.name} className={`journal-chip-link journal-chip-${devState(d.name)}`} onMouseEnter={() => playHoverSound()} onClick={() => pick('devs', d.name)}
                         title={known && note ? `${d.name}, ${note}` : undefined}>
                         {known
                             ? <>{d.image && <img className={devState(d.name) === 'seen' ? 'journal-greyscale' : ''} src={d.image} alt="" />}{d.name}{note && <span className="journal-chip-note">*</span>}</>
@@ -326,7 +326,7 @@ function JournalPage({ tab, name, journal, cityState, devState, countryState, pi
             <div className="journal-entry">
                 <img className={`journal-entry-img${state === 'seen' ? ' journal-greyscale' : ''}`} src={cityThumbnails[name]} alt="" />
                 <h3>{name}</h3>
-                <p className="journal-entry-sub">{countryFlags[city.country] && <img src={flagSrc(countryFlags[city.country])} alt="" />}<button className="journal-link" onClick={() => pick('countries', city.country)}>{city.country}</button> · {city.continent}</p>
+                <p className="journal-entry-sub">{countryFlags[city.country] && <img src={flagSrc(countryFlags[city.country])} alt="" />}<button className="journal-link" onMouseEnter={() => playHoverSound()} onClick={() => pick('countries', city.country)}>{city.country}</button> · {city.continent}</p>
                 {state === 'seen' ? (
                     <p className="journal-locked">Connect {name} to fill in this page.<span>First found {fmtDate(entry.seen)}</span></p>
                 ) : (
@@ -343,7 +343,7 @@ function JournalPage({ tab, name, journal, cityState, devState, countryState, pi
                         {(city.rewards || []).length === 0 ? <p className="journal-muted">Nothing</p> : (
                             <div className="journal-links">
                                 {city.rewards.map(r => (
-                                    <button key={r.name} className="journal-chip-link" onClick={() => pick('devs', r.name)}>
+                                    <button key={r.name} className="journal-chip-link" onMouseEnter={() => playHoverSound()} onClick={() => pick('devs', r.name)}>
                                         {devState(r.name) !== 'unknown' && developmentThumbnails[r.name] && <img src={developmentThumbnails[r.name]} alt="" />}
                                         {devState(r.name) === 'unknown' ? 'Not found yet' : r.name}
                                     </button>
@@ -448,7 +448,7 @@ function JournalPage({ tab, name, journal, cityState, devState, countryState, pi
                     {by.length === 0 ? <p className="journal-muted">{milestoneText(name)}</p> : (
                         <div className="journal-links">
                             {by.map(c => (
-                                <button key={c} className={`journal-chip-link journal-chip-${cityState(c)}`} onClick={() => pick('cities', c)}>
+                                <button key={c} className={`journal-chip-link journal-chip-${cityState(c)}`} onMouseEnter={() => playHoverSound()} onClick={() => pick('cities', c)}>
                                     {cityState(c) === 'unknown'
                                         ? <><img className="journal-chip-unknown-icon" src={cityIcon} alt="" />{`A city in ${placeName(CITY_BY_NAME[c].continent, journal)}`}</>
                                         : <>{cityThumbnails[c] && <img className={cityState(c) === 'seen' ? 'journal-greyscale' : ''} src={cityThumbnails[c]} alt="" />}{c}</>}

@@ -320,7 +320,7 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
             <>
                 {need != null && <span className="shop-need-more">Need <strong>{rep(need)}</strong> more</span>}
                 <button className={`shop-btn shop-btn-buy${reputation < price ? ' shop-btn-poor' : ''}`} aria-disabled={reputation < price} onClick={() => handleBundleBuy(bundle)}>
-                    {fullPrice > price && <span className="shop-bundle-original-price">{fullPrice}</span>}
+                    {fullPrice > price && <span className="shop-bundle-original-price">{rep(fullPrice)}</span>}
                     <img src={reputationIcon} alt="" /> {rep(price)}
                 </button>
             </>
@@ -353,7 +353,8 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
                 <div className="shop-item-name">
                     {item.name}{locked && <img src={padlockIcon} alt="" className="shop-item-lock" />}
                     {sounding && <span className="shop-playing-bars" aria-label="Playing"><i /><i /><i /></span>}
-                    {duration != null && <span className="shop-item-duration">{Math.floor(duration / 60)}:{String(Math.round(duration % 60)).padStart(2, '0')}</span>}
+                    {/* Rounded to the second first, so 59.6 seconds reads 1:00 rather than 0:60 */}
+                    {duration != null && <span className="shop-item-duration">{Math.floor(Math.round(duration) / 60)}:{String(Math.round(duration) % 60).padStart(2, '0')}</span>}
                 </div>
                 {item.vars && (
                     <button type="button" className="shop-preview-trigger" onClick={() => setLightbox({ categoryId, item })} aria-label={`Enlarge ${item.name} preview`}>
@@ -438,8 +439,10 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
                         <p className="shop-blurb">{isBundlesTab ? category.blurb.replace('20% off', `${Math.round(bundleDiscount() * 100)}% off`) + (bundleDiscount() > BUNDLE_DISCOUNT ? ' (Manager\'s Discount)' : '') : category.blurb}</p>
 
                         <div className={`shop-filter-bar${scrolled ? ' shop-filter-bar-scrolled' : ''}`}>
+                            {/* Escape with something typed clears it, rather than closing the Shop (as in Mail and the Journal) */}
                             <input type="text" className="shop-search" placeholder="Search…" value={search}
-                                onChange={e => setSearch(e.target.value)} aria-label="Search this tab" />
+                                onChange={e => setSearch(e.target.value)} aria-label="Search this tab"
+                                onKeyDown={e => { if (e.key === 'Escape' && search) { e.preventDefault(); e.stopPropagation(); setSearch('') } }} />
                             <div className="shop-view-toggle" role="group" aria-label="Filter by ownership">
                                 <button type="button" className={`shop-view-btn${viewMode === 'shop' ? ' shop-view-btn-active' : ''}`}
                                     onClick={() => { if (viewMode !== 'shop') { playClickSound2(); setViewMode('shop') } }} onMouseEnter={() => playHoverSound()}>All</button>

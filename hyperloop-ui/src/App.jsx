@@ -3182,7 +3182,10 @@ function App() {
 
   // Shop: buying costs Reputation and equips the item straight away. Returns false when the player can't afford it.
   const updateCosmetics = (next) => { writeCosmetics(next); setCosmetics(next); applyCosmetics(next); };
+  // Both buy handlers read what's owned from storage, not from the last render: two quick clicks on Buy could otherwise
+  // both see it as not owned yet and pay for it twice
   const handleShopBuy = (category, item) => {
+    const cosmetics = readCosmetics();
     if (isOwned(cosmetics, category, item.id)) return true;
     // Supporter-tier items aren't for sale with Reputation (0 cost or not) - they unlock with the Supporter's
     // Set DLC. The Shop never shows a Buy button for them, but refuse here too in case anything ever calls this.
@@ -3195,6 +3198,7 @@ function App() {
     return true;
   };
   const handleShopEquip = (category, item) => {
+    const cosmetics = readCosmetics();
     if (!isOwned(cosmetics, category, item.id)) return;
     updateCosmetics(withEquipped(cosmetics, category, item.id));
     triggerSave();
@@ -3203,6 +3207,7 @@ function App() {
   // Bundles: buy/equip every not-yet-owned piece at once, at bundlePrice()'s already-discounted total. A
   // 'premium' bundle (future Supporter's Set DLC) can't be bought with Reputation - same rule as a tier:'supporter' item.
   const handleBundleBuy = (bundle) => {
+    const cosmetics = readCosmetics();
     if (isBundleOwned(cosmetics, bundle)) return true;
     if (bundle.tier === 'premium') return false;
     const price = bundlePrice(cosmetics, bundle);
@@ -3219,6 +3224,7 @@ function App() {
     return true;
   };
   const handleBundleEquip = (bundle) => {
+    const cosmetics = readCosmetics();
     if (!isBundleOwned(cosmetics, bundle)) return;
     let next = cosmetics;
     bundlePieces(bundle).forEach(({ category, id }) => { next = withEquipped(next, category, id); });
