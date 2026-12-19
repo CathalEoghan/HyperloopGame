@@ -247,8 +247,12 @@
 .progress-fraction {
     background: #222;
     color: var(--ui-accent-on-dark, var(--ui-accent, #f5a623));
-    font-family: 'Courier New', monospace;
+    /* The header's own font (Inter), for readability: it was Courier New. Even-width digits keep "4 / 155 · 3%" from
+       shifting as the numbers change */
+    font-family: inherit;
     font-size: 0.85rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
     padding: 3px 12px;
     border-radius: 10px;
 }
