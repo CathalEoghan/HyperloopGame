@@ -20,12 +20,15 @@ import { globalEventIcon } from '../utils/globalEventIcons.js'
 // Escape is handled by the page that opens it, as before.
 // `cityEvent`: the Global Event on in the city right now (EconomyManager.getCityEvent), if any
 // `earnsPerHour`: what it earns at most once scheduled, as its card says (the Cities page passes it)
-export default function ConnectCityModal({ city, cost, balance, onConnect, onClose, cityEvent = null, earnsPerHour = 0 }) {
+// `rewardStatus`: where the development it brings stands (utils/cityReward.js): a city reconnected after a disconnect can
+// have it built, or being built, already
+export default function ConnectCityModal({ city, cost, balance, onConnect, onClose, cityEvent = null, earnsPerHour = 0, rewardStatus = 'new' }) {
     const close = () => { playClickSound2(); onClose() }
     const canAfford = balance >= cost
     const short = Math.max(0, Math.ceil(cost - balance))
     const reward = city.rewards?.[0]
     const article = reward && /^[AEIOU]/i.test(reward.category) ? 'an' : 'a'
+    const kind = reward?.revenue ? 'development' : 'upgrade'
     return (
         <div className="modal-overlay" onClick={onClose}>
             {/* With a Global Event on in the city, a green (boost) or red (cut) outline (PopupKit.css) */}
@@ -40,7 +43,9 @@ export default function ConnectCityModal({ city, cost, balance, onConnect, onClo
                 </div>
                 <div className="pk-points">
                     {reward && (
-                        <div className="pk-point"><img src={constructionIcon} alt="" /><p>Unlocks {article} <strong>{reward.category}</strong> {reward.revenue ? 'development' : 'upgrade'}.</p></div>
+                        <div className="pk-point"><img src={constructionIcon} alt="" /><p>{rewardStatus === 'built' || rewardStatus === 'building' || rewardStatus === 'unlocked'
+                            ? <>Its <strong>{reward.category}</strong> {kind} is already {rewardStatus === 'building' ? 'being built' : rewardStatus}.</>
+                            : <>Unlocks {article} <strong>{reward.category}</strong> {kind}.</>}</p></div>
                     )}
                     <div className="pk-point"><img src={boardIcon} alt="" /><p>{earnsPerHour > 0
                         ? <>Earns up to <strong><img src={cashIcon} alt="£" className="pk-inline-cash" />{earnsPerHour.toLocaleString('en-GB')}/hr</strong> once a <strong>loop is scheduled</strong> for it.</>

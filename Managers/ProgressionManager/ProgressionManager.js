@@ -171,6 +171,9 @@ export class ProgressionManager {
     }
 
     unlockReward(reward) {
+        // Already built: a city reconnected after a disconnect keeps the development it brought (see disconnectCity), and
+        // reconnecting it used to put that development back on the unlocked lists as well, as if it could be built again
+        if (this.purchasedDevelopments.includes(reward) || this.purchasedUpgrades.includes(reward)) return;
         if (!this.unlockedRewards.includes(reward)) this.unlockedRewards.push(reward);
         if (reward instanceof Upgrade && !this.unlockedUpgrades.includes(reward)) this.unlockedUpgrades.push(reward);
         if (reward instanceof Development && !this.unlockedDevelopments.includes(reward)) this.unlockedDevelopments.push(reward);

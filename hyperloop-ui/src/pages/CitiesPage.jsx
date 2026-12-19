@@ -35,6 +35,7 @@ import { PrestigeManager } from 'Managers/PrestigeManager/PrestigeManager.js'
 import { planBulkBuy } from '../utils/bulkBuy.js'
 import { usePersistedChoice } from '../utils/usePersistedChoice.js'
 import { isGrantedCity } from '../utils/grantedCities.js'
+import { cityRewardStatus } from '../utils/cityReward.js'
 import { CITY_MILESTONES, CONTINENT_MILESTONES, readClaimedMilestones } from '../data/developmentMilestones.js'
 import MilestoneChip from '../components/MilestoneChip.jsx'
 import cityIcon from '../assets/misc/city.png'
@@ -214,9 +215,10 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
 
     const sortCities = (cities) => {
         const result = [...cities]
-        if (sortBy === 'income-high') return result.sort((a, b) => cityIncome(b) - cityIncome(a))
-        if (sortBy === 'income-low') return result.sort((a, b) => cityIncome(a) - cityIncome(b))
-        // Ties (every Tier 1 city, say) are A–Z rather than in whatever order the city list happens to hold them
+        // Ties (every Tier 1 city, say, or every city not on the timetable yet) are A–Z rather than in whatever order the
+        // city list happens to hold them
+        if (sortBy === 'income-high') return result.sort((a, b) => cityIncome(b) - cityIncome(a) || a.name.localeCompare(b.name))
+        if (sortBy === 'income-low') return result.sort((a, b) => cityIncome(a) - cityIncome(b) || a.name.localeCompare(b.name))
         if (sortBy === 'population-high') return result.sort((a, b) => b.population - a.population || a.name.localeCompare(b.name))
         if (sortBy === 'tier') return result.sort((a, b) => b.tier - a.tier || a.name.localeCompare(b.name))
         if (sortBy === 'country') return result.sort((a, b) => a.country.localeCompare(b.country) || a.name.localeCompare(b.name))
@@ -266,7 +268,7 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
     // the card, then the card itself - and the page-level Escape (back to Home) only gets a turn once none is left. The
     // hooks are registered lowest layer first on purpose: the later one is registered, the higher it ranks.
     useEscapeToClose(() => { playClickSound2(); closeModal() }, !!selectedCity)
-    useEscapeToClose(() => setConfirmDisconnect(false), confirmDisconnect)
+    useEscapeToClose(() => { playClickSound2(); setConfirmDisconnect(false) }, confirmDisconnect)
     useEscapeToClose(() => { playClickSound2(); setShowLineUpgradeModal(false) }, showLineUpgradeModal)
     useEscapeToClose(() => { playClickSound2(); setShowNoFunds(false) }, showNoFunds)
     useEscapeToClose(() => { playClickSound2(); setEnlargedImage(null) }, !!enlargedImage)
@@ -472,6 +474,7 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                         city={selectedCity}
                         cityEvent={economyManager.getCityEvent(selectedCity)}
                         earnsPerHour={perHour(cityIncome(selectedCity))}
+                        rewardStatus={cityRewardStatus(selectedCity, constructionManager.progressionManager)}
                         cost={constructionManager.calculateTierConnectionCost(selectedCity)}
                         balance={balance}
                         onClose={closeModal}

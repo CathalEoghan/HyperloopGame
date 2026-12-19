@@ -1,3 +1,4 @@
+import { cityRewardStatus } from '../utils/cityReward.js'
 import ConnectCityModal from '../components/ConnectCityModal.jsx'
 import { perHour } from '../utils/income.js'
 import { reduceMotion, scrollBehavior } from '../utils/reduceMotion.js'
@@ -1755,6 +1756,7 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                         cityEvent={economyManager?.getCityEvent(selectedUnlockedCity)}
                         // What it earns at most once scheduled: the same figure the Cities page shows on its card and popup
                         earnsPerHour={economyManager ? perHour(economyManager.withFoundersHall(economyManager.calculateCityIncome(selectedUnlockedCity))) : 0}
+                        rewardStatus={cityRewardStatus(selectedUnlockedCity, constructionManager.progressionManager)}
                         cost={constructionManager.calculateTierConnectionCost(selectedUnlockedCity)}
                         balance={balance}
                         onClose={() => setSelectedUnlockedCity(null)}

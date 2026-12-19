@@ -23,7 +23,7 @@ import { recordShopPreview } from './utils/shopPreviews.js'
 import FirstLoopModal from './components/FirstLoopModal.jsx'
 import FeatureUnlockModal from './components/FeatureUnlockModal.jsx'
 import FirstUnlockModal from './components/FirstUnlockModal.jsx'
-import { useSeenUnlocks, primeSeenUnlocks, isNewUnlock, cityKey, devKey } from './utils/newUnlocks.js'
+import { useSeenUnlocks, primeSeenUnlocks, markUnlockSeen, isNewUnlock, cityKey, devKey } from './utils/newUnlocks.js'
 import { isFeatureUnlocked, takeNewlyUnlocked, highestRankReached, FEATURES } from './utils/featureUnlocks.js'
 import JournalModal from './components/JournalModal.jsx'
 import { syncJournal } from './utils/journal.js'
@@ -3380,6 +3380,9 @@ function App() {
               progressionManager.addReputation(-20);
             }
             progressionManager.disconnectCity(city);
+            // Back on the cities to connect, but not as a NEW one: it's been connected before (a city connected without
+            // ever being looked at on the Cities page, a Government Grants one say, came back with a NEW tag)
+            markUnlockSeen(cityKey(city.name));
             dropCityFromTimetable(city.name);
             // Passengers react on Hyper-Link (the disconnected_city posts)
             hyperLinkTriggerRef.current = { type: 'disconnected_city', data: { city: city.name } };
