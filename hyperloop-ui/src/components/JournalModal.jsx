@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import './PopupKit.css'
 import './JournalModal.css'
 import { allCities } from '../../../CityManager/CityRegistry.js'
@@ -29,7 +29,7 @@ import { EFFECT_DESCRIPTIONS } from '../utils/effectDescriptions.js'
 import { perHour } from '../utils/income.js'
 import { withCashIcon } from '../utils/cashText.js'
 import { readJournal } from '../utils/journal.js'
-import { playClickSound2, playHoverSound } from '../utils/sound.js'
+import { playClickSound2, playHoverSound, playJournalOpenSound, playJournalCloseSound, playJournalPageSound } from '../utils/sound.js'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 import { useScrollFade } from './useScrollFade.js'
 
@@ -91,7 +91,9 @@ const fmtDate = ms => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric',
 const fmtPop = n => n >= 1e6 ? `${+(n / 1e6).toFixed(n >= 1e7 ? 1 : 2)} million` : n.toLocaleString('en-GB')
 
 export default function JournalModal({ onClose, offered = null, initialTab = 'cities', homeCity = null }) {
-    const close = () => { playClickSound2(); onClose() }
+    // A book opening when it appears, closing when it goes, and a page turning between tabs
+    useEffect(() => { playJournalOpenSound() }, [])
+    const close = () => { playJournalCloseSound(); onClose() }
     useEscapeToClose(close)
     const [fade] = useScrollFade()
     const journal = useMemo(() => readJournal(), [])
@@ -136,8 +138,9 @@ export default function JournalModal({ onClose, offered = null, initialTab = 'ci
     const foundTotal = allCities.filter(c => cityState(c.name) !== 'unknown').length + COUNTRIES.filter(n => countryState(n) !== 'unknown').length
         + ITEMS.filter(d => devState(d.name) !== 'unknown').length
     const groups = tab === 'devs' ? CATEGORIES : CONTINENTS
-    const pick = (t, name) => { playClickSound2(); setTab(t); setSelected({ tab: t, name }) }
-    const switchTab = t => { playClickSound2(); setTab(t); setGroup('All'); setSearch('') }
+    // Jumping to another tab (a country's city, a city's development) turns a page too; staying on the same tab just clicks
+    const pick = (t, name) => { if (t !== tab) playJournalPageSound(); else playClickSound2(); setTab(t); setSelected({ tab: t, name }) }
+    const switchTab = t => { if (t === tab) return; playJournalPageSound(); setTab(t); setGroup('All'); setSearch('') }
 
     return (
         <div className="journal-overlay" onClick={close}>

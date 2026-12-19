@@ -368,7 +368,8 @@ function TopBanner({ terminalName, balance, rank, activeTab, onSelect, reputatio
             {/* The Journal (components/JournalModal.jsx): everything found so far */}
             {onOpenJournal && (
                 <div className="EmailsButtonWrap JournalButtonWrap">
-                    <button className="ShopButton JournalButton" onClick={() => { playClickSound2(); tip.leave(); onOpenJournal() }} onMouseEnter={(e) => { playHoverSound(); const label = e.currentTarget.querySelector('.JournalLabel'); if (!label || getComputedStyle(label).display === 'none') tip.enter(e, 'journal') }} onMouseLeave={tip.leave} aria-label="Open the Journal">
+                    <button className="ShopButton JournalButton" onClick={() => { tip.leave(); onOpenJournal() }} onMouseEnter={(e) => { playHoverSound(); const label = e.currentTarget.querySelector('.JournalLabel'); if (!label || getComputedStyle(label).display === 'none') tip.enter(e, 'journal') }} onMouseLeave={tip.leave} aria-label="Open the Journal">
+                        {/* No click sound here: the Journal plays its own, a book opening */}
                         {tip.show('journal', 'Journal')}
                         <img src={journalIcon} alt="" className="ShopButtonIcon" />
                         {/* Named on hover only when the label is hidden (the round icon on narrower windows) */}

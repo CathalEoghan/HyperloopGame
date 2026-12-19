@@ -83,7 +83,7 @@ function CityChoiceModal({ hidden = false, cities, waiting = 0, reputation, rero
                 )}
                 {/* Look the offer up before picking: what each city unlocks, and which countries and cities are still to find */}
                 {onOpenJournal && (
-                    <button className="citychoice-journal" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onOpenJournal() }}>
+                    <button className="citychoice-journal" onMouseEnter={() => playHoverSound()} onClick={() => onOpenJournal()}>
                         <img src={journalIcon} alt="" />Check the Journal
                     </button>
                 )}

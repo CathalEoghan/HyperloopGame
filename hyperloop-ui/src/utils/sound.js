@@ -37,6 +37,9 @@ import bigMomentSound from '../assets/sounds/bigMoment.mp3'
 import clockTickingSound from '../assets/sounds/clockTicking.mp3'
 import cameraShuttersSound from '../assets/sounds/cameraShutters.mp3'
 import goodApplauseSound from '../assets/sounds/goodApplause.mp3'
+import journalOpenSound from '../assets/sounds/journalOpen.mp3'
+import journalCloseSound from '../assets/sounds/journalClose.mp3'
+import journalPageSound from '../assets/sounds/journalChangeSection.mp3'
 import { getEquippedItem } from './cosmetics.js'
 import { startAmbient, duckAmbient, quizMusicOn, fadeOutAmbient } from './ambient.js'
 
@@ -377,6 +380,17 @@ export function playSpecialChime()              { play(specialChime, 'progressCl
 // The VIP sound for a Farewell/Greeting popup opening.
 export function playFarewellVipSound()          { play(specialChime, 'farewellGreeting') }
 export function playClickSound2()               { play(click_sound_2, 'clickSounds') }
+// The Journal (components/JournalModal.jsx): a book opening and closing, and a page turning between its tabs. A turn
+// cuts off the one before it, so flicking quickly through the tabs doesn't stack them up
+export function playJournalOpenSound()          { play(journalOpenSound, 'clickSounds') }
+export function playJournalCloseSound()         { play(journalCloseSound, 'clickSounds') }
+let journalPage = null
+export function playJournalPageSound() {
+    if (journalPage && !journalPage.ended) journalPage.pause()
+    const audio = play(journalPageSound, 'clickSounds')
+    if (audio && audio === journalPage) { audio.currentTime = 0; audio.play().catch(() => {}) }
+    journalPage = audio
+}
 export function playClickSound3()               { play(click_sound_3, 'clickSounds') }
 // Also the Rank Milestone popup's sound, which is the same moment from the player's side.
 export function playRankUpSound()               { play(rankUpSound, 'rankUp') }

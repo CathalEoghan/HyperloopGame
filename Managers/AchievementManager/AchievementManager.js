@@ -26,7 +26,9 @@ const JOURNAL_COUNTRIES = [...new Set(allCities.map(c => c.country))]
 const JOURNAL_DEV_NAMES = [...allDevelopments, ...allUpgrades, ...PRESTIGE_UPGRADES].map(d => d.name)
 const JOURNAL_TOTAL = allCities.length + JOURNAL_COUNTRIES.length + JOURNAL_DEV_NAMES.length
 // How many of the Journal's entries are complete: a city connected, a country with a city connected, a development built
-function journalComplete() {
+// (also the share card's "Journal x / y", components/ShareCardModal.jsx)
+export const JOURNAL_ENTRY_TOTAL = JOURNAL_TOTAL
+export function journalComplete() {
     let j = null
     try { j = JSON.parse(localStorage.getItem(JOURNAL_KEY)) } catch { j = null }
     const cities = (j && typeof j.cities === 'object' && j.cities) || {}, devs = (j && typeof j.devs === 'object' && j.devs) || {}

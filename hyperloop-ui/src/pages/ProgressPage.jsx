@@ -18,6 +18,12 @@ import { ACHIEVEMENT_IDS } from 'Managers/AchievementManager/achievements.js'
 import { INCOME_SCALE } from 'Managers/EconomyManager/incomeScale.js'
 import PageIntroModal from '../components/PageIntroModal.jsx'
 import ClaimedRewardsModal from '../components/ClaimedRewardsModal.jsx'
+import ShareCardModal from '../components/ShareCardModal.jsx'
+import { scaleToTier, BIG_NUMBER_TIERS } from '../utils/bigNumbers.js'
+import cityCoordinates from '../data/cityCoordinates.js'
+import shareIcon from '../assets/misc/image.png'
+import { journalComplete, JOURNAL_ENTRY_TOTAL } from 'Managers/AchievementManager/AchievementManager.js'
+import { PLAYER_NAME_KEY, PLAYER_TITLE_KEY } from '../utils/emailEngine.js'
 import giftIcon from '../assets/misc/gift.png'
 import growthIcon from '../assets/misc/growth.png'
 import checkIcon from '../assets/misc/check.png'
@@ -83,7 +89,7 @@ const CashValue = ({ amount, suffix = '' }) => (
     <AbbreviatedNumber value={amount} icon={cashIcon} iconAlt="£" suffix={suffix} threshold={1_000_000} />
 )
 
-function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchasedDevelopments, purchasedUpgrades, unlockedDevelopments, unlockedUpgrades, farewellsGiven, achievementManager, createdAt, lifetimeCreatedAt, onCollectReward, onRefreshCounts, onClaimedSummaryOpen = () => {}, topOffset = 113 }) {
+function ProgressPage({ terminalName = 'My terminal', purchasedCities, unlockedCities, economyManager, purchasedDevelopments, purchasedUpgrades, unlockedDevelopments, unlockedUpgrades, farewellsGiven, achievementManager, createdAt, lifetimeCreatedAt, onCollectReward, onRefreshCounts, onClaimedSummaryOpen = () => {}, topOffset = 113 }) {
     const tip = useHoverTip()   // the game's own tooltips, in place of the browser's plain ones
     // The three grids scroll inside their sections, so their edges fade where there's more (components/useScrollFade.js)
     const [countriesFade] = useScrollFade()
@@ -96,6 +102,8 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
     )
     const closeIntro = () => { localStorage.setItem('hyperloop_progress_intro_seen', 'true'); setShowIntro(false) }
     const [, setTick] = useState(0)
+    // The "Share my terminal" card's figures while it's open (null when it isn't)
+    const [shareData, setShareData] = useState(null)
     // The game only tallies finished departures/arrivals/passengers every 10 seconds, so while this page is open
     // it asks for a fresh tally on opening and every second, to keep those totals from lagging behind.
     const refreshCounts = useRef(onRefreshCounts)
@@ -707,8 +715,39 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
     const countryProgress = (purchasedCountries.size / totalCountriesCount) * 100
     const developmentProgress = (combinedOwnedDevelopmentsCount / totalDevelopmentsCount) * 100
 
+    // Cash in the short form the card has room for: "845,210", "3.41B", "812.44Qa" (the game's own tier abbreviations)
+    const shortCash = (value) => {
+        if (!(value >= 1e6)) return Math.floor(value || 0).toLocaleString('en-GB')
+        const { tier, scaled } = scaleToTier(value, 2)
+        const short = BIG_NUMBER_TIERS[tier]?.[1]
+        if (!short) return value.toExponential(2).replace('e+', 'e')
+        return `${scaled.toFixed(2).replace(/\.?0+$/, '')}${short[0].toUpperCase()}${short.slice(1)}`
+    }
+    // The card's figures, read when it's opened
+    const openShare = () => {
+        const manager = (() => { try { return [localStorage.getItem(PLAYER_TITLE_KEY), localStorage.getItem(PLAYER_NAME_KEY)].filter(Boolean).join(' ').trim() } catch { return '' } })()
+        const home = purchasedCities[0]
+        const accent = getComputedStyle(document.documentElement).getPropertyValue('--ui-accent').trim() || '#f5a623'
+        setShareData({
+            terminalName,
+            home: home ? { name: home.name, country: home.country } : null,
+            manager,
+            rank: economyManager.progressionManager.rankManager?.rank || 1,
+            cities: purchasedCities.filter(c => cityCoordinates[c.name]).map(c => ({ name: c.name, ...cityCoordinates[c.name] })),
+            countries: purchasedCountries.size,
+            continents: new Set(purchasedCities.map(c => c.continent)).size,
+            earned: shortCash(economyManager.progressionManager.lifetimeCashEarned || 0),
+            retirements: PrestigeManager.getHistory().length,
+            journal: { done: journalComplete(), total: JOURNAL_ENTRY_TOTAL },
+            achievements: { done: achievementManager?.count ?? 0, total: ACHIEVEMENT_IDS.size },
+            accent,
+            date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
+        })
+    }
+
     return (
         <>
+            {shareData && <ShareCardModal data={shareData} onClose={() => setShareData(null)} />}
             {showIntro && (
                 <PageIntroModal title="Progress" onClose={closeIntro} points={[
                     { icon: giftIcon, text: <>Click anything you've collected for a <strong>one‑off reward</strong>.</> },
@@ -717,6 +756,12 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
             )}
             <div className="progress-page" style={{ height: `calc(100vh - ${topOffset + 141}px)` }}>
                 <div className="progress-content">
+                    {/* Share my terminal: a picture of the terminal to post or paste into a chat (components/ShareCardModal.jsx) */}
+                    <div className="progress-share-row">
+                        <button type="button" className="progress-share-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); openShare() }}>
+                            <img src={shareIcon} alt="" />Share my terminal
+                        </button>
+                    </div>
                     {/* Everything waiting, across all three collections, in one click - the tab's red count, made easy to act on */}
                     {totalWaiting > 0 && (
                         <div className="progress-claim-banner">

@@ -558,3 +558,12 @@
     70%  { opacity: 1; transform: translateX(-50%) translateY(-60px); }
     100% { opacity: 0; transform: translateX(-50%) translateY(-80px); }
 }
+/* Share my terminal: a light pill at the top right of the page, above everything else */
+.progress-share-row { display: flex; justify-content: flex-end; margin: 0 0 12px; }
+.progress-share-btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px 8px 12px; border: 2px solid #222; border-radius: 999px;
+    background: #fff; color: #222; font-family: 'Inter', sans-serif; font-size: 0.9rem; font-weight: 700;
+    cursor: var(--cursor-pointer, pointer); transition: transform 0.1s ease, background 0.1s ease;
+}
+.progress-share-btn img { width: 20px; height: 20px; border: none; border-radius: 0; }
+.progress-share-btn:hover { background: var(--ui-accent, #f5a623); transform: translateY(-1px); }

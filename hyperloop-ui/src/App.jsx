@@ -3462,6 +3462,7 @@ function App() {
       {activeTab === "Progress" && (
         <ProgressPage
           topOffset={topOffset}
+          terminalName={terminalName}
           onRefreshCounts={() => { if (!blockedRef.current) countLoops() }}
           onClaimedSummaryOpen={setProgressClaimOpen}
           purchasedCities={progressionManager.purchasedCities}
