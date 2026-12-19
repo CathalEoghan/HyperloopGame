@@ -191,6 +191,10 @@ export const FILLERS = [
     { id: 'f_bus', needs: ['Bus Transfers'] },
     { id: 'f_rickshaw', needs: ['Cross-Terminal Rickshaw Service'] },
     { id: 'f_cafe', needs: ['Coffee Shop', 'Cat Café', 'Sourdough Café', 'Marzipan Café', 'Coffee Roastery'], rare: true },
+    // Airport-style lines any terminal can say: bag drop, security, clearance, gates and baggage reclaim
+    { id: 'f_bagdrop' }, { id: 'f_labels' }, { id: 'f_weight' }, { id: 'f_laptops' }, { id: 'f_screening' },
+    { id: 'f_clearance' }, { id: 'f_customs' }, { id: 'f_groups' }, { id: 'f_late' }, { id: 'f_gatearea' },
+    { id: 'f_reclaim' }, { id: 'f_lookalike' }, { id: 'f_laptop', rare: true },
 ]
 
 // Which filler to say: one this terminal has what it mentions for (`built(name)`), not among those `heard` lately, rare

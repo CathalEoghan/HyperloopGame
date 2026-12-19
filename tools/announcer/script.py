@@ -148,4 +148,18 @@ FILLERS = {
     'f_bus': 'Bus transfer services depart from the bus station outside the arrivals hall.',
     'f_rickshaw': 'A rickshaw service operates between the terminal buildings. Please ask a member of staff for details.',
     'f_cafe': 'The café on the upper concourse is now open.',
+    # Airport-style lines any terminal can say: bag drop, security, clearance, gates and baggage reclaim
+    'f_bagdrop': 'Bag drop closes forty-five minutes before departure. Passengers who have not yet checked in their luggage should proceed to bag drop now.',
+    'f_labels': 'Please ensure your checked baggage is labelled with your name and contact details before reaching bag drop.',
+    'f_weight': 'Passengers are reminded that each checked bag must not exceed the weight limit shown on your ticket. Excess baggage charges may apply.',
+    'f_laptops': 'Laptops, tablets and other large electronic devices must be removed from your bag and placed in a separate tray for screening.',
+    'f_screening': 'To help security move quickly, please remove coats, belts and any metal items before reaching the screening area.',
+    'f_clearance': 'Passengers travelling internationally must pass through clearance checks before proceeding to the departure gates. Please have your passport ready.',
+    'f_customs': 'Arriving passengers are reminded that all goods must be declared at customs. If in doubt, please use the red channel.',
+    'f_groups': 'Boarding takes place by group number, as shown on your boarding pass. Please wait in the gate area until your group is called.',
+    'f_late': 'Passengers are reminded that pods cannot wait for late passengers. Please make your way to your gate as soon as it is shown on the departure boards.',
+    'f_gatearea': 'Please do not leave the gate area once boarding has begun.',
+    'f_reclaim': 'Baggage from arriving pods can be collected from the reclaim belts in the arrivals hall. Please check the screens for your belt number.',
+    'f_lookalike': 'Passengers are advised that many bags look alike. Please check the name tag before taking a bag from the belt.',
+    'f_laptop': 'Would the passenger who left a laptop at security screening point three please return to collect it.',
 }
