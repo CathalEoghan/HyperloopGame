@@ -1228,6 +1228,9 @@ export const POSTS = {
         'Yay i love food and this terminal has so much of it #yum',
         'There\'s so much food choice here! 5 ⭐️',
         'one thing about this place i love: we are spoiled for food choices👍',
+        'Thank goodness for the awesome range of restaurants - what a culinary delight !!',
+        'this place is amazing the amount of restaurants is just... chefs kiss',
+        'I\'m usually, like, extremely fussy. But even I can find something to eat here, it\'s insane.',
     ],
 
     manyShopping: [
@@ -1236,12 +1239,14 @@ export const POSTS = {
         'if they didnt want us to bring a massive amount of shopping onto the loop, then why the hell did they build so many incredible shops?',
         'So many stores! Which one should I visit first? 🤔🛍️',
         'really great selection of stores here. my bff said we cant stay long though big sad',
+        'Defo not even physically possible to carry around this much shopping 💀'
     ],
 
     advertisingCampaign: [
         'Has anyone seen the new advertising campaign thing in {campaignCountry}? So cringe',
         'The new advertisements in {campaignCountry} are so good',
         'Bro the new advertisements for {terminalName} are so bad im moving country 😭😭',
+        'Love the new advertising campaign, genuinely so iconic'
     ],
 
     personalStylingRetinue: [
