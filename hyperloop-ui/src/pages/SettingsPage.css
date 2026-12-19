@@ -477,3 +477,16 @@
 
 /* The date at the foot of Legal & Privacy */
 .legal-updated { margin-top: 12px; font-size: 0.75rem; opacity: 0.7; }
+
+/* Sound Volumes grouped under small headings (SOUND_GROUPS in utils/sound.js) */
+.sound-volume-group { display: flex; flex-direction: column; }
+.sound-volume-group-title {
+    margin: 14px 0 2px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #9a7b55;
+}
+.sound-volume-group .sound-volume-row:nth-child(2) { border-top: none; }

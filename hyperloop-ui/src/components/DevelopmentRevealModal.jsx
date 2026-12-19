@@ -7,6 +7,10 @@ import { cloudinaryResize, fallbackTo } from '../utils/cloudinaryImage.js'
 import './DevelopmentRevealModal.css'
 import './PopupKit.css'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
+import { EFFECT_DESCRIPTIONS } from '../utils/effectDescriptions.js'
+import { perHour } from '../utils/income.js'
+import cashIcon from '../assets/misc/cash.png'
+import './UpgradeRevealModal.css'
 
 // waiting: how many reveals are queued (this one included). From CLAIM_ALL_FROM up, "Claim all" skips the rest of the queue.
 export const CLAIM_ALL_DEVS_FROM = 3
@@ -17,6 +21,10 @@ function DevelopmentRevealModal({ development, onContinue, waiting = 0, onClaimA
     useEffect(() => {
         playDevelopmentUnlockedSound()
     }, [])
+
+    // What it does, as the upgrade reveals say: its effect, or what it earns once built (before this it was only a picture)
+    const effect = EFFECT_DESCRIPTIONS[development.effectType]?.(development.effectValue, development, false)
+    const earns = !effect && development.revenue > 0 ? perHour(development.revenue) : 0
 
     return (
         <div className="modal-overlay">
@@ -30,6 +38,8 @@ function DevelopmentRevealModal({ development, onContinue, waiting = 0, onClaimA
                     onError={fallbackTo(developmentThumbnails[development.name])}
                     alt={development.name}
                 />
+                {effect && <p className="upgrade-reveal-effect">{effect}</p>}
+                {earns > 0 && <p className="upgrade-reveal-effect">Earns up to <img src={cashIcon} alt="£" className="reveal-cash-icon" />{earns.toLocaleString('en-GB')}/hr once it's built</p>}
                 <div className="pk-actions">
                     <button className="pk-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onContinue() }}>
                         Continue

@@ -21,9 +21,40 @@ import ClaimedRewardsModal from '../components/ClaimedRewardsModal.jsx'
 import giftIcon from '../assets/misc/gift.png'
 import growthIcon from '../assets/misc/growth.png'
 import checkIcon from '../assets/misc/check.png'
+import clockIcon from '../assets/misc/clock.png'
+import decreaseIcon from '../assets/misc/decrease.png'
+import eventIcon from '../assets/misc/event.png'
+import foodCategoryIcon from '../assets/misc/foodCategory.png'
+import shoppingCategoryIcon from '../assets/misc/shoppingCategory.png'
+import serviceCategoryIcon from '../assets/misc/serviceCategory.png'
+import recreationCategoryIcon from '../assets/misc/recreationCategory.png'
+import enterpriseCategoryIcon from '../assets/misc/enterpriseCategory.png'
+import infrastructureCategoryIcon from '../assets/misc/infrastructureCategory.png'
+import cityIcon from '../assets/misc/city.png'
+import globeIcon from '../assets/misc/globe.png'
+import clickIcon from '../assets/misc/click.png'
+import helloIcon from '../assets/misc/hello.png'
+import wifiIcon from '../assets/misc/wifi.png'
+import starIcon from '../assets/misc/star.png'
+import sparkleIcon from '../assets/misc/sparkle.png'
+import phoneIcon from '../assets/misc/phone.png'
+import crowdIcon from '../assets/misc/crowd.png'
 import './ProgressPage.css'
 
 // Shown after a stat's value when the bonus is active right now, in place of a plain ✓ tick
+// The icon on an Active Bonuses card, from what the bonus is about (first match wins, so the specific ones come first)
+const BONUS_ICONS = [
+    [/Food Category/, foodCategoryIcon], [/Shopping Category/, shoppingCategoryIcon], [/Service/, serviceCategoryIcon],
+    [/Recreation/, recreationCategoryIcon], [/Enterprise/, enterpriseCategoryIcon], [/Infrastructure/, infrastructureCategoryIcon],
+    [/Hyper-Link|Livestream/, phoneIcon], [/Prestige/, sparkleIcon], [/VIP/, starIcon], [/Wi-Fi/, wifiIcon],
+    [/Farewell/, helloIcon], [/Footfall/, crowdIcon], [/Work/, clickIcon],
+    [/Discount|Cut$|Re-roll/, decreaseIcon], [/Reputation|Free Rep\b/, reputationIcon], [/Progress Reward|Daily Bonus/, giftIcon],
+    [/Event/, eventIcon],
+    [/Morning|Afternoon|Evening|Night|Weekend|Week|Month|Season|Special Day|Age|Offline|Window/, clockIcon],
+    [/Continent|Hemisphere|Equator|Arctic|Country/, globeIcon], [/City|Cities|Connection|Rank Up/, cityIcon],
+]
+const bonusIcon = label => (BONUS_ICONS.find(([re]) => re.test(label)) || [null, growthIcon])[1]
+
 const activeCheckEl = <img src={checkIcon} alt="" style={{ width: '11px', height: '11px', verticalAlign: 'middle', margin: '0 3px', border: 'none' }} />
 
 // Same thumbnail artwork and name-matching PrestigePage.jsx uses ("Cult of Celebrity" -> CultOfCelebrity.jpg),
@@ -41,6 +72,9 @@ import AbbreviatedNumber from '../components/AbbreviatedNumber.jsx'
 import { useHoverTip } from '../components/useHoverTip.jsx'
 import { useScrollFade } from '../components/useScrollFade.js'
 
+// The Lifetime Stats and Current Run sections start folded until the player opens them (the choice is then remembered)
+const STATS_FOLDED = { lifetime: true, currentRun: true }
+
 // Shows the abbreviated figure ("43.81 million") by default; hovering the stat card (or the number itself -
 // see AbbreviatedNumber.css) swaps in the exact one, in place - not a tooltip appearing over it. This page's
 // per-stat cash figures ("43,812,592/day" for Most profitable development) are already long well below a
@@ -49,7 +83,7 @@ const CashValue = ({ amount, suffix = '' }) => (
     <AbbreviatedNumber value={amount} icon={cashIcon} iconAlt="£" suffix={suffix} threshold={1_000_000} />
 )
 
-function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchasedDevelopments, purchasedUpgrades, unlockedDevelopments, unlockedUpgrades, farewellsGiven, achievementManager, createdAt, lifetimeCreatedAt, onCollectReward, onRefreshCounts, topOffset = 113 }) {
+function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchasedDevelopments, purchasedUpgrades, unlockedDevelopments, unlockedUpgrades, farewellsGiven, achievementManager, createdAt, lifetimeCreatedAt, onCollectReward, onRefreshCounts, onClaimedSummaryOpen = () => {}, topOffset = 113 }) {
     const tip = useHoverTip()   // the game's own tooltips, in place of the browser's plain ones
     // The three grids scroll inside their sections, so their edges fade where there's more (components/useScrollFade.js)
     const [countriesFade] = useScrollFade()
@@ -77,8 +111,10 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
     const [collapsed, setCollapsed] = useState(() => {
         try {
             const saved = JSON.parse(localStorage.getItem('hyperloop_progress_collapsed'))
-            return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {}
-        } catch { return {} }
+            // Until the player chooses, the two stats sections start folded, so a new player lands on what there is to
+            // claim rather than a wall of zeros
+            return { ...STATS_FOLDED, ...(saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {}) }
+        } catch { return { ...STATS_FOLDED } }
     })
     const toggleSection = (key) => {
         playClickSound2()
@@ -88,10 +124,11 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
             return next
         })
     }
-    // A full-width bar that reads as a button: round chevron badge, title, optional count, and a Show/Hide label
-    const sectionHeader = (id, title, style, extra) => (
+    // A full-width bar that reads as a button: round chevron badge (which turns to show folded or not), title, optional
+    // count, and for a collection, its progress as a slim bar along the bottom edge (it was a separate bar underneath)
+    const sectionHeader = (id, title, style, extra, progress = null) => (
         <h2
-            className={`progress-section-header progress-section-toggle${collapsed[id] ? ' progress-section-closed' : ''}`}
+            className={`progress-section-header progress-section-toggle${collapsed[id] ? ' progress-section-closed' : ''}${progress !== null ? ' progress-section-with-bar' : ''}`}
             key={id}
             style={style}
             role="button"
@@ -122,7 +159,11 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
                     Claim all ({claimable[id]})
                 </button>
             )}
-            <span className="progress-toggle-hint">{collapsed[id] ? 'Show' : 'Hide'}</span>
+            {progress !== null && (
+                <span className="progress-header-bar" aria-hidden="true">
+                    <span className="progress-header-bar-fill" style={{ width: `${progress}%` }} />
+                </span>
+            )}
         </h2>
     )
 
@@ -177,6 +218,10 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
     const [floats, setFloats] = useState([])
     const [fading, setFading] = useState(new Set())
     const [claimedSummary, setClaimedSummary] = useState(null)
+    // Tells the app while "You've collected N rewards!" is up, so a milestone (or any other popup) waits for it to close
+    // rather than landing on top of it
+    useEffect(() => { onClaimedSummaryOpen(!!claimedSummary) }, [claimedSummary])   // eslint-disable-line react-hooks/exhaustive-deps
+    useEffect(() => () => onClaimedSummaryOpen(false), [])   // eslint-disable-line react-hooks/exhaustive-deps
 
     // Halved again from 1250/2500/5000/12500/25000 (themselves already halved once, see git history) now that
     // Developments and Prestige upgrades have their own claimable cards alongside Cities and Countries: the
@@ -231,8 +276,8 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
     // clicked (same odds, same boosts), but paid as one total and reported in one popup rather than a float per card.
     // As with a single claim, the claimed keys are saved in the same moment the reward is paid (bug #59), and a key
     // already claimed - or fading out after a click a moment ago - is skipped, so a double click can't pay twice.
-    const claimAll = (sectionId, title) => {
-        const groups = {
+    const claimAll = (sectionIds, title) => {
+        const groups = [].concat(sectionIds).flatMap(sectionId => ({
             countries: [{ ref: claimedRef, set: setClaimed, storageKey: 'hyperloop_progress_rewards',
                 keys: [...purchasedCountries].filter(c => sortedCountries.includes(c)).map(c => 'country:' + c) }],
             cities: [{ ref: claimedRef, set: setClaimed, storageKey: 'hyperloop_progress_rewards',
@@ -243,7 +288,7 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
                 { ref: claimedPrestigeRef, set: setClaimedPrestige, storageKey: 'hyperloop_prestige_upgrade_rewards',
                     keys: PRESTIGE_UPGRADES.filter(u => PrestigeManager.owns(u.id)).map(u => 'prestige:' + u.id) },
             ],
-        }[sectionId] || []
+        }[sectionId] || []))
         const factor = getRewardFactor()
         let cash = 0, rep = 0, count = 0
         groups.forEach(({ ref, set, storageKey, keys }) => {
@@ -340,6 +385,10 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
 
     // Rewards still waiting on each grid, shown on its header while it's folded away so they aren't missed
     const claimable = waitingRewards({ purchasedCities, purchasedDevelopments, purchasedUpgrades, claimed, claimedPrestige })
+    const waitingSections = ['countries', 'cities', 'developments'].filter(id => claimable?.[id] > 0)
+    const totalWaiting = waitingSections.reduce((n, id) => n + claimable[id], 0)
+    const waitingSectionsLabel = waitingSections.length === 1 ? waitingSections[0]
+        : `${waitingSections.slice(0, -1).join(', ')} and ${waitingSections[waitingSections.length - 1]}`
 
     // Worked out on every render (the page re-renders each second). These lists are added to in place, so a memo
     // keyed on them never noticed a new city or development, and boosts that follow the clock froze too (bug #157).
@@ -652,6 +701,8 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
     }
 
     const upgradeStats = getUpgradeStats()
+    // "<1%" rather than "0%" once there's anything at all, as the first country of 155 is
+    const pctText = pct => (pct > 0 && pct < 1 ? '<1%' : `${Math.floor(pct)}%`)
     const cityProgress = (purchasedCities.length / totalCitiesCount) * 100
     const countryProgress = (purchasedCountries.size / totalCountriesCount) * 100
     const developmentProgress = (combinedOwnedDevelopmentsCount / totalDevelopmentsCount) * 100
@@ -666,6 +717,18 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
             )}
             <div className="progress-page" style={{ height: `calc(100vh - ${topOffset + 141}px)` }}>
                 <div className="progress-content">
+                    {/* Everything waiting, across all three collections, in one click - the tab's red count, made easy to act on */}
+                    {totalWaiting > 0 && (
+                        <div className="progress-claim-banner">
+                            <img src={giftIcon} alt="" />
+                            <span><strong>{totalWaiting} {totalWaiting === 1 ? 'reward' : 'rewards'}</strong> waiting to be collected</span>
+                            <button type="button" className="progress-claim-banner-btn"
+                                onMouseEnter={() => playHoverSound()}
+                                onClick={() => { playClickSound2(); claimAll(waitingSections, waitingSectionsLabel) }}>
+                                Claim all
+                            </button>
+                        </div>
+                    )}
                     {sectionHeader('lifetime', 'Lifetime Stats')}
                     {!collapsed.lifetime && (
                         <div className="progress-stats">
@@ -694,21 +757,23 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
                     {collapsed.bonuses ? null : upgradeStats.length === 0 ? (
                         <p style={{ color: '#888', fontFamily: 'Inter, sans-serif', fontSize: '0.9rem', marginTop: '8px' }}>No upgrades purchased yet.</p>
                     ) : (
-                        <div className="progress-stats">
+                        // Light cards in the game's usual font, each with an icon for what it boosts, like the Development
+                        // cards (the stats above keep the dark departure-board style)
+                        <div className="progress-bonuses">
                             {upgradeStats.map(({ label, value }) => (
-                                <div key={label} className="stat-card" onMouseEnter={() => playHoverSound()}>
-                                    <span className="stat-label">{label}</span>
-                                    <span className="stat-value">{value}</span>
+                                <div key={label} className="bonus-card" onMouseEnter={() => playHoverSound()}>
+                                    {/* The Wi-Fi icon is white, so it's drawn black here to show up on the light circle */}
+                                    <span className="bonus-card-icon"><img src={bonusIcon(label)} alt="" className={bonusIcon(label) === wifiIcon ? 'bonus-card-icon-dark' : undefined} /></span>
+                                    <span className="bonus-card-text">
+                                        <span className="bonus-card-label">{label}</span>
+                                        <span className="bonus-card-value">{value}</span>
+                                    </span>
                                 </div>
                             ))}
                         </div>
                     )}
 
-                    {sectionHeader('countries', 'Countries collected', { marginTop: '24px' }, <span className="progress-fraction">{purchasedCountries.size} / {totalCountriesCount}</span>)}
-                    <div className="progress-bar-container">
-                        <div className="progress-bar-fill" style={{ width: `${countryProgress}%` }} />
-                        <span className="progress-bar-label">{Math.round(countryProgress)}%</span>
-                    </div>
+                    {sectionHeader('countries', 'Countries collected', { marginTop: '24px' }, <span className="progress-fraction">{purchasedCountries.size} / {totalCountriesCount} · {pctText(countryProgress)}</span>, countryProgress)}
                     {!collapsed.countries && <div className="progress-country-grid" ref={countriesFade}>
                         {sortedCountries.map(country => {
                             const state = getCountryState(country)
@@ -735,11 +800,7 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
                         })}
                     </div>}
 
-                    {sectionHeader('cities', 'Cities collected', { marginTop: '24px' }, <span className="progress-fraction">{purchasedCities.length} / {totalCitiesCount}</span>)}
-                    <div className="progress-bar-container">
-                        <div className="progress-bar-fill" style={{ width: `${cityProgress}%` }} />
-                        <span className="progress-bar-label">{Math.round(cityProgress)}%</span>
-                    </div>
+                    {sectionHeader('cities', 'Cities collected', { marginTop: '24px' }, <span className="progress-fraction">{purchasedCities.length} / {totalCitiesCount} · {pctText(cityProgress)}</span>, cityProgress)}
                     {!collapsed.cities && <div className="progress-city-grid" ref={citiesFade}>
                         {sortedCities.map(city => {
                             const state = getCityState(city)
@@ -768,11 +829,7 @@ function ProgressPage({ purchasedCities, unlockedCities, economyManager, purchas
                         })}
                     </div>}
 
-                    {sectionHeader('developments', 'Developments collected', { marginTop: '24px' }, <span className="progress-fraction">{combinedOwnedDevelopmentsCount} / {totalDevelopmentsCount}</span>)}
-                    <div className="progress-bar-container">
-                        <div className="progress-bar-fill" style={{ width: `${developmentProgress}%` }} />
-                        <span className="progress-bar-label">{Math.round(developmentProgress)}%</span>
-                    </div>
+                    {sectionHeader('developments', 'Developments collected', { marginTop: '24px' }, <span className="progress-fraction">{combinedOwnedDevelopmentsCount} / {totalDevelopmentsCount} · {pctText(developmentProgress)}</span>, developmentProgress)}
                     {!collapsed.developments && <div className="progress-city-grid" ref={developmentsFade}>
                         {sortedDevelopments.map(({ isPrestige, item }) => {
                             const state = isPrestige ? getPrestigeUpgradeState(item) : getDevelopmentState(item)

@@ -10,3 +10,5 @@
     line-height: 1.4;
     color: #222;
 }
+/* The cash icon in a new development's "Earns ... once it's built" (DevelopmentRevealModal) */
+.upgrade-reveal-effect .reveal-cash-icon { width: 15px; height: 15px; margin: 0 3px -2px 2px; border: none; border-radius: 0; }

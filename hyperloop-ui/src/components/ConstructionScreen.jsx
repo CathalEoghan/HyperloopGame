@@ -175,7 +175,7 @@ function ConstructionScreen({ city, terminalName, isComplete, globeReady = true,
                 extra button can never land underneath it (bug #185). */}
             <div className={`construction-tip ${tipVisible ? 'tip-visible' : 'tip-hidden'}`}>
                 <span className="construction-tip-label">TIP</span>
-                <span className="construction-tip-text">{withCashIcon(TIPS[tipIndex])}</span>
+                <span className="construction-tip-text"><span>{withCashIcon(TIPS[tipIndex])}</span></span>
             </div>
         </div>
     )

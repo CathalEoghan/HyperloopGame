@@ -108,9 +108,21 @@
     line-height: 1.4;
 }
 
+/* Room for the longest tip (three lines of text in the pill), with the pill in its middle - see LoadingScreen.jsx */
+.loading-tip-slot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(4.2rem + 26px);
+    margin-top: 24px;
+    flex-shrink: 0;
+    width: 100%;
+}
+.loading-tip-slot .loading-tip { margin-top: 0; }
+
 /* A short window: tighter spacing (with the smaller logo in Splash.css), so the tip fits without scrolling */
 @media (max-height: 700px) {
     .loading-screen { padding: 16px 0; }
     .loading-content { gap: 16px; }
-    .loading-tip { margin-top: 12px; }
+    .loading-tip-slot { margin-top: 12px; }
 }

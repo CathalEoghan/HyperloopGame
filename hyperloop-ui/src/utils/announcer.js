@@ -184,6 +184,31 @@ export function buildHall(ac, output) {
     return input
 }
 
+// Where the voice in a clip starts and stops: { lead, trail } in seconds of near-silence at each end. Worked out once per clip.
+const SILENT = 0.004                // quieter than this (about -48 dB) counts as silence
+const edgeCache = new WeakMap()
+export function soundEdges(buffer) {
+    if (edgeCache.has(buffer)) return edgeCache.get(buffer)
+    const d = buffer.getChannelData(0)
+    let first = 0, last = d.length - 1
+    while (first < d.length && Math.abs(d[first]) <= SILENT) first++
+    while (last > first && Math.abs(d[last]) <= SILENT) last--
+    const edges = first >= d.length
+        ? { lead: 0, trail: 0 }
+        : { lead: first / buffer.sampleRate, trail: (d.length - 1 - last) / buffer.sampleRate }
+    edgeCache.set(buffer, edges)
+    return edges
+}
+
+// The clips were cut out of whole sentences, and many are cut with the voice still sounding at the very first or last
+// sample, and with anything from no silence to 60ms of it at each end. Played back to back, those joins clicked or
+// lurched ("Gate | twenty-four", "thirteen | hundred"), more on some numbers than others. So each clip fades in and out
+// over a few milliseconds, and they're spaced by where the voice actually starts and stops: always JOIN_GAP between
+// words, plus any pause the script asks for.
+const JOIN_GAP = 0.03
+const FADE_IN = 0.006
+const FADE_OUT = 0.012
+
 // Lays an announcement out in time on `ac`, starting at `t0`: chime, pause, then each clip with its pause after it.
 // Returns when the voice finishes. (Also used by the level check, with an OfflineAudioContext.)
 export function layOut(ac, into, chime, steps, buffers, t0) {
@@ -197,12 +222,22 @@ export function layOut(ac, into, chime, steps, buffers, t0) {
         const s = ac.createBufferSource(); s.buffer = chime; s.connect(chimeGain)
         s.start(t0, CHIME_SKIP, CHIME_LENGTH); sources.push(s)
     }
-    let t = t0 + CHIME_LENGTH + AFTER_CHIME, end = t
+    // `voiceEnd`: when the last clip's voice stopped; the next clip's voice starts JOIN_GAP (plus its pause) after it
+    let voiceEnd = t0 + CHIME_LENGTH + AFTER_CHIME - JOIN_GAP, pause = 0, end = voiceEnd
     steps.forEach((step, i) => {
-        const s = ac.createBufferSource(); s.buffer = buffers[i]; s.connect(into)
-        s.start(t); sources.push(s)
-        end = t + buffers[i].duration
-        t = end + (step.after || 0)
+        const buffer = buffers[i], { lead, trail } = soundEdges(buffer)
+        const start = Math.max(t0, voiceEnd + JOIN_GAP + pause - lead), stop = start + buffer.duration
+        const fade = ac.createGain()
+        fade.gain.setValueAtTime(0, start)
+        fade.gain.linearRampToValueAtTime(1, start + Math.min(FADE_IN, buffer.duration / 4))
+        fade.gain.setValueAtTime(1, Math.max(start + FADE_IN, stop - FADE_OUT))
+        fade.gain.linearRampToValueAtTime(0, stop)
+        fade.connect(into)
+        const s = ac.createBufferSource(); s.buffer = buffer; s.connect(fade)
+        s.start(start); sources.push(s)
+        voiceEnd = stop - trail
+        end = Math.max(end, stop)
+        pause = step.after || 0
     })
     return { sources, end }
 }
@@ -236,7 +271,7 @@ async function play(announcement, voice, { level = soundLevel('announcements'), 
     if (crowdLevel > 0) {
         // long enough to cover the whole announcement: the file is 34 seconds
         const length = CROWD_IN + CHIME_LENGTH + AFTER_CHIME + buffers.reduce((sum, b) => sum + b.duration, 0)
-            + steps.reduce((sum, step) => sum + (step.after || 0), 0) + TAIL + CROWD_OUT
+            + steps.reduce((sum, step) => sum + (step.after || 0) + JOIN_GAP, 0) + TAIL + CROWD_OUT
         const el = new Audio(`${crowdSrc}#t=${(Math.random() * Math.max(0, 33 - length)).toFixed(1)}`)
         const fade = ac.createGain()
         fade.gain.value = 0

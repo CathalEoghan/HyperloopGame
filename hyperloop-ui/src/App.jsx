@@ -24,7 +24,9 @@ import FirstLoopModal from './components/FirstLoopModal.jsx'
 import FeatureUnlockModal from './components/FeatureUnlockModal.jsx'
 import FirstUnlockModal from './components/FirstUnlockModal.jsx'
 import { useSeenUnlocks, primeSeenUnlocks, isNewUnlock, cityKey, devKey } from './utils/newUnlocks.js'
-import { isFeatureUnlocked, takeNewlyUnlocked } from './utils/featureUnlocks.js'
+import { isFeatureUnlocked, takeNewlyUnlocked, highestRankReached, FEATURES } from './utils/featureUnlocks.js'
+import JournalModal from './components/JournalModal.jsx'
+import { syncJournal } from './utils/journal.js'
 import { ensureDepartures, departuresForDay, readTimetable, dropCityFromTimetable, autoScheduleExisting, markTimetableAutofilled, numberUnnumberedLoops, GATE_COOLDOWN } from './utils/timetable.js'
 import { useKeepFocusInPagePopups } from './utils/pagePopupFocus.js'
 import { loopCode } from './utils/loopCodes.js'
@@ -86,7 +88,7 @@ import { autoClaimRankUpsEnabled, AUTO_CLAIM_RANKUPS_KEY } from "./utils/autoCla
 import { videoMessagePopupsEnabled } from "./utils/videoMessagePopups.js";
 import { bumpLivestreamClicks, livestreamRepFor } from "Managers/PrestigeManager/livestream.js";
 import { isBirthday, BIRTHDAY_PAID_KEY } from "Managers/PrestigeManager/birthday.js";
-import { PRESTIGE_VALUES } from "Managers/PrestigeManager/prestigeUpgrades.js";
+import { PRESTIGE_VALUES, PRESTIGE_UPGRADES } from "Managers/PrestigeManager/prestigeUpgrades.js";
 import { readGrantedCities, writeGrantedCities } from "./utils/grantedCities.js";
 import { applyGovernmentGrant } from "Managers/PrestigeManager/governmentGrants.js";
 import { perkActive } from "Managers/PrestigeManager/perkToggles.js";
@@ -833,6 +835,8 @@ function App() {
   // The Shop (opened from the top bar) and what the player owns and has equipped from it
   const [showShop, setShowShop] = useState(false);
   const [showGlobalEvents, setShowGlobalEvents] = useState(false);
+  // The Journal: null when closed, or { offered } - the cities on offer, when it was opened from the city choice
+  const [showJournal, setShowJournal] = useState(null);
   const [cosmetics, setCosmetics] = useState(() => readCosmetics());
   const [revealedUpgradeQueue, setRevealedUpgradeQueue] = useState([]);
   // The bonus banner due next: a milestone's waits until the upgrade reveal queue is empty
@@ -864,6 +868,14 @@ function App() {
   // milestone that item reaches says "You now have" rather than "You've built" (see checkDevelopmentMilestones)
   const rankGiftCategories = useRef(new Set());
   const [cityClaimPending, setCityClaimPending] = useState(false);
+  // The very first city of a first game, picked by the player: Accept on its "You've unlocked ...!" card goes straight to the
+  // Cities page, where it's waiting to be connected (and its intro explains what to do), rather than a "Congratulations on
+  // your first new city! Take me there" popup first (FirstUnlockModal, still there if the first city comes any other way)
+  const [firstCityToCities, setFirstCityToCities] = useState(false);
+  // The Progress page's "You've collected N rewards!" popup is up: milestones and other popups wait for it
+  const [progressClaimOpen, setProgressClaimOpen] = useState(false);
+  // The Prestige page's "Go to Early Retirement": the Development page opens with Early Retirement's popup up
+  const [openRetirementOnDev, setOpenRetirementOnDev] = useState(false);
   const [showDepartureBoard, setShowDepartureBoard] = useState(false)
   // The prompt after the first city is connected (nothing departs until it is scheduled), and whether the board opens
   // straight onto the Schedule loop screen
@@ -1441,6 +1453,38 @@ function App() {
     { rank: 100, upgradeName: "Founders' Hall" },
     { rank: 200, upgradeName: 'VIP Pods' },
   ];
+  // What the XP bar shows at its right-hand end: the nearest rank above this one that opens a feature (one never reached
+  // on any run) or hands over a rank milestone's upgrade (each run). Two on the same rank are named together
+  const nextRankReward = (() => {
+    const highest = highestRankReached(rankSet);
+    const upcoming = [
+      ...FEATURES.filter(f => f.rank > highest).map(f => ({ rank: f.rank, text: f.name })),
+      ...MILESTONES.filter(m => m.rank > rankSet).map(m => ({ rank: m.rank, text: m.upgradeName })),
+    ];
+    if (upcoming.length === 0) return null;
+    const rank = Math.min(...upcoming.map(u => u.rank));
+    return { rank, text: upcoming.filter(u => u.rank === rank).map(u => u.text).join(' and ') };
+  })();
+  // The Journal (utils/journal.js) notes every city and development as it's first offered, unlocked, connected or built.
+  // Checked after each render, but only written when something has changed (the counts and the offer, compared first)
+  const journalSig = useRef('');
+  useEffect(() => {
+    const pm = progressionManager;
+    const sig = [pm.unlockedCities.length, pm.purchasedCities.length, pm.citiesUnderConstruction.length, pm.unlockedDevelopments.length,
+      pm.unlockedUpgrades.length, pm.purchasedDevelopments.length, pm.purchasedUpgrades.length, (cityChoices || []).map(c => c.name).join(','),
+      PrestigeManager.getHistory().length, rankSet >= 40].join('|') + '|' + PRESTIGE_UPGRADES.filter(u => PrestigeManager.owns(u.id)).length;
+    if (sig === journalSig.current) return;
+    journalSig.current = sig;
+    syncJournal({
+      seenCities: [...pm.unlockedCities, ...pm.purchasedCities, ...pm.citiesUnderConstruction, ...(cityChoices || [])].map(c => c.name),
+      connectedCities: pm.purchasedCities.map(c => c.name),
+      // Every Prestige upgrade is on show once the Prestige tab is open
+      seenDevs: [...pm.unlockedDevelopments, ...pm.unlockedUpgrades, ...pm.developmentsUnderConstruction, ...pm.purchasedDevelopments, ...pm.purchasedUpgrades].map(d => d.name)
+        .concat(highestRankReached(rankSet) >= 40 ? PRESTIGE_UPGRADES.map(u => u.name) : []),
+      builtDevs: [...pm.purchasedDevelopments, ...pm.purchasedUpgrades].map(d => d.name)
+        .concat(PRESTIGE_UPGRADES.filter(u => PrestigeManager.owns(u.id)).map(u => u.name)),
+    });
+  });
   // A milestone can be noticed by more than one path (the load check, a rank-up while playing, a skipped rank), so it
   // goes into the queue once however often it is asked for: a second entry handed the reward over twice.
   const queueMilestone = (milestone) => setMilestoneQueue(prev => prev.some(m => m.rank === milestone.rank) ? prev : [...prev, milestone]);
@@ -1629,6 +1673,11 @@ function App() {
       claimedCityRef.current = newCity;
       setCityClaimPending(true);
       setTimeout(() => setClaimedCity(newCity), 300);
+      if (chosen && !firstUnlockDone && localStorage.getItem(FIRST_UNLOCK_KEY) !== '1' && PrestigeManager.getHistory().length === 0
+          && progressionManager.purchasedCities.length === 1) {
+        finishFirstUnlock();
+        setFirstCityToCities(true);
+      }
     }
     // A chosen city is final, so a free re-roll has nothing to act on
     if (!chosen && economyManager.hasUpgrade('freeRerollOnRankUp')) setHasFreeReroll(true);
@@ -2932,9 +2981,9 @@ function App() {
     || milestoneQueue.length > 0 || devMilestoneQueue.length > 0 || showSecretCityModal
     // The Achievements panel and the Hyper-Link phone sit above the event popup, so an event fired while either was
     // open ran its course hidden (and Escape closed the hidden event instead of the panel or phone)
-    || achievementsOpen || hyperLinkOpen || showGlobalEvents
+    || achievementsOpen || hyperLinkOpen || showGlobalEvents || !!showJournal
     // The inbox too: an event fired while it was open ran its course behind it
-    || emailsOpen
+    || emailsOpen || progressClaimOpen
   // A "You've unlocked ...!" popup waits its turn behind every other popup (and the rank-up's own city choice)
   // (cityClaimPending covers the moment between picking a city and its "You've unlocked ...!" card: the card follows 300ms
   // later, and the feature popup used to slip into that gap)
@@ -2954,8 +3003,10 @@ function App() {
   });
   // How many unlocked cities and developments the player hasn't looked at yet: the counts on the Cities and Development tabs
   const purchasedDevNames = new Set([...progressionManager.purchasedDevelopments, ...progressionManager.purchasedUpgrades].map(d => d.name));
+  // A city being connected counts as seen, whether it was connected on its own or with Connect all affordable
   const newCityCount = progressionManager.unlockedCities.filter(c => isNewUnlock(seenUnlocks, cityKey(c.name))
-    && !progressionManager.purchasedCities.some(p => p.name === c.name)).length;
+    && !progressionManager.purchasedCities.some(p => p.name === c.name)
+    && !progressionManager.citiesUnderConstruction.some(u => u.name === c.name)).length;
   const newDevelopmentCount = [...progressionManager.unlockedDevelopments, ...progressionManager.unlockedUpgrades]
     .filter(d => isNewUnlock(seenUnlocks, devKey(d.name)) && !purchasedDevNames.has(d.name)
       && !progressionManager.developmentsUnderConstruction.some(u => u.name === d.name)).length;
@@ -3176,6 +3227,24 @@ function App() {
     triggerSave();
   };
 
+  const openHyperLink = () => {
+    setHyperLinkOpen(true)
+    setHyperLinkOpenUnread(hyperLinkUnread)
+    setHyperLinkUnread(0)
+    localStorage.setItem('hyperloop_hyperlink_unread', '0')
+  };
+  // "Show me" on a new feature's popup (FeatureUnlockModal): takes the player straight to it. Features with nowhere to go
+  // (the Daily Bonus, Delays, VIPs) just have "Got it"
+  const FEATURE_SHOW_ME = {
+    hyperlink: () => { setActiveTab('Home'); openHyperLink() },
+    hyperlinkPosting: () => { setActiveTab('Home'); openHyperLink() },
+    emails: () => setEmailsOpen(true),
+    globalEvents: () => { markGlobalEventsSeen(); setShowGlobalEvents(true) },
+    journal: () => setShowJournal({}),
+    shop: () => setShowShop(true),
+    prestige: () => setActiveTab('Prestige'),
+  };
+
   return (
     <>
     {constructionScreen}
@@ -3185,6 +3254,7 @@ function App() {
         onOpenShop={featureOn('shop') ? () => setShowShop(true) : undefined}
         onOpenEmails={featureOn('emails') ? () => setEmailsOpen(true) : undefined}
         onOpenGlobalEvents={featureOn('globalEvents') ? () => { markGlobalEventsSeen(); setShowGlobalEvents(true) } : undefined}
+        onOpenJournal={featureOn('journal') ? () => setShowJournal({}) : undefined}
         globalEventsMine={featureOn('globalEvents') ? myGlobalEvents().filter(e => !globalEventsBadgeSeen.has(globalEventKey(e))) : []}
         unreadEmails={unreadEmails}
         emailBubble={emailBubble}
@@ -3223,6 +3293,7 @@ function App() {
         max={rankManager.calculateNextRankXP(rankSet)}
         nextRank={rankSet + 1}
         activeEvent={activeEvent}
+        nextReward={nextRankReward}
       />
       {/* Mounted for the whole session, not just while this tab is open: building the globe (scene, renderer,
           the day/night textures) is real CPU/GPU work, and re-running it on every single visit to Home - which is
@@ -3333,6 +3404,8 @@ function App() {
       {activeTab === "Development" && (
         <DevelopmentPage
           topOffset={topOffset}
+          openRetirementOnMount={openRetirementOnDev}
+          onRetirementOpened={() => setOpenRetirementOnDev(false)}
           purchasedDevelopments={progressionManager.purchasedDevelopments}
           unlockedDevelopments={progressionManager.unlockedDevelopments}
           unlockedUpgrades={progressionManager.unlockedUpgrades}
@@ -3390,6 +3463,7 @@ function App() {
         <ProgressPage
           topOffset={topOffset}
           onRefreshCounts={() => { if (!blockedRef.current) countLoops() }}
+          onClaimedSummaryOpen={setProgressClaimOpen}
           purchasedCities={progressionManager.purchasedCities}
           unlockedCities={progressionManager.unlockedCities}
           economyManager={economyManager}
@@ -3461,6 +3535,8 @@ function App() {
               openScheduleOnMount={boardOpensSchedule}
               reputation={reputation}
               progressionManager={progressionManager}
+              // The Schedule's income estimate with the player's boosts on it, the way the city cards show it
+              incomeMultiplier={(city) => { const base = economyManager.getCityBaseIncome(city); return base > 0 ? economyManager.withFoundersHall(economyManager.calculateCityIncome(city)) / base : 1 }}
               onSave={triggerSave}
               onAutomated={() => unlockAchievement('beepBoop')}
               preSelectedCity={preSelectedCity}
@@ -3493,6 +3569,7 @@ function App() {
             startedAt: createdAt,
           }}
           onPrestige={handlePrestige}
+          onGoToEarlyRetirement={() => { setOpenRetirementOnDev(true); setActiveTab('Development') }}
         />
       )}
       {activeTab === "Settings" && (
@@ -3528,7 +3605,9 @@ function App() {
         />
       )}
       </div>
-      {!quizOn && !coverUp && !videoBannerUp && !bonusBannerUp && <AchievementToast queue={achievementQueue} onShift={() => setAchievementQueue(q => q.slice(1))} onView={(id) => {
+      {/* Held back while the first-game welcome is up, so an achievement earned in the first seconds (Night Owl, say) waits
+          until it's been read */}
+      {!quizOn && !coverUp && !videoBannerUp && !bonusBannerUp && !showOnboarding && <AchievementToast queue={achievementQueue} onShift={() => setAchievementQueue(q => q.slice(1))} onView={(id) => {
         setAchievementQueue(q => q.slice(1));
         setAchievementsFocus(id);
         setAchievementsOpen(true);
@@ -3572,6 +3651,7 @@ function App() {
         <FeatureUnlockModal
           key={featureUnlockQueue[0].map(f => f.id).join()}
           features={featureUnlockQueue[0]}
+          showMe={featureUnlockQueue[0].length === 1 ? FEATURE_SHOW_ME[featureUnlockQueue[0][0].id] : undefined}
           onClose={() => {
             const shown = featureUnlockQueue[0];
             setFeatureUnlockQueue(q => q.slice(1));
@@ -3839,8 +3919,9 @@ function App() {
         return (
           <CityChoiceModal
             // Hidden, not removed, while another popup is on top, so the offer survives it
-            hidden={!!dailyLoginData || showOfflineModal || !!activeDelay || !!activeDeparture || devRevealQueue.length > 0 || revealedUpgradeQueue.length > 0}
+            hidden={!!dailyLoginData || showOfflineModal || !!activeDelay || !!activeDeparture || devRevealQueue.length > 0 || revealedUpgradeQueue.length > 0 || !!showJournal}
             cities={cityChoices}
+            onOpenJournal={featureOn('journal') ? () => setShowJournal({ offered: cityChoices }) : undefined}
             waiting={pendingRankUps}
             reputation={reputation}
             rerollCost={rerollCost}
@@ -3908,6 +3989,7 @@ function App() {
             setCityClaimPending(false);
             setClaimedCity(null)
             if (paBonusPending.current) { queuePassengerBonus(paBonusPending.current); paBonusPending.current = null }
+            if (firstCityToCities) { setFirstCityToCities(false); setShowDepartureBoard(false); setActiveTab('Cities') }
           }}
         />
       )}
@@ -3940,7 +4022,7 @@ function App() {
         <ClaimedCitiesModal cities={claimAllCities} onClose={() => { setClaimAllCities(null); if (paBonusPending.current) { queuePassengerBonus(paBonusPending.current); paBonusPending.current = null } }} />
       )}
 
-      {!dailyLoginData && !showOfflineModal && milestoneQueue.length > 0 && devRevealQueue.length === 0 && revealedUpgradeQueue.length === 0 && !claimedCity && !claimAllCities && !claimAllDevs && !cityClaimPending && pendingRankUps === 0 && !showShop && !emailsOpen && !showDepartureBoard && (
+      {!dailyLoginData && !showOfflineModal && !progressClaimOpen && milestoneQueue.length > 0 && devRevealQueue.length === 0 && revealedUpgradeQueue.length === 0 && !claimedCity && !claimAllCities && !claimAllDevs && !cityClaimPending && pendingRankUps === 0 && !showShop && !emailsOpen && !showDepartureBoard && (
         <MilestoneModal
           milestone={milestoneQueue[0]}
           onContinue={() => {
@@ -3954,7 +4036,7 @@ function App() {
 
       {/* A development milestone (Reputation for the first, 5th, 10th... of a category) waits for everything else on screen,
           including a rank milestone still waiting, and lands before the secret-city finale */}
-      {!dailyLoginData && !showOfflineModal && !activeDelay && !activeDeparture && devMilestoneQueue.length > 0 && milestoneQueue.length === 0 && devRevealQueue.length === 0 && revealedUpgradeQueue.length === 0 && !claimedCity && !claimAllCities && !claimAllDevs && !cityClaimPending && pendingRankUps === 0 && !cityChoices && !showCityPicker && !showShop && !emailsOpen && !showDepartureBoard && (
+      {!dailyLoginData && !showOfflineModal && !progressClaimOpen && !activeDelay && !activeDeparture && devMilestoneQueue.length > 0 && milestoneQueue.length === 0 && devRevealQueue.length === 0 && revealedUpgradeQueue.length === 0 && !claimedCity && !claimAllCities && !claimAllDevs && !cityClaimPending && pendingRankUps === 0 && !cityChoices && !showCityPicker && !showShop && !emailsOpen && !showDepartureBoard && (
         <DevelopmentMilestoneModal
           key={devMilestoneQueue[0].category + devMilestoneQueue[0].count}
           milestone={devMilestoneQueue[0]}
@@ -3989,12 +4071,7 @@ function App() {
         <HyperLinkButton
           unread={hyperLinkUnread}
           showBubble={hyperLinkBubble}
-          onClick={() => {
-            setHyperLinkOpen(true)
-            setHyperLinkOpenUnread(hyperLinkUnread)
-            setHyperLinkUnread(0)
-            localStorage.setItem('hyperloop_hyperlink_unread', '0')
-          }}
+          onClick={openHyperLink}
         />
       )}
 
@@ -4017,6 +4094,10 @@ function App() {
           onSeenAll={() => { achievements.markAllSeen(); setUnseenAchievements(achievements.unseenCount); }}
           onClose={() => setAchievementsOpen(false)}
         />
+      )}
+
+      {showJournal && (
+        <JournalModal offered={showJournal.offered || null} homeCity={progressionManager.purchasedCities[0]?.name || null} onClose={() => setShowJournal(null)} />
       )}
 
       {showGlobalEvents && (

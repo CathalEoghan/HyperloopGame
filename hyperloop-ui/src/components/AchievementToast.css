@@ -69,3 +69,25 @@
     transition: background 0.15s, color 0.15s;
 }
 .achievement-toast-view:hover { background: var(--ui-accent, #f5a623); color: var(--ui-accent-contrast, #111); }
+
+/* The × that dismisses a toast early */
+.achievement-toast-close {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    margin: 0 -8px 0 -2px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: #aaa;
+    font-size: 1.1rem;
+    line-height: 1;
+    pointer-events: auto;
+    cursor: var(--cursor-pointer, pointer);
+    transition: background 0.15s, color 0.15s;
+}
+.achievement-toast-close:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }

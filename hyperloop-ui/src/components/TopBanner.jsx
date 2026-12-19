@@ -8,6 +8,7 @@ import cashIcon from '../assets/misc/cash.png'
 import shoppingIcon from '../assets/misc/shopping.png'
 import emailIcon from '../assets/misc/email.png'
 import globalEventsIcon from '../assets/misc/planet-earth.png'
+import journalIcon from '../assets/misc/guide.png'
 import starIcon from '../assets/misc/star.png'
 import reputationIcon from '../assets/misc/reputation.png'
 import pinIcon from '../assets/misc/pin.png'
@@ -114,7 +115,7 @@ const formatWorkAmount = (value) => {
     return `${scaled.toFixed(1)}${suffix}`
 }
 
-function TopBanner({ terminalName, balance, rank, activeTab, onSelect, reputation, onWork, autoWork, autoWorkTick, workRange, hasFarewellPending, activeEvent, onEventExpire, homeCity, onOpenShop, onOpenEmails, onOpenGlobalEvents, globalEventsMine = [], unreadEmails = 0, emailBubble = false, workDisabled = false }) {
+function TopBanner({ terminalName, balance, rank, activeTab, onSelect, reputation, onWork, autoWork, autoWorkTick, workRange, hasFarewellPending, activeEvent, onEventExpire, homeCity, onOpenShop, onOpenEmails, onOpenGlobalEvents, onOpenJournal, globalEventsMine = [], unreadEmails = 0, emailBubble = false, workDisabled = false }) {
     const tip = useHoverTip()   // the game's own tooltips, in place of the browser's plain ones
     // Sizes the terminal name to fit (see fitTerminalName): again whenever the name changes, the room for it changes
     // (the window, or the buttons and counters beside it growing or shrinking), or the font finishes loading
@@ -360,14 +361,20 @@ function TopBanner({ terminalName, balance, rank, activeTab, onSelect, reputatio
             </div>
             {/* The divider after the terminal name comes with whichever of Shop and Emails is unlocked first: Emails can
                 arrive before the Shop, and used to sit right up against the name without one */}
-            {(onOpenShop || onOpenEmails || onOpenGlobalEvents) && <div className="work-divider" />}
-            {onOpenShop && (
-                <>
-                    <button className="ShopButton" onClick={() => { playClickSound2(); onOpenShop() }} onMouseEnter={() => playHoverSound()} aria-label="Open the Shop">
-                        <img src={shoppingIcon} alt="" className="ShopButtonIcon" />
-                        <span>Shop</span>
+            {(onOpenShop || onOpenEmails || onOpenGlobalEvents || onOpenJournal) && <div className="work-divider" />}
+            {/* The buttons go in the order they unlock, so each new one arrives at the end and the ones already learned stay
+                put: the Journal (Rank 4), Emails (15), Global Events (18), the Shop (20). Each sits in the same wrap, so the gaps
+                between them are equal whatever's unlocked */}
+            {/* The Journal (components/JournalModal.jsx): everything found so far */}
+            {onOpenJournal && (
+                <div className="EmailsButtonWrap JournalButtonWrap">
+                    <button className="ShopButton JournalButton" onClick={() => { playClickSound2(); tip.leave(); onOpenJournal() }} onMouseEnter={(e) => { playHoverSound(); const label = e.currentTarget.querySelector('.JournalLabel'); if (!label || getComputedStyle(label).display === 'none') tip.enter(e, 'journal') }} onMouseLeave={tip.leave} aria-label="Open the Journal">
+                        {tip.show('journal', 'Journal')}
+                        <img src={journalIcon} alt="" className="ShopButtonIcon" />
+                        {/* Named on hover only when the label is hidden (the round icon on narrower windows) */}
+                        <span className="JournalLabel">Journal</span>
                     </button>
-                </>
+                </div>
             )}
             {onOpenEmails && (
                 <div className="EmailsButtonWrap">
@@ -379,7 +386,7 @@ function TopBanner({ terminalName, balance, rank, activeTab, onSelect, reputatio
                     </button>
                 </div>
             )}
-            {/* Global Events (utils/globalEvents.js): beside Emails, the events on around the world right now. A round
+            {/* Global Events (utils/globalEvents.js): after Emails, the events on around the world right now. A round
                 icon button (named on hover): a third labelled button doesn't fit beside the Work button. Its badge counts the
                 events in the player's own cities */}
             {onOpenGlobalEvents && (
@@ -394,6 +401,14 @@ function TopBanner({ terminalName, balance, rank, activeTab, onSelect, reputatio
                             const mood = ups === globalEventsMine.length ? 'up' : ups === 0 ? 'down' : 'mixed'
                             return <span className={`EmailsBadge GlobalEventsBadge GlobalEventsBadge-${mood}`}>{globalEventsMine.length}</span>
                         })()}
+                    </button>
+                </div>
+            )}
+            {onOpenShop && (
+                <div className="EmailsButtonWrap ShopButtonWrap">
+                    <button className="ShopButton" onClick={() => { playClickSound2(); onOpenShop() }} onMouseEnter={() => playHoverSound()} aria-label="Open the Shop">
+                        <img src={shoppingIcon} alt="" className="ShopButtonIcon" />
+                        <span>Shop</span>
                     </button>
                 </div>
             )}

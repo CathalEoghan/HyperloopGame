@@ -32,6 +32,14 @@ import reputationIcon from '../assets/misc/reputation.png'
 import constructionIcon from '../assets/misc/construction.png'
 import { developmentVerb, developmentVerbPast } from '../data/developmentVerbs.js'
 import { DEVELOPMENT_MILESTONES, readClaimedMilestones, builtCount } from '../data/developmentMilestones.js'
+import MilestoneChip from '../components/MilestoneChip.jsx'
+import foodCategoryIcon from '../assets/misc/foodCategory.png'
+import shoppingCategoryIcon from '../assets/misc/shoppingCategory.png'
+import recreationCategoryIcon from '../assets/misc/recreationCategory.png'
+import serviceCategoryIcon from '../assets/misc/serviceCategory.png'
+import infrastructureCategoryIcon from '../assets/misc/infrastructureCategory.png'
+import enterpriseCategoryIcon from '../assets/misc/enterpriseCategory.png'
+const CATEGORY_ICONS = { Food: foodCategoryIcon, Shopping: shoppingCategoryIcon, Recreation: recreationCategoryIcon, Service: serviceCategoryIcon, Infrastructure: infrastructureCategoryIcon, Enterprise: enterpriseCategoryIcon }
 import { planBulkBuy } from '../utils/bulkBuy.js'
 import { fallbackTo, thumbnailOf } from '../utils/cloudinaryImage.js'
 import { useHoverTip } from '../components/useHoverTip.jsx'
@@ -46,9 +54,13 @@ const fmtCash = (n) => formatCompact(n, 1e9)
 
 const CATEGORIES = ['All', 'Upgrades', 'Food', 'Shopping', 'Recreation', 'Service', 'Infrastructure', 'Enterprise']
 
-function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlockedUpgrades, developmentsUnderConstruction, constructionManager, reputation, purchasedCities, purchasedUpgrades, economyManager, onUpgrade, onSave, onRename, onRemove, topOffset = 113 }) {
+function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlockedUpgrades, developmentsUnderConstruction, constructionManager, reputation, purchasedCities, purchasedUpgrades, economyManager, onUpgrade, onSave, onRename, onRemove, topOffset = 113, openRetirementOnMount = false, onRetirementOpened = () => {} }) {
     const tip = useHoverTip()   // the game's own tooltips, in place of the browser's plain ones
-    const [selectedDevelopment, setSelectedDevelopment] = useState(null)
+    // Opened from the Prestige page's "Go to Early Retirement": straight onto Early Retirement's popup, if it's there to buy
+    const [selectedDevelopment, setSelectedDevelopment] = useState(() => (openRetirementOnMount
+        ? (unlockedUpgrades || []).find(u => u.effectType === 'earlyRetirement' && !purchasedUpgrades.some(p => p.name === u.name)) || null
+        : null))
+    useEffect(() => { if (openRetirementOnMount) onRetirementOpened() }, [])   // eslint-disable-line react-hooks/exhaustive-deps
     const [showNoFunds, setShowNoFunds] = useState(false)
     const [activeCategory, setActiveCategory] = usePersistedChoice('developmentsCategory', CATEGORIES, 'All')
     const [sortBy, setSortBy] = usePersistedChoice('developmentsSort', ['alphabetical', 'revenue-high', 'revenue-low', 'category', 'upgrades-first'], 'alphabetical')
@@ -124,6 +136,20 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
             ? `${builtText} Next milestone at ${next.count}: +${next.reputation} Reputation`
             : undefined
     }
+
+    // The toolbar's "Next milestone" chip while a category is picked (none for All or Upgrades, which have no milestones).
+    // Same counting and same "already paid" rule as the pill's hover text above
+    const milestoneChip = (() => {
+        const tiers = DEVELOPMENT_MILESTONES[activeCategory]
+        if (!tiers) return null
+        const built = builtCount(activeCategory, purchasedDevelopments, purchasedUpgrades)
+        const paid = Number(readClaimedMilestones()[activeCategory]) || 0
+        const next = tiers.find(t => t.count > Math.max(built, paid))
+        const list = tiers.map(t => ({ text: `${t.count} ${activeCategory}: +${t.reputation} Reputation`, done: paid >= t.count }))
+        return next
+            ? <MilestoneChip icon={CATEGORY_ICONS[activeCategory]} label={`${next.count} ${activeCategory}`} have={built} target={next.count} reputation={next.reputation} tiers={list} />
+            : <MilestoneChip icon={CATEGORY_ICONS[activeCategory]} doneLabel={`All ${activeCategory} milestones reached`} tiers={list} />
+    })()
 
     const underConstruction = allItems.filter(item =>
         developmentsUnderConstruction.some(d => d.name === item.name)
@@ -286,9 +312,6 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                     <span className={`cg-tier${isUpgrade ? ' cg-tier-upgrade' : ''}`}>{isUpgrade ? 'UPGRADE' : development.category.toUpperCase()}</span>
                     {level > 0 && !isUnderConstruction && <span className="cg-lvl">LVL {level}</span>}
                     {isAvailable && isNewUnlock(seenUnlocks, devKey(development.name)) && <NewTag seenKey={devKey(development.name)} />}
-                    {isAvailable && !isUpgrade && (
-                        <span className="cg-earns"><AbbreviatedNumber value={perHour(development.revenue)} icon={cashIcon} iconAlt="£" iconSize={11} prefix="+" suffix="/hr" /></span>
-                    )}
                     {isUnderConstruction && (
                         <div className="cg-building">
                             <b>{launches ? 'LAUNCHING' : 'BUILDING'}</b>
@@ -302,6 +325,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                         {tip.show(`name-${development.name}`, `${nameOf(development)} (${development.name})`)}
                     </div>
                     {isAvailable ? (
+                        <>
                         <div className="cg-line">
                             {isRetirement
                                 ? <span className={`cg-cash${canAfford ? '' : ' cg-cash-short'}`}><img src={reputationIcon} alt="rep" />{development.effectValue}</span>
@@ -311,6 +335,13 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                                 {isRetirement ? 'Buy' : developmentVerb(development.name)}
                             </span>
                         </div>
+                        {/* What it earns once built, under the cost as on the Cities page (it was a badge over the photo) */}
+                        {!isUpgrade && development.revenue > 0 && (
+                            <div className="cg-line cg-would-earn">
+                                <AbbreviatedNumber value={perHour(development.revenue)} prefix="+" suffix="/hr" />
+                            </div>
+                        )}
+                        </>
                     ) : isUnderConstruction ? (
                         <div className="cg-line cg-muted">{launches ? 'Launching soon' : 'Opening soon'}</div>
                     ) : isUpgrade ? (
@@ -363,9 +394,9 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                             <span><b>{categoryCompleted(activeCategory)}</b> / {categoryTotal(activeCategory)} developed</span>
                             {purchased.length > 0 && (
                                 <span className="cg-summary-help"
-                                    onMouseEnter={(e) => setShowBusyTooltip({ anchor: e.currentTarget, text: `How busy the terminal is right now: every development's income scales with this. ${busy.explanation}` })}
+                                    onMouseEnter={(e) => setShowBusyTooltip({ anchor: e.currentTarget, text: `Footfall: how busy the terminal is right now. Every development's income scales with this. ${busy.explanation}` })}
                                     onMouseLeave={() => setShowBusyTooltip(null)}>
-                                    Footfall: <b style={{ color: busy.color }}>{busy.label} {busyPct}%</b>
+                                    <img className="cg-summary-icon" src={crowdIcon} alt="Footfall:" /><b style={{ color: busy.color }}>{busy.label} {busyPct}%</b>
                                 </span>
                             )}
                             <span className="cg-summary-income" onMouseEnter={e => setShowIncomeTip(e.currentTarget)} onMouseLeave={() => setShowIncomeTip(null)}>
@@ -377,6 +408,9 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                                 ]} />
                             </span>
                         </div>
+                        {/* Its own line under the rest, on the right under the totals, so picking a category never squeezes the
+                            toolbar onto two uneven lines */}
+                        {milestoneChip && <div className="cg-milestone-row">{milestoneChip}</div>}
                         {categoryTip && categoryTip.anchor.isConnected && milestoneHint(categoryTip.cat) && <BoostTooltip anchor={categoryTip.anchor} lines={[milestoneHint(categoryTip.cat)]} text />}
                     </div>
                 )
@@ -520,7 +554,8 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                                     onClick={(e) => { e.stopPropagation(); setEnlargedImage(photo) }} />
                                 {dev.revenue ? (
                                     <div className="pk-pills">
-                                        <span className="pk-pill"><img src={cashIcon} alt="£" /><AbbreviatedNumber value={perHour(dev.revenue)} prefix="+" suffix="/hr" /></span>
+                                        {/* Its most: it earns 10-100% of this, with how busy the terminal is (the footfall above) */}
+                                        <span className="pk-pill"><img src={cashIcon} alt="£" /><AbbreviatedNumber value={perHour(dev.revenue)} prefix="up to +" suffix="/hr" /></span>
                                     </div>
                                 ) : EFFECT_DESCRIPTIONS[dev.effectType] ? (
                                     <div className="devbuild-effect">
@@ -768,6 +803,8 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                                 {/* The button lifts 1px on hover (not while disabled): place the tooltip where it ends up, so it doesn't shift once the lift finishes */}
                                 <BoostTooltip anchor={showDevelopAllTip} lines={developAllLines} liftTo={developAllPlan.toBuy.length > 0 ? 1 : 0} />
                             </button>
+                            {/* Only when there's an upgrade ready to develop: without one it would be the same as the button beside it */}
+                            {available.some(item => !item.revenue) && (
                             <button className="cg-bulk cg-bulk-secondary" aria-disabled={developAllExcludingUpgradesPlan.toBuy.length === 0}
                                 onMouseEnter={(e) => { if (developAllExcludingUpgradesPlan.toBuy.length !== 0) playHoverSound(); setShowDevelopAllExclTip(e.currentTarget) }}
                                 onMouseLeave={() => setShowDevelopAllExclTip(null)}
@@ -778,6 +815,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                                 )}
                                 <BoostTooltip anchor={showDevelopAllExclTip} lines={developAllExcludingUpgradesLines} liftTo={developAllExcludingUpgradesPlan.toBuy.length > 0 ? 1 : 0} />
                             </button>
+                            )}
                         </div>
                         <div className="cg-grid">{(showAllReady ? shownAvailable : shownAvailable.slice(0, gridColumns * 2)).map(d => renderDevCard(d, true))}</div>
                         {sortedAvailable.length > gridColumns * 2 && (

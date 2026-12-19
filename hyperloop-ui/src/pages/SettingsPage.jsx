@@ -7,7 +7,7 @@ import caretIcon from '../assets/misc/caret.png'
 import { useState, useRef, useEffect } from 'react'
 import { getDistanceUnit, setDistanceUnit, getTimeFormat, setTimeFormat, formatClock } from '../utils/units.js'
 import { fullscreenSupported, isFullscreen, setFullscreen, onFullscreenChange } from '../utils/display.js'
-import { playHoverSound, playClickSound2, playSaveConfirmSound, SOUND_CATEGORIES, getCategoryVolume, setCategoryVolume, isCategoryMuted, setCategoryMuted, setSoundEnabled as saveSoundEnabled } from '../utils/sound.js'
+import { playHoverSound, playClickSound2, playSaveConfirmSound, SOUND_CATEGORIES, SOUND_GROUPS, getCategoryVolume, setCategoryVolume, isCategoryMuted, setCategoryMuted, setSoundEnabled as saveSoundEnabled } from '../utils/sound.js'
 import CreditsModal from '../components/CreditsModal.jsx'
 import ImportSaveModal from '../components/ImportSaveModal.jsx'
 import BirthdayPicker from '../components/BirthdayPicker.jsx'
@@ -272,6 +272,10 @@ function SettingsPage({ terminalName, connectedCities = [], onTerminalNameChange
                     row.style.display = show ? '' : 'none'
                     if (show && q && !volumesMatch) soundsMatched++
                 })
+                // A group heading goes when none of its sounds are left showing
+                section.querySelectorAll('.sound-volume-group').forEach(group => {
+                    group.style.display = [...group.querySelectorAll('.sound-volume-row')].some(row => row.style.display !== 'none') ? '' : 'none'
+                })
                 const show = !q || volumesMatch || soundsMatched > 0
                 volumes.style.display = show ? '' : 'none'
                 if (volumes.nextElementSibling) volumes.nextElementSibling.style.display = show ? '' : 'none'
@@ -384,7 +388,7 @@ function SettingsPage({ terminalName, connectedCities = [], onTerminalNameChange
         setGlobeEventRings(on)
         setEventRings(on)
     }
-    // Camera Flashes: the press conference's soft flashes on every answer (utils/cameraFlashes.js)
+    // Camera Flashes: the press conference's soft flashes as you move on from each question (utils/cameraFlashes.js)
     const [cameraFlashesOnState, setCameraFlashesOnState] = useState(() => cameraFlashesSetting())
     const handleCameraFlashesToggle = (on) => {
         setCameraFlashes(on)
@@ -691,29 +695,43 @@ function SettingsPage({ terminalName, connectedCities = [], onTerminalNameChange
                 <div className={`version-log-drop ${soundVolOpen ? 'version-log-drop-open' : ''}`}>
                 <div className="version-log-drop-inner">
                 <div className="sound-volumes-list">
-                    {[...SOUND_CATEGORIES].sort((a, b) => (a.key === 'master' ? -1 : b.key === 'master' ? 1 : a.label.localeCompare(b.label))).map(({ key, label }) => (
-                        <div className="sound-volume-row" key={key}>
-                            <span className="sound-volume-label">{label}</span>
-                            <input
-                                className="sound-volume-slider"
-                                aria-label={`${label} volume`}
-                                type="range"
-                                min={0}
-                                max={100}
-                                value={Math.round((soundVolumes[key] ?? 1) * 100)}
-                                disabled={soundMutes[key]}
-                                onChange={e => handleCategoryVolume(key, Number(e.target.value) / 100)}
-                            />
-                            <label className="sound-volume-mute">
+                    {/* Master on its own, then the rest under headings (SOUND_GROUPS), A to Z within each */}
+                    {(() => {
+                        const volumeRow = ({ key, label }) => (
+                            <div className="sound-volume-row" key={key}>
+                                <span className="sound-volume-label">{label}</span>
                                 <input
-                                    type="checkbox"
-                                    checked={!!soundMutes[key]}
-                                    onChange={e => { playClickSound2(); handleCategoryMute(key, e.target.checked) }}
+                                    className="sound-volume-slider"
+                                    aria-label={`${label} volume`}
+                                    type="range"
+                                    min={0}
+                                    max={100}
+                                    value={Math.round((soundVolumes[key] ?? 1) * 100)}
+                                    disabled={soundMutes[key]}
+                                    onChange={e => handleCategoryVolume(key, Number(e.target.value) / 100)}
                                 />
-                                Mute
-                            </label>
-                        </div>
-                    ))}
+                                <label className="sound-volume-mute">
+                                    <input
+                                        type="checkbox"
+                                        checked={!!soundMutes[key]}
+                                        onChange={e => { playClickSound2(); handleCategoryMute(key, e.target.checked) }}
+                                    />
+                                    Mute
+                                </label>
+                            </div>
+                        )
+                        return (
+                            <>
+                                {SOUND_CATEGORIES.filter(c => c.key === 'master').map(volumeRow)}
+                                {SOUND_GROUPS.map(group => (
+                                    <div className="sound-volume-group" key={group}>
+                                        <p className="sound-volume-group-title">{group}</p>
+                                        {SOUND_CATEGORIES.filter(c => c.group === group).sort((a, b) => a.label.localeCompare(b.label)).map(volumeRow)}
+                                    </div>
+                                ))}
+                            </>
+                        )
+                    })()}
                 </div>
                 </div>
                 </div>
@@ -821,7 +839,7 @@ function SettingsPage({ terminalName, connectedCities = [], onTerminalNameChange
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
                         <span className="settings-label-title">Camera Flashes</span>
-                        <span className="settings-label-desc">Two soft flashes at the edge of the press conference each time you answer. Never shown while motion is reduced.</span>
+                        <span className="settings-label-desc">Soft camera flashes either side of the press conference each time you move on from a question. Never shown while motion is reduced.</span>
                     </div>
                     <div className="settings-options">
                         <OptionBtn active={cameraFlashesOnState} onClick={() => handleCameraFlashesToggle(true)}>On</OptionBtn>

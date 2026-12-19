@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { PrestigeManager } from 'Managers/PrestigeManager/PrestigeManager.js'
 import { PRESTIGE_VALUES } from 'Managers/PrestigeManager/prestigeUpgrades.js'
 import cityThumbnails from '../data/cityThumbnails.js'
+import COUNTRY_OUTLINES from '../data/countryOutlines.json'
 import { cityZoomPicture } from '../data/cityZoom.js'
 import {
     QUESTION_REP, QUESTION_SECONDS, MAP_SECONDS, MAP_REP_BEST, MAX_REP, questionSeconds,
@@ -87,6 +88,10 @@ export default function PressMeeting({ onEarnRep, onDone, onLeave, live = true, 
     // meeting carries on, unless one of its cities has since gone from the game
     const [meeting, setMeeting] = useState(prepareMeeting)
     const update = (next) => { saveMeeting(next); setMeeting(next) }
+    // Counts up each time the player moves on from a question, setting off the camera flashes once for it. Kept here, not
+    // in the question, so they carry on over the next question (or the front page) rather than vanishing with this one
+    const [flashKey, setFlashKey] = useState(0)
+    const flashes = flashKey > 0 && <CameraFlashes key={flashKey} />
 
     // The question on screen: the first unanswered one, or the last answered one while its result shows
     const showing = meeting.reviewing ?? (meeting.answers.length >= 5 ? 5 : meeting.answers.length)
@@ -96,18 +101,22 @@ export default function PressMeeting({ onEarnRep, onDone, onLeave, live = true, 
         return <Intro live={live} onStart={() => { playClickSound2(); update({ ...meeting, started: true }) }} onLeave={onLeave && (() => { playClickSound2(); onLeave() })} />
     }
 
-    if (showing >= 5) return <Summary meeting={meeting} live={live} stats={stats} onReacted={() => update({ ...meeting, reacted: true })} onBack={(earned) => { playClickSound2(); update({ ...meeting, done: true }); onDone(earned, meeting.answers[4] || null) }} />
+    if (showing >= 5) return <>{flashes}<Summary meeting={meeting} live={live} stats={stats} onReacted={() => update({ ...meeting, reacted: true })} onBack={(earned) => { playClickSound2(); update({ ...meeting, done: true }); onDone(earned, meeting.answers[4] || null) }} /></>
 
     const question = meeting.questions[showing]
     const answer = meeting.answers[showing]
     // The press take their photos after every answer, as the player moves on
-    const next = () => { playClickSound2(); playPressPhotosSound(); update({ ...meeting, reviewing: undefined }) }
-
-    if (question.kind === 'map') {
-        return <MapQuestion key={showing} question={question} answer={answer} target={byName[question.city]} meeting={meeting} update={update} onEarnRep={onEarnRep} onNext={next} live={live} />
+    const next = () => {
+        playClickSound2(); playPressPhotosSound()
+        if (cameraFlashesOn()) setFlashKey(k => k + 1)
+        update({ ...meeting, reviewing: undefined })
     }
 
-    return <ChoiceQuestion key={showing} index={showing} question={question} answer={answer} city={byName[question.city]} cities={cities} meeting={meeting} update={update} onEarnRep={onEarnRep} onNext={next} live={live} />
+    if (question.kind === 'map') {
+        return <>{flashes}<MapQuestion key={showing} question={question} answer={answer} target={byName[question.city]} meeting={meeting} update={update} onEarnRep={onEarnRep} onNext={next} live={live} /></>
+    }
+
+    return <>{flashes}<ChoiceQuestion key={showing} index={showing} question={question} answer={answer} city={byName[question.city]} cities={cities} meeting={meeting} update={update} onEarnRep={onEarnRep} onNext={next} live={live} /></>
 }
 
 const earnedSoFar = (meeting) => meeting.answers.reduce((sum, a) => sum + (a?.rep || 0), 0)
@@ -206,20 +215,40 @@ function Reporter({ reporter, compact = false }) {
 // Over the quiz question, when a reporter asked: says the question is what you need to know, not what they said
 const NeedToKnow = ({ reporter }) => (reporter ? <span className="pm-need">To answer, you need to know</span> : null)
 
-// Camera flashes for every answer. Kept safe for photosensitive players whatever the setting: two small, soft glints near the
-// popup's edge (never the whole screen), each fading out in about a third of a second, 0.45 seconds apart, so well under the
-// three-flashes-a-second limit in the accessibility guidelines (WCAG 2.3.1). None at all with Reduce Motion or with Camera
-// Flashes switched off in Settings (utils/cameraFlashes.js).
-function CameraFlashes() {
-    const [spots] = useState(() => [0, 1].map(i => ({
-        left: `${i === 0 ? 8 + Math.random() * 22 : 70 + Math.random() * 22}%`,
-        top: `${10 + Math.random() * 30}%`,
-        delay: `${i * 450}ms`,
-    })))
+// A country's outline (data/countryOutlines.json), in the theme's colour with a dark edge, for the "Which country is this?"
+// question and its row on the front page
+function CountryOutline({ country, className }) {
+    const d = COUNTRY_OUTLINES[country]
+    if (!d) return null
     return (
+        <div className={className} role="img" aria-label="A country's outline">
+            <svg viewBox="-2 -2 104 104" aria-hidden="true">
+                <path d={d} fillRule="evenodd" />
+            </svg>
+        </div>
+    )
+}
+
+// The press's cameras going off as the player moves on from a question, with the shutters heard then (Next question, or See
+// how you did). Kept safe for photosensitive players whatever the setting: five small, soft glints on the dark backdrop
+// (never the whole screen), each fading out in about a third of a second, FLASH_GAP_MS apart, so never more than three in
+// any one second, the limit in the accessibility guidelines (WCAG 2.3.1). None at all with Reduce Motion or with Camera
+// Flashes switched off in Settings (utils/cameraFlashes.js).
+const FLASH_COUNT = 5
+const FLASH_GAP_MS = 360
+function CameraFlashes() {
+    // Either side of the popup, where the photographers stand, left and right in turn, somewhere between a fifth and three
+    // quarters of the way down. (Drawn inside the popup they were white on cream and hardly showed.)
+    const [spots] = useState(() => Array.from({ length: FLASH_COUNT }, (_, i) => ({
+        left: `${i % 2 === 0 ? 4 + Math.random() * 13 : 83 + Math.random() * 13}vw`,
+        top: `${20 + Math.random() * 55}vh`,
+        delay: `${i * FLASH_GAP_MS}ms`,
+    })))
+    return createPortal(
         <div className="pm-flashes" aria-hidden="true">
             {spots.map((s, i) => <span key={i} className="pm-flash" style={{ left: s.left, top: s.top, animationDelay: s.delay }} />)}
-        </div>
+        </div>,
+        document.body,
     )
 }
 
@@ -293,8 +322,6 @@ function ChoiceQuestion({ index, question, answer, city, cities, meeting, update
     const zoomOpen = zoomFor === 'after' || (zoomFor === 'before' && !answer)
     const setZoom = (on) => { if (on) playClickSound2(); setZoomFor(on ? (answer ? 'after' : 'before') : null) }
 
-    // Counts up each time an answer sets off the camera flashes, which play once for it (and not again after a reload)
-    const [flashKey, setFlashKey] = useState(0)
 
     // Answered already: a second key or click in the same moment (before the screen has caught up) mustn't count again,
     // which would pay the Reputation twice
@@ -310,8 +337,6 @@ function ChoiceQuestion({ index, question, answer, city, cities, meeting, update
         const correct = option === question.answer
         const rep = correct ? QUESTION_REP : 0
         if (correct) { playRequestDoneSound(); onEarnRep(rep) } else playRequestFailedSound()
-        // The press snap every answer, right or wrong
-        if (cameraFlashesOn()) setFlashKey(k => k + 1)
         settle({ choice: option, correct, rep })
     }
     const skip = () => {
@@ -348,9 +373,9 @@ function ChoiceQuestion({ index, question, answer, city, cities, meeting, update
     let fact = ''
     if (question.fact) {
         fact = question.fact   // made with the question: the latitudes, distances or populations behind the answer
-    } else if (question.kind === 'flag') {
+    } else if (question.kind === 'flag' || question.kind === 'outline') {
         const home = cities.filter(c => c.country === question.country).map(c => c.name)
-        fact = `This is the flag of ${countryName(question.country)}${home.length ? `, home to ${listCities(home)}` : ''}.`
+        fact = `This is ${question.kind === 'flag' ? 'the flag' : 'the outline'} of ${countryName(question.country)}${home.length ? `, home to ${listCities(home)}` : ''}.`
     } else if (city) {
         fact = `${city.name} is in ${countryName(city.country)}, in ${city.continent}, in the ${city.lat >= 0 ? 'Northern' : 'Southern'} Hemisphere.`
     }
@@ -362,7 +387,6 @@ function ChoiceQuestion({ index, question, answer, city, cities, meeting, update
         <div className="pm">
             <TimeBar {...timing} />
             <Studio />
-            {flashKey > 0 && <CameraFlashes key={flashKey} />}
             <QuizHead meeting={meeting} index={index} clock={clock} gain={answer?.rep || 0} />
             <Reporter reporter={question.reporter} />
             <NeedToKnow reporter={question.reporter} />
@@ -373,6 +397,7 @@ function ChoiceQuestion({ index, question, answer, city, cities, meeting, update
             {question.kind === 'flag' && (
                 <ZoomablePicture className="pm-flag" src={LARGE_FLAGS[question.flag]} zoomSrc={LARGE_FLAGS[question.flag]} onLoad={() => setPictureShown(true)} clock={!answer && clock} title={question.text} open={zoomOpen} onOpen={() => { if (!tooSoon()) setZoom(true) }} onClose={() => setZoom(false)} />
             )}
+            {question.kind === 'outline' && <CountryOutline country={question.outline} className="pm-outline" />}
             {question.quote && <blockquote className="pm-quote">{question.quote}</blockquote>}
             {isPins && (
                 <div className="pm-pins-map">
@@ -537,12 +562,14 @@ function Summary({ meeting, onBack, onReacted, live, stats }) {
                     }
                     // The photo or flag the question showed, small, to jog the memory
                     const thumb = q.kind === 'photo' ? cityThumbnails[q.city] : q.kind === 'flag' ? LARGE_FLAGS[q.flag] : null
+                    const outline = q.kind === 'outline' && COUNTRY_OUTLINES[q.outline]
                     return (
                         <li key={i} className={`pm-breakdown-row pm-breakdown-${tone}`}>
                             <span className="pm-breakdown-mark" aria-label={tone === 'right' ? 'Right' : tone === 'skipped' ? 'Skipped' : 'Wrong'}>
                                 {tone === 'right' ? '✓' : tone === 'skipped' ? '–' : '✗'}
                             </span>
                             {thumb && <img className={`pm-breakdown-thumb${q.kind === 'flag' ? ' pm-breakdown-thumb-flag' : ''}`} src={thumb} alt="" />}
+                            {outline && <CountryOutline country={q.outline} className="pm-breakdown-thumb pm-breakdown-thumb-outline" />}
                             <span className="pm-breakdown-text">
                                 {/* A fact question names a little of its fact, to tell it apart */}
                                 <span className="pm-breakdown-q">{q.quote ? `${q.text} “${q.quote.length > 60 ? `${q.quote.slice(0, 57).trimEnd()}…` : q.quote}”` : q.text}</span>
@@ -708,8 +735,6 @@ function MapQuestion({ question, answer, target, meeting, update, onEarnRep, onN
     useEffect(() => {
         if (live && globe === 'ready' && !meeting.mapStartedAt && !answer) update({ ...meeting, mapStartedAt: Date.now() })
     }, [live, globe])   // eslint-disable-line react-hooks/exhaustive-deps
-    // The camera flashes for a pin that's dropped, scoring or not (see ChoiceQuestion)
-    const [flashKey, setFlashKey] = useState(0)
     // As with the other questions, only the first answer counts, however quickly a second one follows
     const finishedRef = useRef(!!answer)
     const finish = (pin, skipped = false) => {
@@ -718,7 +743,6 @@ function MapQuestion({ question, answer, target, meeting, update, onEarnRep, onN
         const km = pin ? distanceKm(pin, target) : null
         const rep = skipped ? 0 : mapReputation(km, unit)
         if (rep > 0) { playRequestDoneSound(); onEarnRep(rep) } else if (!skipped) playRequestFailedSound()
-        if (!skipped && cameraFlashesOn()) setFlashKey(k => k + 1)
         const answers = [...meeting.answers]
         answers[4] = { guess: pin, km, unit, rep, skipped, timedOut: !skipped && !pin, msLeft: msLeft ?? null }
         update({ ...meeting, answers, reviewing: 4 })
@@ -762,7 +786,6 @@ function MapQuestion({ question, answer, target, meeting, update, onEarnRep, onN
         <div className="pm pm-map">
             <TimeBar {...timing} />
             <Studio />
-            {flashKey > 0 && <CameraFlashes key={flashKey} />}
             <QuizHead meeting={meeting} index={4} clock={<Clock {...timing} />} gain={answer?.rep || 0} />
             <Reporter reporter={question.reporter} compact />
             <h2 className={`pm-question${question.reporter ? ' pm-question-asked' : ''}`}>{question.text}</h2>

@@ -1,6 +1,6 @@
 import { reduceMotion } from './reduceMotion.js'
 
-// The "Camera Flashes" setting: the soft flashes at the press conference when an answer is right (components/PressMeeting.jsx).
+// The "Camera Flashes" setting: the soft flashes at the press conference as the player moves on from each question (components/PressMeeting.jsx).
 // On unless switched off in Settings, and never while Reduce Motion is on. Kept gentle whatever the setting (see
 // CameraFlashes there): two small, soft glints at the popup's edge, well under three a second, never a full-screen flash.
 const KEY = 'cameraFlashes'

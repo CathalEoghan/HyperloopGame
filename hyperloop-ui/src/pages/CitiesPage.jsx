@@ -20,11 +20,13 @@ import './CitiesPage.css'
 import './CardGrid.css'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 import { allCities } from '../../../CityManager/CityRegistry'
+import { MAX_LINE_LEVEL } from 'Managers/ProgressionManager/ProgressionManager.js'
 import cityImages from '../data/cityImages.js'
 import cityThumbnails from '../data/cityThumbnails.js'
 import countryFlags from '../data/countryFlags.js'
 import { matchesPlace } from '../utils/search.js'
 import cashIcon from '../assets/misc/cash.png'
+import crowdIcon from '../assets/misc/crowd.png'
 import { perHour } from '../utils/income.js'
 import boardIcon from '../assets/misc/board.png'
 import clockIcon from '../assets/misc/clock.png'
@@ -34,6 +36,9 @@ import { planBulkBuy } from '../utils/bulkBuy.js'
 import { usePersistedChoice } from '../utils/usePersistedChoice.js'
 import { isGrantedCity } from '../utils/grantedCities.js'
 import { CITY_MILESTONES, CONTINENT_MILESTONES, readClaimedMilestones } from '../data/developmentMilestones.js'
+import MilestoneChip from '../components/MilestoneChip.jsx'
+import cityIcon from '../assets/misc/city.png'
+import globeIcon from '../assets/misc/globe.png'
 import { playClickSound2, playConstructionSound, playFarewellAcceptSound, playHoverSound, playNotEnoughFundsSound, playBigMomentSound } from '../utils/sound.js'
 import { formatTime } from '../utils/time.js';
 import { flagSrc } from '../utils/flagSrc.js'
@@ -136,6 +141,27 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
         if (!tier || claimed[`continent:${cont}`]) return null
         return `Connect every city from this continent for a bonus ${tier.reputation} Reputation`
     }
+
+    // The toolbar's "Next milestone" chip: the next city-count tier on All, the whole-continent bonus on a continent
+    // (Antarctica has none). Same claimed-this-run rule as the filter buttons' hover text above
+    const milestoneChip = (() => {
+        const claimed = readClaimedMilestones()
+        if (activeContinent === 'All') {
+            const done = Number.isFinite(claimed.Cities) ? claimed.Cities : 0
+            const next = CITY_MILESTONES.find(t => t.count > Math.max(done, purchased.length))
+            const list = CITY_MILESTONES.map(t => ({ text: `${t.count} cities: +${t.reputation} Reputation`, done: done >= t.count }))
+            return next
+                ? <MilestoneChip icon={cityIcon} label={`${next.count} cities`} have={purchased.length} target={next.count} reputation={next.reputation} tiers={list} />
+                : <MilestoneChip icon={cityIcon} doneLabel="All city milestones reached" tiers={list} />
+        }
+        const tier = CONTINENT_MILESTONES[activeContinent]
+        if (!tier) return null
+        const total = continentCityTotal(activeContinent)
+        const list = [{ text: `Every city in ${activeContinent} (${total}): +${tier.reputation} Reputation`, done: !!claimed[`continent:${activeContinent}`] }]
+        return claimed[`continent:${activeContinent}`]
+            ? <MilestoneChip icon={globeIcon} doneLabel={`All of ${activeContinent} connected`} tiers={list} />
+            : <MilestoneChip icon={globeIcon} label={`all of ${activeContinent}`} have={continentCityConnected(activeContinent)} target={total} reputation={tier.reputation} tiers={list} />
+    })()
 
     // What "Connect all affordable" would spend, right now, on the whole available list - regardless of the
     // search box or the continent filter, since those only narrow what's shown, not what the button means.
@@ -282,7 +308,8 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                     <img src={cityThumbnails[city.name] || cityImages[city.name]} alt="" loading="lazy" />
                     {city.tier > 0 && <span className="cg-tier">T{city.tier}</span>}
                     {isAvailable && isNewUnlock(seenUnlocks, cityKey(city.name)) && <NewTag seenKey={cityKey(city.name)} />}
-                    {!isUnderConstruction && !isAvailable && lineLevel > 0 && <span className="cg-lvl">LVL {lineLevel}</span>}
+                    {/* Out of 10, so it's clear how far the line can still go (MAX shows once it's all the way) */}
+                    {!isUnderConstruction && !isAvailable && lineLevel > 0 && <span className="cg-lvl">{lineLevel >= MAX_LINE_LEVEL ? 'LVL MAX' : `LVL ${lineLevel}/${MAX_LINE_LEVEL}`}</span>}
                     {/* A Global Event on in the city (utils/globalEvents.js): its effect in the photo's bottom corner, named on hover */}
                     {(() => {
                         const ev = economyManager.getCityEvent(city)
@@ -312,11 +339,17 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                         <span>{city.name}</span>
                     </div>
                     {isAvailable ? (
+                        <>
                         <div className="cg-line">
                             <span className={`cg-cash${canAfford ? '' : ' cg-cash-short'}`}><img src={cashIcon} alt="£" /><AbbreviatedNumber value={cost} /></span>
                             {/* Mouse shortcut to the Connect in the city's popup (a click anywhere else on the card opens that popup) */}
                             <span className="cg-connect" aria-hidden="true" onClick={e => { e.stopPropagation(); connectNow(city) }}>Connect</span>
                         </div>
+                        {/* What it would earn once connected and scheduled, lighter so it doesn't compete with the cost */}
+                        <div className="cg-line cg-would-earn">
+                            <AbbreviatedNumber value={perHour(dailyIncome)} prefix="+" suffix="/hr" />
+                        </div>
+                        </>
                     ) : isUnderConstruction ? (
                         <div className="cg-line cg-muted">Connecting...</div>
                     ) : isHome ? (
@@ -330,7 +363,13 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                     ) : (
                         <div className="cg-line">
                             <span className="cg-cash"><AbbreviatedNumber value={perHour(dailyIncome)} icon={cashIcon} iconAlt="£" iconSize={13} suffix="/hr" /></span>
-                            <span className="cg-pop">{city.tier === 0 ? 'Secret city' : shortPopulation(city.population)}</span>
+                            {city.tier === 0
+                                ? <span className="cg-pop">Secret city</span>
+                                // The people icon says what the figure is (it was a bare "2.3M"), and the tooltip spells it out
+                                : <span className="cg-pop" onMouseEnter={e => tip.enter(e, `pop-${city.name}`)} onMouseLeave={tip.leave}>
+                                    <img src={crowdIcon} alt="Population" />{shortPopulation(city.population)}
+                                    {tip.show(`pop-${city.name}`, `Population: ${Number(city.population).toLocaleString('en-GB')}`)}
+                                </span>}
                         </div>
                     )}
                 </div>
@@ -355,6 +394,8 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                     { icon: boardIcon, text: <>Connect cities, then schedule a loop for each one. <strong>A city only earns once it has a loop scheduled.</strong></> },
                     { icon: clockIcon, text: <><strong>Afternoon departures earn the most.</strong></> },
                     { icon: growthIcon, text: <>Upgrade a city's line to <strong>boost its ticket revenue</strong>.</> },
+                    // Tiers were never explained anywhere: the T1-T3 badge on every card
+                    { icon: cashIcon, text: <>The <strong>T1, T2 or T3</strong> on a card is the city's tier: a higher tier costs more to connect and earns more.</> },
                 ]} />
             )}
             {/* One toolbar: search, continents, sort - and, on the right, what the shown cities add up to */}
@@ -401,6 +442,8 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                         ]} />
                     </span>
                 </div>
+                {/* Its own line under the rest, on the right under the totals (see DevelopmentPage) */}
+                {milestoneChip && <div className="cg-milestone-row">{milestoneChip}</div>}
                 {continentTip && continentTip.anchor.isConnected && continentMilestoneTip(continentTip.continent) && (
                     <BoostTooltip anchor={continentTip.anchor} lines={[continentMilestoneTip(continentTip.continent)]} text />
                 )}
@@ -428,6 +471,7 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                     <ConnectCityModal
                         city={selectedCity}
                         cityEvent={economyManager.getCityEvent(selectedCity)}
+                        earnsPerHour={perHour(cityIncome(selectedCity))}
                         cost={constructionManager.calculateTierConnectionCost(selectedCity)}
                         balance={balance}
                         onClose={closeModal}

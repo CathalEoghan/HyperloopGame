@@ -13,7 +13,75 @@
     overflow-y: auto;
     padding-bottom: 80px;
     padding-right: 4px;
+    /* No wider than 1200px, centred: on a wide screen every bar stretched edge to edge. Done with padding rather than a
+       max-width, so the scrollbar stays at the window's edge */
+    padding-left: max(0px, calc((100% - 1200px) / 2));
+    padding-right: max(4px, calc((100% - 1200px) / 2));
 }
+
+/* "N rewards waiting to be collected - Claim all", across every collection, at the top of the page */
+.progress-claim-banner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 10px 12px 10px 14px;
+    background: var(--ui-accent, #f5a623);
+    border: 2px solid #222;
+    border-radius: 10px;
+    color: var(--ui-accent-contrast, #222222);
+    font-size: 1rem;
+}
+.progress-claim-banner img { width: 28px; height: 28px; object-fit: contain; border: none; border-radius: 0; }
+.progress-claim-banner-btn {
+    margin-left: auto;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    font-weight: bold;
+    color: #fff;
+    background: #222;
+    border: 2px solid #222;
+    border-radius: 10px;
+    padding: 6px 18px;
+    white-space: nowrap;
+    cursor: var(--cursor-pointer, pointer);
+    transition: transform 0.12s ease, background 0.12s ease;
+}
+.progress-claim-banner-btn:hover { background: #3a3a3a; transform: scale(1.04); }
+
+/* Active Bonuses: light cards, an icon each, three or four to a row */
+.progress-bonuses {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 10px;
+    margin-bottom: 24px;
+}
+.bonus-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.14);
+    border-radius: 10px;
+    padding: 12px 14px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    font-family: 'Inter', sans-serif;
+}
+.bonus-card-icon {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--ui-accent, #f5a623) 22%, white);
+}
+.bonus-card-icon img { width: 24px; height: 24px; object-fit: contain; border: none; border-radius: 0; }
+.bonus-card-icon img.bonus-card-icon-dark { filter: brightness(0); }
+.bonus-card-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.bonus-card-label { font-size: 0.8rem; font-weight: 600; color: #777; }
+.bonus-card-value { font-size: 0.95rem; font-weight: 700; color: #222; line-height: 1.3; }
 
 /* Stats grid */
 .progress-stats {
@@ -147,23 +215,26 @@
     transform: scale(1.06);
 }
 
-/* Right-hand "Hide" / "Show" label */
-.progress-toggle-hint {
-    margin-left: auto;
-    font-family: 'Courier New', monospace;
-    font-size: 0.75rem;
-    font-weight: bold;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: var(--ui-accent-on-dark, var(--ui-accent, #f5a623));
-    border: 1px solid color-mix(in srgb, var(--ui-accent, #f5a623) 60%, transparent);
-    border-radius: 12px;
-    padding: 3px 12px;
+/* A collection's progress: a slim bar along the bottom edge of its header */
+.progress-section-toggle { position: relative; overflow: hidden; }
+/* With the bar along the bottom, everything sits in the middle of the dark part above it (it was a couple of pixels
+   low), and the title a pixel higher again, level with the count pill's figures */
+.progress-section-with-bar { padding-top: 7px; padding-bottom: 12px; }
+.progress-section-with-bar .progress-section-title { position: relative; top: -1px; }
+.progress-header-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 5px;
+    background: rgba(255, 255, 255, 0.12);
 }
-
-.progress-section-toggle:hover .progress-toggle-hint {
+.progress-header-bar-fill {
+    display: block;
+    height: 100%;
+    min-width: 4px;
     background: var(--ui-accent, #f5a623);
-    color: var(--ui-accent-contrast, #222222);
+    transition: width 0.5s ease;
 }
 
 .progress-section-header-row {
@@ -180,34 +251,6 @@
     font-size: 0.85rem;
     padding: 3px 12px;
     border-radius: 10px;
-}
-
-/* Progress bar */
-.progress-bar-container {
-    position: relative;
-    background: #ddd;
-    border: 2px solid black;
-    border-radius: 20px;
-    height: 20px;
-    margin-bottom: 20px;
-    overflow: hidden;
-}
-
-.progress-bar-fill {
-    height: 100%;
-    background: linear-gradient(90deg, var(--ui-accent, #f5a623), color-mix(in srgb, var(--ui-accent, #f5a623) 85%, black));
-    transition: width 0.5s ease;
-}
-
-.progress-bar-label {
-    position: absolute;
-    right: 10px;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 0.7rem;
-    font-weight: bold;
-    color: #333;
-    font-family: 'Courier New', monospace;
 }
 
 /* Collapse controls */

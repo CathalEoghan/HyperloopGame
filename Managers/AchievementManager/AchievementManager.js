@@ -3,6 +3,7 @@ import { PrestigeManager } from '../PrestigeManager/PrestigeManager.js'
 import { PRESTIGE_UPGRADES } from '../PrestigeManager/prestigeUpgrades.js'
 import { allCities } from '../../CityManager/CityRegistry.js'
 import { allUpgrades } from '../../UpgradeManager/UpgradeRegistry.js'
+import { allDevelopments } from '../../DevelopmentManager/DevelopmentRegistry.js'
 import { readLivestreamClicks } from '../PrestigeManager/livestream.js'
 
 export const ACHIEVEMENTS_KEY = 'hyperloop_achievements'
@@ -18,6 +19,22 @@ const REGULAR_CONTINENTS = new Set(REGULAR_CITIES.map(c => c.continent)).size
 // (vipChanceMultiplier) is the Rank 200 milestone's: no city offers it and it is never bought.
 export const NOT_BUILT = new Set(['dailyLoginMultiplier', 'terminalAgeBoost', 'workPerAchievement', 'earlyRetirement', 'vipChanceMultiplier'])
 // One Advertising Campaign upgrade for each country: Universal Brand wants them all
+// The Journal's entries (hyperloop-ui/src/components/JournalModal.jsx), for Journalist: every city, every country (filled in
+// once any of its cities is connected) and every development, upgrade and Prestige upgrade
+const JOURNAL_KEY = 'hyperloop_journal'
+const JOURNAL_COUNTRIES = [...new Set(allCities.map(c => c.country))]
+const JOURNAL_DEV_NAMES = [...allDevelopments, ...allUpgrades, ...PRESTIGE_UPGRADES].map(d => d.name)
+const JOURNAL_TOTAL = allCities.length + JOURNAL_COUNTRIES.length + JOURNAL_DEV_NAMES.length
+// How many of the Journal's entries are complete: a city connected, a country with a city connected, a development built
+function journalComplete() {
+    let j = null
+    try { j = JSON.parse(localStorage.getItem(JOURNAL_KEY)) } catch { j = null }
+    const cities = (j && typeof j.cities === 'object' && j.cities) || {}, devs = (j && typeof j.devs === 'object' && j.devs) || {}
+    const cityDone = name => !!cities[name]?.connected
+    return allCities.filter(c => cityDone(c.name)).length
+        + JOURNAL_COUNTRIES.filter(country => allCities.some(c => c.country === country && cityDone(c.name))).length
+        + JOURNAL_DEV_NAMES.filter(name => !!devs[name]?.built).length
+}
 const AD_CAMPAIGN_TOTAL = allUpgrades.filter(u => u.effectType === 'countryAdvertisingBoost').length
 
 // Unlocked achievements and running totals (Work presses, farewells). Stored apart from the run, so a prestige
@@ -243,6 +260,8 @@ export class AchievementManager {
             prestigeEarned: prestige.points > 0 || prestige.owned.length > 0 || PrestigeManager.getHistory().length > 0,
             prestigeOwned: prestige.owned.length,
             prestigeTotal: PRESTIGE_UPGRADES.length,
+            journalComplete: journalComplete(),
+            journalTotal: JOURNAL_TOTAL,
         }
     }
 

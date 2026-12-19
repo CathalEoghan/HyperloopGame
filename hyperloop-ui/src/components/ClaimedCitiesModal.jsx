@@ -5,10 +5,13 @@ import './PopupKit.css'
 import './ClaimedCitiesModal.css'
 import { flagSrc } from '../utils/flagSrc.js'
 import { useScrollFade } from './useScrollFade.js'
+import { useHoverTip } from './useHoverTip.jsx'
 
 // Shown after "Claim all cities": every city that was unlocked, in one list instead of a reveal for each.
 function ClaimedCitiesModal({ cities, onClose }) {
     const [listFade] = useScrollFade()
+    // A name cut short shows in full in a tooltip on hover
+    const tip = useHoverTip()
     useEscapeToClose(() => { playClickSound2(); onClose() })
     return (
         <div className="modal-overlay">
@@ -20,7 +23,7 @@ function ClaimedCitiesModal({ cities, onClose }) {
                         <div className="claimed-box" key={city.name}>
                             <div className="claimed-top">
                                 <img className="claimed-flag" src={flagSrc(countryFlags[city.country])} alt="" />
-                                <strong className="claimed-name">{city.name}</strong>
+                                <strong className="claimed-name" onMouseEnter={e => tip.enterIfCut(e, city.name)} onMouseLeave={tip.leave}>{city.name}{tip.show(city.name, city.name)}</strong>
                             </div>
                             <div className="claimed-sub">{city.country} • Tier {city.tier}</div>
                         </div>

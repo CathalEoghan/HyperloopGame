@@ -462,7 +462,7 @@ html.reduce-motion .MysterySpot:hover::before { transform: none; }
     .TopBanner:has(.GlobalEventsButton) .work-banner-btn { min-width: 130px; padding: 0 18px; }
     .TopBanner:has(.GlobalEventsButton) .ShopButton { gap: 6px; min-width: 0; padding: 0 12px; font-size: 0.9rem; }
     .TopBanner:has(.GlobalEventsButton) .ShopButtonIcon { width: 20px; height: 20px; }
-    .TopBanner:has(.GlobalEventsButton) .EmailsButtonWrap { margin: 0 8px 0 -4px; }
+    .TopBanner:has(.GlobalEventsButton) .EmailsButtonWrap { margin: 0 12px 0 -4px; }
     .TopBanner:has(.GlobalEventsButton) .ShopButton.GlobalEventsButton { margin: 0; }
 }
 @media (max-width: 1300px) {
@@ -526,3 +526,24 @@ html.reduce-motion .MysterySpot:hover::before { transform: none; }
     .TopBanner:has(.GlobalEventsButton) .rightSideDetails { gap: 6px 5px; padding: 8px 4px; }
     .TopBanner:has(.GlobalEventsButton) .rightSideDetails > * { padding-left: 6px; padding-right: 6px; }
 }
+
+/* The Journal button: after Global Events. With all four buttons there isn't room for a fourth label until a wide
+   window, so it's a round icon (named on hover) like Global Events' narrow form */
+.ShopButton.JournalButton { min-width: 0; margin: 0; position: relative; }
+/* The Journal's wrap keeps the margins every button wrap has (EmailsButtonWrap), so the gaps between Shop, Emails, Global
+   Events and the Journal are all the same whatever their order */
+@media (max-width: 1850px) {
+    .TopBanner:has(.GlobalEventsButton) .ShopButton.JournalButton { width: 46px; padding: 0; gap: 0; }
+    .TopBanner:has(.GlobalEventsButton) .ShopButton.JournalButton > span { display: none; }
+}
+/* Four buttons: "Events" rather than "Global Events" below 1600px, so the terminal's name keeps its one line */
+@media (max-width: 1600px) { .TopBanner:has(.JournalButton) .GlobalEventsLabelFirst { display: none; } }
+/* ...and on a narrow window the last button kept clear of the Work button beside it */
+@media (max-width: 1100px) {
+    .TopBanner:has(.JournalButton) .EmailsButtonWrap:last-child { margin-right: 10px; }
+    .TopBanner:has(.JournalButton) .MysterySpot { flex-basis: 140px; min-width: 60px; }
+}
+
+/* The Shop sits in a wrap like the others (after Global Events, as it unlocks last), so it takes the wraps' margins, not
+   its own */
+.TopBanner .EmailsButtonWrap > .ShopButton.ShopButton { margin: 0; }

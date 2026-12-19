@@ -240,3 +240,5 @@ html.reduce-motion .levelup-pips span.next { animation: none; }
    with a soft glow round it like the globe's hover card - green for a boost, red for a cut */
 .pk-panel.pk-event-up { border-color: #3d9a36; box-shadow: 0 0 0 3px rgba(95, 211, 90, 0.45), 0 0 26px rgba(95, 211, 90, 0.35), 0 12px 32px rgba(0, 0, 0, 0.35); }
 .pk-panel.pk-event-down { border-color: #c0392b; box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.45), 0 0 26px rgba(231, 76, 60, 0.35), 0 12px 32px rgba(0, 0, 0, 0.35); }
+/* A small cash icon inside a line of popup text (ConnectCityModal's "Earns up to ...") */
+.pk-point img.pk-inline-cash, .pk-inline-cash { width: 14px; height: 14px; margin: 0 2px -2px 1px; border: none; border-radius: 0; box-shadow: none; }

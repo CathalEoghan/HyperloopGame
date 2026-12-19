@@ -7,7 +7,8 @@ import sparkleIcon from '../assets/misc/sparkle.png'
 
 // "You've unlocked Hyper-Link!" when a rank-up opens a feature (utils/featureUnlocks.js). When one rank-up opens several
 // at once (a big jump, or auto-claimed rank-ups), they're listed by name in one popup, each with its description on hover.
-export default function FeatureUnlockModal({ features, onClose }) {
+// showMe: for a feature that lives somewhere (Hyper-Link, Emails, the Shop...), takes the player there as it closes
+export default function FeatureUnlockModal({ features, onClose, showMe }) {
     const tip = useHoverTip()
     const close = () => { playClickSound2(); onClose() }
     useEscapeToClose(close)
@@ -41,9 +42,20 @@ export default function FeatureUnlockModal({ features, onClose }) {
                         ))}
                     </ul>
                 )}
-                <button className="feature-unlock-btn" onMouseEnter={() => playHoverSound()} onClick={close}>
-                    Got it
-                </button>
+                {showMe ? (
+                    <>
+                        <button className="feature-unlock-btn" autoFocus onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onClose(); showMe() }}>
+                            Show me
+                        </button>
+                        <button className="feature-unlock-later" onMouseEnter={() => playHoverSound()} onClick={close}>
+                            Got it
+                        </button>
+                    </>
+                ) : (
+                    <button className="feature-unlock-btn" onMouseEnter={() => playHoverSound()} onClick={close}>
+                        Got it
+                    </button>
+                )}
             </div>
         </div>
     )

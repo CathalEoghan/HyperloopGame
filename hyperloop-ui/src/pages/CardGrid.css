@@ -256,3 +256,25 @@
 }
 /* An unlocked card's photo stays grey until it's connected or built, new or not: the NEW tag and the red outline mark it */
 html.reduce-motion .cg-new { animation: none; transition: none; }
+
+/* A city still to connect: what it would earn once connected and on the timetable, under its cost (CitiesPage) */
+.cg-line.cg-would-earn { min-height: 0; margin-top: -3px; justify-content: flex-start; font-size: 0.72rem; font-weight: 600; color: rgba(0, 0, 0, 0.45); }
+
+/* No wider than 1400px, centred, on the Cities and Development pages: on a wide screen the toolbar and the Ready box
+   stretched edge to edge with the cards bunched at the left. Padding rather than a max-width on the scrolling part, so
+   its scrollbar stays at the window's edge */
+.background > .cg-toolbar { margin-left: max(0px, calc((100% - 1400px) / 2)); margin-right: max(0px, calc((100% - 1400px) / 2)); }
+.background > .cities-content, .background > .dev-content {
+    padding-left: max(0px, calc((100% - 1400px) / 2));
+    padding-right: max(4px, calc((100% - 1400px) / 2));
+}
+
+/* A connected city's population, with a people icon so it's clear what the number is */
+.cg-pop { display: inline-flex; align-items: center; gap: 3px; }
+.cg-pop img { width: 12px; height: 12px; object-fit: contain; opacity: 0.6; border: none; border-radius: 0; }
+
+/* The footfall icon in the Development toolbar, in place of the word "Footfall:" */
+.cg-summary-icon { width: 18px; height: 18px; object-fit: contain; margin-right: 4px; vertical-align: -4px; border: none; border-radius: 0; }
+
+/* The "Next milestone" chip's line in the Cities and Development toolbars */
+.cg-milestone-row { flex-basis: 100%; display: flex; justify-content: flex-end; margin-top: -2px; }

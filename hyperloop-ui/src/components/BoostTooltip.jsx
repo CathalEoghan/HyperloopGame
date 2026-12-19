@@ -25,11 +25,19 @@ function BoostTooltip({ anchor, lines, text = false, liftTo = 0 }) {
     useLayoutEffect(() => {
         const el = ref.current
         if (!el || !anchor) return
-        const r = anchor.getBoundingClientRect()
+        let r = anchor.getBoundingClientRect()
+        const t = getComputedStyle(anchor).transform
+        const m = t && t !== 'none' ? new DOMMatrixReadOnly(t) : null
         let dy = 0
         if (liftTo) {
-            const t = getComputedStyle(anchor).transform
-            dy = -liftTo - (t && t !== 'none' ? new DOMMatrixReadOnly(t).m42 : 0)   // how much further it still has to move
+            dy = -liftTo - (m ? m.m42 : 0)   // how much further it still has to move
+        } else if (m && m.m11 > 0 && m.m22 > 0) {
+            // Anything else that grows or pulses under the mouse (the Hyper-Link and trophy buttons scale up on hover, and
+            // pulse while there's something new): placed against its usual size, not its size at that moment, or the
+            // tooltip went once where the mouse arrived and then crept up when the hover's growth finished
+            const cx = (r.left + r.right) / 2 - m.m41, cy = (r.top + r.bottom) / 2 - m.m42
+            const w0 = r.width / m.m11, h0 = r.height / m.m22
+            r = { left: cx - w0 / 2, right: cx + w0 / 2, top: cy - h0 / 2, bottom: cy + h0 / 2, width: w0, height: h0 }
         }
         const a = { top: r.top + dy, bottom: r.bottom + dy, left: r.left, right: r.right, width: r.width, height: r.height }
         const vw = window.innerWidth, vh = window.innerHeight

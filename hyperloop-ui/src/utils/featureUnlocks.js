@@ -7,6 +7,7 @@ import { PrestigeManager } from 'Managers/PrestigeManager/PrestigeManager.js'
 // when several open at once (with `text` as its tooltip).
 export const FEATURES = [
     { id: 'hyperlink', rank: 3, name: 'Hyper-Link', title: "You've unlocked Hyper-Link!", text: 'Read what passengers are posting about your terminal!' },
+    { id: 'journal', rank: 4, name: 'Journal', title: "You've unlocked the Journal!", text: 'Every city, country and development you come across is recorded in it, for good: even retiring keeps it. Open it from the top bar to look up facts and plan which cities to pick.' },
     { id: 'dailyBonus', rank: 5, name: 'Daily Bonus', title: "You've unlocked the Daily Bonus feature!", text: 'Check in every day for extra cash, and attend the daily press conference for Reputation!' },
     { id: 'delays', rank: 8, name: 'Delays', title: "You've unlocked the Delays feature!", text: "It's uncommon, but now some arriving and departing loops can get delayed!" },
     { id: 'hyperlinkPosting', rank: 10, name: 'Hyper-Link posting', title: "You've unlocked the Hyper-Link posting feature!", text: 'Post from your own Hyper-Link account for extra Reputation! Careful though - not every post gets the attention you want.' },
