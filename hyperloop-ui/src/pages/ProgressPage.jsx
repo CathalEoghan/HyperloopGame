@@ -23,6 +23,7 @@ import { scaleToTier, BIG_NUMBER_TIERS } from '../utils/bigNumbers.js'
 import cityCoordinates from '../data/cityCoordinates.js'
 import shareIcon from '../assets/misc/image.png'
 import { journalComplete, JOURNAL_ENTRY_TOTAL } from 'Managers/AchievementManager/AchievementManager.js'
+import { isFeatureUnlocked } from '../utils/featureUnlocks.js'
 import { PLAYER_NAME_KEY, PLAYER_TITLE_KEY } from '../utils/emailEngine.js'
 import giftIcon from '../assets/misc/gift.png'
 import growthIcon from '../assets/misc/growth.png'
@@ -328,6 +329,8 @@ function ProgressPage({ terminalName = 'My terminal', purchasedCities, unlockedC
     // reads better than 349/154) even though the city itself stays out of the grid - and out of the normal unlock
     // pool - until it's earned the usual way, as the secret finale after every other city is claimed.
     const totalCitiesCount = allCities.length
+    // The share strip's "of 6 continents": 7 once Antarctica is open
+    const continentTotal = new Set(visibleCities.map(c => c.continent)).size
     const totalCountriesCount = new Set(allCities.map(c => c.country)).size
     const purchasedNames = new Set(purchasedCities.map(c => c.name))
     const unlockedNames = new Set((unlockedCities || []).map(c => c.name))
@@ -758,6 +761,18 @@ function ProgressPage({ terminalName = 'My terminal', purchasedCities, unlockedC
                 <div className="progress-content">
                     {/* Share my terminal: a picture of the terminal to post or paste into a chat (components/ShareCardModal.jsx) */}
                     <div className="progress-share-row">
+                        <div className="progress-share-text">
+                            <span className="progress-share-title">Your terminal so far</span>
+                            <span className="progress-share-sub">
+                                {purchasedCities[0] && <>Home: {purchasedCities[0].name} · </>}Rank {economyManager.progressionManager.rankManager?.rank || 1}
+                            </span>
+                        </div>
+                        <div className="progress-share-chips">
+                            <span className="progress-share-chip"><strong>{purchasedCountries.size}</strong> {purchasedCountries.size === 1 ? 'country' : 'countries'}</span>
+                            <span className="progress-share-chip"><strong>{purchasedCities.length}</strong> {purchasedCities.length === 1 ? 'city' : 'cities'}</span>
+                            <span className="progress-share-chip"><strong>{new Set(purchasedCities.map(c => c.continent)).size}</strong> of {continentTotal} continents</span>
+                            {isFeatureUnlocked('journal', economyManager.progressionManager.rankManager?.rank || 1) && <span className="progress-share-chip">Journal <strong>{journalComplete()}/{JOURNAL_ENTRY_TOTAL}</strong></span>}
+                        </div>
                         <button type="button" className="progress-share-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); openShare() }}>
                             <img src={shareIcon} alt="" />Share my terminal
                         </button>
