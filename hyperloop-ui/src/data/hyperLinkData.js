@@ -668,6 +668,7 @@ export const POSTS = {
         'Crisp air... orange and brown leaves... just beautiful!',
         'Pure autumn joy at the terminal #October 🍂',
         'Cant believe november is next month where did time go!',
+        'so many leaves on the pavement outside! wow!'
     ],
 
     november: [
@@ -698,6 +699,8 @@ export const POSTS = {
         'just passed a procession of elves #NormalForMe',
         'the fairy lights in the terminal r so pretty 🧚',
         'anywhere i can get a gingerbread latte here',
+        'baby is it cold outside or however it goes',
+        'would i make a good santa claus? pls be honest'
     ],
 
     newCity: [
@@ -1137,6 +1140,10 @@ export const POSTS = {
         'what a terrible range of cities to loop to lol',
         'It\'s no secret the range of cities on offer is thin - where do you guys want to see connected?',
         'Would love more choices to travel to!',
+        'have so many ideas for how this place could expand! wish theyd acc connect more cities',
+        'Where do you guys want to see connected next? I have so many ideas',
+        'the range of destinations to visit is kind of... whats the word... oh yeah AWFUL and TERRIBLE',
+        'what the heck?? this few cities?? is this a joke?'
     ],
 
     noFood: [
@@ -1163,6 +1170,9 @@ export const POSTS = {
         'is fasting mandatory at {terminalName} or did someone just forget to build a food court??',
         'pls build a café before i collapse on the terminal floor ☕️🙏',
         'omg get a restaurant open i have a big back lolls',
+        'so hungwy >.<',
+        'build a restaurant. build a restaurant. build a restaurant. build a restaurant. build a restaurant.',
+        'Im guessing the manager and the staff who work here are some kind of alien lifeform who dont need food places to survive huh??',
     ],
 
     noShopping: [
@@ -1180,6 +1190,7 @@ export const POSTS = {
         'theres no shop so ive been window shopping at the windows. just windows 🪟',
         'someone get a gift shop in here ASAP my friend\'s birthday is tomorrow and i have nothing',
         'whats the point of having money if you cant spend it?',
+        'Is this some kind of sick joke? Where the hell are all the shops?'
     ],
 
     noRecreation: [
@@ -2183,6 +2194,14 @@ export const POSTS = {
         'the reviews said "avoid at all costs" and honestly... they weren\'t lying 😭',
         'never booking through this hub again, the horror stories online were 100% accurate #neveragain',
         'this place is proof that you really do get what you pay for 💀 #terrible',
+        'audibly groaned when i found out i had to travel through this dump',
+        'What a mess this place is! #badreputation',
+        'lmao this place is horrible',
+        'Why do so many bad things happen here?? Is it cursed??',
+        'WHAT IS WRONG WITH THIS PLACE?',
+        'terrible. literally just so terrible.',
+        'This place is awful. Thank god theres a profanity filter on this otherwise id go ham',
+        'nah not even funny acc hate this place'
     ],
 
     highReputation: [
