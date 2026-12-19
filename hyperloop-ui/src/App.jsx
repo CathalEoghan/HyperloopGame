@@ -3434,6 +3434,8 @@ function App() {
             hyperLinkTriggerRef.current = { type: 'development_renamed', data: renamedData }
           }}
           onRemove={(development) => {
+            // Back in Ready to develop, but not as a NEW one: it's been built before
+            markUnlockSeen(devKey(development.name));
             unlockAchievement('hereTodayGoneTomorrow')
             // Since the Ducks Left: checked at the moment of removal, not as a state check, since once the
             // Petting Zoo is gone there's no way to tell "removed" from "never built" from the saved state alone.
