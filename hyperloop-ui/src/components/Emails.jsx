@@ -231,7 +231,9 @@ export default function EmailsModal({ emails, onRespond, onRead, onClose, toneCh
 
     // The reply only starts typing when the answer went through (agreeing to pay upfront without the money does nothing)
     const respond = (e, agree) => { playClickSound2(); if (onRespond(e.id, agree) !== false) setTypingId(e.id) }
-    const pickTab = (t) => { playClickSound2(); setTab(t); const first = sorted.find(e => (t === 'inbox') === inInboxNow(e)); if (first) setSelectedId(first.id) }
+    // Moving to another email finishes a reply still being typed (it shows in full when it's opened again, rather than typing
+    // itself out a second time)
+    const pickTab = (t) => { playClickSound2(); setTab(t); const first = sorted.find(e => (t === 'inbox') === inInboxNow(e)); if (first) { if (first.id !== selectedId) setTypingId(null); setSelectedId(first.id) } }
     const senderFirst = selected ? selected.sender.name.split(' ')[0] : ''
     // A waiting request that can no longer be done (see emailEngine.agreeBlocked): Agree is faded and the reason shown
     const blockedReason = selected?.state === 'new' ? agreeBlocked(selected) : null
@@ -283,7 +285,7 @@ export default function EmailsModal({ emails, onRespond, onRead, onClose, toneCh
                         {shown.length === 0 && <div className="emails-empty">{q ? `No emails match “${query.trim()}”.` : sorted.length === 0 ? 'No emails yet. People write when they need something from the Manager.' : tab === 'inbox' ? 'You are all caught up.' : 'Nothing resolved yet.'}</div>}
                         {shown.map(e => (
                             <button key={e.id} className={`emails-row${e.id === selectedId ? ' emails-row-active' : ''}${!e.read ? ' emails-row-unread' : ''}${tab === 'inbox' && !q && !inInbox(e) ? ' emails-row-done' : ''}`}
-                                onClick={() => { playClickSound2(); setSelectedId(e.id); setSigning(false) }} onMouseEnter={() => playHoverSound()}>
+                                onClick={() => { playClickSound2(); if (e.id !== selectedId) setTypingId(null); setSelectedId(e.id); setSigning(false) }} onMouseEnter={() => playHoverSound()}>
                                 <Avatar email={e} size={36} />
                                 <span className="emails-row-main">
                                     <span className="emails-row-top"><span className="emails-row-from">{e.sender.name}</span><span className="emails-row-time">{shortTime(e.createdAt, now)}</span></span>

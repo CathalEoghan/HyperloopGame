@@ -28,6 +28,9 @@ import { flagSrc } from '../utils/flagSrc.js'
 import { EFFECT_DESCRIPTIONS } from '../utils/effectDescriptions.js'
 import { perHour } from '../utils/income.js'
 import { withCashIcon } from '../utils/cashText.js'
+import { formatDistance } from '../utils/units.js'
+import { RANK_MILESTONES } from '../utils/rankMilestones.js'
+import { matchesSearch, matchesDevelopment, matchesPlace, isPlaceAlias } from '../utils/search.js'
 import { readJournal } from '../utils/journal.js'
 import { playClickSound2, playHoverSound, playJournalOpenSound, playJournalCloseSound, playJournalPageSound } from '../utils/sound.js'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
@@ -93,6 +96,13 @@ const UNCHARTED = 'Uncharted'
 const antarcticaFound = journal => allCities.some(c => c.continent === 'Antarctica' && journal.cities[c.name]?.seen)
 const placeName = (continents, journal) => antarcticaFound(journal) ? continents : continents.replace(/Antarctica/g, UNCHARTED)
 
+// What a development no city unlocks comes from instead: a rank milestone (utils/rankMilestones.js)
+const milestoneText = name => {
+    const m = RANK_MILESTONES.find(x => x.upgradeName === name)
+    if (!m) return 'Not a city: it comes from another part of the game'
+    return name === 'Early Retirement' ? `Not a city: it unlocks at Rank ${m.rank}, and costs 50 Reputation` : `Not a city: a rank milestone, handed over at Rank ${m.rank}`
+}
+
 const fmtDate = ms => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 const fmtPop = n => n >= 1e6 ? `${+(n / 1e6).toFixed(n >= 1e7 ? 1 : 2)} million` : n.toLocaleString('en-GB')
 
@@ -121,9 +131,9 @@ export default function JournalModal({ onClose, offered = null, initialTab = 'ci
     const rows = (() => {
         const q = search.trim().toLowerCase()
         let list
-        if (tab === 'cities') list = allCities.map(c => ({ name: c.name, state: cityState(c.name), group: placeName(c.continent, journal), sub: SHORT_COUNTRY[c.country] || c.country, image: cityThumbnails[c.name], flag: countryFlags[c.country] }))
+        if (tab === 'cities') list = allCities.map(c => ({ name: c.name, country: c.country, state: cityState(c.name), group: placeName(c.continent, journal), sub: SHORT_COUNTRY[c.country] || c.country, image: cityThumbnails[c.name], flag: countryFlags[c.country] }))
             .sort((a, b) => a.name.localeCompare(b.name))
-        else if (tab === 'countries') list = COUNTRIES.map(n => ({ name: n, state: countryState(n), group: placeName(COUNTRY_CONTINENT[n], journal), groups: continentsOf(n).map(c => placeName(c, journal)), sub: placeName(shortContinents(n), journal), flag: countryFlags[n] }))
+        else if (tab === 'countries') list = COUNTRIES.map(n => ({ name: n, country: n, state: countryState(n), group: placeName(COUNTRY_CONTINENT[n], journal), groups: continentsOf(n).map(c => placeName(c, journal)), sub: placeName(shortContinents(n), journal), flag: countryFlags[n] }))
         else list = ITEMS.map(d => ({ name: d.name, state: devState(d.name), group: d.category, sub: d.kind === 'prestige' ? `Prestige · Layer ${d.item.layer}` : d.category, image: d.image }))
         // Complete first, then found, then the ones still to find (grouped by continent or category, so their order doesn't
         // give their names away)
@@ -132,7 +142,11 @@ export default function JournalModal({ onClose, offered = null, initialTab = 'ci
         const all = list
         list = list.filter(r => (group === 'All' || r.group === group || r.groups?.includes(group)) && (show === 'all' || r.state === show)
             // Something not found yet can't be searched for by name (that would give it away)
-            && (!q || (r.state !== 'unknown' && (r.name.toLowerCase().includes(q) || String(r.sub).toLowerCase().includes(q)))))
+            // The same matching as the Cities and Development pages' searches (utils/search.js): USA, UK, NYC, accents left off,
+            // theater for theatre, a development's category...
+            && (!q || (r.state !== 'unknown' && (tab === 'devs'
+                ? matchesSearch(r.name, q) || matchesDevelopment(r.name, q) || matchesSearch(r.group, q)
+                : matchesPlace(r.name, r.country, q) || (tab === 'countries' && !isPlaceAlias(q) && matchesSearch(r.sub, q))))))
         return { list, done: all.filter(r => r.state === 'done').length, seen: all.filter(r => r.state !== 'unknown').length, total: all.length }
     })()
     const counts = {
@@ -320,7 +334,7 @@ function JournalPage({ tab, name, journal, cityState, devState, countryState, pi
                         {city.tier > 0 && <Fact label="Tier">{city.tier}</Fact>}
                         {CITY_TIME_ZONES[name] && <Fact label="Time zone">{CITY_TIME_ZONES[name]}</Fact>}
                         {homeCity && (name === homeCity ? <Fact label="Distance">Your home terminal</Fact>
-                            : distanceKm(homeCity, name) !== null && <Fact label={`From ${homeCity}`}>{distanceKm(homeCity, name).toLocaleString('en-GB')} km</Fact>)}
+                            : distanceKm(homeCity, name) !== null && <Fact label={`From ${homeCity}`}>{formatDistance(distanceKm(homeCity, name) / 1.609344)}</Fact>)}
                         <Fact label="First connected">{fmtDate(entry.connected)}</Fact>
                         {city.fact && <p className="journal-quote">{city.fact}</p>}
                         <p className="journal-section">Unlocks</p>
@@ -428,7 +442,7 @@ function JournalPage({ tab, name, journal, cityState, devState, countryState, pi
             {!isPrestige && (
                 <>
                     <p className="journal-section">Unlocked by</p>
-                    {by.length === 0 ? <p className="journal-muted">Not a city: it comes from a rank reward or another part of the game</p> : (
+                    {by.length === 0 ? <p className="journal-muted">{milestoneText(name)}</p> : (
                         <div className="journal-links">
                             {by.map(c => (
                                 <button key={c} className={`journal-chip-link journal-chip-${cityState(c)}`} onClick={() => pick('cities', c)}>

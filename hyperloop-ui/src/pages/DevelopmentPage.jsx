@@ -796,7 +796,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                                 {developAllPlan.toBuy.length > 0 && (
                                     <span className="bulk-buy-cost">
                                         (<img src={cashIcon} alt="£" /><AbbreviatedNumber value={developAllPlan.totalCash} exact={false} />
-                                        {developAllPlan.totalRep > 0 && <> + <img src={reputationIcon} alt="rep" />{developAllPlan.totalRep.toLocaleString('en-GB', { maximumFractionDigits: 0 })}</>})
+                                        {developAllPlan.totalRep > 0 && <>{'\u00a0+\u00a0'}<img src={reputationIcon} alt="rep" />{developAllPlan.totalRep.toLocaleString('en-GB', { maximumFractionDigits: 0 })}</>})
                                         {economyManager.getUpgradeSum('developmentDiscount') > 0 && <span className="cg-discount">(-{Math.round(economyManager.getUpgradeSum('developmentDiscount') * 100)}%)</span>}
                                     </span>
                                 )}

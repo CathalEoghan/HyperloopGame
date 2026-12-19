@@ -122,7 +122,7 @@ export const ACHIEVEMENTS = [
     { id: 'bestManagerEver', group: 'Farewells', name: 'Best Manager Ever', description: 'Give a total of 100 farewells and greetings.', check: atLeast('farewellsAndGreetings', 100) },
 
     // Reputation
-    { id: 'wellLiked', group: 'Reputation', name: 'Well-Liked', description: 'Have 1000 Reputation at any given time.', check: atLeast('reputation', 1000) },
+    { id: 'wellLiked', group: 'Reputation', name: 'Well-Liked', description: 'Have 1,000 Reputation at any given time.', check: atLeast('reputation', 1000) },
     { id: 'loathed', group: 'Reputation', name: 'Loathed', description: 'Have 0 Reputation at any given time.', check: ctx => ctx.reputation <= 0 },
 
     // Daily bonus
@@ -174,7 +174,7 @@ export const ACHIEVEMENTS = [
 
     // Work
     { id: 'hardWorker', group: 'Work', name: 'Hard Worker', description: 'Press the Work button 100 times.', check: atLeast('work', 100) },
-    { id: 'industrious', group: 'Work', name: 'Industrious', description: 'Press the Work button 1000 times.', check: atLeast('work', 1000) },
+    { id: 'industrious', group: 'Work', name: 'Industrious', description: 'Press the Work button 1,000 times.', check: atLeast('work', 1000) },
     { id: 'workaholic', group: 'Work', name: 'Workaholic', description: 'Press the Work button 10,000 times.', check: atLeast('work', 10000) },
     { id: 'yourPoorHand', group: 'Work', name: 'Your Poor Hand', description: 'Click 100,000 times.', check: atLeast('work', 100000) },
     // This run's manual Work clicks (it starts again with every run), so a player who has clicked before can still earn it

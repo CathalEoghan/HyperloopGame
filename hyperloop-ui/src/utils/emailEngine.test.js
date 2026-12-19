@@ -110,6 +110,34 @@ describe('a request', () => {
         expect(e.state).toBe('fulfilled')
     })
 
+    it('count rewards claimed, milestones reached and emails answered from when the email arrived, not from agreeing', () => {
+        // Claiming every waiting reward (or answering the waiting emails) before agreeing counts, rather than leaving the
+        // request asking for ones that may never come
+        const rewards = make('claimRewards', ctx0({ ...snap0(), rewardsClaimed: 20 }))
+        expect(rewards.arrivalCount).toBe(20)
+        const r = E.updateAgreed(E.agree(rewards, { ...snap0(), rewardsClaimed: 20 + rewards.target }, 'Cathal', T0), { ...snap0(), rewardsClaimed: 20 + rewards.target }, T0 + 1000)
+        expect(r.state).toBe('fulfilled')
+        const near = make('milestone', ctx0({ ...snap0(), milestones: 4 }))
+        expect(E.updateAgreed(E.agree(near, { ...snap0(), milestones: 5 }, 'Cathal', T0), { ...snap0(), milestones: 5 }, T0 + 1000).state).toBe('fulfilled')
+        // Answering the other waiting emails first counts (this email's own answer doesn't)
+        const inbox = make('clearInbox', ctx0({ ...snap0(), answered: 10 }))
+        const before = E.agree(inbox, { ...snap0(), answered: 11 }, 'Cathal', T0)
+        expect(before.baseline).toBe(11)
+        const after = E.agree(inbox, { ...snap0(), answered: 11 + inbox.target }, 'Cathal', T0)
+        expect(E.updateAgreed(after, { ...snap0(), answered: 11 + inbox.target }, T0 + 1000).state).toBe('fulfilled')
+        // An email from before arrivalCount was stored counts from agreeing, as it did
+        const old = { ...rewards, arrivalCount: undefined }
+        expect(E.agree(old, { ...snap0(), rewardsClaimed: 30 }, 'Cathal', T0).baseline).toBe(30)
+    })
+
+    it("can't pay up front what a balance agreed to be kept needs", () => {
+        const email = make('payUpfront')
+        const bal = snap0().balance
+        expect(E.agreeBlocked(email, { balance: bal })).toBeNull()
+        expect(E.agreeBlocked(email, { balance: bal, holdCashTarget: bal - email.target + 1 })).toMatch(/agreed to keep/)
+        expect(E.agreeBlocked(email, { balance: bal, holdCashTarget: bal - email.target })).toBeNull()
+    })
+
     it('to keep a number above a target succeeds at the deadline if kept, and fails the moment it dips', () => {
         for (const [type, key] of [['holdRep', 'reputation'], ['holdCash', 'balance']]) {
             const email = make(type)

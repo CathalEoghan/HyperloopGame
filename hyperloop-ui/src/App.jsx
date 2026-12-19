@@ -83,6 +83,7 @@ import { EconomyManager } from "Managers/EconomyManager/EconomyManager.js"
 import { TimeManager } from "Managers/TimeManager/TimeManager.js";
 import { ConstructionManager } from "Managers/ConstructionManager/ConstructionManager.js";
 import { PrestigeManager, PRESTIGE_MIN_RANK } from "Managers/PrestigeManager/PrestigeManager.js";
+import { RANK_MILESTONES } from "./utils/rankMilestones.js";
 import { AUTO_WORK_INTERVAL_MS, workClicksDue, autoWorkEnabled } from "Managers/PrestigeManager/autoWork.js";
 import { autoClaimRankUpsEnabled, AUTO_CLAIM_RANKUPS_KEY } from "./utils/autoClaimRankUps.js";
 import { videoMessagePopupsEnabled } from "./utils/videoMessagePopups.js";
@@ -1074,7 +1075,7 @@ function App() {
       // One: "People travelling to the Grand Prix in Monaco are dying to get on your loops!" / "+10 Reputation · ×2 income
       // from Monaco for the next 1d 20h". Two or more at once (several starting together, or on coming back): one toast
       // for them all
-      const still = (e) => (e.end > now ? ` · ${formatEventEffect(forPlayer(e).multiplier)} income from ${e.city} for the next ${formatEventTimeLeft(e.end, now).replace(' left', '')}` : '')
+      const still = (e) => (e.end > now ? ` · ${formatEventEffect(forPlayer(e).multiplier)} income from ${e.city} for the next ${formatEventTimeLeft(e.end, now).replace(' left', '').replace(' ', '\u00a0')}` : '')   // "1d 13h" kept on one line
       const toasts = campaigns.length > 1
         ? [{ key: `global-campaigns-${now}`, label: 'Global Event Campaigns', icon: planetIcon, sound: playGlobalEventSound,
             title: 'Your terminal is bustling with so many active global event campaigns!', subtitle: `+${rep} Reputation` }]
@@ -1404,6 +1405,8 @@ function App() {
       cityList: pm.purchasedCities.map(c => ({ name: c.name, country: c.country, continent: c.continent, tier: c.tier })),
       builtNames: Object.fromEntries(MILESTONE_CATEGORIES.map(c => [c, [...pm.purchasedDevelopments, ...pm.purchasedUpgrades].filter(d => d.category === c).map(d => d.name)])),
       removedDevs: readStoredList('hyperloop_removed_developments'), world: EMAIL_WORLD,
+      // The most a "keep at least ... in the bank" request already agreed to asks to keep (paying up front mustn't break it)
+      holdCashTarget: Math.max(0, ...emailsRef.current.filter(e => e.state === 'agreed' && e.type === 'holdCash').map(e => e.target)),
     }
   }
   // Returns false when nothing was answered (so the inbox keeps the Agree and Refuse buttons)
@@ -1445,14 +1448,8 @@ function App() {
     readStoredList('hyperloop_claimed_milestones')
       .flatMap(key => LEGACY_MILESTONE_CLAIMS[key] ? [key, `milestone_${LEGACY_MILESTONE_CLAIMS[key]}`] : [key])
   ));
-  const MILESTONES = [
-    { rank: 10, upgradeName: 'Commemorative Displays' },
-    { rank: 25, upgradeName: 'Anniversary Sales' },
-    // Not handed over: it is unlocked, and bought with 50 Reputation (Development > Upgrades)
-    { rank: PRESTIGE_MIN_RANK, upgradeName: 'Early Retirement' },
-    { rank: 100, upgradeName: "Founders' Hall" },
-    { rank: 200, upgradeName: 'VIP Pods' },
-  ];
+  // utils/rankMilestones.js (the Journal reads the same list)
+  const MILESTONES = RANK_MILESTONES;
   // What the XP bar shows at its right-hand end: the nearest rank above this one that opens a feature (one never reached
   // on any run) or hands over a rank milestone's upgrade (each run). Two on the same rank are named together
   const nextRankReward = (() => {

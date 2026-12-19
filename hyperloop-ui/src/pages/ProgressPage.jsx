@@ -771,7 +771,7 @@ function ProgressPage({ terminalName = 'My terminal', purchasedCities, unlockedC
                             <span className="progress-share-chip"><strong>{purchasedCountries.size}</strong> {purchasedCountries.size === 1 ? 'country' : 'countries'}</span>
                             <span className="progress-share-chip"><strong>{purchasedCities.length}</strong> {purchasedCities.length === 1 ? 'city' : 'cities'}</span>
                             <span className="progress-share-chip"><strong>{new Set(purchasedCities.map(c => c.continent)).size}</strong> of {continentTotal} continents</span>
-                            {isFeatureUnlocked('journal', economyManager.progressionManager.rankManager?.rank || 1) && <span className="progress-share-chip">Journal <strong>{journalComplete()}/{JOURNAL_ENTRY_TOTAL}</strong></span>}
+                            {isFeatureUnlocked('journal', economyManager.progressionManager.rankManager?.rank || 1) && <span className="progress-share-chip">Journal <strong>{journalComplete().toLocaleString('en-GB')}/{JOURNAL_ENTRY_TOTAL.toLocaleString('en-GB')}</strong></span>}
                         </div>
                         <button type="button" className="progress-share-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); openShare() }}>
                             <img src={shareIcon} alt="" />Share my terminal

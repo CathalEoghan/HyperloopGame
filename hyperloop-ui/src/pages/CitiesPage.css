@@ -408,7 +408,9 @@ html.reduce-motion .city-image-wrapper.city-image-wrapper-off { animation: none;
    shown faded and keep their resting look when hovered, rather than lighting up as if pressing them would work. The
    :where() around the check adds nothing to the selector's weight, so every other button's hover wins or loses exactly as before. */
 .bulk-buy-btn:hover:where(:not([aria-disabled="true"])) { filter: brightness(1.1); }
-.bulk-buy-cost { display: inline-flex; align-items: center; gap: 2px; }
+.bulk-buy-cost { display: inline-flex; align-items: center; gap: 0; }
+/* No gap inside the brackets: only the cash icon keeps a little space before its figure */
+.bulk-buy-cost > img { margin: 0 2px 0 1px; }
 
 /* Construction overlay */
 .construction-overlay {
