@@ -193,6 +193,9 @@ export const ACHIEVEMENTS = [
     { id: 'bestOfTheBest', group: 'Prestige', name: 'Best of the Best', description: 'Unlock every Prestige upgrade.', check: counting('prestigeOwned', ctx => ctx.prestigeOwned, ctx => ctx.prestigeTotal, ctx => ctx.prestigeOwned >= ctx.prestigeTotal) },
     { id: 'happyRetirement', group: 'Prestige', name: 'Happy Retirement!', description: 'Retire for the first time.' },
 
+    // The Journal (kept across retirements): every entry on all three tabs complete
+    { id: 'journalist', group: 'Journal', name: 'Journalist', description: 'Fully complete the Journal.', check: counting('journalComplete', ctx => ctx.journalComplete, ctx => ctx.journalTotal, ctx => ctx.journalTotal > 0 && ctx.journalComplete >= ctx.journalTotal, (value, target) => `${value.toLocaleString('en-GB')} / ${target.toLocaleString('en-GB')} entries`) },
+
     // Passengers and time
     { id: 'gettingBusy', group: 'Passengers', name: 'Getting Busy', description: 'Have 20,000 passengers go through your terminal.', check: atLeast('passengers', 20000) },
     { id: 'crowded', group: 'Passengers', name: 'Crowded', description: 'Have 100,000 passengers go through your terminal.', check: atLeast('passengers', 100000) },
