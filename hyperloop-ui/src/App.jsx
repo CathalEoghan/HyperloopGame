@@ -237,7 +237,10 @@ function readTabLock() {
 
 function claimTabLock(id, force = false) {
   const lock = readTabLock();
-  if (!force && lock && lock.id !== id && Date.now() - lock.at < TAB_LOCK_STALE_MS) return false;
+  // A lock stamped ahead of now is from before the computer's clock was put back, not from a tab running now (tabs share
+  // the clock, and a live one restamps it every tick): it used to count as fresh until real time caught up with it
+  const age = Date.now() - lock?.at;
+  if (!force && lock && lock.id !== id && age > -2000 && age < TAB_LOCK_STALE_MS) return false;
   localStorage.setItem(TAB_LOCK_KEY, JSON.stringify({ id, at: Date.now() }));
   releaseTabLockOnLeave(id);
   return true;
@@ -2211,6 +2214,9 @@ function App() {
 
   const tickIntervalRef = useRef(null);
   const lastWaitCheckRef = useRef(Date.now());
+  // Until when a tab that has just handed over to another ignores the lock being empty: the other tab reloads before
+  // it claims the lock, and taking it back in between would bounce the game straight back here
+  const handoverGraceUntilRef = useRef(0);
 
   const startTick = () => {
     if (tickIntervalRef.current) return;
@@ -2224,7 +2230,9 @@ function App() {
         // If this tab itself was asleep, the lock only looks old because of that; give the playing tab
         // a moment to refresh it before deciding it has gone away.
         if (sinceLastCheck > TAB_LOCK_STALE_MS) return;
-        if (!lock || checkedAt - lock.at > TAB_LOCK_STALE_MS) takeOverAndReload();
+        if (!lock && checkedAt < handoverGraceUntilRef.current) return;
+        // A lock stamped ahead of now has gone away too (see claimTabLock): a playing tab restamps it every second
+        if (!lock || checkedAt - lock.at > TAB_LOCK_STALE_MS || checkedAt - lock.at < -2000) takeOverAndReload();
         return;
       }
       if (lock && lock.id !== tabId) {
@@ -2947,7 +2955,10 @@ function App() {
       if (e.key !== TAKEOVER_REQUEST_KEY || !e.newValue || e.newValue === tabId || blockedRef.current) return;
       writeSaveSafely();
       blockedRef.current = true;
-      stopTick();
+      // The tick keeps running, as a waiting tab's does (it does nothing else while blocked), so this tab takes the game
+      // back by itself once the other one is closed. It used to stop here, leaving "Play here instead" as the only way back.
+      handoverGraceUntilRef.current = Date.now() + 30000;
+      lastWaitCheckRef.current = Date.now();
       localStorage.removeItem(TAB_LOCK_KEY);
       setBlockedByOtherTab(true);
     };
@@ -3808,7 +3819,9 @@ function App() {
         />
       )}
 
-      {!dailyLoginData && !showOfflineModal && revealedUpgradeQueue.length > 0 && devRevealQueue.length === 0 && !claimedCity && !cityClaimPending && !claimAllCities && !claimAllDevs && (
+      {/* The reveals wait while a delay or a farewell/greeting is up, as the rank-up and milestone popups do: they used to open
+          together, one stacked on the other */}
+      {!dailyLoginData && !showOfflineModal && !activeDelay && !activeDeparture && revealedUpgradeQueue.length > 0 && devRevealQueue.length === 0 && !claimedCity && !cityClaimPending && !claimAllCities && !claimAllDevs && (
         <UpgradeRevealModal
           key={revealedUpgradeQueue[0].name}
           upgrade={revealedUpgradeQueue[0]}
@@ -3965,7 +3978,7 @@ function App() {
         );
       })()}
 
-      {!dailyLoginData && devRevealQueue.length > 0 && !showOfflineModal && !claimedCity && !claimAllCities && !claimAllDevs && (
+      {!dailyLoginData && devRevealQueue.length > 0 && !showOfflineModal && !activeDelay && !activeDeparture && !claimedCity && !claimAllCities && !claimAllDevs && (
         <DevelopmentRevealModal
           key={devRevealQueue[0].name}
           development={devRevealQueue[0]}
