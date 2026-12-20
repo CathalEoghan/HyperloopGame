@@ -57,6 +57,9 @@ function FarewellModal({ departure, onFarewell, onMiss, economyManager }) {
     // Read from the countdown (the window ends as the loop leaves), not the departure's time of day: a farewell
     // that opens just before midnight belongs to tomorrow's 00:05 loop, which a time-of-day check took as gone.
     const gateClosed = !isArrival && Math.ceil(secondsLeft / 60) <= 4
+    // A window made longer by upgrades opens while the board still shows BOARDING (30 to 10 minutes before the loop
+    // leaves), and the wording follows the board: it used to say "Final call" however early it opened
+    const boarding = !isArrival && secondsLeft > 600
     const repGain = economyManager ? economyManager.getFarewellRepGain(5, !!departure.vip) : 5
     // How many passengers are waiting (or have just arrived): the board's own count for this loop, so the two always agree.
     // The loop's day is the one its time lands nearest to - a farewell that opens just before midnight is for tomorrow's loop.
@@ -108,6 +111,8 @@ function FarewellModal({ departure, onFarewell, onMiss, economyManager }) {
                             : <>A VIP is about to depart for <strong>{departure.name}</strong> from Gate <strong>{departure.gate}</strong>. Don't let them leave without a very special farewell.</>)
                         : gateClosed
                             ? <>Gate <strong>{departure.gate}</strong> is now closed for <strong>{departure.name}</strong>. There is still time to give passengers a personal farewell.</>
+                            : boarding
+                            ? <>Passengers travelling to <strong>{departure.name}</strong> are now boarding at Gate <strong>{departure.gate}</strong>.</>
                             : <>Final call for passengers travelling to <strong>{departure.name}</strong>. Please proceed to Gate <strong>{departure.gate}</strong>.</>}
                 </p>
                 {passengers !== null && (
