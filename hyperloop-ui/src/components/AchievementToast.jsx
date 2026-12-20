@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { playSpecialChime } from '../utils/sound.js'
+import { playSpecialChime, playHoverSound, playClickSound2 } from '../utils/sound.js'
 import { achievementLogo } from '../utils/achievementLogos.js'
 import trophyIcon from '../assets/misc/trophy.svg'
 import './AchievementToast.css'
@@ -34,10 +34,10 @@ function AchievementToast({ queue, onShift, onView }) {
             </div>
             {/* Only on a real achievement: other announcements borrow an achievement's id just for its picture (a request fulfilled) */}
             {current.achievement && current.id && onView && (
-                <button type="button" className="achievement-toast-view" onClick={() => onView(current.id)}>View</button>
+                <button type="button" className="achievement-toast-view" onMouseEnter={() => playHoverSound()} onClick={() => onView(current.id)}>View</button>
             )}
             {/* Dismisses it straight away (on a narrow window it can sit over the top bar's buttons) */}
-            <button type="button" className="achievement-toast-close" aria-label="Dismiss" onClick={() => onShift()}>×</button>
+            <button type="button" className="achievement-toast-close" aria-label="Dismiss" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onShift() }}>×</button>
         </div>
     )
 }

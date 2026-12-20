@@ -408,6 +408,8 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                     placeholder="Search cities or countries..."
                     value={search}
                     onChange={e => setSearch(e.target.value)}
+                    // Escape with something typed clears it, as every other search in the game does
+                    onKeyDown={e => { if (e.key === 'Escape' && search) { e.preventDefault(); e.stopPropagation(); setSearch('') } }}
                 />
                 <div className="cg-chips">
                     {continentTabs.map(c => (
@@ -423,7 +425,7 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                         </button>
                     ))}
                 </div>
-                <select className="city-sort-select" aria-label="Sort cities" value={sortBy} onChange={e => setSortBy(e.target.value)}>
+                <select className="city-sort-select" aria-label="Sort cities" value={sortBy} onMouseEnter={() => playHoverSound()} onChange={e => { playClickSound2(); setSortBy(e.target.value) }}>
                     <option value="alphabetical">A–Z</option>
                     <option value="country">Country</option>
                     <option value="income-high">Highest income</option>

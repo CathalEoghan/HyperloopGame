@@ -374,7 +374,9 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                 const busyPct = economyManager.getDevelopmentBusyPercent()
                 return (
                     <div className="cg-toolbar">
-                        <input className="dev-search" type="text" placeholder="Search developments..." value={search} onChange={e => setSearch(e.target.value)} />
+                        <input className="dev-search" type="text" placeholder="Search developments..." value={search} onChange={e => setSearch(e.target.value)}
+                            // Escape with something typed clears it, as every other search in the game does
+                            onKeyDown={e => { if (e.key === 'Escape' && search) { e.preventDefault(); e.stopPropagation(); setSearch('') } }} />
                         <div className="cg-chips">
                             {CATEGORIES.map(cat => (
                                 <button key={cat} className={`cg-chip${activeCategory === cat ? ' cg-chip-on cg-chip-dark' : ''}`}
@@ -385,7 +387,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                                 </button>
                             ))}
                         </div>
-                        <select className="sort-select" aria-label="Sort developments" value={sortBy} onChange={e => setSortBy(e.target.value)}>
+                        <select className="sort-select" aria-label="Sort developments" value={sortBy} onMouseEnter={() => playHoverSound()} onChange={e => { playClickSound2(); setSortBy(e.target.value) }}>
                             <option value="alphabetical">A–Z</option>
                             <option value="revenue-high">Highest income</option>
                             <option value="revenue-low">Lowest income</option>

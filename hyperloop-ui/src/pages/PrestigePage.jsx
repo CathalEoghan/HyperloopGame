@@ -335,7 +335,7 @@ function PrestigePage({ rank = 1, hasEarlyRetirement = false, runStats = null, o
                             )}
                         </div>
                         <div className="prestige-modal-actions prestige-runs-actions">
-                            <button className="prestige-retire-btn" onClick={() => { playClickSound2(); setShowRuns(false) }}>Close</button>
+                            <button className="prestige-retire-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setShowRuns(false) }}>Close</button>
                         </div>
                     </div>
                 </div>

@@ -555,7 +555,7 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
                     <div className={`shop-lightbox shop-lightbox-bundle${shaking === bundle.id ? ' shop-item-shake' : ''}`} onClick={e => e.stopPropagation()} role="dialog" aria-label={`${bundle.name} bundle preview`}>
                         <div className={`shop-bundle-preview-hero${pic ? '' : ' shop-bundle-banner-plain'}`} style={pic ? { backgroundImage: `url(${pic})` } : undefined}>
                             <div className="shop-bundle-preview-title">{bundle.name} bundle</div>
-                            <button className="shop-lightbox-close" onClick={closeLightbox} aria-label="Close preview"><img src={closeIcon} alt="" className="modal-close-icon modal-close-icon-dark" /></button>
+                            <button className="shop-lightbox-close" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); closeLightbox() }} aria-label="Close preview"><img src={closeIcon} alt="" className="modal-close-icon modal-close-icon-dark" /></button>
                         </div>
                         <div className="shop-bundle-preview-body">
                             <div className="shop-bundle-preview-grid">
@@ -596,7 +596,7 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
         {lightbox && !lightbox.bundle && (
             <div className="shop-lightbox-overlay" onClick={() => setLightbox(null)}>
                 <div className="shop-lightbox" onClick={e => e.stopPropagation()} role="dialog" aria-label={`${lightbox.item.name} preview`}>
-                    <button className="shop-lightbox-close" onClick={() => setLightbox(null)} aria-label="Close preview"><img src={closeIcon} alt="" className="modal-close-icon modal-close-icon-dark" /></button>
+                    <button className="shop-lightbox-close" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setLightbox(null) }} aria-label="Close preview"><img src={closeIcon} alt="" className="modal-close-icon modal-close-icon-dark" /></button>
                     <div className="shop-lightbox-name">{lightbox.item.name}</div>
                     <ThemePreview categoryId={lightbox.categoryId} item={lightbox.item} full />
                 </div>

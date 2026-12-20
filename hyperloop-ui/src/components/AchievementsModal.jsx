@@ -211,7 +211,7 @@ export default function AchievementsModal({ achievementManager, purchasedUpgrade
                                 <button key={id} className={status === id ? 'active' : ''} onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setStatus(id) }}>{label}</button>
                             ))}
                         </div>
-                        <select className="achievements-sort" value={sort} onChange={e => setSort(e.target.value)} aria-label="Sort">
+                        <select className="achievements-sort" value={sort} onMouseEnter={() => playHoverSound()} onChange={e => { playClickSound2(); setSort(e.target.value) }} aria-label="Sort">
                             <option value="az">A to Z</option>
                             <option value="closest">Nearly there</option>
                             <option value="recent">Recently unlocked</option>
