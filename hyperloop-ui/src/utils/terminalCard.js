@@ -7,6 +7,8 @@
 import logoSrc from '../assets/misc/globeIcon.png'   // the Loading screen's logo (Splash.jsx's Wordmark)
 import mapSrc from '../assets/misc/worldLandStrip.png'
 import cashSrc from '../assets/misc/cash.png'
+import countryFlags from '../data/countryFlags.js'
+import { flagSrc } from './flagSrc.js'
 
 export const CARD_W = 1200
 export const CARD_H = 630
@@ -58,6 +60,9 @@ export async function drawTerminalCard(canvas, data) {
     const accent = data.accent || '#f5a623'
     try { await Promise.all(['700 60px Inter', '600 20px Inter', '400 20px Inter'].map(f => document.fonts.load(f))) } catch { /* draw with what's there */ }
     const [logo, map, cash] = await Promise.all([loadImage(logoSrc), loadImage(mapSrc), loadImage(cashSrc)])
+    // The home country's flag, before the home city (built into the game's script, so the canvas can still be copied)
+    const flagData = data.home && flagSrc(countryFlags[data.home.country], 80)
+    const flag = flagData ? await loadImage(flagData).catch(() => null) : null
 
     // Background: the departure board's near-black, with a soft glow of the accent behind the map
     ctx.fillStyle = '#15171d'
@@ -132,8 +137,27 @@ export async function drawTerminalCard(canvas, data) {
     let y = top + 14 + nameSize + (nameLines.length - 1) * nameSize * 1.12 + 36
     ctx.font = '400 20px Inter'
     ctx.fillStyle = '#b9bdc8'
-    const homeLine = [data.home ? `${data.home.name}, ${data.home.country}` : null, data.manager ? `Managed by ${data.manager}` : null].filter(Boolean).join('  ·  ')
-    ctx.fillText(ellipsize(ctx, homeLine, colW), left, y)
+    // Home city and manager on one line when they fit, otherwise the manager gets a line of their own rather than being cut off
+    const homeParts = [data.home ? `${data.home.name}, ${data.home.country}` : null, data.manager ? `Managed by ${data.manager}` : null].filter(Boolean)
+    const oneLine = homeParts.join('  ·  ')
+    // The flag goes in front of the home city's line: 24 x 16, with a gap after it
+    const flagW = flag ? 24 + 10 : 0
+    const homeLines = ctx.measureText(oneLine).width <= colW - flagW ? [oneLine] : homeParts
+    // Each line shrinks a little to fit before it's ever cut short (a very long name)
+    homeLines.forEach((line, i) => {
+        const indent = i === 0 && data.home ? flagW : 0
+        if (indent) {
+            const fh = 16, fy = y - 15
+            ctx.save(); roundRect(ctx, left, fy, 24, fh, 3); ctx.clip(); // cropped to 3:2 rather than stretched, as flags come in other shapes (Switzerland's is square)
+            const sr = flag.width / flag.height, sw = sr > 1.5 ? flag.height * 1.5 : flag.width, sh = sr > 1.5 ? flag.height : flag.width / 1.5
+            ctx.drawImage(flag, (flag.width - sw) / 2, (flag.height - sh) / 2, sw, sh, left, fy, 24, fh); ctx.restore()
+            ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 1; roundRect(ctx, left + 0.5, fy + 0.5, 23, fh - 1, 3); ctx.stroke()
+        }
+        fitFont(ctx, line, 400, 20, 'Inter', colW - indent, 15)
+        ctx.fillStyle = '#b9bdc8'
+        ctx.fillText(ellipsize(ctx, line, colW - indent), left + indent, y + i * 28)
+    })
+    y += (homeLines.length - 1) * 28
 
     // Six stats, two rows of three
     const stats = [

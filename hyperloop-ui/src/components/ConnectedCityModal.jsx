@@ -63,7 +63,7 @@ export default function ConnectedCityModal({ city, economyManager, progressionMa
                     {homeEvent && (
                         <p className="devinfo-status" style={{ color: '#777' }}>
                             {globalEventIcon(homeEvent.type) && <img src={globalEventIcon(homeEvent.type)} alt="" style={{ width: 16, height: 16, objectFit: 'contain', verticalAlign: '-3px', marginRight: 5, border: 'none', borderRadius: 0 }} />}
-                            <strong>{homeEvent.name}</strong> on now ({formatEventTimeLeft(homeEvent.end)}). It has no effect here, as your home terminal earns no income of its own.
+                            <strong>{homeEvent.name}</strong> on now <span style={{ whiteSpace: 'nowrap' }}>({formatEventTimeLeft(homeEvent.end)})</span>. It has no effect here, as your home terminal earns no income of its own.
                         </p>
                     )}
                 </>
@@ -87,7 +87,7 @@ export default function ConnectedCityModal({ city, economyManager, progressionMa
                 {cityEvent && (
                     <p className="devinfo-status" style={{ color: cityEvent.multiplier >= 1 ? '#3d7a31' : '#c0392b' }}>
                         {globalEventIcon(cityEvent.type) && <img src={globalEventIcon(cityEvent.type)} alt="" style={{ width: 16, height: 16, objectFit: 'contain', verticalAlign: '-3px', marginRight: 5, border: 'none', borderRadius: 0 }} />}
-                        <strong>{cityEvent.name}</strong> on now: {formatEventEffect(cityEvent.multiplier)} income here ({formatEventTimeLeft(cityEvent.end)})
+                        <strong>{cityEvent.name}</strong> on now: {formatEventEffect(cityEvent.multiplier)} income here <span style={{ whiteSpace: 'nowrap' }}>({formatEventTimeLeft(cityEvent.end)})</span>
                     </p>
                 )}
                 <IncomeRow label="Base income" amount={economyManager.getCityBaseIncome(city)} />

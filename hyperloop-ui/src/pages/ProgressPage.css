@@ -247,8 +247,12 @@
 .progress-fraction {
     background: #222;
     color: var(--ui-accent-on-dark, var(--ui-accent, #f5a623));
-    font-family: 'Courier New', monospace;
+    /* The header's own font (Inter), for readability: it was Courier New. Even-width digits keep "4 / 155 · 3%" from
+       shifting as the numbers change */
+    font-family: inherit;
     font-size: 0.85rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
     padding: 3px 12px;
     border-radius: 10px;
 }
@@ -558,12 +562,27 @@
     70%  { opacity: 1; transform: translateX(-50%) translateY(-60px); }
     100% { opacity: 0; transform: translateX(-50%) translateY(-80px); }
 }
-/* Share my terminal: a light pill at the top right of the page, above everything else */
-.progress-share-row { display: flex; justify-content: flex-end; margin: 0 0 12px; }
+/* Share my terminal: a strip at the top of the page - the terminal's name and headline numbers, with the button to send it on */
+.progress-share-row {
+    display: flex; align-items: center; gap: 16px; margin: 0 0 16px; padding: 10px 12px 10px 16px;
+    background: #fff; border: 2px solid #222; border-radius: 10px; box-shadow: 0 3px 0 #222;
+}
+.progress-share-text { display: flex; flex-direction: column; min-width: 0; }
+.progress-share-title { font-size: 1.05rem; font-weight: 800; color: #222; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.progress-share-sub { font-size: 0.8rem; color: #666; white-space: nowrap; }
+.progress-share-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; justify-content: flex-end; }
+.progress-share-chip {
+    font-size: 0.8rem; color: #444; background: #fff4e3; border: 1px solid #f0d6a8; border-radius: 999px; padding: 3px 10px; white-space: nowrap;
+}
+.progress-share-chip strong { color: #222; }
 .progress-share-btn {
-    display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px 8px 12px; border: 2px solid #222; border-radius: 999px;
-    background: #fff; color: #222; font-family: 'Inter', sans-serif; font-size: 0.9rem; font-weight: 700;
+    flex-shrink: 0; display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px 9px 12px; border: none; border-radius: 8px;
+    background: #222; color: #fff; font-family: 'Inter', sans-serif; font-size: 0.95rem; font-weight: 700;
     cursor: var(--cursor-pointer, pointer); transition: transform 0.1s ease, background 0.1s ease;
 }
-.progress-share-btn img { width: 20px; height: 20px; border: none; border-radius: 0; }
-.progress-share-btn:hover { background: var(--ui-accent, #f5a623); transform: translateY(-1px); }
+.progress-share-btn img { width: 20px; height: 20px; border: none; border-radius: 0; background: #fff; padding: 2px; border-radius: 4px; }
+.progress-share-btn:hover { background: #3a3a3a; transform: scale(1.04); }
+@media (max-width: 760px) {
+    .progress-share-row { flex-wrap: wrap; }
+    .progress-share-chips { margin-left: 0; justify-content: flex-start; width: 100%; order: 3; }
+}

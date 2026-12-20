@@ -2489,9 +2489,18 @@ export const POSTS = {
         'Update: loop {loopCode} to {delayedCity} is experiencing a delay. We are working to resolve this ⚠️',
         'Service advisory: {loopCode}, departing for {delayedCity}, is currently delayed. Please check station monitors for updated timings ⏱️',
         'We regret to inform passengers that service {loopCode} to {delayedCity} is running behind schedule. We appreciate your understanding ⏳',
-        'Delay update: the incoming service {loopCode} from {delayedCity} is held up. Our teams are doing everything to get it back on track 🧭',
         'Notice for passengers travelling to {delayedCity} on {loopCode}: your service has been delayed. We apologise for the disruption to your journey 🙇',
         'Apologies for the inconvenience — departure {loopCode} to {delayedCity} is delayed. Live updates will follow shortly 📢',
+    ],
+
+    // The same for a delayed arrival: the loop is coming in from the city, not going to it (these were all in the pool
+    // above, so an arrival could be announced as "departing for" the city it was coming from)
+    officialDelayArrival: [
+        'Delay update: the incoming service {loopCode} from {delayedCity} is held up. Our teams are doing everything to get it back on track 🧭',
+        'We apologise for the late arrival of service {loopCode} from {delayedCity}. Thank you for your patience 🙏',
+        'Update: loop {loopCode} from {delayedCity} is arriving late. Please allow extra time if you are meeting passengers ⚠️',
+        'Service advisory: {loopCode}, arriving from {delayedCity}, is currently delayed. Please check station monitors for updated timings ⏱️',
+        'Anyone meeting passengers off {loopCode} from {delayedCity}: the service is running late. We apologise for the wait 🙇',
     ],
 
     officialDelayCompensated: [
@@ -2502,6 +2511,14 @@ export const POSTS = {
         'Compensation notice: accounts for passengers on the delayed {loopCode} service to {delayedCity} have been credited. Thank you for your patience 🤝',
         'We deeply value your time. Compensation for the {loopCode} delay to {delayedCity} has been granted to all affected passengers 💵',
         'In light of the delay on the {loopCode} route to {delayedCity}, compensation has been distributed. Thank you for bearing with us 🛡️',
+    ],
+
+    officialDelayCompensatedArrival: [
+        'Passengers on the delayed {loopCode} service from {delayedCity} have been compensated. We are sorry for the inconvenience 💛',
+        'Compensation has been issued for the late arrival of {loopCode} from {delayedCity}. Thank you for your understanding 🙏',
+        'Update: automated compensation has been processed for all passengers on the delayed {loopCode} from {delayedCity} 💳',
+        'In light of the delay on the {loopCode} route from {delayedCity}, compensation has been distributed. Thank you for bearing with us 🛡️',
+        'We apologise for today\'s late arrival of {loopCode} from {delayedCity}. Compensation has now been issued to affected travellers ✨',
     ],
 
     officialEvent: {

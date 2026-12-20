@@ -149,6 +149,8 @@
 .global-event-place-tag { flex: none; margin-left: 4px; }
 .global-event-unlocked { color: #3d7a31; font-weight: 700; }
 .global-event-home { color: #888; font-weight: 700; }
+/* A connected city not on the timetable: the same red as "Not scheduled" on its Cities card */
+.global-event-unscheduled { color: #c0392b; font-weight: 700; }
 .global-event-tag { font-size: 0.6rem; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; padding: 1px 6px; border-radius: 999px; }
 .global-event-tag-new { background: #e74c3c; color: #fff; }
 /* In its last few hours: the game's orange, with dark text to stay readable */

@@ -32,7 +32,7 @@ function greeting(now = new Date()) {
 const BASIS_LINES = {
     quarter: "A quarter of a day's income",
     half: "Half a day's income (Commemorative Displays)",
-    minimum: 'The new-terminal minimum',
+    minimum: 'The minimum Daily Bonus',
 }
 
 // A bonus still owed from an earlier day (it waits until it's collected) says whose it is: "YESTERDAY'S BONUS", or the date

@@ -924,7 +924,7 @@ export function generateEmail(ctx, { rnd = Math.random, now = Date.now(), player
             usedRestart: !!chosen?.restart,
             // A written email that words its own request keeps the numbers out of sight, so the progress count is hidden too
             askCustom: !!(authored && typeof authored.template.ask === 'string' && authored.template.ask.trim()),
-            ask: req.ask, createdAt: now, state: 'new', read: false, hours,
+            ask: req.ask, createdAt: now, state: 'new', read: false, hours, arrivalCount: arrivalTotal(req.type, ctx.snap),
             reward: amounts.fulfil, penalty: amounts.fail, agreeBonus: amounts.agree, refusePenalty: amounts.refuse,
             baseline: 0, progress: 0, deadline: null, agreedAt: null, resolvedAt: null, reply: null, outcome: null,
         }
@@ -1014,6 +1014,13 @@ function countFrom(type, extra, snap) {
     if (type === 'upgradeSpecific') base.baseLevel = Number(snap.devLevels?.[extra?.category]?.[extra?.development]) || 0
     return base
 }
+// The requests about something that can run out before the player answers: the rewards waiting on the Progress page, a
+// milestone within reach, the other emails waiting for an answer. Counted like the "new things" requests, from when the email
+// arrived (`arrivalCount`), so claiming those rewards or answering those emails while still deciding counts towards it, rather
+// than leaving agreeing to ask for rewards, milestones or emails that may not come. (Counted from agreeing, as before, for an
+// email from before arrivalCount was stored.)
+const ARRIVAL_TOTALS = { claimRewards: (s) => s.rewardsClaimed, milestone: (s) => s.milestones, clearInbox: (s) => s.answered }
+const arrivalTotal = (type, snap) => { const n = snap && ARRIVAL_TOTALS[type] ? Number(ARRIVAL_TOTALS[type](snap)) : NaN; return Number.isFinite(n) ? n : null }
 // The starting point stored when the email arrived, if it has one (an empty one, from a snapshot without those lists, doesn't count)
 const arrivalOf = (email) => (email.extra?.arrival && Object.keys(email.extra.arrival).length ? email.extra.arrival : null)
 // The requests counted from a starting point (countFrom) rather than from a running total
@@ -1042,6 +1049,11 @@ export function agree(email, snap, playerName, now = Date.now()) {
     if (email.type === 'clearInbox' && !email.extra?.countsAnswers && Array.isArray(email.extra?.waitingIds)) baseline = 0
     else if (fromStart && email.type === 'upgradeSpecific') baseline = Number(started.extra.baseLevel) || 0
     else if (fromStart && Object.keys(base).length) baseline = 0
+    // Counted from when it arrived (ARRIVAL_TOTALS); "answer the inbox" leaves out this answer itself, which the counter
+    // already has. Never above where the count is now (a counter that went back, say)
+    else if (ARRIVAL_TOTALS[email.type] && Number.isFinite(email.arrivalCount) && (email.type !== 'clearInbox' || email.extra?.countsAnswers)) {
+        baseline = Math.min(metricOf(started, snap), email.arrivalCount + (email.type === 'clearInbox' ? 1 : 0))
+    }
     // (the Reputation for agreeing is paid just after this, and isn't part of an "earn N Reputation" request)
     else baseline = metricOf(started, snap) + (email.type === 'rep' ? (Number(email.agreeBonus) || 0) : 0)
     // The new things done since the email arrived are remembered now (see NEW_ITEMS), so they still count if one goes again
@@ -1067,6 +1079,11 @@ export function agreeBlocked(email, snap = {}) {
     const balance = Number(snap.balance) || 0
     const reputation = Number(snap.reputation) || 0
     if (email.type === 'payUpfront' && balance < email.target) return `You need ${formatCash(email.target)} in the bank to pay this.`
+    // Paying it would fail a "keep at least ... in the bank" request already agreed to, the moment it was paid
+    // (`holdCashTarget`: the highest balance one of those asks to keep)
+    if (email.type === 'payUpfront' && Number(snap.holdCashTarget) > 0 && balance - email.target < snap.holdCashTarget) {
+        return `Paying it would take your balance below the ${formatCash(snap.holdCashTarget)} you agreed to keep.`
+    }
     if (email.type === 'holdCash' && balance < email.target) return `Your balance is already below ${formatCash(email.target)}.`
     if (email.type === 'holdRep' && reputation < email.target) return `Your Reputation is already below ${formatCount(email.target)}.`
     if (email.type === 'upgradeSpecific' && !arrivalOf(email) && Number.isFinite(snap.maxDevLevel) && email.extra?.development

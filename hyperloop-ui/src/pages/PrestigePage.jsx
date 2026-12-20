@@ -169,6 +169,10 @@ function PrestigePage({ rank = 1, hasEarlyRetirement = false, runStats = null, o
     useEscapeToClose(() => { playClickSound2(); setShowRuns(false) }, showRuns)
     useEscapeToClose(() => { playClickSound2(); closeConfirm() }, confirming)
     const history = PrestigeManager.getHistory()
+    // Before the first retirement the tree is locked, as the banner over it says. Points can arrive sooner (Experimental
+    // Technology pays them mid-run), and the buying itself only checks points, so the page holds them back until then
+    const LOCKED_REASON = 'Retire once to unlock Prestige upgrades'
+    const lockedTree = history.length === 0
 
     return (
         <div className="prestige-page" ref={pageRef} onClick={() => setSelectedId(null)} style={pageHeight ? { height: pageHeight } : undefined}>
@@ -270,7 +274,7 @@ function PrestigePage({ rank = 1, hasEarlyRetirement = false, runStats = null, o
                                     <h4>Resets</h4>
                                     <ul>
                                         <li>Cash and rank (Rank {rank})</li>
-                                        <li>Reputation ({runStats.reputation})</li>
+                                        <li>Reputation ({Math.floor(runStats.reputation || 0).toLocaleString('en-GB')})</li>
                                         <li>Cities ({runStats.cities})</li>
                                         <li>Developments and upgrades ({runStats.developments + (runStats.upgrades || 0)})</li>
                                         <li>Milestones ({runStats.milestones})</li>
@@ -285,6 +289,7 @@ function PrestigePage({ rank = 1, hasEarlyRetirement = false, runStats = null, o
                                         <li>Achievements</li>
                                         <li>Terminal name</li>
                                         <li>Hyper-Link likes</li>
+                                        <li>Journal</li>
                                         <li>Run history</li>
                                     </ul>
                                 </div>
@@ -330,7 +335,7 @@ function PrestigePage({ rank = 1, hasEarlyRetirement = false, runStats = null, o
                             )}
                         </div>
                         <div className="prestige-modal-actions prestige-runs-actions">
-                            <button className="prestige-retire-btn" onClick={() => { playClickSound2(); setShowRuns(false) }}>Close</button>
+                            <button className="prestige-retire-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setShowRuns(false) }}>Close</button>
                         </div>
                     </div>
                 </div>
@@ -380,10 +385,10 @@ function PrestigePage({ rank = 1, hasEarlyRetirement = false, runStats = null, o
                                         <div key={rowIndex} className="prestige-row" style={{ '--n': row.length }}>
                                             {row.map((u, colIndex) => {
                                                 const isOwned = prestige.has(u.id)
-                                                const canBuy = prestige.canBuy(u.id)
+                                                const canBuy = !lockedTree && prestige.canBuy(u.id)
                                                 const state = isOwned ? 'owned' : canBuy ? 'available' : unlocked ? 'unaffordable' : 'locked'
                                                 const isSelected = selectedId === u.id
-                                                const popReason = isSelected ? prestige.blockedReason(u.id) : null
+                                                const popReason = isSelected ? (lockedTree && !isOwned ? LOCKED_REASON : prestige.blockedReason(u.id)) : null
                                                 return (
                                                     <div key={u.id} className={`prestige-slot prestige-slot-${state}`}>
                                                         <button

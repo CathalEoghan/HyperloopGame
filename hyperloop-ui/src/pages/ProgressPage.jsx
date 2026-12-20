@@ -23,6 +23,7 @@ import { scaleToTier, BIG_NUMBER_TIERS } from '../utils/bigNumbers.js'
 import cityCoordinates from '../data/cityCoordinates.js'
 import shareIcon from '../assets/misc/image.png'
 import { journalComplete, JOURNAL_ENTRY_TOTAL } from 'Managers/AchievementManager/AchievementManager.js'
+import { isFeatureUnlocked } from '../utils/featureUnlocks.js'
 import { PLAYER_NAME_KEY, PLAYER_TITLE_KEY } from '../utils/emailEngine.js'
 import giftIcon from '../assets/misc/gift.png'
 import growthIcon from '../assets/misc/growth.png'
@@ -328,9 +329,15 @@ function ProgressPage({ terminalName = 'My terminal', purchasedCities, unlockedC
     // reads better than 349/154) even though the city itself stays out of the grid - and out of the normal unlock
     // pool - until it's earned the usual way, as the secret finale after every other city is claimed.
     const totalCitiesCount = allCities.length
+    // The share strip's "of 6 continents": 7 once Antarctica is open
+    const continentTotal = new Set(visibleCities.map(c => c.continent)).size
     const totalCountriesCount = new Set(allCities.map(c => c.country)).size
     const purchasedNames = new Set(purchasedCities.map(c => c.name))
-    const unlockedNames = new Set((unlockedCities || []).map(c => c.name))
+    // Something being built counts as unlocked (shown in grey), not unknown: it has left the unlocked list and isn't
+    // connected or built yet, so it used to show as "Unknown City" (or "Unknown Development") until it was finished
+    const underConstructionCities = economyManager.progressionManager.citiesUnderConstruction || []
+    const underConstructionDevs = economyManager.progressionManager.developmentsUnderConstruction || []
+    const unlockedNames = new Set([...(unlockedCities || []), ...underConstructionCities].map(c => c.name))
     const sortedCities = [...visibleCities].sort((a, b) => a.name.localeCompare(b.name))
 
     const getCityState = (city) => {
@@ -341,7 +348,7 @@ function ProgressPage({ terminalName = 'My terminal', purchasedCities, unlockedC
 
     const sortedCountries = [...new Set(visibleCities.map(c => c.country))].sort()
     const purchasedCountries = new Set(purchasedCities.map(c => c.country))
-    const unlockedCountriesSet = new Set((unlockedCities || []).map(c => c.country))
+    const unlockedCountriesSet = new Set([...(unlockedCities || []), ...underConstructionCities].map(c => c.country))
 
     const getCountryState = (country) => {
         if (purchasedCountries.has(country)) return 'connected'
@@ -357,7 +364,7 @@ function ProgressPage({ terminalName = 'My terminal', purchasedCities, unlockedC
     // belongs in this collectible pool, not just Experimental Technology on its own.
     const collectibleDevelopments = [...allDevelopments, ...allUpgrades]
     const purchasedDevNames = new Set([...(purchasedDevelopments || []), ...(purchasedUpgrades || [])].map(d => d.name))
-    const unlockedDevNames = new Set([...(unlockedDevelopments || []), ...(unlockedUpgrades || [])].map(d => d.name))
+    const unlockedDevNames = new Set([...(unlockedDevelopments || []), ...(unlockedUpgrades || []), ...underConstructionDevs].map(d => d.name))
 
     const getDevelopmentState = (dev) => {
         if (purchasedDevNames.has(dev.name)) return 'connected'
@@ -419,14 +426,21 @@ function ProgressPage({ terminalName = 'My terminal', purchasedCities, unlockedC
     // beat £0 with a strictly-less-than check since no city earns a negative amount, so home won every time
     // there was at least one other connected city, whatever that city actually earned.
     const profitableCities = purchasedCities.slice(1)
-    const mostProfitableCity = profitableCities.length
+    // Only something that earns can be the most profitable, and the least profitable is a different one: with nothing
+    // scheduled yet, one city used to be both the most and the least profitable at £0/day
+    const bestCity = profitableCities.length
         ? profitableCities.reduce((best, c) => cityIncomes.get(c) > cityIncomes.get(best) ? c : best) : null
-    const leastProfitableCity = profitableCities.length
+    const mostProfitableCity = bestCity && cityIncomes.get(bestCity) > 0 ? bestCity : null
+    const worstCity = profitableCities.length
         ? profitableCities.reduce((worst, c) => cityIncomes.get(c) < cityIncomes.get(worst) ? c : worst) : null
+    const leastProfitableCity = mostProfitableCity && worstCity !== mostProfitableCity ? worstCity : null
 
     const revenueDevs = (purchasedDevelopments || []).filter(d => d.revenue > 0)
-    const mostProfitableDev = revenueDevs.length ? revenueDevs.reduce((best, d) => economyManager.getEffectiveDevIncomeWithBoosts(d) > economyManager.getEffectiveDevIncomeWithBoosts(best) ? d : best) : null
-    const leastProfitableDev = revenueDevs.length ? revenueDevs.reduce((worst, d) => economyManager.getEffectiveDevIncomeWithBoosts(d) < economyManager.getEffectiveDevIncomeWithBoosts(worst) ? d : worst) : null
+    // (the same for developments)
+    const bestDev = revenueDevs.length ? revenueDevs.reduce((best, d) => economyManager.getEffectiveDevIncomeWithBoosts(d) > economyManager.getEffectiveDevIncomeWithBoosts(best) ? d : best) : null
+    const mostProfitableDev = bestDev && economyManager.getEffectiveDevIncomeWithBoosts(bestDev) > 0 ? bestDev : null
+    const worstDev = revenueDevs.length ? revenueDevs.reduce((worst, d) => economyManager.getEffectiveDevIncomeWithBoosts(d) < economyManager.getEffectiveDevIncomeWithBoosts(worst) ? d : worst) : null
+    const leastProfitableDev = mostProfitableDev && worstDev !== mostProfitableDev ? worstDev : null
 
     // The furthest and nearest connected cities from the home city, by real distance
     const home = purchasedCities[0]
@@ -486,10 +500,10 @@ function ProgressPage({ terminalName = 'My terminal', purchasedCities, unlockedC
     const dayCount = (n) => `${n.toLocaleString('en-GB')} day${n === 1 ? '' : 's'}`
     const lifetimeStats = [
         { label: 'Achievements unlocked', value: `${achievementManager?.count ?? 0} / ${ACHIEVEMENT_IDS.size}` },
-        { label: 'Cities and developments upgraded', value: (achievementManager?.counter('devUpgrades') ?? 0) + (achievementManager?.counter('cityUpgrades') ?? 0) },
+        { label: 'Cities and developments upgraded', value: ((achievementManager?.counter('devUpgrades') ?? 0) + (achievementManager?.counter('cityUpgrades') ?? 0)).toLocaleString('en-GB') },
         // The daily streak (utils/dailyStreak.js): days in a row checked in for the Daily Bonus, now and at best
         { label: 'Current daily streak', value: dayCount(readStreak().count) },
-        { label: 'Daily bonuses collected', value: achievementManager?.counter('dailyBonus') ?? 0 },
+        { label: 'Daily bonuses collected', value: (achievementManager?.counter('dailyBonus') ?? 0).toLocaleString('en-GB') },
         // The daily press conference (the quiz in the Daily Bonus): every one finished, and those with full marks
         { label: 'Daily press conferences attended', value: (achievementManager?.counter('pressConferences') ?? 0).toLocaleString('en-GB') },
         { label: 'Delays compensated', value: (achievementManager?.counter('delaysCompensated') ?? 0).toLocaleString('en-GB') },
@@ -503,7 +517,7 @@ function ProgressPage({ terminalName = 'My terminal', purchasedCities, unlockedC
         // The Manager's own posts (the + in Hyper-Link), and how many of them flopped or went semi-viral
         { label: 'Hyper-Link post flops', value: (achievementManager?.counter('postFlops') ?? 0).toLocaleString('en-GB') },
         { label: 'Hyper-Link posts', value: (achievementManager?.counter('posts') ?? 0).toLocaleString('en-GB') },
-        { label: 'Hyper-Link posts liked', value: likedCount },
+        { label: 'Hyper-Link posts liked', value: likedCount.toLocaleString('en-GB') },
         { label: 'Hyper-Link semi-viral moments', value: (achievementManager?.counter('postVirals') ?? 0).toLocaleString('en-GB') },
         // Global Events (in connected cities, home terminal aside): what they've added to and taken from income, across
         // every run (ProgressionManager.recordGlobalEventIncome), and how many of each the player has had (App.jsx
@@ -758,6 +772,18 @@ function ProgressPage({ terminalName = 'My terminal', purchasedCities, unlockedC
                 <div className="progress-content">
                     {/* Share my terminal: a picture of the terminal to post or paste into a chat (components/ShareCardModal.jsx) */}
                     <div className="progress-share-row">
+                        <div className="progress-share-text">
+                            <span className="progress-share-title">Your terminal so far</span>
+                            <span className="progress-share-sub">
+                                {purchasedCities[0] && <>Home: {purchasedCities[0].name} · </>}Rank {economyManager.progressionManager.rankManager?.rank || 1}
+                            </span>
+                        </div>
+                        <div className="progress-share-chips">
+                            <span className="progress-share-chip"><strong>{purchasedCountries.size}</strong> {purchasedCountries.size === 1 ? 'country' : 'countries'}</span>
+                            <span className="progress-share-chip"><strong>{purchasedCities.length}</strong> {purchasedCities.length === 1 ? 'city' : 'cities'}</span>
+                            <span className="progress-share-chip"><strong>{new Set(purchasedCities.map(c => c.continent)).size}</strong> of {continentTotal} continents</span>
+                            {isFeatureUnlocked('journal', economyManager.progressionManager.rankManager?.rank || 1) && <span className="progress-share-chip">Journal <strong>{journalComplete().toLocaleString('en-GB')}/{JOURNAL_ENTRY_TOTAL.toLocaleString('en-GB')}</strong></span>}
+                        </div>
                         <button type="button" className="progress-share-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); openShare() }}>
                             <img src={shareIcon} alt="" />Share my terminal
                         </button>

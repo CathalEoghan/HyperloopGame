@@ -45,6 +45,8 @@ function CityPickerModal({ hidden = false, cities, onPick, onCancel, title = 'Lo
                     placeholder="Search by city or country"
                     value={query}
                     onChange={e => setQuery(e.target.value)}
+                    // Escape with something typed clears it, as every other search in the game does (and nothing else here)
+                    onKeyDown={e => { if (e.key === 'Escape' && query) { e.preventDefault(); e.stopPropagation(); setQuery('') } }}
                     autoFocus
                 />
                 <div className="citypicker-tiers">

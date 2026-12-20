@@ -23,7 +23,7 @@ import { recordShopPreview } from './utils/shopPreviews.js'
 import FirstLoopModal from './components/FirstLoopModal.jsx'
 import FeatureUnlockModal from './components/FeatureUnlockModal.jsx'
 import FirstUnlockModal from './components/FirstUnlockModal.jsx'
-import { useSeenUnlocks, primeSeenUnlocks, isNewUnlock, cityKey, devKey } from './utils/newUnlocks.js'
+import { useSeenUnlocks, primeSeenUnlocks, markUnlockSeen, isNewUnlock, cityKey, devKey } from './utils/newUnlocks.js'
 import { isFeatureUnlocked, takeNewlyUnlocked, highestRankReached, FEATURES } from './utils/featureUnlocks.js'
 import JournalModal from './components/JournalModal.jsx'
 import { syncJournal } from './utils/journal.js'
@@ -83,6 +83,7 @@ import { EconomyManager } from "Managers/EconomyManager/EconomyManager.js"
 import { TimeManager } from "Managers/TimeManager/TimeManager.js";
 import { ConstructionManager } from "Managers/ConstructionManager/ConstructionManager.js";
 import { PrestigeManager, PRESTIGE_MIN_RANK } from "Managers/PrestigeManager/PrestigeManager.js";
+import { RANK_MILESTONES } from "./utils/rankMilestones.js";
 import { AUTO_WORK_INTERVAL_MS, workClicksDue, autoWorkEnabled } from "Managers/PrestigeManager/autoWork.js";
 import { autoClaimRankUpsEnabled, AUTO_CLAIM_RANKUPS_KEY } from "./utils/autoClaimRankUps.js";
 import { videoMessagePopupsEnabled } from "./utils/videoMessagePopups.js";
@@ -236,7 +237,10 @@ function readTabLock() {
 
 function claimTabLock(id, force = false) {
   const lock = readTabLock();
-  if (!force && lock && lock.id !== id && Date.now() - lock.at < TAB_LOCK_STALE_MS) return false;
+  // A lock stamped ahead of now is from before the computer's clock was put back, not from a tab running now (tabs share
+  // the clock, and a live one restamps it every tick): it used to count as fresh until real time caught up with it
+  const age = Date.now() - lock?.at;
+  if (!force && lock && lock.id !== id && age > -2000 && age < TAB_LOCK_STALE_MS) return false;
   localStorage.setItem(TAB_LOCK_KEY, JSON.stringify({ id, at: Date.now() }));
   releaseTabLockOnLeave(id);
   return true;
@@ -1030,7 +1034,10 @@ function App() {
     try { localStorage.setItem('hyperloop_global_events_badge_seen', JSON.stringify(keys)) } catch { /* storage full: the badge comes back next time */ }
   }
   const globalEventsExperienced = useRef(null)
-  const globalEventsExperienceTick = () => {
+  // locked: Global Events aren't open (before their rank, or after a retire until it's reached again). Nothing is counted,
+  // but the moment counted up to keeps moving: otherwise reaching the rank again counted - and paid a campaign's
+  // Reputation for - the events in the player's cities through the hours it was locked, as if the game had been closed
+  const globalEventsExperienceTick = (locked = false) => {
     const KEY = 'hyperloop_global_events_experienced'
     const now = Date.now()
     if (globalEventsExperienced.current === null) {
@@ -1042,6 +1049,14 @@ function App() {
     }
     const st = globalEventsExperienced.current
     if (now < st.since) return
+    if (locked) {
+      st.since = now
+      if (now - st.written > 60000) {
+        st.written = now
+        try { localStorage.setItem(KEY, JSON.stringify({ since: now, counted: [...st.counted] })) } catch { /* storage full */ }
+      }
+      return
+    }
     const mine = new Set(progressionManager.purchasedCities.filter(c => economyManager.isCityEarning(c)).map(c => c.name))
     const found = new Map()
     if (mine.size > 0) {
@@ -1074,7 +1089,7 @@ function App() {
       // One: "People travelling to the Grand Prix in Monaco are dying to get on your loops!" / "+10 Reputation · ×2 income
       // from Monaco for the next 1d 20h". Two or more at once (several starting together, or on coming back): one toast
       // for them all
-      const still = (e) => (e.end > now ? ` · ${formatEventEffect(forPlayer(e).multiplier)} income from ${e.city} for the next ${formatEventTimeLeft(e.end, now).replace(' left', '')}` : '')
+      const still = (e) => (e.end > now ? ` · ${formatEventEffect(forPlayer(e).multiplier)} income from ${e.city} for the next ${formatEventTimeLeft(e.end, now).replace(' left', '').replace(' ', '\u00a0')}` : '')   // "1d 13h" kept on one line
       const toasts = campaigns.length > 1
         ? [{ key: `global-campaigns-${now}`, label: 'Global Event Campaigns', icon: planetIcon, sound: playGlobalEventSound,
             title: 'Your terminal is bustling with so many active global event campaigns!', subtitle: `+${rep} Reputation` }]
@@ -1404,6 +1419,8 @@ function App() {
       cityList: pm.purchasedCities.map(c => ({ name: c.name, country: c.country, continent: c.continent, tier: c.tier })),
       builtNames: Object.fromEntries(MILESTONE_CATEGORIES.map(c => [c, [...pm.purchasedDevelopments, ...pm.purchasedUpgrades].filter(d => d.category === c).map(d => d.name)])),
       removedDevs: readStoredList('hyperloop_removed_developments'), world: EMAIL_WORLD,
+      // The most a "keep at least ... in the bank" request already agreed to asks to keep (paying up front mustn't break it)
+      holdCashTarget: Math.max(0, ...emailsRef.current.filter(e => e.state === 'agreed' && e.type === 'holdCash').map(e => e.target)),
     }
   }
   // Returns false when nothing was answered (so the inbox keeps the Agree and Refuse buttons)
@@ -1445,14 +1462,8 @@ function App() {
     readStoredList('hyperloop_claimed_milestones')
       .flatMap(key => LEGACY_MILESTONE_CLAIMS[key] ? [key, `milestone_${LEGACY_MILESTONE_CLAIMS[key]}`] : [key])
   ));
-  const MILESTONES = [
-    { rank: 10, upgradeName: 'Commemorative Displays' },
-    { rank: 25, upgradeName: 'Anniversary Sales' },
-    // Not handed over: it is unlocked, and bought with 50 Reputation (Development > Upgrades)
-    { rank: PRESTIGE_MIN_RANK, upgradeName: 'Early Retirement' },
-    { rank: 100, upgradeName: "Founders' Hall" },
-    { rank: 200, upgradeName: 'VIP Pods' },
-  ];
+  // utils/rankMilestones.js (the Journal reads the same list)
+  const MILESTONES = RANK_MILESTONES;
   // What the XP bar shows at its right-hand end: the nearest rank above this one that opens a feature (one never reached
   // on any run) or hands over a rank milestone's upgrade (each run). Two on the same rank are named together
   const nextRankReward = (() => {
@@ -1483,6 +1494,8 @@ function App() {
         .concat(highestRankReached(rankSet) >= 40 ? PRESTIGE_UPGRADES.map(u => u.name) : []),
       builtDevs: [...pm.purchasedDevelopments, ...pm.purchasedUpgrades].map(d => d.name)
         .concat(PRESTIGE_UPGRADES.filter(u => PrestigeManager.owns(u.id)).map(u => u.name)),
+      // When this run connected or built each one, so those from before the Journal keep their real dates
+      dates: { cities: pm.cityConnectedDates || {}, devs: pm.developmentBuiltDates || {} },
     });
   });
   // A milestone can be noticed by more than one path (the load check, a rank-up while playing, a skipped rank), so it
@@ -2201,6 +2214,9 @@ function App() {
 
   const tickIntervalRef = useRef(null);
   const lastWaitCheckRef = useRef(Date.now());
+  // Until when a tab that has just handed over to another ignores the lock being empty: the other tab reloads before
+  // it claims the lock, and taking it back in between would bounce the game straight back here
+  const handoverGraceUntilRef = useRef(0);
 
   const startTick = () => {
     if (tickIntervalRef.current) return;
@@ -2214,7 +2230,9 @@ function App() {
         // If this tab itself was asleep, the lock only looks old because of that; give the playing tab
         // a moment to refresh it before deciding it has gone away.
         if (sinceLastCheck > TAB_LOCK_STALE_MS) return;
-        if (!lock || checkedAt - lock.at > TAB_LOCK_STALE_MS) takeOverAndReload();
+        if (!lock && checkedAt < handoverGraceUntilRef.current) return;
+        // A lock stamped ahead of now has gone away too (see claimTabLock): a playing tab restamps it every second
+        if (!lock || checkedAt - lock.at > TAB_LOCK_STALE_MS || checkedAt - lock.at < -2000) takeOverAndReload();
         return;
       }
       if (lock && lock.id !== tabId) {
@@ -2480,7 +2498,7 @@ function App() {
       // Every tick (about once a second), so a fulfilled request is announced as soon as it happens
       if (!blockedRef.current && !onboarding && featureOn('emails')) emailTickRef.current?.();
       // Counted whatever is on screen (it shows nothing itself; any achievement it brings waits its turn like the rest)
-      if (!onboarding && featureOn('globalEvents')) globalEventsExperienceRef.current?.();
+      if (!onboarding) globalEventsExperienceRef.current?.(!featureOn('globalEvents'));
       if (!onboarding) birthdayTickRef.current?.();
 
       // Hyper-Link post generation every 1-3 minutes, from the first connected city on (it used to wait for a second city,
@@ -2937,7 +2955,10 @@ function App() {
       if (e.key !== TAKEOVER_REQUEST_KEY || !e.newValue || e.newValue === tabId || blockedRef.current) return;
       writeSaveSafely();
       blockedRef.current = true;
-      stopTick();
+      // The tick keeps running, as a waiting tab's does (it does nothing else while blocked), so this tab takes the game
+      // back by itself once the other one is closed. It used to stop here, leaving "Play here instead" as the only way back.
+      handoverGraceUntilRef.current = Date.now() + 30000;
+      lastWaitCheckRef.current = Date.now();
       localStorage.removeItem(TAB_LOCK_KEY);
       setBlockedByOtherTab(true);
     };
@@ -3091,6 +3112,29 @@ function App() {
     setActiveTab('Home')
   }, activeTab !== 'Home' && !popupCoversApp && !showDepartureBoard)
 
+  // Number keys open the bottom bar's tabs in its order: 1 is Home, and Settings is always last (5, or 6 once Prestige is
+  // on the bar). Only on the game itself: not while typing, not with a popup, a card or the board open, and not before the
+  // terminal has been entered, so a key can never move the page from behind something waiting for an answer.
+  const prestigeOnBar = featureOn('prestige');
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.repeat || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || !/^[1-9]$/.test(e.key)) return;
+      const tab = ['Home', 'Cities', 'Development', 'Progress', ...(prestigeOnBar ? ['Prestige'] : []), 'Settings'][Number(e.key) - 1];
+      if (!tab || tab === activeTab) return;
+      if (!hasEnteredRef.current || blockedRef.current || leavingRef.current || showDepartureBoard || popupCoversApp) return;
+      const el = document.activeElement;
+      if (el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable)) return;
+      // Popups that live outside the game's own box (some are portalled onto the page), and cards opened on a page
+      const shown = el => el.getClientRects().length > 0 && getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden';
+      if ([...document.querySelectorAll('[class*="overlay"], [role="dialog"]')].some(shown)) return;
+      e.preventDefault();
+      playClickSound2();
+      setActiveTab(tab);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [activeTab, showDepartureBoard, popupCoversApp, prestigeOnBar]);
+
   if (blockedByOtherTab) {
     return (
       <div style={{ position: 'fixed', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#111', padding: '24px', boxSizing: 'border-box' }}>
@@ -3183,7 +3227,10 @@ function App() {
 
   // Shop: buying costs Reputation and equips the item straight away. Returns false when the player can't afford it.
   const updateCosmetics = (next) => { writeCosmetics(next); setCosmetics(next); applyCosmetics(next); };
+  // Both buy handlers read what's owned from storage, not from the last render: two quick clicks on Buy could otherwise
+  // both see it as not owned yet and pay for it twice
   const handleShopBuy = (category, item) => {
+    const cosmetics = readCosmetics();
     if (isOwned(cosmetics, category, item.id)) return true;
     // Supporter-tier items aren't for sale with Reputation (0 cost or not) - they unlock with the Supporter's
     // Set DLC. The Shop never shows a Buy button for them, but refuse here too in case anything ever calls this.
@@ -3196,6 +3243,7 @@ function App() {
     return true;
   };
   const handleShopEquip = (category, item) => {
+    const cosmetics = readCosmetics();
     if (!isOwned(cosmetics, category, item.id)) return;
     updateCosmetics(withEquipped(cosmetics, category, item.id));
     triggerSave();
@@ -3204,6 +3252,7 @@ function App() {
   // Bundles: buy/equip every not-yet-owned piece at once, at bundlePrice()'s already-discounted total. A
   // 'premium' bundle (future Supporter's Set DLC) can't be bought with Reputation - same rule as a tier:'supporter' item.
   const handleBundleBuy = (bundle) => {
+    const cosmetics = readCosmetics();
     if (isBundleOwned(cosmetics, bundle)) return true;
     if (bundle.tier === 'premium') return false;
     const price = bundlePrice(cosmetics, bundle);
@@ -3220,6 +3269,7 @@ function App() {
     return true;
   };
   const handleBundleEquip = (bundle) => {
+    const cosmetics = readCosmetics();
     if (!isBundleOwned(cosmetics, bundle)) return;
     let next = cosmetics;
     bundlePieces(bundle).forEach(({ category, id }) => { next = withEquipped(next, category, id); });
@@ -3375,6 +3425,9 @@ function App() {
               progressionManager.addReputation(-20);
             }
             progressionManager.disconnectCity(city);
+            // Back on the cities to connect, but not as a NEW one: it's been connected before (a city connected without
+            // ever being looked at on the Cities page, a Government Grants one say, came back with a NEW tag)
+            markUnlockSeen(cityKey(city.name));
             dropCityFromTimetable(city.name);
             // Passengers react on Hyper-Link (the disconnected_city posts)
             hyperLinkTriggerRef.current = { type: 'disconnected_city', data: { city: city.name } };
@@ -3426,6 +3479,8 @@ function App() {
             hyperLinkTriggerRef.current = { type: 'development_renamed', data: renamedData }
           }}
           onRemove={(development) => {
+            // Back in Ready to develop, but not as a NEW one: it's been built before
+            markUnlockSeen(devKey(development.name));
             unlockAchievement('hereTodayGoneTomorrow')
             // Since the Ducks Left: checked at the moment of removal, not as a state check, since once the
             // Petting Zoo is gone there's no way to tell "removed" from "never built" from the saved state alone.
@@ -3787,7 +3842,9 @@ function App() {
         />
       )}
 
-      {!dailyLoginData && !showOfflineModal && revealedUpgradeQueue.length > 0 && devRevealQueue.length === 0 && !claimedCity && !cityClaimPending && !claimAllCities && !claimAllDevs && (
+      {/* The reveals wait while a delay or a farewell/greeting is up, as the rank-up and milestone popups do: they used to open
+          together, one stacked on the other */}
+      {!dailyLoginData && !showOfflineModal && !activeDelay && !activeDeparture && revealedUpgradeQueue.length > 0 && devRevealQueue.length === 0 && !claimedCity && !cityClaimPending && !claimAllCities && !claimAllDevs && (
         <UpgradeRevealModal
           key={revealedUpgradeQueue[0].name}
           upgrade={revealedUpgradeQueue[0]}
@@ -3858,8 +3915,8 @@ function App() {
           delay={activeDelay}
           economyManager={economyManager}
           balance={balance}
-          onCompensate={(cost) => { if (progressionManager.balance < cost) { playNotEnoughFundsSound(); return; } unlockAchievement('sorry'); achievements.addCounter('delaysCompensated'); progressionManager.addCash(-cost); localStorage.removeItem('hyperloop_pending_delay'); setActiveDelay(null); triggerSave(); hyperLinkTriggerRef.current = { type: activeDelay?.kind === 'arrival' ? 'arrivalDelayCompensated' : 'delayCompensated', data: { delayedCity: activeDelay?.name } }; fireOfficialHyperLinkPost({ type: 'officialDelayCompensated', data: { delayedCity: activeDelay?.name, loopCode: delayLoopCode(activeDelay) } }); }}
-          onDismiss={(repCost) => { unlockAchievement('toughLuck'); achievements.addCounter('delaysRefused'); progressionManager.addReputation(-repCost); setReputation(shownReputation()); localStorage.removeItem('hyperloop_pending_delay'); setActiveDelay(null); triggerSave(); hyperLinkTriggerRef.current = { type: activeDelay?.kind === 'arrival' ? 'arrivalDelayNotCompensated' : 'delayNotCompensated', data: { delayedCity: activeDelay?.name, terminalName } }; fireOfficialHyperLinkPost({ type: 'officialDelay', data: { delayedCity: activeDelay?.name, loopCode: delayLoopCode(activeDelay) } }); }}
+          onCompensate={(cost) => { if (progressionManager.balance < cost) { playNotEnoughFundsSound(); return; } unlockAchievement('sorry'); achievements.addCounter('delaysCompensated'); progressionManager.addCash(-cost); localStorage.removeItem('hyperloop_pending_delay'); setActiveDelay(null); triggerSave(); hyperLinkTriggerRef.current = { type: activeDelay?.kind === 'arrival' ? 'arrivalDelayCompensated' : 'delayCompensated', data: { delayedCity: activeDelay?.name } }; fireOfficialHyperLinkPost({ type: activeDelay?.kind === 'arrival' ? 'officialDelayCompensatedArrival' : 'officialDelayCompensated', data: { delayedCity: activeDelay?.name, loopCode: delayLoopCode(activeDelay) } }); }}
+          onDismiss={(repCost) => { unlockAchievement('toughLuck'); achievements.addCounter('delaysRefused'); progressionManager.addReputation(-repCost); setReputation(shownReputation()); localStorage.removeItem('hyperloop_pending_delay'); setActiveDelay(null); triggerSave(); hyperLinkTriggerRef.current = { type: activeDelay?.kind === 'arrival' ? 'arrivalDelayNotCompensated' : 'delayNotCompensated', data: { delayedCity: activeDelay?.name, terminalName } }; fireOfficialHyperLinkPost({ type: activeDelay?.kind === 'arrival' ? 'officialDelayArrival' : 'officialDelay', data: { delayedCity: activeDelay?.name, loopCode: delayLoopCode(activeDelay) } }); }}
         />
       )}
 
@@ -3944,7 +4001,7 @@ function App() {
         );
       })()}
 
-      {!dailyLoginData && devRevealQueue.length > 0 && !showOfflineModal && !claimedCity && !claimAllCities && !claimAllDevs && (
+      {!dailyLoginData && devRevealQueue.length > 0 && !showOfflineModal && !activeDelay && !activeDeparture && !claimedCity && !claimAllCities && !claimAllDevs && (
         <DevelopmentRevealModal
           key={devRevealQueue[0].name}
           development={devRevealQueue[0]}
@@ -4109,6 +4166,7 @@ function App() {
           homeCity={progressionManager.purchasedCities[0]?.name}
           adjust={forPlayer}
           insider={PrestigeManager.owns('insiderKnowledge')}
+          scheduled={new Set(progressionManager.purchasedCities.filter(c => economyManager.isCityEarning(c)).map(c => c.name))}
           onShow={(city) => { setShowGlobalEvents(false); setActiveTab('Home'); setGlobeFocus({ city, nonce: Date.now() }); }}
           onClose={() => setShowGlobalEvents(false)}
         />
@@ -4167,11 +4225,12 @@ function App() {
               // The counter catches up as the announcement (and its sound) arrives
               if (post.repChange) setReputation(shownReputation());
               // "Bombed" / "Your post is getting virtually no attention… how embarrassing! (-5 Reputation)"
-              const rep = `(${post.repChange >= 0 ? '+' : ''}${post.repChange} Reputation${cult ? ', Cult of Celebrity' : ''})`;
+              // Nothing for a post that changed nothing ("Meh" used to end "(+0 Reputation)")
+              const rep = post.repChange ? ` (${post.repChange > 0 ? '+' : ''}${post.repChange} Reputation${cult ? ', Cult of Celebrity' : ''})` : '';
               setAchievementQueue(prev => [...prev, {
                 key: `post-${post.id}`, label: 'Hyper-Link', icon: phoneIcon,
                 sound: playHyperLinkPostUpdateSound,
-                title: outcome.title, subtitle: `${outcome.subtitle} ${rep}`,
+                title: outcome.title, subtitle: `${outcome.subtitle}${rep}`,
               }]);
               // After the announcement, so the achievement's own toast follows it rather than giving the result away
               if (post.outcome === 'viral') unlockAchievement('fiveMinutesOfFame');

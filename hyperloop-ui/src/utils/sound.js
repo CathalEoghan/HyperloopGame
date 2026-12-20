@@ -40,7 +40,7 @@ import goodApplauseSound from '../assets/sounds/goodApplause.mp3'
 import journalOpenSound from '../assets/sounds/journalOpen.mp3'
 import journalCloseSound from '../assets/sounds/journalClose.mp3'
 import journalPageSound from '../assets/sounds/journalChangeSection.mp3'
-import { getEquippedItem } from './cosmetics.js'
+import { getEquippedItem, COSMETICS_EVENT } from './cosmetics.js'
 import { startAmbient, duckAmbient, quizMusicOn, fadeOutAmbient } from './ambient.js'
 
 let audioUnlocked = false
@@ -282,12 +282,33 @@ const workVoices = createVoiceManager()
 const WORK_CLICK_MIN_GAP_MS = 70
 const lastWorkClick = { src: null }
 let lastWorkClickAt = 0
+// The equipped Work sound's samples, kept in memory (src -> a blob: URL) so a click plays at once. Each click makes a new
+// Audio, and a sample not heard yet used to be downloaded right then: a set with several samples, picked at random (Harvest
+// has 8), took about 10 seconds of clicking before every sample had played once and the clicks stopped lagging, and fast
+// clicking started several downloads of the same file. Now the whole set is fetched as soon as it's equipped (and when the
+// game loads), and a click uses the in-memory copy, falling back to the file itself until that copy is ready.
+const warmClips = new Map()   // src -> blob URL, or null while it's being fetched
+const equippedWorkSrcs = () => { const item = getEquippedItem('workSound'); return item?.srcs?.length ? item.srcs : [item?.src ?? workClickSound] }
+function warmWorkSounds() {
+    if (typeof window === 'undefined' || typeof fetch !== 'function' || !/^https?:$/.test(window.location?.protocol)) return
+    equippedWorkSrcs().forEach(src => {
+        if (warmClips.has(src)) return
+        warmClips.set(src, null)
+        fetch(src).then(r => (r.ok ? r.blob() : Promise.reject(new Error(r.status))))
+            .then(blob => warmClips.set(src, URL.createObjectURL(blob)))
+            .catch(() => warmClips.delete(src))   // tried again next time it's equipped
+    })
+}
+if (typeof window !== 'undefined') {
+    warmWorkSounds()
+    window.addEventListener(COSMETICS_EVENT, warmWorkSounds)   // bought or equipped in the Shop
+}
+
 export function playWorkClickSound() {
     const now = performance.now()
     if (now - lastWorkClickAt < WORK_CLICK_MIN_GAP_MS) return
     lastWorkClickAt = now
-    const item = getEquippedItem('workSound')
-    const audio = playRandomNoRepeat(item?.srcs?.length ? item.srcs : [item?.src ?? workClickSound], lastWorkClick, 'workClicks')
+    const audio = playRandomNoRepeat(equippedWorkSrcs().map(src => warmClips.get(src) || src), lastWorkClick, 'workClicks')
     if (audio) workVoices.add(audio)
 }
 

@@ -214,11 +214,15 @@ describe('station announcements: fillers for a quiet terminal', () => {
     })
 
     it('makes the rare ones rare', () => {
+        // With nothing built, a rare line should come up a quarter as often as an ordinary one. Counted over 20,000 picks
+        // (worked out from FILLERS, so adding lines doesn't break it): 2,000 left the rare line too close to the limits
+        const open = FILLERS.filter(f => !f.needs)
+        const share = 0.25 / open.reduce((sum, f) => sum + (f.rare ? 0.25 : 1), 0)
+        const runs = 20000
         let rare = 0
-        for (let i = 0; i < 2000; i++) if (pickFiller(() => false, [], Math.random).id === 'f_suitcase') rare++
-        // ten lines can be said with nothing built, one of them rare: about 1 in 37
-        expect(rare).toBeGreaterThan(20)
-        expect(rare).toBeLessThan(110)
+        for (let i = 0; i < runs; i++) if (pickFiller(() => false, [], Math.random).id === 'f_suitcase') rare++
+        expect(rare).toBeGreaterThan(runs * share * 0.6)
+        expect(rare).toBeLessThan(runs * share * 1.4)
     })
 
     it('is said only when nothing else is waiting, and dropped when something is', () => {

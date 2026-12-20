@@ -20,18 +20,26 @@ export function readJournal() {
 // Notes everything given that the Journal doesn't have yet, and says whether anything was new. Called from the game's tick
 // (App.jsx), so it only writes when something has changed.
 //   seenCities / connectedCities / seenDevs / builtDevs: lists of names
-export function syncJournal({ seenCities = [], connectedCities = [], seenDevs = [], builtDevs = [] }, now = Date.now()) {
+//   dates: { cities: { name: when connected }, devs: { name: when built } } - what the run itself remembers (ms or an ISO
+//     string). A city or development from before the Journal existed would otherwise be dated the day it was first noted
+//     here; with these it keeps its real date. An earlier date than the one noted always wins (it's still the first time).
+export function syncJournal({ seenCities = [], connectedCities = [], seenDevs = [], builtDevs = [], dates = {} }, now = Date.now()) {
     const j = readJournal()
     let changed = false
-    const mark = (book, name, field) => {
+    const when = (book, name) => {
+        const raw = dates[book]?.[name]
+        const t = typeof raw === 'number' ? raw : Date.parse(raw)
+        return Number.isFinite(t) && t > 0 && t < now ? t : now
+    }
+    const mark = (book, name, field, at = now) => {
         const entry = book[name] || (book[name] = {})
-        if (!entry.seen) { entry.seen = now; changed = true }
-        if (field && !entry[field]) { entry[field] = now; changed = true }
+        if (!entry.seen || entry.seen > at) { entry.seen = at; changed = true }
+        if (field && (!entry[field] || entry[field] > at)) { entry[field] = at; changed = true }
     }
     seenCities.forEach(n => mark(j.cities, n, null))
-    connectedCities.forEach(n => mark(j.cities, n, 'connected'))
+    connectedCities.forEach(n => mark(j.cities, n, 'connected', when('cities', n)))
     seenDevs.forEach(n => mark(j.devs, n, null))
-    builtDevs.forEach(n => mark(j.devs, n, 'built'))
+    builtDevs.forEach(n => mark(j.devs, n, 'built', when('devs', n)))
     if (changed) {
         try { localStorage.setItem(JOURNAL_KEY, JSON.stringify(j)) } catch { /* storage full: try again next time */ }
     }

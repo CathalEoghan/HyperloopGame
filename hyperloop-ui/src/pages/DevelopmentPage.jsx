@@ -14,6 +14,7 @@ import crowdIcon from '../assets/misc/crowd.png'
 import growthIcon from '../assets/misc/growth.png'
 import { PrestigeManager } from 'Managers/PrestigeManager/PrestigeManager.js'
 import { allDevelopments } from '../../../DevelopmentManager/DevelopmentRegistry.js'
+import { allCities } from '../../../CityManager/CityRegistry.js'
 import { matchesSearch, matchesDevelopment } from '../utils/search.js'
 import './DevelopmentPage.css'
 import './CardGrid.css'
@@ -27,7 +28,7 @@ import { EFFECT_DESCRIPTIONS, stackingNote } from '../utils/effectDescriptions.j
 import { playClickSound2, playHoverSound, playConstructionSound, playNotEnoughFundsSound, playFarewellAcceptSound, playBigMomentSound } from '../utils/sound.js'
 import cashIcon from '../assets/misc/cash.png'
 import { usePersistedChoice } from '../utils/usePersistedChoice.js'
-import { DEV_NAME_MAX_LENGTH, getRenameRepCost, resolveDevelopmentName } from 'Managers/ProgressionManager/ProgressionManager.js'
+import { DEV_NAME_MAX_LENGTH, MAX_DEV_LEVEL, getRenameRepCost, resolveDevelopmentName } from 'Managers/ProgressionManager/ProgressionManager.js'
 import reputationIcon from '../assets/misc/reputation.png'
 import constructionIcon from '../assets/misc/construction.png'
 import { developmentVerb, developmentVerbPast } from '../data/developmentVerbs.js'
@@ -172,9 +173,9 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
         else if (activeCategory !== 'All') result = result.filter(d => d.category === activeCategory)
         // A renamed development is found by either of its names
         if (search.trim()) result = result.filter(d => matchesSearch(nameOf(d), search) || matchesDevelopment(d.name, search))
-        if (sortBy === 'revenue-high') result.sort((a, b) => incomeOf(b) - incomeOf(a))
-        else if (sortBy === 'revenue-low') result.sort((a, b) => incomeOf(a) - incomeOf(b))
-        // Ties are A–Z rather than in whatever order the lists happen to hold them
+        // Ties (every upgrade earns nothing, say) are A–Z rather than in whatever order the lists happen to hold them
+        if (sortBy === 'revenue-high') result.sort((a, b) => incomeOf(b) - incomeOf(a) || nameOf(a).localeCompare(nameOf(b)))
+        else if (sortBy === 'revenue-low') result.sort((a, b) => incomeOf(a) - incomeOf(b) || nameOf(a).localeCompare(nameOf(b)))
         else if (sortBy === 'category') result.sort((a, b) => a.category.localeCompare(b.category) || nameOf(a).localeCompare(nameOf(b)))
         else if (sortBy === 'upgrades-first') result.sort((a, b) => (a.revenue ? 1 : 0) - (b.revenue ? 1 : 0) || nameOf(a).localeCompare(nameOf(b)))
         else result.sort((a, b) => nameOf(a).localeCompare(nameOf(b)))
@@ -257,11 +258,11 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
         if (boughtAny) { playClickSound2(); playConstructionSound(); onSave() } else playNotEnoughFundsSound()
     }
 
-    // What the developments shown add up to (the category and search filter them, as the cards are), like the Cities page's
-    // total: it sits beside the category's "built" count, so it was read as that category's income. Ones still being built
+    // What the category picked earns, like its "x / y developed" beside it and the Cities page's total: the search doesn't
+    // narrow it (searching for one development used to leave "3 / 405 developed" beside 0/hr). Ones still being built
     // aren't earning yet, so they don't count.
-    const totalRevenue = economyManager.withFoundersHall(sortedPurchased
-        .filter(d => d.revenue && purchased.includes(d))
+    const totalRevenue = economyManager.withFoundersHall(purchased
+        .filter(d => d.revenue && inScope(d, activeCategory))
         .reduce((sum, d) => sum + economyManager.getEffectiveDevIncomeWithBoosts(d), 0))
 
     const getUpgradeInfo = (dev) => progressionManager.getDevelopmentUpgradeCostInfo(dev, 1.0 - economyManager.getUpgradeSum('developmentUpgradeDiscount'))
@@ -272,7 +273,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
     // card, then the card), and only then does the page-level Escape (back to Home) get a turn. Registered lowest layer
     // first on purpose: the later a hook is registered, the higher it ranks.
     useEscapeToClose(() => { playClickSound2(); closeModal() }, !!selectedDevelopment)
-    useEscapeToClose(() => setConfirmRemove(false), confirmRemove)
+    useEscapeToClose(() => { playClickSound2(); setConfirmRemove(false) }, confirmRemove)
     useEscapeToClose(() => { playClickSound2(); setShowUpgradeModal(false) }, showUpgradeModal)
     useEscapeToClose(() => { playClickSound2(); setShowRenameModal(false) }, showRenameModal)
     useEscapeToClose(() => { playClickSound2(); setShowNoFunds(false) }, showNoFunds)
@@ -310,7 +311,8 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                 <div className="cg-photo">
                     <img src={developmentThumbnails[development.name] || developmentImages[development.name]} alt="" loading="lazy" />
                     <span className={`cg-tier${isUpgrade ? ' cg-tier-upgrade' : ''}`}>{isUpgrade ? 'UPGRADE' : development.category.toUpperCase()}</span>
-                    {level > 0 && !isUnderConstruction && <span className="cg-lvl">LVL {level}</span>}
+                    {/* Out of 10, as a city's line level is on its card (MAX once it's all the way) */}
+                    {level > 0 && !isUnderConstruction && <span className="cg-lvl">{level >= MAX_DEV_LEVEL ? 'LVL MAX' : `LVL ${level}/${MAX_DEV_LEVEL}`}</span>}
                     {isAvailable && isNewUnlock(seenUnlocks, devKey(development.name)) && <NewTag seenKey={devKey(development.name)} />}
                     {isUnderConstruction && (
                         <div className="cg-building">
@@ -372,7 +374,9 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                 const busyPct = economyManager.getDevelopmentBusyPercent()
                 return (
                     <div className="cg-toolbar">
-                        <input className="dev-search" type="text" placeholder="Search developments..." value={search} onChange={e => setSearch(e.target.value)} />
+                        <input className="dev-search" type="text" placeholder="Search developments..." value={search} onChange={e => setSearch(e.target.value)}
+                            // Escape with something typed clears it, as every other search in the game does
+                            onKeyDown={e => { if (e.key === 'Escape' && search) { e.preventDefault(); e.stopPropagation(); setSearch('') } }} />
                         <div className="cg-chips">
                             {CATEGORIES.map(cat => (
                                 <button key={cat} className={`cg-chip${activeCategory === cat ? ' cg-chip-on cg-chip-dark' : ''}`}
@@ -383,7 +387,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                                 </button>
                             ))}
                         </div>
-                        <select className="sort-select" aria-label="Sort developments" value={sortBy} onChange={e => setSortBy(e.target.value)}>
+                        <select className="sort-select" aria-label="Sort developments" value={sortBy} onMouseEnter={() => playHoverSound()} onChange={e => { playClickSound2(); setSortBy(e.target.value) }}>
                             <option value="alphabetical">A–Z</option>
                             <option value="revenue-high">Highest income</option>
                             <option value="revenue-low">Lowest income</option>
@@ -606,11 +610,13 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                                     // A developed development: the same frame as the Build popup (PopupKit.css), with what it
                                     // earns (or does) in a white box and Upgrade as the one filled button
                                     const dev = selectedDevelopment
-                                    const sourceCity = purchasedCities.find(city => city.rewards.some(r => r.name === dev.name))
+                                    // The city that brought it, connected or not: one disconnected since is said to be
+                                    const sourceCity = allCities.find(city => city.rewards.some(r => r.name === dev.name))
+                                    const sourceGone = sourceCity && !purchasedCities.some(c => c.name === sourceCity.name)
                                     const date = formatDate(progressionManager.developmentBuiltDates[dev.name])
                                     const builtVerb = dev.effectType === 'earlyRetirement' ? 'Purchased' : developmentVerbPast(dev.name)
                                     const sub = [
-                                        sourceCity && <>Unlocked with <strong>{sourceCity.name}</strong></>,
+                                        sourceCity && <>Unlocked with <strong>{sourceCity.name}</strong>{sourceGone && <> (no longer connected)</>}</>,
                                         date && <>{builtVerb} {date}</>,
                                     ].filter(Boolean)
                                     const image = developmentImages[dev.name] || developmentThumbnails[dev.name]
@@ -711,17 +717,25 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                                         if (income > 0) losses.push(<><strong><AbbreviatedNumber value={perHour(income)} icon={cashIcon} iconAlt="cash" iconSize={13} suffix="/hr" /></strong> income</>)
                                         if (level > 0) losses.push(<>its upgrade level (<strong>LVL {level}</strong>)</>)
                                         if (isRenamed(selectedDevelopment)) losses.push(<>its name</>)
+                                        // It only goes back to Ready to develop while the city that brought it is connected
+                                        // (ProgressionManager.removeDevelopment): a development kept after its city was
+                                        // disconnected is gone until that city is connected again
+                                        const sourceCity = allCities.find(city => city.rewards.some(r => r.name === selectedDevelopment.name))
+                                        const returns = !sourceCity || purchasedCities.some(c => c.name === sourceCity.name)
+                                        const verbLower = developmentVerb(selectedDevelopment.name).toLowerCase()
                                         return (
                                             <div className="pk-actions">
                                                 <div className="info-confirm">
                                                     <p className="info-confirm-title">Remove {nameOf(selectedDevelopment)}?</p>
                                                     <p className="info-confirm-text">
-                                                        It goes back to Ready to develop{losses.length > 0 && <>, losing {losses.map((piece, i) => (
+                                                        {returns ? 'It goes back to Ready to develop' : 'It leaves your terminal'}{losses.length > 0 && <>, losing {losses.map((piece, i) => (
                                                             <Fragment key={i}>
                                                                 {i > 0 && (i === losses.length - 1 ? ' and ' : ', ')}
                                                                 {piece}
                                                             </Fragment>
-                                                        ))}</>}. You'll have to pay full price to {developmentVerb(selectedDevelopment.name).toLowerCase()} it again.
+                                                        ))}</>}. {returns
+                                                            ? <>You'll have to pay full price to {verbLower} it again.</>
+                                                            : <>{sourceCity.name} isn't connected any more, so it won't be back in Ready to develop until it is.</>}
                                                     </p>
                                                 </div>
                                                 <button
@@ -796,7 +810,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                                 {developAllPlan.toBuy.length > 0 && (
                                     <span className="bulk-buy-cost">
                                         (<img src={cashIcon} alt="£" /><AbbreviatedNumber value={developAllPlan.totalCash} exact={false} />
-                                        {developAllPlan.totalRep > 0 && <> + <img src={reputationIcon} alt="rep" />{developAllPlan.totalRep.toLocaleString('en-GB', { maximumFractionDigits: 0 })}</>})
+                                        {developAllPlan.totalRep > 0 && <>{'\u00a0+\u00a0'}<img src={reputationIcon} alt="rep" />{developAllPlan.totalRep.toLocaleString('en-GB', { maximumFractionDigits: 0 })}</>})
                                         {economyManager.getUpgradeSum('developmentDiscount') > 0 && <span className="cg-discount">(-{Math.round(economyManager.getUpgradeSum('developmentDiscount') * 100)}%)</span>}
                                     </span>
                                 )}

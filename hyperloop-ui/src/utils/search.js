@@ -102,6 +102,9 @@ const PLACE_ALIASES = {
     domrep: ['Dominican Republic'], pr: ['Puerto Rico'],
 }
 const ALIAS_KEYS = Object.keys(PLACE_ALIASES)
+// Whether a query is one of those shorthands as a whole ("usa", "america", "uk"): the Journal then leaves out its
+// continent matches, so "america" is the USA rather than every country in South America too
+export const isPlaceAlias = query => !!PLACE_ALIASES[normaliseForSearch(query)]
 
 // The countries a query stands for, as normalised names ('' if the query isn't a shorthand).
 // A whole-word shorthand (UK, USA, UAE...) stands for only those countries, so "UK" gives

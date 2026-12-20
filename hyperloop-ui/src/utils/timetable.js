@@ -245,6 +245,10 @@ function syncToday(name, slot, purchasedCities, nowMs) {
         if (due - nowMs >= MIN_LEAD * 60000 && !clash && isRealMinute(slot.minuteOfDay, nowMs)) {
             list.push(entryFor(slot, home, nowMs))
             applied = true
+        } else if (existing) {
+            // Moved to a time that's gone (or too soon) today: today's loop, still to leave, runs at its old time, and the
+            // new one starts tomorrow. It used to be taken off today's board as well, so the city had no loop at all today
+            list.push(existing)
         }
     }
     writeSchedule(key, list.sort((a, b) => a.minuteOfDay - b.minuteOfDay))

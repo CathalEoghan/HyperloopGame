@@ -52,7 +52,7 @@ export default function ShareCardModal({ data, onClose }) {
                         <p className="pk-tag">Share</p>
                         <h2 className="pk-title sharecard-title">Your terminal card</h2>
                     </div>
-                    <button className="sharecard-close" aria-label="Close" onClick={close}>×</button>
+                    <button className="sharecard-close" aria-label="Close" onMouseEnter={() => playHoverSound()} onClick={close}>×</button>
                 </div>
                 <div className="sharecard-preview">
                     {url ? <img src={url} alt={`A card showing ${data.terminalName}'s rank, cities and network`} /> : <span className="sharecard-loading">Drawing your card…</span>}

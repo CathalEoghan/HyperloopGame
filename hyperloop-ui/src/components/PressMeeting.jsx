@@ -134,7 +134,8 @@ function Intro({ live, onStart, onLeave }) {
     // Once only: Enter and a click together mustn't start it twice
     const startedRef = useRef(false)
     const start = () => { if (startedRef.current) return; startedRef.current = true; onStart() }
-    useQuizKeys((key) => { if (key === 'Enter') { start(); return true } return false }, live)
+    // Escape is the same as "Not yet: back to your bonus" (nothing has started, so there's nothing to lose)
+    useQuizKeys((key) => { if (key === 'Enter') { start(); return true } if (key === 'Escape' && onLeave) { onLeave(); return true } return false }, live)
     const tooSoon = useArrivalGuard()
     return (
         <div className="pm pm-intro">
@@ -688,9 +689,9 @@ function PictureZoom({ src, zoomSrc, timer, title, onClose }) {
                 />
             </div>
             <div className="pm-zoom-controls">
-                <button type="button" className="pm-zoom-btn" onClick={() => step(1 / 1.6)} disabled={view.scale <= 1} aria-label="Zoom out">−</button>
+                <button type="button" className="pm-zoom-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); step(1 / 1.6) }} disabled={view.scale <= 1} aria-label="Zoom out">−</button>
                 <span className="pm-zoom-level">{Math.round(view.scale * 100)}%</span>
-                <button type="button" className="pm-zoom-btn" onClick={() => step(1.6)} disabled={view.scale >= MAX_ZOOM} aria-label="Zoom in">+</button>
+                <button type="button" className="pm-zoom-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); step(1.6) }} disabled={view.scale >= MAX_ZOOM} aria-label="Zoom in">+</button>
                 <button type="button" className="pm-zoom-back" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onClose() }}>Back to the question</button>
             </div>
             <p className="pm-zoom-hint">Scroll, pinch or double-click to zoom; drag to look around. Esc goes back.</p>

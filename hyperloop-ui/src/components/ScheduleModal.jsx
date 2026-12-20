@@ -221,7 +221,9 @@ export default function ScheduleModal({ purchasedCities, terminalName, incomeMul
         const result = saveSlot({ name: city, ...slot, loopNumber }, purchasedCities)
         if (!result.ok) { setError(result.error); return }
         const verb = editing ? 'Moved' : 'Scheduled'
-        setNotice(`${verb} ${city} to ${timeString(slot.minuteOfDay)}, Gate ${slot.gate}. ${result.today ? 'It leaves today.' : 'It starts tomorrow.'}`)
+        // A move that can't start today leaves today's loop where it was, if it's still to leave: said, so it isn't a surprise
+        const stillToday = !result.today && readSchedule(departuresKey(Date.now())).find(e => e.name === city && entryTimestamp(e, Date.now()) > Date.now())
+        setNotice(`${verb} ${city} to ${timeString(slot.minuteOfDay)}, Gate ${slot.gate}. ${result.today ? 'It leaves today.' : stillToday ? `It starts tomorrow; today's ${stillToday.time} loop still runs.` : 'It starts tomorrow.'}`)
         setError('')
         // A newly added loop gets its own little flap, like the board's columns flipping to show it -
         // whichever column (SCHEDULED, or the gate if it's leaving soon enough to show one already).
@@ -396,7 +398,9 @@ export default function ScheduleModal({ purchasedCities, terminalName, incomeMul
                                 const left = !!today && departTs <= nowMs
                                 const arrived = arriveTs <= nowMs
                                 const passengers = today ? entryPassengers('departure', nowMs, today) : p.passengers
-                                const status = !today ? 'starts tomorrow'
+                                // Moved to a time already gone today: today's loop still leaves at its old time
+                                const oldToday = !today && todaysBoard.find(t => t.name === e.name && entryTimestamp(t, nowMs) > nowMs)
+                                const status = !today ? (oldToday ? `starts tomorrow; today's leaves at ${oldToday.time}` : 'starts tomorrow')
                                     : left ? (today.delayed ? `left today at ${today.time}` : 'left today')
                                     : today.delayed ? `delayed to ${today.time}` : null
                                 return (

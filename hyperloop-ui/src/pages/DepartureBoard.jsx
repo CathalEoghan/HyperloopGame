@@ -152,6 +152,8 @@ function DepartureBoard({ purchasedCities, homeCity, terminalName, purchasedUpgr
     const [confirmClear, setConfirmClear] = useState(false)
     // "Yes, clear" shows where "Clear timetable" was: a double-click on that mustn't clear everything
     const clearGuard = useDoubleClickGuard()
+    // Escape on "Clear all?" backs out of it (it used to close the whole board), as Escape does on every other confirm step
+    useEscapeToClose(() => { playClickSound2(); setConfirmClear(false) }, confirmClear)
     // Shown once, the first time a player opens the board - skipped entirely once they've retired, since by
     // then they already know how scheduling and the board itself work.
     const [showIntro, setShowIntro] = useState(introFirst)

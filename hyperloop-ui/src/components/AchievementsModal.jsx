@@ -203,13 +203,15 @@ export default function AchievementsModal({ achievementManager, purchasedUpgrade
                 {/* Search, show, sort; then the groups */}
                 <div className="achievements-tools">
                     <div className="achievements-tools-row">
-                        <input className="achievements-search" type="text" placeholder="Search achievements..." value={search} onChange={e => setSearch(e.target.value)} aria-label="Search achievements" />
+                        {/* Escape in the search with something typed clears it, rather than closing Achievements (as in the Journal and Mail) */}
+                        <input className="achievements-search" type="text" placeholder="Search achievements..." value={search} onChange={e => setSearch(e.target.value)} aria-label="Search achievements"
+                            onKeyDown={e => { if (e.key === 'Escape' && search) { e.preventDefault(); e.stopPropagation(); setSearch('') } }} />
                         <div className="achievements-seg" role="group" aria-label="Show">
                             {[['all', 'All'], ['unlocked', 'Unlocked'], ['locked', 'Locked']].map(([id, label]) => (
                                 <button key={id} className={status === id ? 'active' : ''} onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setStatus(id) }}>{label}</button>
                             ))}
                         </div>
-                        <select className="achievements-sort" value={sort} onChange={e => setSort(e.target.value)} aria-label="Sort">
+                        <select className="achievements-sort" value={sort} onMouseEnter={() => playHoverSound()} onChange={e => { playClickSound2(); setSort(e.target.value) }} aria-label="Sort">
                             <option value="az">A to Z</option>
                             <option value="closest">Nearly there</option>
                             <option value="recent">Recently unlocked</option>
