@@ -19,6 +19,7 @@ const ALL_TIPS = [
     { text: "From Rank 8, loops can sometimes be delayed - compensating the passengers costs cash but keeps your Reputation intact." },
     { text: "Developments unlocked by a city stay built even if you disconnect it." },
     { text: "Export your save in Settings to back up your progress." },
+    { text: "Press the number keys to jump between the tabs along the bottom: 1 for Home, 2 for Cities, and so on." },
     { text: "Some developments earn income of their own, while others are upgrades that boost other parts of your network instead." },
     { early: true, text: "Make sure to add or automate destinations on the Terminal Board - automating costs Reputation, and scheduling by hand is free." },
     { text: "Neither your Reputation nor your cash can ever go below zero." },

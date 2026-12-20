@@ -21,11 +21,14 @@
     text-align: center;
     max-width: 500px;
     width: 90%;
-    font-family: 'Courier New', Courier, monospace;
+    /* The game's own font for everything read; the board's font for the title, which ties it to the board.
+       It was all Courier New, whose thin strokes made the message and the buttons hard to read */
+    font-family: 'Inter', sans-serif;
     box-shadow: 0 0 50px rgba(231, 76, 60, 0.25), 0 20px 60px rgba(0, 0, 0, 0.8);
 }
 
 .delay-header {
+    font-family: 'B612 Mono', 'Courier New', monospace;
     color: #e74c3c;
     font-size: 1.8rem;
     font-weight: bold;
@@ -43,7 +46,7 @@
 .delay-message {
     color: #e6e6e6;
     font-size: 0.95rem;
-    line-height: 1.8;
+    line-height: 1.6;
     margin: 0 0 12px;
 }
 
@@ -55,10 +58,10 @@
     color: var(--board-accent-readable, var(--board-accent, #f5a623));
     font-size: 1.1rem;
     margin: 0 0 20px;
-    letter-spacing: 1px;
 }
 
 .delay-newtime strong {
+    font-weight: 800;
     font-size: 1.4rem;
 }
 
@@ -79,11 +82,9 @@
     background: none;
     border: 2px solid var(--board-accent-readable, var(--board-accent, #f5a623));
     color: var(--board-accent-readable, var(--board-accent, #f5a623));
-    font-family: 'Courier New', Courier, monospace;
-    /* Courier New is very thin; bold labels keep it readable on the black card */
-    font-weight: bold;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
     font-size: 1rem;
-    letter-spacing: 1px;
     padding: 14px 24px;
     cursor: var(--cursor-pointer, pointer);
     border-radius: 4px;
@@ -100,8 +101,8 @@
     /* Quieter than Issue compensation, but still readable */
     border: 1px solid #7a7a7a;
     color: #b4b4b4;
-    font-family: 'Courier New', Courier, monospace;
-    font-weight: bold;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
     font-size: 0.85rem;
     padding: 10px 24px;
     cursor: var(--cursor-pointer, pointer);

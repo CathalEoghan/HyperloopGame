@@ -3112,6 +3112,29 @@ function App() {
     setActiveTab('Home')
   }, activeTab !== 'Home' && !popupCoversApp && !showDepartureBoard)
 
+  // Number keys open the bottom bar's tabs in its order: 1 is Home, and Settings is always last (5, or 6 once Prestige is
+  // on the bar). Only on the game itself: not while typing, not with a popup, a card or the board open, and not before the
+  // terminal has been entered, so a key can never move the page from behind something waiting for an answer.
+  const prestigeOnBar = featureOn('prestige');
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.repeat || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || !/^[1-9]$/.test(e.key)) return;
+      const tab = ['Home', 'Cities', 'Development', 'Progress', ...(prestigeOnBar ? ['Prestige'] : []), 'Settings'][Number(e.key) - 1];
+      if (!tab || tab === activeTab) return;
+      if (!hasEnteredRef.current || blockedRef.current || leavingRef.current || showDepartureBoard || popupCoversApp) return;
+      const el = document.activeElement;
+      if (el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable)) return;
+      // Popups that live outside the game's own box (some are portalled onto the page), and cards opened on a page
+      const shown = el => el.getClientRects().length > 0 && getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden';
+      if ([...document.querySelectorAll('[class*="overlay"], [role="dialog"]')].some(shown)) return;
+      e.preventDefault();
+      playClickSound2();
+      setActiveTab(tab);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [activeTab, showDepartureBoard, popupCoversApp, prestigeOnBar]);
+
   if (blockedByOtherTab) {
     return (
       <div style={{ position: 'fixed', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#111', padding: '24px', boxSizing: 'border-box' }}>

@@ -20,6 +20,7 @@ import giftIcon from '../assets/misc/gift.png'
 import phoneIcon from '../assets/misc/phone.png'
 import shoppingIcon from '../assets/misc/shopping.png'
 import planetIcon from '../assets/misc/planet-earth.png'
+import monitorIcon from '../assets/misc/monitor.png'
 import { withCashIcon } from '../utils/cashText.js'
 import { FEATURES } from '../utils/featureUnlocks.js'
 import { QUESTION_REP, QUESTION_SECONDS, READING_QUESTION_SECONDS, MAP_REP_BEST, MAX_REP, mapBands, bandLabel } from '../utils/pressMeeting.js'
@@ -57,6 +58,7 @@ const GUIDE_SECTIONS = [
     { icon: successIcon, title: 'Achievements', content: "Achievements unlock as you play and are yours for good, even when you retire. Tap the trophy button on the Home screen to see them. Some upgrades reward you for each one you unlock." },
     { icon: shoppingIcon, title: 'Shop', content: `From Rank ${unlockRank('shop')}, spend Reputation in the Shop on themes, cursors and sounds. Everything you buy is yours to keep, even when you retire.` },
     { icon: graduationIcon, title: 'Prestige', content: `The Prestige tab opens at Rank ${unlockRank('prestige')}. At Rank 50 you can buy Early Retirement for 50 Reputation (in the Development tab, under Upgrades), then retire from the Prestige tab. Retiring resets your run and pays Prestige Points: 1 for every 50 ranks you reached, plus 1 for every £500 million you earned that run. Spend them on permanent Prestige upgrades that apply to every future run. Your Prestige Points, Prestige upgrades, Shop purchases and achievements are all kept.` },
+    { icon: monitorIcon, title: 'Keyboard Shortcuts', content: "The number keys open the tabs along the bottom of the screen, in order: 1 for Home, through to 5 for Settings (6 once the Prestige tab has opened). Escape closes most popups, clears a search, and takes you back to Home from any other tab." },
 ]
 
 
