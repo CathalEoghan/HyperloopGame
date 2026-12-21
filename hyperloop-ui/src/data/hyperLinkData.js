@@ -2736,7 +2736,7 @@ export const POSTS = {
         'The staff at the boutique offered me champagne while I browsed. I bought nothing but I  did drink the champagne #cheers',
     ],
 
-        coffeeRoastery: [
+    coffeeRoastery: [
         'The whole terminal smells like fresh coffee beans thanks to the roastery. Best alarm clock ever ☕ #coffeeroastery',
         'bought a bag of beans from the {terminalName} coffee roastery to take home!',
         'Asked the roastery guy for "just a normal coffee", he looked personally offended lol',

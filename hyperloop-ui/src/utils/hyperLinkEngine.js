@@ -173,6 +173,9 @@ const DEV_KEY_MAP = {
     'Pho Bar': 'phoBar',
     'Hookah Lounge': 'hookahLounge',
     'High-End Boutique': 'highEndBoutique',
+    'Coffee Roastery': 'coffeeRoastery',
+    'Fishing Store': 'fishingStore',
+    'Gay Bar': 'gayBar',
 }
 
 export const UPGRADE_KEY_MAP = {
