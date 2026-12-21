@@ -2391,7 +2391,7 @@ export const POSTS = {
     barberShop: [
         'Boyfriend is insisting he needs his fade topped up before this trip. Hes went into the barber shop and im waiting outside looking at the sky. No im not joking',
         'Half the guys in the queue for the barber shop dont need their hair cut wth 😂',
-        'My guy friends all left me to get their hair cut @ the barber shop. Now what do i do',
+        'My friends all left me to get their hair cut @ the barber shop. Now what do i do',
     ],
 
     bikeRental: [
