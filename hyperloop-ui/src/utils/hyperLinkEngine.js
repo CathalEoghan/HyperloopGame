@@ -239,6 +239,9 @@ function getDayCategory() {
     return days[new Date().getDay()]
 }
 
+// This month's name as written in a post or an upgrade's name ("January")
+const currentMonthName = (d = new Date()) => d.toLocaleString('en-GB', { month: 'long' })
+
 const MONTH_NAMES = [
     'january', 'february', 'march', 'april', 'may', 'june',
     'july', 'august', 'september', 'october', 'november', 'december',
@@ -481,6 +484,9 @@ function buildEligibleCategories(gameState) {
         ...purchasedDevelopments.map(dev => DEV_KEY_MAP[dev.name]),
         ...purchasedUpgrades.map(upg => UPGRADE_KEY_MAP[upg.name]),
         ...Object.entries(PRESTIGE_POST_MAP).filter(([id]) => PrestigeManager.owns(id)).map(([, key]) => key),
+        // The twelve Ticket Deals upgrades share one list, and only this month's deal brings it in, as only that one is
+        // running: January Ticket Deals posts in January, and so on ({month} in a post is filled with this month)
+        ...(purchasedUpgrades.some(upg => upg.name === `${currentMonthName()} Ticket Deals`) ? ['ticketDeals'] : []),
     ])].filter(key => key && POSTS[key]?.length && (!OWNED_POST_WINDOWS[key] || OWNED_POST_WINDOWS[key](new Date())))
     // Which development each post list is about, so a post can use the player's own name for it (see withOwnName)
     const devForKey = Object.fromEntries(purchasedDevelopments.filter(dev => DEV_KEY_MAP[dev.name]).map(dev => [DEV_KEY_MAP[dev.name], dev.name]))
@@ -543,6 +549,7 @@ function substituteText(text, data, gameState) {
         // A development that was never renamed has no name of its own, so it reads as "the pharmacy".
         .replace(/\{developmentName\}/g, () => data.developmentName || (data.development ? 'the ' + inPost(data.development) : 'the development'))
         .replace(/\{currentTime\}/g, formatClock(now))
+        .replace(/\{month\}/g, currentMonthName(now))
         .replace(/\{cityCount\}/g, purchasedCities.length)
 }
 
