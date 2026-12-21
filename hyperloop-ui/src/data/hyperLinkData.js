@@ -2550,7 +2550,29 @@ export const POSTS = {
         'love a good deal #ticketdeals'
     ],
 
-    
+        continentPackages: [
+        'Booked one of the {continent} travel packages from {terminalName} and honestly it was cheaper than staying home lol #travel',
+        'the {continent} package includes a free coffee AND a seat by the window. we are so back guys',
+        'Never been to {continent} before. The travel package made it too easy to say no!!',
+        'Me pretending I didn\'t just book a {continent} trip on a whim lmao',
+        'who knew the terminal could do package holidays now! {continent} here I come',
+    ],
+
+    seasonPackages: [
+        'Booked a {season} getaway package. My boss doesn\'t know yet sshhh #travelpackages',
+        '{season} break sorted. Bags packed. Out of office! 🌴',
+        'the {season} packages at {terminalName} are so good I booked two lols',
+        'Nothing beats a cheap {season} escape! See you never!!',
+        'love the new season packages! now i just need to find someone to go with me 😔'
+    ],
+
+    weekendGetawayDeals: [
+        'Friday night: no plans. Saturday morning: on a loop to somewhere new thanks to the weekend deals #weekendgetaway',
+        'Weekend getaway booked at {terminalName}. Back Monday, probably...',
+        'Spontaneous weekend trip because the deals were too good!',
+        'Solo trip courtesy of the new weekend deals !🤭',
+        'this weekend deal is so good, the group chat trip finally took off!!'
+    ],
 
     officialGeneral: [
         'Welcome to {terminalName}! We hope you enjoy your journey 🚄',
