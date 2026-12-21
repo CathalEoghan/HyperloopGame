@@ -212,6 +212,9 @@ const DEV_KEY_MAP = {
     'Satay Restaurant': 'satayRestaurant',
     'Handbag Shop': 'handbagShop',
     'Soap Store': 'soapStore',
+    'Moroccan Restaurant': 'moroccanRestaurant',
+    'Art Market': 'artMarket',
+    'Scarf Shop': 'scarfShop',
 }
 
 export const UPGRADE_KEY_MAP = {

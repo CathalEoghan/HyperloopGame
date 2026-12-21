@@ -2972,7 +2972,7 @@ export const POSTS = {
         'Bought handmade soaps as gifts for the whole family 👪',
     ],
 
-        moroccanRestaurant: [
+    moroccanRestaurant: [
         'Lamb tagine and mint tea at the Moroccan restaurant before my loop ✌️ #moroccanrestaurant',
         'the Moroccan restaurant at {terminalName} pours the mint tea from way up high and doesn\'t spill a drop, how??',
         'Ordered the couscous royale, wish i had this at home 😭',
