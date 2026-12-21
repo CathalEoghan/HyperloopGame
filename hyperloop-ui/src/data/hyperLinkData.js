@@ -2882,6 +2882,24 @@ export const POSTS = {
         'poolside 🍹'
     ],
 
+        boutiqueHotel: [
+        'Stayed at the boutique hotel and every room has a different theme. Mine was "1920s jazz club". 🎷 #boutiquehotel',
+        'the boutique hotel at {terminalName} only has 12 rooms and they remembered my name and my coffee order, so quaint',
+        'Small hotel, big personality - the boutique hotel left a handwritten welcome note on my pillow!',
+    ],
+
+    swankyHotel: [
+        'Nothing screams a fancy hotel like a doorman welcoming you in as you wear a pair of baggy jeans and an old hoodie #swankyhotel',
+        'The swanky hotel at {terminalName} has a rooftop bar with a view I will be posting about for weeks! Could watch the loops all day! 🌃',
+        'Paid for one night at the swanky hotel ... i need my head checked how will my wallet ever recover 😂',
+    ],
+
+    salsaBar: [
+        'First salsa lesson at the salsa bar before my loop & i stepped on everyone\'s feet (not on purpose) 💃 #salsabar',
+        'the salsa bar at {terminalName} turns into a full dance floor after 9pm! see u guys there!',
+        'An old couple at the salsa bar danced better than anyone else in the room lol, thats defo how i wanna be #goals',
+    ],
+
     officialGeneral: [
         'Welcome to {terminalName}! We hope you enjoy your journey 🚄',
         'Reminder: please keep the terminal tidy. Bins are located throughout the building 🗑️',
