@@ -2882,7 +2882,7 @@ export const POSTS = {
         'poolside 🍹'
     ],
 
-        boutiqueHotel: [
+    boutiqueHotel: [
         'Stayed at the boutique hotel and every room has a different theme. Mine was "1920s jazz club". 🎷 #boutiquehotel',
         'the boutique hotel at {terminalName} only has 12 rooms and they remembered my name and my coffee order, so quaint',
         'Small hotel, big personality - the boutique hotel left a handwritten welcome note on my pillow!',
@@ -2900,7 +2900,7 @@ export const POSTS = {
         'An old couple at the salsa bar danced better than anyone else in the room lol, thats defo how i wanna be #goals',
     ],
 
-        tangoBar: [
+    tangoBar: [
         'Watched a couple dance the tango at the tango bar 🌹 damn now i feel so alone #tangobar',
         'the tango bar at {terminalName} does free beginner lessons! im a natural. natural DISASTER!',
         'Tango is just very dramatic walking ?',

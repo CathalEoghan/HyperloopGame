@@ -197,6 +197,12 @@ const DEV_KEY_MAP = {
     'Açaí Bar': 'acaiBar',
     'Curio Shop': 'curioShop',
     'Resort Hotel': 'resortHotel',
+    'Boutique Hotel': 'boutiqueHotel',
+    'Swanky Hotel': 'swankyHotel',
+    'Salsa Bar': 'salsaBar',
+    'Tango Bar': 'tangoBar',
+    'Mariachi Bar': 'mariachiBar',
+    'Biryani Restaurant': 'biryaniRestaurant',
 }
 
 export const UPGRADE_KEY_MAP = {
