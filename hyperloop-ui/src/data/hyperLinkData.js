@@ -2845,8 +2845,8 @@ export const POSTS = {
     ],
 
         safariHotel: [
-        'Why is there a giraffe outside my window?? #safarihotel',
-        'the safari hotel at {terminalName} has a lounge overlooking a watering hole! I\'ve seen elephants, zebras and one very confused tourist',
+        'Why is there a fake stuffed giraffe outside my window?? #safarihotel',
+        'the safari hotel at {terminalName} has a lounge overlooking a fake watering hole! I\'ve seen robotic elephants, zebras and one very confused tourist',
         'Booked one night at the safari hotel im in love with the zebra print carpet 🦓',
     ],
 
