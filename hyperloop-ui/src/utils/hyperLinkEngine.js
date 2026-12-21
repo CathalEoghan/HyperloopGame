@@ -182,6 +182,9 @@ const DEV_KEY_MAP = {
     'Cake Shop': 'cakeShop',
     'Bazaar': 'bazaar',
     'Rum Tasting': 'rumTasting',
+    'Seafood Restaurant': 'seafoodRestaurant',
+    'Vietnamese Restaurant': 'vietnameseRestaurant',
+    'Italian Deli': 'italianDeli',
 }
 
 export const UPGRADE_KEY_MAP = {

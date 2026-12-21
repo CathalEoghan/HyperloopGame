@@ -2790,6 +2790,24 @@ export const POSTS = {
         'Went to the rum tasting "just to learn". I learned a lot!!',
     ],
 
+    seafoodRestaurant: [
+        'Ordered the seafood platter for one 🦐 #seafoodrestaurant',
+        'the seafood restaurant at {terminalName} had oysters so fresh (as in recently caught not the slang term)',
+        'Cracking crab legs before a loop is a full on workout I’m exhausted',
+    ],
+
+    vietnameseRestaurant: [
+        'Fresh spring rolls and an iced coffee at the Vietnamese restaurant, what a pre-loop combo 🥢 #vietnameserestaurant',
+        'the banh mi at {terminalName} is the best sandwich I\'ve had all year! I\'m not exaggerating try it guys',
+        'Asked for a little chili in my bun cha. They gave me a lot. Should I complain or be grateful?',
+    ],
+
+    italianDeli: [
+        'Grabbed a focaccia sandwich at the Italian deli for the loop 🥪 #italiandeli',
+        'the Italian deli at {terminalName} has such a nice selection of salami',
+        'Bought a jar of olives, some parmesan and a whole loaf, what a meal!!',
+    ],
+
     officialGeneral: [
         'Welcome to {terminalName}! We hope you enjoy your journey 🚄',
         'Reminder: please keep the terminal tidy. Bins are located throughout the building 🗑️',
