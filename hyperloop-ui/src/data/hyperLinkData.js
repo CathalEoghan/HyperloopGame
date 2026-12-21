@@ -2808,7 +2808,7 @@ export const POSTS = {
         'Bought a jar of olives, some parmesan and a whole loaf, what a meal!!',
     ],
 
-        sourdoughCafe: [
+    sourdoughCafe: [
         'Sourdough toast with avocado at the sourdough café 🥑 #sourdoughcafé',
         'the sourdough café at {terminalName} sells their starter in little jars, i had to buy more than one',
         'Watched them pull a fresh loaf out of the oven 😌 #sourdough',
