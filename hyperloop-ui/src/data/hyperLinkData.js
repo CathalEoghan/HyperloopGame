@@ -2954,6 +2954,24 @@ export const POSTS = {
         'Bought a sun hat for my trip. Hopefully i acc see the sun this time',
     ],
 
+        satayRestaurant: [
+        'Chicken satay with extra peanut sauce before my loop. I would swim in this sauce if they let me lmao 🥜 #satayrestaurant',
+        'the satay at {terminalName} comes off the grill so smoky 💨',
+        'Ordered 10 skewers for the table anyone wanna come join me',
+    ],
+
+    handbagShop: [
+        'HAND + BAG = HANDBAG #mindblown #handbagshop',
+        'the handbag shop at {terminalName} has a bag with more pockets than my whole wardrobe lol',
+        'Bought a new crossbody bag so my passport stops falling out of my pocket 📕',
+    ],
+
+    soapStore: [
+        'The soap store smells so good I stood outside it for five minutes before going in just absorbing the scents 🧼 #soapstore',
+        'the soap store at {terminalName} has a soap that looks exactly like a slice of cake. So dangerous rly felt like chowing down',
+        'Bought handmade soaps as gifts for the whole family 👪',
+    ],
+
     officialGeneral: [
         'Welcome to {terminalName}! We hope you enjoy your journey 🚄',
         'Reminder: please keep the terminal tidy. Bins are located throughout the building 🗑️',
