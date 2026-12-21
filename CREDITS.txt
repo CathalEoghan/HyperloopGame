@@ -1497,3 +1497,11 @@ manhunt.png - <a href="https://www.flaticon.com/free-icons/find" title="find ico
 newThemePark.png - <a href="https://www.flaticon.com/free-icons/amusement-park" title="amusement park icons">Amusement park icons created by Magnific - Flaticon</a>
 viralHoax.png - <a href="https://www.flaticon.com/free-icons/misinformation" title="misinformation icons">Misinformation icons created by Iconjam - Flaticon</a>
 businessConference.png - <a href="https://www.flaticon.com/free-icons/briefcase" title="briefcase icons">Briefcase icons created by Magnific - Flaticon</a>
+esportsChampionship.png - <a href="https://www.flaticon.com/free-icons/multiplayer" title="multiplayer icons">Multiplayer icons created by itim2101 - Flaticon</a>
+bedbugOutbreak.png - <a href="https://www.flaticon.com/free-icons/pest" title="pest icons">Pest icons created by IconMarketPK - Flaticon</a>
+waterShortage.png - <a href="https://www.flaticon.com/free-icons/water-shortage" title="water shortage icons">Water shortage icons created by Magnific - Flaticon</a>
+songContest.png - <a href="https://www.flaticon.com/free-icons/european-song-contest" title="european song contest icons">European song contest icons created by Magnific - Flaticon</a>
+hotAirBalloonFestival.png - <a href="https://www.flaticon.com/free-icons/hot-air-balloon" title="hot air balloon icons">Hot air balloon icons created by Magnific - Flaticon</a>
+freeMuseumWeek.png - <a href="https://www.flaticon.com/free-icons/museum" title="museum icons">Museum icons created by Magnific - Flaticon</a>
+heavyFog.png - <a href="https://www.flaticon.com/free-icons/foggy" title="foggy icons">Foggy icons created by photo3idea_studio - Flaticon</a>
+kiteFestival.png - <a href="https://www.flaticon.com/free-icons/kite" title="kite icons">Kite icons created by Magnific - Flaticon</a>
