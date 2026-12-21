@@ -21,6 +21,9 @@ export default function LevelUpModal({ tag, title, info, cashDiscountPct = 0, re
     const shortRep = Math.max(0, repCost - reputation)
     const canAfford = shortCash === 0 && shortRep === 0
     const isMax = nextLevel === 10
+    // A level multiplies the income on top of every other boost (the income breakdown lists it as its own ×), so it's shown
+    // as a multiplier: "+40% income" read as one more boost to add to the others, which it isn't
+    const times = pct => `×${Number((1 + pct / 100).toFixed(2))}`
     return (
         <div className="modal-overlay" onClick={onClose}>
             <div className="pk-panel levelup-panel" onClick={e => e.stopPropagation()} role="dialog" aria-label={`Upgrade ${title}`}>
@@ -31,12 +34,12 @@ export default function LevelUpModal({ tag, title, info, cashDiscountPct = 0, re
                     {Array.from({ length: 10 }, (_, i) => <span key={i} className={i < level ? 'on' : i === level ? 'next' : ''} />)}
                 </div>
                 <div className="pk-pills">
-                    <span className="pk-pill">+{boostPct}% income</span>
+                    <span className="pk-pill">{times(totalPct - boostPct)} <ArrowIcon size="0.8em" style={{ margin: '0 3px' }} /> {times(totalPct)} income</span>
                 </div>
                 <p className="levelup-total">
                     {isMax
-                        ? <><img src={fireworksIcon} alt="" /> The last level: <strong>+{totalPct}%</strong> in total</>
-                        : <><strong>+{totalPct}%</strong> in total after this upgrade</>}
+                        ? <><img src={fireworksIcon} alt="" /> The last level: <strong>{times(totalPct)}</strong>, on top of your other boosts</>
+                        : <>Multiplies its income on top of your other boosts</>}
                 </p>
                 <div className="pk-actions">
                     <button

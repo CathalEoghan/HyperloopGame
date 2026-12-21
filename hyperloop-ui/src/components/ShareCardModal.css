@@ -6,7 +6,9 @@
 .sharecard-panel { width: min(880px, 96vw); max-height: 92vh; gap: 14px; padding: 18px 22px 16px; text-align: left; align-items: stretch; }
 .sharecard-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .sharecard-head .pk-tag { margin: 0; }
-.sharecard-title { margin: 2px 0 0; font-size: 1.6rem; }
+/* A little more room under SHARE than the popups' usual tag and title get (PopupKit.css pulls the title up 4px), which
+   was tight at this title's larger size */
+.sharecard-head .pk-tag + .sharecard-title { margin: 4px 0 0; font-size: 1.6rem; }
 .sharecard-close {
     width: 34px; height: 34px; border-radius: 50%; border: 2px solid #222; background: #fff;
     font-size: 1.3rem; line-height: 1; cursor: var(--cursor-pointer, pointer); flex: none;
