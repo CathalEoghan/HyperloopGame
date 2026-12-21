@@ -2677,9 +2677,9 @@ export const POSTS = {
     ],
 
     dryCleaner: [
-        'Spilled coffee on my suit an hour before my meeting, the terminal dry cleaner is my new best friend #drycleaner',
+        'Spilled coffee on my jacket an hour before my meeting, the terminal dry cleaner is my new best friend #drycleaner',
         'dropped my jacket at the dry cleaner, went on a day trip, picked it up on the way back. im too smart',
-        'The dry cleaner at {terminalName} got a wine stain out of my dress that I thought was permanent! 👗',
+        'The dry cleaner at {terminalName} got a wine stain out of my shirt that I thought was permanent! 👗',
     ],
 
         cheeseShop: [
@@ -2716,6 +2716,24 @@ export const POSTS = {
         'Mango, passion fruit and coconut juice epic #tropicaljuicebar',
         'the tropical juice bar at {terminalName} is the only healthy thing I\'ve had all week (or maybe all year)',
         'Ordered the biggest juice on the menu and it came in a pineapple - a whole pineapple!!',
+    ],
+
+        phoBar: [
+        'A big bowl of pho before a long loop is like a warm hug 🍜 #phobar',
+        'the pho bar at {terminalName} gave me so many herbs I could start a garden lol!',
+        'Accidentally added way too much sriracha to my pho. Crying, but in a good way ya know?',
+    ],
+
+    hookahLounge: [
+        'Chilling at the hookah lounge with the squad before our loop. Mint flavor is the only flavor! #hookahlounge',
+        'the hookah lounge at {terminalName} has the comfiest cushions in the whole terminal i swear',
+        'Tried the watermelon hookah... my friend says it tastes like candy?',
+    ],
+
+    highEndBoutique: [
+        'Walked into the high-end boutique just to look felt so poor #highendboutique',
+        'the high-end boutique at {terminalName} has shoes that costs more than my car lol',
+        'The staff at the boutique offered me champagne while I browsed. I bought nothing but I  did drink the champagne #cheers',
     ],
 
     officialGeneral: [
