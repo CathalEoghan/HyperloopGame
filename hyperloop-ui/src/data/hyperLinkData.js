@@ -2754,6 +2754,24 @@ export const POSTS = {
         'Came in for one drink at the gay bar, left with five new friends and a group chat xx🏳️‍🌈',
     ],
 
+        indianRestaurant: [
+        'Butter chicken and garlic naan before my loop 🍛 #indianrestaurant',
+        'the Indian restaurant at {terminalName} are asking how spicy I want it. chat help',
+        'Ordered one naan for the table. Should have ordered four damn im still hungry.',
+    ],
+
+    baseballShop: [
+        'Picked up a cap at the baseball shop - can I pretend I know what\'s going on at the game tonight ? lol ⚾ #baseballshop',
+        'the baseball shop at {terminalName} has a signed ball in a glass case and I have been staring at it forever',
+        'Bought a glove for my kid\'s first season!',
+    ],
+
+    ancientHistoryExhibit: [
+        'Saw a 3,000 year old pot at the ancient history exhibit! Still in better shape than me lol 🏺 #ancienthistoryexhibit',
+        'the ancient history exhibit at {terminalName} is so peaceful... nobody rushing, just old stuff and quiet',
+        'Read every single sign in the ancient history exhibit and nearly missed my loop lmaoo',
+    ],
+
     officialGeneral: [
         'Welcome to {terminalName}! We hope you enjoy your journey 🚄',
         'Reminder: please keep the terminal tidy. Bins are located throughout the building 🗑️',
