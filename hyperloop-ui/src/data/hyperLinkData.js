@@ -3002,7 +3002,7 @@ export const POSTS = {
         'Got scarves for everyone in the family 🧣 Theyre so cute',
     ],
 
-        necktieShop: [
+    necktieShop: [
         'Job interview in two hours and I forgot my tie (how does this happen?) Anyway the necktie shop at the terminal just saved my career #necktieshop',
         'the necktie shop at {terminalName} has a tie with tiny hyperloops on it so so cute',
         'Spent 15 minutes trying to tie a tie in the necktie shop mirror. The staff member had to step in lol #adulting',

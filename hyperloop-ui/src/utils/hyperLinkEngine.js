@@ -215,6 +215,9 @@ const DEV_KEY_MAP = {
     'Moroccan Restaurant': 'moroccanRestaurant',
     'Art Market': 'artMarket',
     'Scarf Shop': 'scarfShop',
+    'Necktie Shop': 'necktieShop',
+    'Yoghurt Shop': 'yoghurtShop',
+    'Thermal Wear Store': 'thermalWearStore',
 }
 
 export const UPGRADE_KEY_MAP = {
