@@ -2718,7 +2718,7 @@ export const POSTS = {
         'Ordered the biggest juice on the menu and it came in a pineapple - a whole pineapple!!',
     ],
 
-        phoBar: [
+    phoBar: [
         'A big bowl of pho before a long loop is like a warm hug 🍜 #phobar',
         'the pho bar at {terminalName} gave me so many herbs I could start a garden lol!',
         'Accidentally added way too much sriracha to my pho. Crying, but in a good way ya know?',

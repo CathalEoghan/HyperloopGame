@@ -170,6 +170,9 @@ const DEV_KEY_MAP = {
     'Lobster Roll Shack': 'lobsterRollShack',
     'Outdoors Store': 'outdoorsStore',
     'Tropical Juice Bar': 'tropicalJuiceBar',
+    'Pho Bar': 'phoBar',
+    'Hookah Lounge': 'hookahLounge',
+    'High-End Boutique': 'highEndBoutique',
 }
 
 export const UPGRADE_KEY_MAP = {
