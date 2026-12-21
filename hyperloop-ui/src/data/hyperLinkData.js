@@ -2418,6 +2418,146 @@ export const POSTS = {
         'anyone know what aisle the mops are at in the supermarket dont ask why',
     ],
 
+     sauna: [
+        'Didn\'t think I\'d be sweating this much before my 8am loop 🥵 #sauna',
+        'The man next to me in the sauna has been narrating his whole holiday for 20 minutes. I can\'t even leave I\'ve paid',
+        'Finnish people do this for FUN?? #sauna',
+        'came out of the {terminalName} sauna so relaxed I nearly missed my gate lmao',
+        'sitting in a hot room for relaxation is such npc coded behaviour lowkey',
+    ],
+
+    planetarium: [
+        'Look to the stars ✨ #planetarium',
+        'fell asleep in the planetarium. best nap ive had',
+        'My kid now wants to be an astronaut. Thanks a lot #planetarium',
+        'Did you know you can see Saturn\'s rings with a basic telescope? I didn\'t until 10 minutes ago 🪐',
+        'The planetarium at {terminalName} made me feel very small...',
+    ],
+
+    tattooParlour: [
+        'Got a tiny hyperloop tattoo before my trip. My mum is going to kill me 😬 #tattooparlour',
+        'Who puts a tattoo parlour in a terminal?? anyway see you in 40 minutes',
+        'Nothing says \'I make good decisions\' like a one-day trip and a tattoo parlour x',
+        'asked for the coordinates of my homecity. he got one number wrong??? #tattoo',
+        'Finally got the matching tattoo with my sister before she moves abroad. Crying 🥹 #tattooparlour',
+    ],
+
+        childrensSoftPlay: [
+        'Two hours until our loop and the kids have finally stopped asking if we\'re there yet. Bless the soft play 🙏',
+        'Lost a shoe in the ball pit. Not my kid\'s. Mine lol.',
+        'Whoever designed the soft play at {terminalName}: my kids and my sanity thanks you',
+        'There is a child in the soft play who has been going down the slide since we arrived. somebodys momma come get him PLS',
+        'how do I explain to my 5 year old that we have to leave the soft play to go on actual holiday 😩',
+    ],
+
+    kebabShop: [
+        'Nothing beats a kebab before a long loop! 🥙',
+        'The garlic sauce at the terminal kebab shop is genuinely life changing',
+        'it\'s 2am, my loop is delayed, but the kebab shop is still open yeha xx',
+        'Ordered a small kebab but this is like the size of my leg lol',
+        'damn i know kebabs are nice but can you not eat it right beside me at the gate',
+    ],
+
+    thriftStore: [
+        'Found a vintage leather jacket for a fiver in the thrift store!!',
+        'why does every thrift store have the exact same three board games',
+        'Came to the {terminalName} thrift store for a book for the journey. Left with a lamp?',
+        'Pretty sure I just bought back the jumper I donated last year 😂',
+        'The thrift store is dangerous when you have a 30 minute wait and no self control',
+    ],
+
+       dimSumRestaurant: [
+        'dumplings? really doesnt sound that appetising #dimsumrestaurant',
+        'the soup dumpling burned my entire mouth wth',
+        'Dim sum at {terminalName} before our loop! YAY',
+    ],
+
+    recordsStore: [
+        'Bought a vinyl in the records store. I dont even own a record player lmao #recordsstore',
+        'Found my dad\'s favorite album in the terminal records store. Sent him a pic and he left me on read #clocked',
+        'Nothing like flipping through old records to make a long wait fly by',
+    ],
+
+    nailSalon: [
+        'Fresh nails for the vacay 💅 #nailsalon',
+        'Got my nails done in the colors of my country\'s flag, is that tacky or patriotic?',
+        'the nail salon at {terminalName} has a 20 minute express option. I have 25 minutes. Let\'s go !!!',
+    ],
+
+        hotPotRestaurant: [
+        'Spicy hot pot before a 3 hour loop... kinda risky with my digestive issues but whatever lol',
+        'THIS HOT POT AINT EVEN THAT HOT BRUH',
+        'The hot pot at {terminalName} is so good my dudes dont sleep on it',
+    ],
+
+    indoorSoccer: [
+        'missed an open goal in indoor soccer in front of a whole crowd of strangers lol ⚽ #indoorsoccer',
+        'pickup game at the terminal indoor soccer pitch, need one more player, comn strangers crew where you at',
+        'Who knew a layover could include a full workout? Indoor soccer at {terminalName} is the best!',
+    ],
+
+    grandHotel: [
+        'The chandelier in the lobby is bigger than my apartment #grandhotel',
+        'Booked the Grand Hotel for one night before an early loop, im not leaving this is my vacation now',
+        'Room service at the {terminalName} Grand Hotel brought my breakfast on a silver tray wow',
+    ],
+
+      tapasRestaurant: [
+        'Said we\'d share a few small plates. We have ordered eleven. #tapasrestaurant',
+        'the patatas bravas at the terminal tapas place are better than the ones I had in Madrid. sorry Madrid',
+        'Tapas and a drink at {terminalName} while the board says DELAYED. Honestly? Fine by me 🍷',
+    ],
+
+    sunglassesStore: [
+        'Bought sunglasses for my beach trip. Destination forecast: rain 🌧️ #sunglassesstore',
+        'tried on every pair in the sunglasses store and the staff member has stopped pretending to help',
+        'New shades from the {terminalName} sunglasses store and suddenly I\'m the main character 😎',
+    ],
+
+    massageParlour: [
+        'Booked a massage before my loop. I am now too relaxed to find my gate #massageparlour',
+        'the massage therapist found knots I didn\'t know I had. thank you and also ow',
+        'A massage at {terminalName} after a 6 hour loop is the closest I\'ve been to heaven',
+    ],
+
+      tapasRestaurant: [
+        'Said we\'d share a few small plates but anyway long story short we didnt #tapasrestaurant',
+        'the patatas bravas at the terminal tapas place are better than the ones I had in Madrid. soz Madrid',
+        'Tapas and a drink at {terminalName} 🍷',
+    ],
+
+    sunglassesStore: [
+        'Bought sunglasses for my beach trip - better not rain or something 🌧️ #sunglassesstore',
+        'tried on every pair in the sunglasses store and the staff woman is looking at me like what the heck',
+        'New shades from the {terminalName} sunglasses store I\'m the main character guys 😎',
+    ],
+
+    massageParlour: [
+        'Booked a massage before my loop bad idea way too relaxed cant even find my gate #massageparlour',
+        'the massage therapist found knots I didn\'t know I had. thank you and also OW',
+        'A massage at {terminalName} after a long ass journey here is the closest I\'ve been to heaven',
+    ],
+
+        creperie: [
+        'Nutty choco crêpe for breakfast I\'m on vacation guys dont start #crêperie',
+        'watching the crêpe guy flip them is honestly better entertainment than my phone lol',
+        'The crêperie at {terminalName} does a savory ham and cheese one that has ruined all other breakfasts for me',
+    ],
+
+    electronicsStore: [
+        'Forgot my charger. Paid terminal prices for a new one. Lesson learned ! #electronicsstore',
+        'just spent 20 minutes testing headphones in the electronics store and bought none of them hehehe',
+        'Can i grab a power bank at the electronics shop is it allowed 🔋',
+    ],
+
+    whiskyBar: [
+        'One whisky before my loop to calm the nerves. The bartender recommended three lol. #whiskybar',
+        'the whisky bar has a menu longer than my passport haha',
+        'Tried a 25 year old single malt at the {terminalName} whisky bar , good vacation so far 🥃',
+    ],
+
+    
+
     officialGeneral: [
         'Welcome to {terminalName}! We hope you enjoy your journey 🚄',
         'Reminder: please keep the terminal tidy. Bins are located throughout the building 🗑️',
