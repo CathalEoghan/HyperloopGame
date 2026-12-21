@@ -2574,6 +2574,42 @@ export const POSTS = {
         'this weekend deal is so good, the group chat trip finally took off!!'
     ],
 
+        jerkChickenShop: [
+        'The jerk chicken at {terminalName} has more heat than my last relationship 🔥 #jerkchickenshop',
+        'asked for "medium spicy" at the jerk chicken place. I can no longer feel my face lol',
+        'Rice and peas, jerk chicken, plantain. Loop can wait.',
+    ],
+
+    burritoRestaurant: [
+        'Ordered a burrito the size of a newborn baby lol. Wish me luck 🌯 #burritorestaurant',
+        'the burrito place at {terminalName} told me "extra guac costs extra", rly??',
+        'Eating a burrito on a hyperloop is a skill literally',
+    ],
+
+    optician: [
+        'Sat on my glasses in the departure lounge. The optician fixed them in 20 minutes. Heroes! #optician',
+        'got my eyes tested while waiting for my loop. turns out I\'ve been reading the board wrong for years lol',
+        'Browsing the glasses at the terminal opticians for my mom, is that a weird gift? 👓',
+    ],
+
+        barbecueRestaurant: [
+        'Smoked brisket before a loop my seat neighbor is about to be very jealous 🍖 #barbecuerestaurant',
+        'the barbecue place at {terminalName} gave me a wet wipe the size of a towel and I needed every inch of it!!',
+        'Pulled pork, mac and cheese, cornbread DELISH',
+    ],
+
+    partyShop: [
+        'Bought 40 balloons for my sister\'s surprise party. Now I have to get them on a hyperloop somehow lol 🎈 #ohdear #partyshop',
+        'who goes to a party shop in a terminal?? so random',
+        'The party shop at {terminalName} had the exact banner I forgot to order! Birthday saved woohoo🎉',
+    ],
+
+    phoneRepair: [
+        'Dropped my phone while in security. Phone repair had it fixed in no time! Unreal #phonerepair',
+        'the phone repair guy looked at my screen and said "oh no" in a way that worried me lol',
+        'New screen from the {terminalName} phone repair place ... I can finally read my boarding pass again thank god',
+    ],
+
     officialGeneral: [
         'Welcome to {terminalName}! We hope you enjoy your journey 🚄',
         'Reminder: please keep the terminal tidy. Bins are located throughout the building 🗑️',
