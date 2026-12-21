@@ -209,6 +209,9 @@ const DEV_KEY_MAP = {
     'Ceviche Restaurant': 'cevicheRestaurant',
     'Fragrance Store': 'fragranceStore',
     'Hat Shop': 'hatShop',
+    'Satay Restaurant': 'satayRestaurant',
+    'Handbag Shop': 'handbagShop',
+    'Soap Store': 'soapStore',
 }
 
 export const UPGRADE_KEY_MAP = {
