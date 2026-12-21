@@ -2918,6 +2918,24 @@ export const POSTS = {
         'Ordered one share-size biryani to share (with myself) x',
     ],
 
+        mezeRestaurant: [
+        'Ordered a few meze plates to share, had no idea they were this big you physically cant see the table 💀 #mezerestaurant',
+        'the hummus at the {terminalName} meze place is so smooth mmmm',
+        'Halloumi, falafel, stuffed vine leaves, more halloumi. Perfect pre-loop feast!',
+    ],
+
+    candleShop: [
+        'Smelt every candle in the candle shop, genuinely cant tell the difference anymore #candleshop #scentcrazy',
+        'the candle shop at {terminalName} has one called "Fresh Laundry" and it smells exactly like my grandma\'s house!!',
+        'Bought a candle as a gift now I want to keep it 😭',
+    ],
+
+    carAccessories: [
+        'Got a lil new phone mount for my car at the terminal 🚗 #caraccessories',
+        'the car accessories shop at {terminalName} sells fluffy dice in practically every colour 🌈',
+        'Picked up a little air freshener shaped like a pine tree! My car is about to smell like a forest 🌲',
+    ],
+
     officialGeneral: [
         'Welcome to {terminalName}! We hope you enjoy your journey 🚄',
         'Reminder: please keep the terminal tidy. Bins are located throughout the building 🗑️',
