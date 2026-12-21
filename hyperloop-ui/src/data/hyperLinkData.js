@@ -2936,7 +2936,7 @@ export const POSTS = {
         'Picked up a little air freshener shaped like a pine tree! My car is about to smell like a forest 🌲',
     ],
 
-        cevicheRestaurant: [
+    cevicheRestaurant: [
         'Fresh ceviche with lime and chili before my loop, like a beach vacation in a bowl 🐟 #cevicherestaurant',
         'the ceviche at {terminalName} is so zingy man',
         'Didn\'t know you could "cook" fish with lime juice... learned something new today',

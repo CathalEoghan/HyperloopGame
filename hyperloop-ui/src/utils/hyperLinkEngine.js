@@ -206,6 +206,9 @@ const DEV_KEY_MAP = {
     'Meze Restaurant': 'mezeRestaurant',
     'Candle Shop': 'candleShop',
     'Car Accessories': 'carAccessories',
+    'Ceviche Restaurant': 'cevicheRestaurant',
+    'Fragrance Store': 'fragranceStore',
+    'Hat Shop': 'hatShop',
 }
 
 export const UPGRADE_KEY_MAP = {
