@@ -2862,6 +2862,26 @@ export const POSTS = {
         'Spent an hour in the carpet emporium learning about knots per inch, this is how bored i am',
     ],
 
+        acaiBar: [
+        'Açaí bowl with granola and banana before my loop 🍌 #açaíbar #healthyliving',
+        'the açaí bar at {terminalName} put so many toppings on my bowl I couldn\'t even see the açaí!',
+        'Anyone know how to pronounce açaí?',
+    ],
+
+    curioShop: [
+        'Bought a tiny brass telescope at the curio shop. No idea what I\'ll use it for 🤔 #curioshop',
+        'the curio shop at {terminalName} has a stuffed owl wearing a top hat. chat am i cooked',
+        'Every time I go into the curio shop I find something weirder than the last time 😂',
+        'a curio shop! how random!'
+    ],
+
+    resortHotel: [
+        'Checked into the resort hotel for one night. There are four pools! I never want 2 leave 🏊 #resorthotel',
+        'the resort hotel at {terminalName} has an all-you-can-eat breakfast guys, kind of high risk considering how much i have to travel today 😂',
+        'Booked the resort for a quick stopover... now considering cancelling the rest of my trip 💀 the poolside bar is just too relaxing',
+        'poolside 🍹'
+    ],
+
     officialGeneral: [
         'Welcome to {terminalName}! We hope you enjoy your journey 🚄',
         'Reminder: please keep the terminal tidy. Bins are located throughout the building 🗑️',
