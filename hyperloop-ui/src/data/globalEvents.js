@@ -61,6 +61,15 @@ export const GLOBAL_EVENT_TYPES = [
     { id: 'powerCut', name: 'Power Cut', multiplier: 0.6 },
     { id: 'newMallOpening', name: 'New Mall Opening', multiplier: 1.5 },
     { id: 'newThemePark', name: 'New Theme Park', multiplier: 2 },
+    // Added 21 December 2026, on from 24 December (see GLOBAL_EVENT_ERAS)
+    { id: 'songContest', name: 'Song Contest', multiplier: 2 },
+    { id: 'esportsChampionship', name: 'Esports Championship', multiplier: 2 },
+    { id: 'hotAirBalloonFestival', name: 'Hot Air Balloon Festival', multiplier: 1.5 },
+    { id: 'kiteFestival', name: 'Kite Festival', multiplier: 1.5 },
+    { id: 'freeMuseumWeek', name: 'Free Museum Week', multiplier: 1.5 },
+    { id: 'bedbugOutbreak', name: 'Bedbug Outbreak', multiplier: 0.6 },
+    { id: 'waterShortage', name: 'Water Shortage', multiplier: 0.75 },
+    { id: 'heavyFog', name: 'Heavy Fog', multiplier: 0.85 },
 ]
 
 // How the events are picked, by when they start (utils/globalEvents.js). Events that started before a line's `from` keep
@@ -84,6 +93,10 @@ export const GLOBAL_EVENT_ERAS = [
     // New Mall Opening, New Theme Park) and five more cuts (Manhunt, Escaped Convicts, Viral Hoax, Currency Crash, Power
     // Cut). Added on the 16th, so everything on when the update went out is over by then
     { from: Date.UTC(2026, 11, 20), count: 49, events: 25, coinFlip: true },
+    // From 24 December 2026: five more boosts (Song Contest, Esports Championship, Hot Air Balloon Festival, Kite Festival,
+    // Free Museum Week) and three more cuts (Bedbug Outbreak, Water Shortage, Heavy Fog). Added on the 21st, so everything
+    // on when the update went out is over by then
+    { from: Date.UTC(2026, 11, 24), count: 57, events: 25, coinFlip: true },
 ]
 
 // How many of a kind can be on at once under coinFlip: a boost twice (or its own max), a cut any number of times
