@@ -191,6 +191,9 @@ const DEV_KEY_MAP = {
     'Crab Shack': 'crabShack',
     'Chai House': 'chaiHouse',
     'Leather Goods Store': 'leatherGoodsStore',
+    'Safari Hotel': 'safariHotel',
+    'Caviar Bar': 'caviarBar',
+    'Carpet Emporium': 'carpetEmporium',
 }
 
 export const UPGRADE_KEY_MAP = {
