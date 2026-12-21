@@ -2991,6 +2991,24 @@ export const POSTS = {
         'Got scarves for everyone in the family 🧣 Theyre so cute',
     ],
 
+        necktieShop: [
+        'Job interview in two hours and I forgot my tie (how does this happen?) Anyway the necktie shop at the terminal just saved my career #necktieshop',
+        'the necktie shop at {terminalName} has a tie with tiny hyperloops on it so so cute',
+        'Spent 15 minutes trying to tie a tie in the necktie shop mirror. The staff member had to step in lol #adulting',
+    ],
+
+    yoghurtShop: [
+        'Frozen yoghurt with every topping they had. YES PLS #yoghurtshop',
+        'the yoghurt shop at {terminalName} lets you try samples feel like trying them all 😂',
+        'Greek yoghurt, honey and walnuts before my loop 🥣',
+    ],
+
+    thermalWearStore: [
+        'Heading somewhere cold so I bought some thick thermals 🥶 #thermalwearstore',
+        'the thermal wear store at {terminalName} has socks so warm n cozy!!',
+        'Packing for a snowy trip: thermal leggings, thermal top, thermal socks. Oh and thermal gloves',
+    ],
+
     officialGeneral: [
         'Welcome to {terminalName}! We hope you enjoy your journey 🚄',
         'Reminder: please keep the terminal tidy. Bins are located throughout the building 🗑️',
