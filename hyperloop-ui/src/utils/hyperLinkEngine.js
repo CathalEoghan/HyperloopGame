@@ -185,6 +185,9 @@ const DEV_KEY_MAP = {
     'Seafood Restaurant': 'seafoodRestaurant',
     'Vietnamese Restaurant': 'vietnameseRestaurant',
     'Italian Deli': 'italianDeli',
+    'Sourdough Café': 'sourdoughCafe',
+    'Soup Stall': 'soupStall',
+    'Cigar Shop': 'cigarShop',
 }
 
 export const UPGRADE_KEY_MAP = {
