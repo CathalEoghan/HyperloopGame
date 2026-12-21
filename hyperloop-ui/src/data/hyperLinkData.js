@@ -2772,6 +2772,24 @@ export const POSTS = {
         'Read every single sign in the ancient history exhibit and nearly missed my loop lmaoo',
     ],
 
+        cakeShop: [
+        'Bought a birthday cake at the cake shop and now I have to carry it through the whole terminal without dropping it somehow 🎂 #cakeshop',
+        'the cake shop at {terminalName} sells slices the size of my head 🤯',
+        'how many kcal in five birthday cakes??',
+    ],
+
+    bazaar: [
+        'Got lost in the bazaar for an hour, its like a maze in there #bazaar',
+        'the bazaar at {terminalName} is so loud and colorful!',
+        'Haggled at the bazaar for the first time. I think I paid more than the starting price lol.',
+    ],
+
+    rumTasting: [
+        'Tried five rums at the rum tasting 🥃 #rumtasting',
+        'the rum tasting at {terminalName} had one that tasted like vanilla and caramel, defo buying a bottle for later',
+        'Went to the rum tasting "just to learn". I learned a lot!!',
+    ],
+
     officialGeneral: [
         'Welcome to {terminalName}! We hope you enjoy your journey 🚄',
         'Reminder: please keep the terminal tidy. Bins are located throughout the building 🗑️',
