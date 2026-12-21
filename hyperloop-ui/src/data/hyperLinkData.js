@@ -2844,6 +2844,24 @@ export const POSTS = {
         'Bought a leather passport holder so I look like I travel professionally 🤞',
     ],
 
+        safariHotel: [
+        'Why is there a giraffe outside my window?? #safarihotel',
+        'the safari hotel at {terminalName} has a lounge overlooking a watering hole! I\'ve seen elephants, zebras and one very confused tourist',
+        'Booked one night at the safari hotel im in love with the zebra print carpet 🦓',
+    ],
+
+    caviarBar: [
+        'Tried caviar for the first time at the caviar bar. Honestly whats the hype?? 🐟 #caviarbar',
+        'the caviar bar at {terminalName} serves it on tiny mother of pearl spoons, oohhh fancy',
+        'trying to impress my date with this caviar bar someone bank transfer me',
+    ],
+
+    carpetEmporium: [
+        'Bought a hand-woven rug at the carpet emporium how do i get it into the overhead locker #carpetemporium',
+        'ok, does anyone else just love the smell of carpet shops?? like it reminds me of being a kid for some reason',
+        'Spent an hour in the carpet emporium learning about knots per inch, this is how bored i am',
+    ],
+
     officialGeneral: [
         'Welcome to {terminalName}! We hope you enjoy your journey 🚄',
         'Reminder: please keep the terminal tidy. Bins are located throughout the building 🗑️',
