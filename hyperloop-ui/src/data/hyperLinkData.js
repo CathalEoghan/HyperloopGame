@@ -2826,6 +2826,24 @@ export const POSTS = {
         'Had no idea what I was looking at in the cigar shop lol, i dont even smoke',
     ],
 
+        crabShack: [
+        'They gave me a cool bib and a tiny hammer at the crab shack - honestly the best customer experience I\'ve had all year 🦀 #crabshack',
+        'the crab shack at {terminalName} smells so good! feels like im near the sea 🌊',
+        'Spent 45 minutes cracking crab and ended up eating about four bites lol',
+    ],
+
+    chaiHouse: [
+        'A cup of masala chai before my loop. Warm, spicy - exactly what I needed!! ☕ #chaihouse',
+        'the chai house at {terminalName} makes it fresh with real spices and you can rly taste the difference',
+        'Ordered a chai latte.. feel so millenial',
+    ],
+
+    leatherGoodsStore: [
+        'Treated myself to a new leather wallet. My old one was held together with tape so defo needed 👛 #leathergoodsstore',
+        'the leather goods store at {terminalName} smells incredible. I could stay in there all day, genuinely',
+        'Bought a leather passport holder so I look like I travel professionally 🤞',
+    ],
+
     officialGeneral: [
         'Welcome to {terminalName}! We hope you enjoy your journey 🚄',
         'Reminder: please keep the terminal tidy. Bins are located throughout the building 🗑️',
