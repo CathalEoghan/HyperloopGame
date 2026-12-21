@@ -2918,7 +2918,7 @@ export const POSTS = {
         'Ordered one share-size biryani to share (with myself) x',
     ],
 
-        mezeRestaurant: [
+    mezeRestaurant: [
         'Ordered a few meze plates to share, had no idea they were this big you physically cant see the table 💀 #mezerestaurant',
         'the hummus at the {terminalName} meze place is so smooth mmmm',
         'Halloumi, falafel, stuffed vine leaves, more halloumi. Perfect pre-loop feast!',

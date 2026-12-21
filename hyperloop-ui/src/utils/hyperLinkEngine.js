@@ -203,6 +203,9 @@ const DEV_KEY_MAP = {
     'Tango Bar': 'tangoBar',
     'Mariachi Bar': 'mariachiBar',
     'Biryani Restaurant': 'biryaniRestaurant',
+    'Meze Restaurant': 'mezeRestaurant',
+    'Candle Shop': 'candleShop',
+    'Car Accessories': 'carAccessories',
 }
 
 export const UPGRADE_KEY_MAP = {
