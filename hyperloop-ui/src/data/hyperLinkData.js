@@ -551,7 +551,7 @@ export const POSTS = {
     sunday: [
         'Sunday is a day of rest… unless ur catching a hyperloop',
         'i hate sunday',
-        'Monday anxiety creeping in ... ',
+        'Monday anxiety creeping in ...',
         'Sundays aren\'t so bad when you work at the terminal! #lovemyjob',
         'Last day of the weekend 😔',
         'already thinking about monday lol',
@@ -2733,7 +2733,7 @@ export const POSTS = {
     highEndBoutique: [
         'Walked into the high-end boutique just to look felt so poor #highendboutique',
         'the high-end boutique at {terminalName} has shoes that costs more than my car lol',
-        'The staff at the boutique offered me champagne while I browsed. I bought nothing but I  did drink the champagne #cheers',
+        'The staff at the boutique offered me champagne while I browsed. I bought nothing but I did drink the champagne #cheers',
     ],
 
     coffeeRoastery: [
