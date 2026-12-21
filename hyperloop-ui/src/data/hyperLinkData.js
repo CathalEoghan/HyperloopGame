@@ -2574,7 +2574,7 @@ export const POSTS = {
         'this weekend deal is so good, the group chat trip finally took off!!'
     ],
 
-        jerkChickenShop: [
+    jerkChickenShop: [
         'The jerk chicken at {terminalName} has more heat than my last relationship 🔥 #jerkchickenshop',
         'asked for "medium spicy" at the jerk chicken place. I can no longer feel my face lol',
         'Rice and peas, jerk chicken, plantain. Loop can wait.',
@@ -2592,7 +2592,7 @@ export const POSTS = {
         'Browsing the glasses at the terminal opticians for my mom, is that a weird gift? 👓',
     ],
 
-        barbecueRestaurant: [
+    barbecueRestaurant: [
         'Smoked brisket before a loop my seat neighbor is about to be very jealous 🍖 #barbecuerestaurant',
         'the barbecue place at {terminalName} gave me a wet wipe the size of a towel and I needed every inch of it!!',
         'Pulled pork, mac and cheese, cornbread DELISH',

@@ -146,6 +146,12 @@ const DEV_KEY_MAP = {
     'Crêperie': 'creperie',
     'Electronics Store': 'electronicsStore',
     'Whisky Bar': 'whiskyBar',
+    'Jerk Chicken Shop': 'jerkChickenShop',
+    'Burrito Restaurant': 'burritoRestaurant',
+    'Optician': 'optician',
+    'Barbecue Restaurant': 'barbecueRestaurant',
+    'Party Shop': 'partyShop',
+    'Phone Repair': 'phoneRepair',
 }
 
 export const UPGRADE_KEY_MAP = {
