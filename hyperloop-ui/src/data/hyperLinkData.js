@@ -1253,7 +1253,18 @@ export const POSTS = {
         'Has anyone seen the new advertising campaign thing in {campaignCountry}? So cringe',
         'The new advertisements in {campaignCountry} are so good',
         'Bro the new advertisements for {terminalName} are so bad im moving country 😭😭',
-        'Love the new advertising campaign, genuinely so iconic'
+        'Love the new advertising campaign, genuinely so iconic',
+        'am i the only one who switches off those stupid advertising campaigns for the terminal? so annoying',
+        'love love love the new advertisements for the terminal!❤️',
+        'how do i be an extra for the new advertisements? i can send u my portfolio',
+        'Is that my old teacher playing the role of customer no. 3 in the new advertisement?',
+        'brah give these advertisement people new ideas cus this one is just terrible',
+        'The manager made a new appearance in the new ads!! 🤩',
+        'ok ngl i sort of fancy the manager theyre looking BEAT in these new ads',
+        'the manager is a baddie look at those ads man',
+        'Cant wait for the edits of the manager from these new ad campaigns 😂',
+        'These new ads are so vanilla! Wheres the edge??',
+        'NOPE. everytime one of those ads comes on i put headphones in, acc terrible'
     ],
 
     personalStylingRetinue: [
