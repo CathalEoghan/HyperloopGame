@@ -4,6 +4,7 @@ import { MALE_PFPS, FEMALE_PFPS } from '../assets/hyperLinkAssets.js'
 import { minutesUntilDeparture } from './time.js'
 import { PrestigeManager } from 'Managers/PrestigeManager/PrestigeManager.js'
 import { makeHandle } from './hyperLinkHandles.js'
+import cityCoordinates from '../data/cityCoordinates.js'
 
 // Development names are written in title case ("Pharmacy"), but in a post people write them as ordinary words
 // ("the pharmacy"). Only names that are proper nouns or acronyms keep their capitals.
@@ -241,6 +242,21 @@ function getDayCategory() {
 
 // This month's name as written in a post or an upgrade's name ("January")
 const currentMonthName = (d = new Date()) => d.toLocaleString('en-GB', { month: 'long' })
+
+// The Travel Packages upgrades, which share three lists of posts between them: one for the continents (always running),
+// one for the seasons (each running in its own season) and one for the weekend deals (Saturdays and Sundays)
+const CONTINENT_PACKAGES = {
+    'European Travel Packages': 'Europe', 'Asian Travel Packages': 'Asia', 'African Travel Packages': 'Africa',
+    'North American Travel Packages': 'North America', 'South American Travel Packages': 'South America', 'Oceanian Travel Packages': 'Oceania',
+}
+const SEASON_PACKAGES = { spring: 'Spring Vacation Packages', summer: 'Summer Holiday Packages', autumn: 'Autumn Getaway Packages', winter: 'Winter Escape Packages' }
+// The season as the game's income counts it (EconomyManager.getCurrentSeasonUpgrade): from the home city's hemisphere, so
+// December is summer for a terminal in Sydney
+function currentSeason(homeCityName, d = new Date()) {
+    const lat = cityCoordinates[homeCityName]?.lat
+    const month = (d.getMonth() + (typeof lat === 'number' && lat < 0 ? 6 : 0)) % 12
+    return ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'][month]
+}
 
 const MONTH_NAMES = [
     'january', 'february', 'march', 'april', 'may', 'june',
@@ -480,6 +496,11 @@ function buildEligibleCategories(gameState) {
         if (POSTS[key]?.length && rankSet >= rank && rankSet <= rank + MILESTONE_WINDOW) add(key, MILESTONE_WEIGHT)
     }
 
+    const ownedContinents = purchasedUpgrades.map(upg => CONTINENT_PACKAGES[upg.name]).filter(Boolean)
+    const season = currentSeason(gameState.homeCity?.name)
+    const weekend = [0, 6].includes(new Date().getDay())
+    // What fills {continent} and {season}: one of the continents with a package, and the season that's running
+    const packageData = { continentPackages: () => ({ continent: ownedContinents[Math.floor(Math.random() * ownedContinents.length)] }), seasonPackages: () => ({ season }) }
     const ownedKeys = [...new Set([
         ...purchasedDevelopments.map(dev => DEV_KEY_MAP[dev.name]),
         ...purchasedUpgrades.map(upg => UPGRADE_KEY_MAP[upg.name]),
@@ -487,10 +508,13 @@ function buildEligibleCategories(gameState) {
         // The twelve Ticket Deals upgrades share one list, and only this month's deal brings it in, as only that one is
         // running: January Ticket Deals posts in January, and so on ({month} in a post is filled with this month)
         ...(purchasedUpgrades.some(upg => upg.name === `${currentMonthName()} Ticket Deals`) ? ['ticketDeals'] : []),
+        ...(ownedContinents.length ? ['continentPackages'] : []),
+        ...(purchasedUpgrades.some(upg => upg.name === SEASON_PACKAGES[season]) ? ['seasonPackages'] : []),
+        ...(weekend && purchasedUpgrades.some(upg => upg.name === 'Weekend Getaway Deals') ? ['weekendGetawayDeals'] : []),
     ])].filter(key => key && POSTS[key]?.length && (!OWNED_POST_WINDOWS[key] || OWNED_POST_WINDOWS[key](new Date())))
     // Which development each post list is about, so a post can use the player's own name for it (see withOwnName)
     const devForKey = Object.fromEntries(purchasedDevelopments.filter(dev => DEV_KEY_MAP[dev.name]).map(dev => [DEV_KEY_MAP[dev.name], dev.name]))
-    ownedKeys.forEach(key => add(key, OWNED_POSTS_WEIGHT / ownedKeys.length, devForKey[key] ? { ownedDev: devForKey[key] } : {}, true))
+    ownedKeys.forEach(key => add(key, OWNED_POSTS_WEIGHT / ownedKeys.length, devForKey[key] ? { ownedDev: devForKey[key] } : packageData[key]?.() || {}, true))
 
     return cats
 }
@@ -550,6 +574,9 @@ function substituteText(text, data, gameState) {
         .replace(/\{developmentName\}/g, () => data.developmentName || (data.development ? 'the ' + inPost(data.development) : 'the development'))
         .replace(/\{currentTime\}/g, formatClock(now))
         .replace(/\{month\}/g, currentMonthName(now))
+        .replace(/\{continent\}/g, data.continent || '')
+        // A season is an ordinary word ("a summer getaway"), with a capital only where it starts the post
+        .replace(/\{season\}/g, (_, at) => at === 0 ? (data.season || '').replace(/^./, c => c.toUpperCase()) : (data.season || ''))
         .replace(/\{cityCount\}/g, purchasedCities.length)
 }
 
