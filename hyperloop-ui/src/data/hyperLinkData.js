@@ -2442,7 +2442,7 @@ export const POSTS = {
         'Finally got the matching tattoo with my sister before she moves abroad. Crying 🥹 #tattooparlour',
     ],
 
-        childrensSoftPlay: [
+    childrensSoftPlay: [
         'Two hours until our loop and the kids have finally stopped asking if we\'re there yet. Bless the soft play 🙏',
         'Lost a shoe in the ball pit. Not my kid\'s. Mine lol.',
         'Whoever designed the soft play at {terminalName}: my kids and my sanity thanks you',
@@ -2484,7 +2484,7 @@ export const POSTS = {
         'the nail salon at {terminalName} has a 20 minute express option. I have 25 minutes. Let\'s go !!!',
     ],
 
-        hotPotRestaurant: [
+    hotPotRestaurant: [
         'Spicy hot pot before a 3 hour loop... kinda risky with my digestive issues but whatever lol',
         'THIS HOT POT AINT EVEN THAT HOT BRUH',
         'The hot pot at {terminalName} is so good my dudes dont sleep on it',
@@ -2520,7 +2520,7 @@ export const POSTS = {
         'A massage at {terminalName} after a long ass journey here is the closest I\'ve been to heaven',
     ],
 
-        creperie: [
+    creperie: [
         'Nutty choco crêpe for breakfast I\'m on vacation guys dont start #crêperie',
         'watching the crêpe guy flip them is honestly better entertainment than my phone lol',
         'The crêperie at {terminalName} does a savory ham and cheese one that has ruined all other breakfasts for me',
@@ -2550,7 +2550,7 @@ export const POSTS = {
         'love a good deal #ticketdeals'
     ],
 
-        continentPackages: [
+    continentPackages: [
         'Booked one of the {continent} travel packages from {terminalName} and honestly it was cheaper than staying home lol #travel',
         'the {continent} package includes a free coffee AND a seat by the window. we are so back guys',
         'Never been to {continent} before. The travel package made it too easy to say no!!',
@@ -2610,7 +2610,7 @@ export const POSTS = {
         'New screen from the {terminalName} phone repair place ... I can finally read my boarding pass again thank god',
     ],
 
-        saladBar: [
+    saladBar: [
         'Went to the salad bar to be healthy 🥗 #saladbar',
         'the salad bar at {terminalName} charges by weight and I panicked and took off all my croutons',
         'Day 1 of my vacation diet: salad bar. Day 2: cocktails and burgers',
@@ -2628,7 +2628,7 @@ export const POSTS = {
         'Ordered a frozen margarita at 11am. I\'m on vacation, the rules don\'t apply!',
     ],
 
-        cupcakeStore: [
+    cupcakeStore: [
         '1. Bought one cupcake for the journey. 2. Ate it before I reached the gate. 3. Went back for another 🧁 #cupcakestore',
         'the cupcake store at {terminalName} has a salted caramel one that should be illegal its just too good',
         'Bringing a box of cupcakes to my grandma there were six when i bought it',
@@ -2646,7 +2646,7 @@ export const POSTS = {
         'Shared a ride from {terminalName} with a stranger who turned out to be from my hometown! Small world 🚗',
     ],
 
-        noodleBar: [
+    noodleBar: [
         'Slurping noodles at the noodle bar like nobody\'s watching 🍜 #noodlebar',
         'the noodle bar at {terminalName} does a spicy broth that cleared my sinuses for the whole trip lol',
         'Tried to eat noodles with chopsticks in front of my date they handed me a fork halfway thru lol',
@@ -2664,7 +2664,7 @@ export const POSTS = {
         'Wore flip flops to the beach bar - forgot to bring replacements for the loop lol',
     ],
 
-        falafelRestaurant: [
+    falafelRestaurant: [
         'Falafel wrap with extra hummus before my loop, honestly the perfect travel food 🧆 #falafelrestaurant',
         'the falafel at {terminalName} is so crispy man',
         'Asked for "a bit" of chilli sauce on my falafel. The man looked me in the eye and emptied the bottle?',
@@ -2682,7 +2682,7 @@ export const POSTS = {
         'The dry cleaner at {terminalName} got a wine stain out of my shirt that I thought was permanent! 👗',
     ],
 
-        cheeseShop: [
+    cheeseShop: [
         'Bought a whole ass wheel of cheese at the cheese shop rly didnt think the smell through 🧀 #cheeseshop',
         'the cheese shop at {terminalName} let me try 9 samples and I bought the cheapest one lol',
         'Is it weird to eat a block of cheddar on a hyperloop?',
@@ -2700,7 +2700,7 @@ export const POSTS = {
         'The sculpture exhibition is the calmest place in the terminal 🗿',
     ],
 
-        lobsterRollShack: [
+    lobsterRollShack: [
         'Paid way too much for a lobster roll 🦞 #lobsterrollshack',
         'eating fancy #lobster',
         'nah ill pass on lobsters theyre literally like insects eww',
