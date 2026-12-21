@@ -2754,7 +2754,7 @@ export const POSTS = {
         'Came in for one drink at the gay bar, left with five new friends and a group chat xx🏳️‍🌈',
     ],
 
-        indianRestaurant: [
+    indianRestaurant: [
         'Butter chicken and garlic naan before my loop 🍛 #indianrestaurant',
         'the Indian restaurant at {terminalName} are asking how spicy I want it. chat help',
         'Ordered one naan for the table. Should have ordered four damn im still hungry.',
