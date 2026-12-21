@@ -2808,6 +2808,24 @@ export const POSTS = {
         'Bought a jar of olives, some parmesan and a whole loaf, what a meal!!',
     ],
 
+        sourdoughCafe: [
+        'Sourdough toast with avocado at the sourdough café 🥑 #sourdoughcafé',
+        'the sourdough café at {terminalName} sells their starter in little jars, i had to buy more than one',
+        'Watched them pull a fresh loaf out of the oven 😌 #sourdough',
+    ],
+
+    soupStall: [
+        'Cold day, long wait, hot soup 🍲 #soupstall',
+        'the soup stall at {terminalName} gives you a free chunk of bread with every bowl!',
+        'Got soup all down my shirt #annoying',
+    ],
+
+    cigarShop: [
+        'Picked up a box of cigars at the cigar shop as a gift for my grandpa. He\'s going to love them!! #cigarshop',
+        'the cigar shop at {terminalName} has a walk-in humidor and it smells amazing in there 🥰',
+        'Had no idea what I was looking at in the cigar shop lol, i dont even smoke',
+    ],
+
     officialGeneral: [
         'Welcome to {terminalName}! We hope you enjoy your journey 🚄',
         'Reminder: please keep the terminal tidy. Bins are located throughout the building 🗑️',
