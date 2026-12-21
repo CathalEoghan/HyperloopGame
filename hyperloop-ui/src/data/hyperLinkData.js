@@ -2900,6 +2900,24 @@ export const POSTS = {
         'An old couple at the salsa bar danced better than anyone else in the room lol, thats defo how i wanna be #goals',
     ],
 
+        tangoBar: [
+        'Watched a couple dance the tango at the tango bar 🌹 damn now i feel so alone #tangobar',
+        'the tango bar at {terminalName} does free beginner lessons! im a natural. natural DISASTER!',
+        'Tango is just very dramatic walking ?',
+    ],
+
+    mariachiBar: [
+        'The mariachi band at the mariachi bar played happy birthday for a stranger and the whole bar sang along 🎺 #mariachibar',
+        'the mariachi bar at {terminalName} is the loudest, happiest place in the whole terminal❤️❤️',
+        'Requested a song at the mariachi bar & they played it twice!',
+    ],
+
+    biryaniRestaurant: [
+        'Biryani before my loop - the smell alone made the whole queue jealous! 🍛 #biryanirestaurant',
+        'the biryani at {terminalName} comes in a sealed clay pot and opening it is a little hard 😅',
+        'Ordered one share-size biryani to share (with myself) x',
+    ],
+
     officialGeneral: [
         'Welcome to {terminalName}! We hope you enjoy your journey 🚄',
         'Reminder: please keep the terminal tidy. Bins are located throughout the building 🗑️',
