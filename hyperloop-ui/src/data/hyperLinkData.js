@@ -2502,25 +2502,7 @@ export const POSTS = {
         'Room service at the {terminalName} Grand Hotel brought my breakfast on a silver tray wow',
     ],
 
-      tapasRestaurant: [
-        'Said we\'d share a few small plates. We have ordered eleven. #tapasrestaurant',
-        'the patatas bravas at the terminal tapas place are better than the ones I had in Madrid. sorry Madrid',
-        'Tapas and a drink at {terminalName} while the board says DELAYED. Honestly? Fine by me 🍷',
-    ],
-
-    sunglassesStore: [
-        'Bought sunglasses for my beach trip. Destination forecast: rain 🌧️ #sunglassesstore',
-        'tried on every pair in the sunglasses store and the staff member has stopped pretending to help',
-        'New shades from the {terminalName} sunglasses store and suddenly I\'m the main character 😎',
-    ],
-
-    massageParlour: [
-        'Booked a massage before my loop. I am now too relaxed to find my gate #massageparlour',
-        'the massage therapist found knots I didn\'t know I had. thank you and also ow',
-        'A massage at {terminalName} after a 6 hour loop is the closest I\'ve been to heaven',
-    ],
-
-      tapasRestaurant: [
+    tapasRestaurant: [
         'Said we\'d share a few small plates but anyway long story short we didnt #tapasrestaurant',
         'the patatas bravas at the terminal tapas place are better than the ones I had in Madrid. soz Madrid',
         'Tapas and a drink at {terminalName} 🍷',
