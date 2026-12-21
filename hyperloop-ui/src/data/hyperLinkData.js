@@ -2610,6 +2610,114 @@ export const POSTS = {
         'New screen from the {terminalName} phone repair place ... I can finally read my boarding pass again thank god',
     ],
 
+        saladBar: [
+        'Went to the salad bar to be healthy 🥗 #saladbar',
+        'the salad bar at {terminalName} charges by weight and I panicked and took off all my croutons',
+        'Day 1 of my vacation diet: salad bar. Day 2: cocktails and burgers',
+    ],
+
+    skiStore: [
+        'Forgot my ski goggles... thankfully the terminal ski store saved my whole trip ⛷️',
+        'tried on ski boots in the ski store and walked like a robot to my gate lol',
+        'Bought new skis at {terminalName} - now I have to figure out how to fit them on a hyperloop lmao',
+    ],
+
+    frozenCocktailStand: [
+        'Brain freeze from the frozen cocktail stand 🍹 #whatevz',
+        'the frozen cocktail stand at {terminalName} is the only reason I come early for my loops',
+        'Ordered a frozen margarita at 11am. I\'m on vacation, the rules don\'t apply!',
+    ],
+
+        cupcakeStore: [
+        '1. Bought one cupcake for the journey. 2. Ate it before I reached the gate. 3. Went back for another 🧁 #cupcakestore',
+        'the cupcake store at {terminalName} has a salted caramel one that should be illegal its just too good',
+        'Bringing a box of cupcakes to my grandma there were six when i bought it',
+    ],
+
+    cosmeticsStore: [
+        'Gf went into the #cosmeticsstore like 2 hours ago anyone seen her',
+        'tried every tester in the cosmetics store and now I smell like 12 different people',
+        'Wife left her makeup bag at home. Thank god for the {terminalName} cosmetics store she was so annoyed',
+    ],
+
+    rideShareKiosks: [
+        'Got off my loop and had a ride booked before I reached the exit. The ride share kiosks are genuinely elite #ridesharekiosks',
+        'the ride share kiosk asked for my destination and I panicked and just said some random street',
+        'Shared a ride from {terminalName} with a stranger who turned out to be from my hometown! Small world 🚗',
+    ],
+
+        noodleBar: [
+        'Slurping noodles at the noodle bar like nobody\'s watching 🍜 #noodlebar',
+        'the noodle bar at {terminalName} does a spicy broth that cleared my sinuses for the whole trip lol',
+        'Tried to eat noodles with chopsticks in front of my date they handed me a fork halfway thru lol',
+    ],
+
+    sportsStore: [
+        'Forgot my running shoes! But bought new ones at the sports store. Will I actually run on this trip? Absolutely not #sportsstore',
+        'the sports store at {terminalName} has every jersey except my team\'s. typical ugh',
+        'Picked up a new tennis racket for the trip idek why 🎾',
+    ],
+
+    beachThemedBar: [
+        'Sand on the floor, cocktail in my hand. The beach bar is a whole vibe !🏖️ #beachthemedbar',
+        'the beach bar at {terminalName} has hammocks and I am not getting out of this one x',
+        'Wore flip flops to the beach bar - forgot to bring replacements for the loop lol',
+    ],
+
+        falafelRestaurant: [
+        'Falafel wrap with extra hummus before my loop, honestly the perfect travel food 🧆 #falafelrestaurant',
+        'the falafel at {terminalName} is so crispy man',
+        'Asked for "a bit" of chilli sauce on my falafel. The man looked me in the eye and emptied the bottle?',
+    ],
+
+    postcardShop: [
+        'Bought a postcard but forgot to send it damn #postcardshop',
+        'who even sends postcards anymore',
+        'Sent my grandma a postcard from the {terminalName} postcard shop. She\'ll get it after I\'m home! ✉️',
+    ],
+
+    dryCleaner: [
+        'Spilled coffee on my suit an hour before my meeting, the terminal dry cleaner is my new best friend #drycleaner',
+        'dropped my jacket at the dry cleaner, went on a day trip, picked it up on the way back. im too smart',
+        'The dry cleaner at {terminalName} got a wine stain out of my dress that I thought was permanent! 👗',
+    ],
+
+        cheeseShop: [
+        'Bought a whole ass wheel of cheese at the cheese shop rly didnt think the smell through 🧀 #cheeseshop',
+        'the cheese shop at {terminalName} let me try 9 samples and I bought the cheapest one lol',
+        'Is it weird to eat a block of cheddar on a hyperloop?',
+    ],
+
+    stationeryShop: [
+        'Bought a new notebook for my travel journal, I shall write in it once and never again ✏️ #stationeryshop',
+        'the stationery shop at {terminalName} is dangerous for anyone who loves a nice pen my god',
+        'Spent 20 minutes choosing between two identical-looking pens',
+    ],
+
+    sculptureExhibition: [
+        'Stared at a sculpture for 10 minutes trying to figure out what it was. Still don\'t know. #sculptureexhibition',
+        'there\'s a sculpture at {terminalName} that looks exactly like my uncle wth',
+        'The sculpture exhibition is the calmest place in the terminal 🗿',
+    ],
+
+        lobsterRollShack: [
+        'Paid way too much for a lobster roll 🦞 #lobsterrollshack',
+        'eating fancy #lobster',
+        'nah ill pass on lobsters theyre literally like insects eww',
+    ],
+
+    outdoorsStore: [
+        'Bought hiking boots at the outdoors store now I have to actually go hiking 🥾 #outdoorsstore',
+        'the outdoors store at {terminalName} sells a tent that folds into a bag the size of my sandwich... how the heck',
+        'Stocked up on bug spray and a rain jacket! The forecast says sunshine but idk man those weather ppl cant be trusted',
+    ],
+
+    tropicalJuiceBar: [
+        'Mango, passion fruit and coconut juice epic #tropicaljuicebar',
+        'the tropical juice bar at {terminalName} is the only healthy thing I\'ve had all week (or maybe all year)',
+        'Ordered the biggest juice on the menu and it came in a pineapple - a whole pineapple!!',
+    ],
+
     officialGeneral: [
         'Welcome to {terminalName}! We hope you enjoy your journey 🚄',
         'Reminder: please keep the terminal tidy. Bins are located throughout the building 🗑️',
