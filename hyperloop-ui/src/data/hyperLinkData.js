@@ -60,6 +60,7 @@ export const FIRST_NAMES_MALE = [
     'Fabian', 'Felix', 'Fabio', 'Isaiah', 'Rex', 'Reed', 'Reid', 'Gray', 'Grey', 'Kobe', 'Channing', 'Cian', 'Brodie',
     'Cecil', 'Ralph', 'Raphael', 'Raph', 'Don', 'Duncan', 'Vitaly', 'Karlos', 'Bruce', 'Deano', 'Kane', 'Wally', 'Monty',
     'Brucie', 'Davood', 'Oran', 'Ibrahim', 'Matheus', 'Etienne', 'Wolfgang', 'Jabari', 'Jonno', 'Bruno', 'Kenta', 'Cyril',
+    'Josiah', 'Jermaine', 'Lamar', 'Terrell', 'Trevon', 'Francisco', 'Jin', 'Yusuf', 'Rahul', 'Yuto', 'Ishaan', 'Amit', 'Tunde',
 ]
 
 export const FIRST_NAMES_FEMALE = [ 
@@ -135,6 +136,8 @@ export const FIRST_NAMES_FEMALE = [
     'Emmy', 'Diya', 'Abebi', 'Esha', 'Cheryl', 'Beryl', 'Xena', 'Chels', 'Rainie', 'Ramona', 'Helena', 'Gretchen', 'Keira', 'Riley', 'Kylie', 'Anthea', 'Flo',
     'Eabha', 'Ailbhe', 'Marnie', 'Indie', 'Remi', 'Gabrielle', 'Deirbhile', 'Ottilie', 'Ailsa', 'Kaia', 'Alisa', 'Callie', 'Meadow', 'Danni', 'Mimi', 'Beatriz',
     'Katia', 'Esra', 'Noemi', 'Maren', 'Mirela', 'Thalia', 'Carina', 'Ethel', 'Isobel', 'Judith', 'Clodagh', 'Stevie', 'Amalia', 'Veda', 'Augusta', 'Alberta',
+    'Gianna', 'Arianna', 'Neha', 'Addison', 'Tanisha', 'Precious', 'Michelle', 'Brittany', 'Crystal', 'Kinsley', 'Genesis', 'Kennedy', 'Lyla', 'Gabriella', 'Graciela',
+    'Lupita', 'Leticia', 'Esperanza', 'Mai', 'Thuy', 'Hailey'
 ]
 
 export const SURNAMES = [
@@ -207,8 +210,9 @@ export const SURNAMES = [
     'Harrison', 'Graham', 'Shaw', 'Perry', 'Gardner', 'Stone', 'Vasquez', 'Osei', 'Johansson', 'Nyström', 'Wróbel', 'Michalski', 'Norton', 'Osbourne', 'Greenwood', 'Parnell', 'Stirling', 'Dyer', 'Skelton', 'Pavlov', 'Greco',
     'Ibrahim', 'Hassan', 'Okonkwo', 'Dlamini', 'Le', 'Hoang', 'Kapoor', 'Shin', 'Mehta', 'Horváth', 'Sandhu', 'Glover', 'Harding', 'Osborne', 'Ireland', 'McLachlan', 'Spurgeon', 'McGregor', 'Lavery', 'Toner', 'Jovanović',
     'Gao', 'Guo', 'Eze', 'Al-Farsi', 'Chevalier', 'Jansen', 'de Jong', 'Rizzo', 'Adebayo', 'Mercier', 'Wongsuwan', 'Kusuma', 'Tkachenko', 'Kozlov', 'Bruno', 'Gallo', 'Schröder', 'Becker', 'Blanc', 'Fontaine', 'Vincent', 'Yoo',
+    'Goldberg', 'Levy', 'Friedman', 'Schwartz', 'Rosen', 'Kumar', 'Jung', 'Cho', 'Kamau', 'Phan', 'Huynh', 'Bui', 'Vu', 'Haile', 'Tesfaye', 'Owusu', 'Abdullah',
     'Corbett', 'Fielding', 'Lockwood', 'Awolowo', 'Mwangi', 'Okoye', 'Tshabalala', 'Desai', 'Sethi', 'Trivedi', 'Thakur', 'Shibata', 'Kwon', 'Leung', 'Goh', 'Okada', 'Maeda', 'Fujita', 'Bai', 'Peterson', 'Abernathy', 'McGraw',
-]
+]   
 
 export const POSTS = {
     general: [
