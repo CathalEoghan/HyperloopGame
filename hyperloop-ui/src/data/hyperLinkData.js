@@ -2844,7 +2844,7 @@ export const POSTS = {
         'Bought a leather passport holder so I look like I travel professionally 🤞',
     ],
 
-        safariHotel: [
+    safariHotel: [
         'Why is there a giraffe outside my window?? #safarihotel',
         'the safari hotel at {terminalName} has a lounge overlooking a watering hole! I\'ve seen elephants, zebras and one very confused tourist',
         'Booked one night at the safari hotel im in love with the zebra print carpet 🦓',
