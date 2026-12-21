@@ -2736,6 +2736,24 @@ export const POSTS = {
         'The staff at the boutique offered me champagne while I browsed. I bought nothing but I  did drink the champagne #cheers',
     ],
 
+        coffeeRoastery: [
+        'The whole terminal smells like fresh coffee beans thanks to the roastery. Best alarm clock ever ☕ #coffeeroastery',
+        'bought a bag of beans from the {terminalName} coffee roastery to take home!',
+        'Asked the roastery guy for "just a normal coffee", he looked personally offended lol',
+    ],
+
+    fishingStore: [
+        'Bought a new fishing rod for my trip 🎣 #fishingstore',
+        'the fishing store at {terminalName} has a whole wall of lures and I want all of them ahhhh',
+        'Grandad and I picked out new gear at the fishing store before our loop. He is happier than I\'ve ever seen him!',
+    ],
+
+    gayBar: [
+        'Drag brunch at the gay bar before my loop. Best start to a vacation ever 💅 #gaybar',
+        'the gay bar at {terminalName} has the best karaoke night in the city !!',
+        'Came in for one drink at the gay bar, left with five new friends and a group chat xx🏳️‍🌈',
+    ],
+
     officialGeneral: [
         'Welcome to {terminalName}! We hope you enjoy your journey 🚄',
         'Reminder: please keep the terminal tidy. Bins are located throughout the building 🗑️',
