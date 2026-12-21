@@ -2826,7 +2826,7 @@ export const POSTS = {
         'Had no idea what I was looking at in the cigar shop lol, i dont even smoke',
     ],
 
-        crabShack: [
+    crabShack: [
         'They gave me a cool bib and a tiny hammer at the crab shack - honestly the best customer experience I\'ve had all year 🦀 #crabshack',
         'the crab shack at {terminalName} smells so good! feels like im near the sea 🌊',
         'Spent 45 minutes cracking crab and ended up eating about four bites lol',
