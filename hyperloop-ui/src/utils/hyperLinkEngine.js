@@ -188,6 +188,9 @@ const DEV_KEY_MAP = {
     'Sourdough Café': 'sourdoughCafe',
     'Soup Stall': 'soupStall',
     'Cigar Shop': 'cigarShop',
+    'Crab Shack': 'crabShack',
+    'Chai House': 'chaiHouse',
+    'Leather Goods Store': 'leatherGoodsStore',
 }
 
 export const UPGRADE_KEY_MAP = {
