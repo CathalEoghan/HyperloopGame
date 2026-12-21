@@ -194,6 +194,9 @@ const DEV_KEY_MAP = {
     'Safari Hotel': 'safariHotel',
     'Caviar Bar': 'caviarBar',
     'Carpet Emporium': 'carpetEmporium',
+    'Açaí Bar': 'acaiBar',
+    'Curio Shop': 'curioShop',
+    'Resort Hotel': 'resortHotel',
 }
 
 export const UPGRADE_KEY_MAP = {

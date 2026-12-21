@@ -2862,7 +2862,7 @@ export const POSTS = {
         'Spent an hour in the carpet emporium learning about knots per inch, this is how bored i am',
     ],
 
-        acaiBar: [
+    acaiBar: [
         'Açaí bowl with granola and banana before my loop 🍌 #açaíbar #healthyliving',
         'the açaí bar at {terminalName} put so many toppings on my bowl I couldn\'t even see the açaí!',
         'Anyone know how to pronounce açaí?',
