@@ -2972,6 +2972,25 @@ export const POSTS = {
         'Bought handmade soaps as gifts for the whole family 👪',
     ],
 
+        moroccanRestaurant: [
+        'Lamb tagine and mint tea at the Moroccan restaurant before my loop ✌️ #moroccanrestaurant',
+        'the Moroccan restaurant at {terminalName} pours the mint tea from way up high and doesn\'t spill a drop, how??',
+        'Ordered the couscous royale, wish i had this at home 😭',
+    ],
+
+    artMarket: [
+        'Bought a tiny painting at the art market. The artist signed it in front of me, feeling so cultured 🎨 #artmarket',
+        'the art market at {terminalName} has a guy who paints your portrait in 10 minutes. mine looks like a potato 🥔',
+        'Spent my whole wait wandering the art market... nearly missed my loop lol',
+        'Confidence DESTROYED after that art market caricature artist tore my nose to shreds lol'
+    ],
+
+    scarfShop: [
+        'Bought a scarf at the scarf shop... now I have to keep it on the entire journey to justify the price lol #scarfshop',
+        'the scarf shop at {terminalName} has a silk one so soft I could cry 😭',
+        'Got scarves for everyone in the family 🧣 Theyre so cute',
+    ],
+
     officialGeneral: [
         'Welcome to {terminalName}! We hope you enjoy your journey 🚄',
         'Reminder: please keep the terminal tidy. Bins are located throughout the building 🗑️',
