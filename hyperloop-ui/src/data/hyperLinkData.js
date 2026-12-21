@@ -2936,6 +2936,24 @@ export const POSTS = {
         'Picked up a little air freshener shaped like a pine tree! My car is about to smell like a forest 🌲',
     ],
 
+        cevicheRestaurant: [
+        'Fresh ceviche with lime and chili before my loop, like a beach vacation in a bowl 🐟 #cevicherestaurant',
+        'the ceviche at {terminalName} is so zingy man',
+        'Didn\'t know you could "cook" fish with lime juice... learned something new today',
+    ],
+
+    fragranceStore: [
+        'Tried so many perfumes at the fragrance store that I now smell like a whole ass department store #fragrancestore',
+        'the fragrance store at {terminalName} gave me coffee beans to sniff between scents? is that normal?',
+        'Found a cologne that smells like ... petrichor? anyone know what that is? sounds like a planet 🚀',
+    ],
+
+    hatShop: [
+        'Does the hat shop sell bucket hats? 🧢 #hatshop',
+        'the hat shop at {terminalName} has a mirror that makes every hat look good. even beanies!',
+        'Bought a sun hat for my trip. Hopefully i acc see the sun this time',
+    ],
+
     officialGeneral: [
         'Welcome to {terminalName}! We hope you enjoy your journey 🚄',
         'Reminder: please keep the terminal tidy. Bins are located throughout the building 🗑️',
