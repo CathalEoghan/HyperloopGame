@@ -2772,7 +2772,7 @@ export const POSTS = {
         'Read every single sign in the ancient history exhibit and nearly missed my loop lmaoo',
     ],
 
-        cakeShop: [
+    cakeShop: [
         'Bought a birthday cake at the cake shop and now I have to carry it through the whole terminal without dropping it somehow 🎂 #cakeshop',
         'the cake shop at {terminalName} sells slices the size of my head 🤯',
         'how many kcal in five birthday cakes??',

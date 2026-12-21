@@ -179,6 +179,9 @@ const DEV_KEY_MAP = {
     'Indian Restaurant': 'indianRestaurant',
     'Baseball Shop': 'baseballShop',
     'Ancient History Exhibit': 'ancientHistoryExhibit',
+    'Cake Shop': 'cakeShop',
+    'Bazaar': 'bazaar',
+    'Rum Tasting': 'rumTasting',
 }
 
 export const UPGRADE_KEY_MAP = {
