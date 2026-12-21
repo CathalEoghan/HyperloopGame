@@ -2954,7 +2954,7 @@ export const POSTS = {
         'Bought a sun hat for my trip. Hopefully i acc see the sun this time',
     ],
 
-        satayRestaurant: [
+    satayRestaurant: [
         'Chicken satay with extra peanut sauce before my loop. I would swim in this sauce if they let me lmao 🥜 #satayrestaurant',
         'the satay at {terminalName} comes off the grill so smoky 💨',
         'Ordered 10 skewers for the table anyone wanna come join me',
