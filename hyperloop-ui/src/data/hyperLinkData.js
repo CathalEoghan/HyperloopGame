@@ -2457,7 +2457,7 @@ export const POSTS = {
         'The thrift store is dangerous when you have a 30 minute wait and no self control',
     ],
 
-       dimSumRestaurant: [
+    dimSumRestaurant: [
         'dumplings? really doesnt sound that appetising #dimsumrestaurant',
         'the soup dumpling burned my entire mouth wth',
         'Dim sum at {terminalName} before our loop! YAY',
@@ -3180,7 +3180,7 @@ export const POSTS = {
         'Took a photo of the terminal entrance for my mom. She thought I had already got to my hotel 😂😂',
     ],
 
-      premierWineImports: [
+    premierWineImports: [
         'the wine at the terminal is delish 🍷 #wine',
         'my friend who works at a warehouse heard that the manager signed new contracts with a wine - wait that\'s a secret, sorry',
         'Why is there a crate of wine bottles just sitting outside? Can I have one?',

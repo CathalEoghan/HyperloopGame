@@ -321,6 +321,8 @@ export const UPGRADE_KEY_MAP = {
     'Improved Accessibility Services': 'improvedAccessibilityServices',
     'Improved Cycling Infrastructure': 'improvedCyclingInfrastructure',
     'Exterior Beautification Project': 'exteriorBeautificationProject',
+    'Premier Wine Imports': 'premierWineImports',
+    'Tree Planting Schemes': 'treePlantingSchemes',
 }
 
 // Prestige upgrades with their own posts (bought with Prestige Points, not built in a city)
