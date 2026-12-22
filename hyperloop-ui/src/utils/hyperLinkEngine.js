@@ -312,6 +312,9 @@ export const UPGRADE_KEY_MAP = {
     'Map Room': 'mapRoom',
     'Security Streamlining': 'securityStreamlining',
     'Expanded Family Rooms': 'expandedFamilyRooms',
+    "Founders' Hall": 'foundersHall',
+    'Temperature Regulation Enhancements': 'temperatureRegulationEnhancements',
+    'Translation Service Augmentations': 'translationServiceAugmentations',
 }
 
 // Prestige upgrades with their own posts (bought with Prestige Points, not built in a city)
