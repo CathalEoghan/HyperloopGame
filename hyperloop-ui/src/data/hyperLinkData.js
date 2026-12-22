@@ -3652,5 +3652,23 @@ export const POSTS = {
         'travelling for easter. hope someone is saving me an egg 🐇',
         'happy Easter to everyone celebrating! 🌷',
         'hot cross buns: toasted or not. i need answers 🥯',
-    ]
+    ],
+
+        globalEvent_royalWedding: [
+        'Feel like {city} is a weird place to have a royal wedding? 👑',
+        'Booked a loop to {city} just to stand in a crowd and wave at a carriage',
+        'My mom has already bought a special royal wedding mug for the royal wedding in {city} lol',
+    ],
+
+    globalEvent_bedbugOutbreak: [
+        'Heard about the bedbugs in {city}? defo cancelling my ticket 😬',
+        'Packing for {city} and my suitcase is going inside three plastic bags, those bedbug stories are horrific #{cityTag}',
+        'Hotel in {city} swears they\'re bedbug-free. Bringing a flashlight anyway!!',
+    ],
+
+    globalEvent_papalVisit: [
+        'The Pope is in {city} this week and my grandma is acting like she\'s meeting a global popstar 🙏',
+        'Every hotel in {city} is fully booked for the papal visit #{cityTag}',
+        'Saw the popemobile go past in {city}!! Kind of smaller than I expected tbh',
+    ],
 }
