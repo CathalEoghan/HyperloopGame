@@ -3146,7 +3146,7 @@ export const POSTS = {
         'The bigger family rooms are so nice - feel like you could fit an army of rowdy kids in here 😂',
     ],
 
-        foundersHall: [
+    foundersHall: [
         'Walked through the Founders\' Hall at {terminalName}... who knew the manager was so... suave?? #foundershall',
         'the founders\' hall has a display of the very first ticket ever sold here!',
         'Didn\'t expect to get emotional reading about how this terminal started. The Founders\' Hall got me guys 😭',
