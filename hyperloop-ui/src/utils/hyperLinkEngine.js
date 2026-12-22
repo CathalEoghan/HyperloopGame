@@ -230,6 +230,9 @@ const DEV_KEY_MAP = {
     'Jollof Rice Restaurant': 'jollofRiceRestaurant',
     'Tofu Restaurant': 'tofuRestaurant',
     'Silk & Embroidery Shop': 'silkEmbroideryShop',
+    'Couscous Restaurant': 'couscousRestaurant',
+    'Squid Shack': 'squidShack',
+    'Sausage Shop': 'sausageShop',
 }
 
 export const UPGRADE_KEY_MAP = {
