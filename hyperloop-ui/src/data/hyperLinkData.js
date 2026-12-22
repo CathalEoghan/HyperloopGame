@@ -3038,6 +3038,24 @@ export const POSTS = {
         'Picked up padded shorts for my cycling trip. Walking to my gate like a cowboy now yeehaw',
     ],
 
+        pastriesStall: [
+        'Bought a big croissant from the pastries stall and now there are flakes EVERYWHERE 🥐 #pastriesstall',
+        'the pastries stall at {terminalName} usually sells out of the cinnamon rolls by 9am? what time is it now??',
+        'Bought a box of pastries for ... uh... yeah i cant think of an excuse lol.',
+    ],
+
+    sandalStore: [
+        'Bought new sandals for the trip #freethetoes #sandalstore',
+        'the sandal store at {terminalName} has a pair with tiny palm trees on the straps how cute',
+        'Tried on my new sandals out of the shop and immediately realised i forgot to cut my toenails ... oops',
+    ],
+
+    knitwearShop: [
+        'Bought a chunky knit sweater at the knitwear shop, ima wear this for every season 🧶 #knitwearshop',
+        'the knitwear shop at {terminalName} has a matching hat, scarf and glove set! I bought all three ofc',
+        'Picked up a hand-knitted sweater as a gift (for myself)',
+    ],
+
     officialGeneral: [
         'Welcome to {terminalName}! We hope you enjoy your journey 🚄',
         'Reminder: please keep the terminal tidy. Bins are located throughout the building 🗑️',
