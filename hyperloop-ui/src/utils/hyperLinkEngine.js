@@ -315,6 +315,9 @@ export const UPGRADE_KEY_MAP = {
     "Founders' Hall": 'foundersHall',
     'Temperature Regulation Enhancements': 'temperatureRegulationEnhancements',
     'Translation Service Augmentations': 'translationServiceAugmentations',
+    'Improved Accessibility Services': 'improvedAccessibilityServices',
+    'Improved Cycling Infrastructure': 'improvedCyclingInfrastructure',
+    'Exterior Beautification Project': 'exteriorBeautificationProject',
 }
 
 // Prestige upgrades with their own posts (bought with Prestige Points, not built in a city)

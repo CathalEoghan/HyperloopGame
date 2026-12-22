@@ -3164,7 +3164,7 @@ export const POSTS = {
         'Loving the translations at {terminalName}, how\'d they get it so accurate?',
     ],
 
-        improvedAccessibilityServices: [
+    improvedAccessibilityServices: [
         'Travelled through {terminalName} in my wheelchair today and didn\'t hit a single problem. Can\'t remember the last time it was this smooth ♿ #accessibility',
         'the staff at {terminalName} met my dad at the entrance and helped him all the way to his gate. so kind 🌟',
         'New ramps, wider doors and staff who actually know sign language. This is how every terminal should be!!',
