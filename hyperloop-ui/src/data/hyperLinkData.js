@@ -3164,6 +3164,25 @@ export const POSTS = {
         'Loving the translations at {terminalName}, how\'d they get it so accurate?',
     ],
 
+        improvedAccessibilityServices: [
+        'Travelled through {terminalName} in my wheelchair today and didn\'t hit a single problem. Can\'t remember the last time it was this smooth ♿ #accessibility',
+        'the staff at {terminalName} met my dad at the entrance and helped him all the way to his gate. so kind 🌟',
+        'New ramps, wider doors and staff who actually know sign language. This is how every terminal should be!!',
+        'Leaving off a present for the kind staff who helped my mom with crutches get through to her gate yesterday, their amazing staff went above and beyond #grateful'
+    ],
+
+    improvedCyclingInfrastructure: [
+        'Cycled to {terminalName}, locked my bike up and was in the terminal in five minutes, so handy #cycling',
+        'the new bike racks at {terminalName} are covered AND have little repair stations #wow',
+        'Bike lane goes straight to the terminal entrance now. No more dodging taxis with my helmet on lmao',
+    ],
+
+    exteriorBeautificationProject: [
+        'Didn\'t even recognize {terminalName} when I walked up today. Flowers, trees, a fountain. So pretty 🌷 #terminalglowup',
+        'the outside of {terminalName} looks like a beautiful park now, people are having picnics and everything',
+        'Took a photo of the terminal entrance for my mom. She thought I had already got to my hotel 😂😂',
+    ],
+
     officialGeneral: [
         'Welcome to {terminalName}! We hope you enjoy your journey 🚄',
         'Reminder: please keep the terminal tidy. Bins are located throughout the building 🗑️',
