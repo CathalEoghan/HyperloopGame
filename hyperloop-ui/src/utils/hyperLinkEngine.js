@@ -233,6 +233,9 @@ const DEV_KEY_MAP = {
     'Couscous Restaurant': 'couscousRestaurant',
     'Squid Shack': 'squidShack',
     'Sausage Shop': 'sausageShop',
+    'Biscuits Shop': 'biscuitsShop',
+    'Marzipan Café': 'marzipanCafe',
+    'Ceramics Store': 'ceramicsStore',
 }
 
 export const UPGRADE_KEY_MAP = {
