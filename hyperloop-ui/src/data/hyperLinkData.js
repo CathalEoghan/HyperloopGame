@@ -3915,4 +3915,22 @@ export const POSTS = {
         'My friend in {city} says she can\'t see the end of her own street #{cityTag}',
         'Heading to {city} in the fog. If I\'m not back by tomorrow, assume I got lost walking to the hotel lol',
     ],
+
+        globalEvent_marathon: [
+        'Heading to {city} for the marathon. I\'ll be cheering and eating snacks 🏃 #{cityTag}',
+        'Half the people in this terminal are wearing running shoes and carbo-loading. Is there a marathon or something happening?',
+        'My sister is running the marathon in {city}. I\'ve made a sign with her face on it. She\'s going to hate it hehe',
+    ],
+
+    globalEvent_foodFestival: [
+        'Booked a trip to {city} just for the food festival 🍜 #{cityTag}',
+        'Everyone heading to {city} this week has the same ravenous look in their eyes lol',
+        'My friend at the food festival in {city} just sent me 40 photos of noodles? #weird',
+    ],
+
+    globalEvent_transitStrikes: [
+        'Strikes in {city} this week. Hope the workers get what they\'re asking for!',
+        'Friend in {city} says getting across town is a nightmare with the strikes on #{cityTag}',
+        'Rethinking my {city} plans with the strikes on, might just stay in the terminal and eat my weight in pastries lol',
+    ],
 }
