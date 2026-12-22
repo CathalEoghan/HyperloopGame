@@ -3128,6 +3128,24 @@ export const POSTS = {
         'Every mug in the ceramics store is slightly different, I\'d defo recommend having a lil browse guys',
     ],
 
+        mapRoom: [
+        'The new map room at {terminalName} has a giant globe you can spin 🌍 #maproom',
+        'found my hometown on the wall map in the map room... it\'s a tiny dot. I\'m still proud!',
+        'Spent my whole wait in the map room planning trips I will never be able to afford 😢',
+    ],
+
+    securityStreamlining: [
+        'Got through security at {terminalName} in under two minutes!! How is this real?? #efficiency',
+        'Whoever sped up the security line deserves a raise. didn\'t even have to take my shoes off lol',
+        'Security used to be the worst part of the trip, thank god this terminal has fast security lines',
+    ],
+
+    expandedFamilyRooms: [
+        'The new family rooms at {terminalName} have a play corner and a quiet nursing area. Us parents appreciate it #family',
+        'finally a family room big enough for a stroller AND a toddler having a meltdown lol',
+        'The bigger family rooms are so nice - feel like you could fit an army of rowdy kids in here 😂',
+    ],
+
     officialGeneral: [
         'Welcome to {terminalName}! We hope you enjoy your journey 🚄',
         'Reminder: please keep the terminal tidy. Bins are located throughout the building 🗑️',
