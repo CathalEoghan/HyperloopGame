@@ -3192,6 +3192,24 @@ export const POSTS = {
         'Read on the info board that the terminal has planted over 10,000 trees? love 2 see it!',
     ],
 
+        reefConservationFunds: [
+        'Found out part of my ticket price goes to protecting coral reefs cool 🐠 #reefconservation',
+        'the info screens at {terminalName} are showing live footage from a reef they help protect, just mesmerised by these turtles lol',
+        'A terminal that funds reef conservation? Didn\'t know that was a thing but i love',
+    ],
+
+    riversideExpansionProject: [
+        'The new riverside walkway at {terminalName} is so nice! Ate my lunch watching the boats go by 🌊 #riverside',
+        'they built a whole terrace by the river next to the terminal lol, was there even a river here before?',
+        'Watched the sunset over the river from the new riverside area😎',
+    ],
+
+    starArchitectRecruitment: [
+        'Heard {terminalName} hired a famous architect for the next expansion 🏛️ #architecture',
+        'the new wing of the terminal looks like a giant wave made of glass, peak architecture ngl',
+        'Someone told me the architect who redesigned this terminal also did three museums??',
+    ],
+
     officialGeneral: [
         'Welcome to {terminalName}! We hope you enjoy your journey 🚄',
         'Reminder: please keep the terminal tidy. Bins are located throughout the building 🗑️',
