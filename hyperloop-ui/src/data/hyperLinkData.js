@@ -3020,6 +3020,24 @@ export const POSTS = {
         'Packing for a snowy trip: thermal leggings, thermal top, thermal socks. Oh and thermal gloves',
     ],
 
+        shrimpRestaurant: [
+        'Garlic butter shrimp before my loop... sorry for the breath 🍤 #shrimprestaurant',
+        'the shrimp restaurant at {terminalName} serves them in a bucket thats as big as my thigh',
+        'Peeling shrimp in my nice clothes was a mistake... anyone got a spare top?',
+    ],
+
+    freshFruitStall: [
+        'Grabbed a cup of fresh mango from the fruit stall 🥭 #freshfruitstall #healthiswealth',
+        'the fruit stall at {terminalName} has so many fruits I\'ve never heard of!',
+        'Bought a whole pineapple for the journey. Did not think about how I\'d cut it lol',
+    ],
+
+    bikingAccessoriesStore: [
+        'Bought a new bike helmet at a hyperloop terminal, cus ya just never know! 🚲 #bikingaccessoriesstore',
+        'the biking accessories store at {terminalName} has a bell that plays a little tune, so cute',
+        'Picked up padded shorts for my cycling trip. Walking to my gate like a cowboy now yeehaw',
+    ],
+
     officialGeneral: [
         'Welcome to {terminalName}! We hope you enjoy your journey 🚄',
         'Reminder: please keep the terminal tidy. Bins are located throughout the building 🗑️',
