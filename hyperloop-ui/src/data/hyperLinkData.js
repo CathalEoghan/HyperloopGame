@@ -3192,7 +3192,7 @@ export const POSTS = {
         'Read on the info board that the terminal has planted over 10,000 trees? love 2 see it!',
     ],
 
-        reefConservationFunds: [
+    reefConservationFunds: [
         'Found out part of my ticket price goes to protecting coral reefs cool 🐠 #reefconservation',
         'the info screens at {terminalName} are showing live footage from a reef they help protect, just mesmerised by these turtles lol',
         'A terminal that funds reef conservation? Didn\'t know that was a thing but i love',
