@@ -3933,4 +3933,22 @@ export const POSTS = {
         'Friend in {city} says getting across town is a nightmare with the strikes on #{cityTag}',
         'Rethinking my {city} plans with the strikes on, might just stay in the terminal and eat my weight in pastries lol',
     ],
+
+        globalEvent_grandPrix: [
+        'Heading to {city} for the Grand Prix 🏎️ #{cityTag}',
+        'Someone in the waiting area is doing car engine noises under their breath... must be going to the grand prix lol',
+        'My friend has a grandstand seat at the Grand Prix in {city}, so jealous',
+    ],
+
+    globalEvent_comedyFestival: [
+        'Going to the comedy festival in {city} and I\'ve been told not to sit in the front row bc those ppl always get rinsed lol #{cityTag}',
+        'Saw a stand-up at the comedy festival in {city} who did 10 minutes on hyperloop terminals. Felt personally attacked!',
+        'Heading to {city} for the comedy festival. If this trip goes badly at least someone will get material out of it haha x',
+    ],
+
+    globalEvent_powerCut: [
+        'Power cut in {city}?? Just my luck ugh',
+        'Charging every device I own before I head to {city}. Not taking any chances with this power cut #{cityTag} #responsible',
+        'Hope everyone in {city} gets their power back soon! Bringing a flashlight just in case 🔦',
+    ],
 }
