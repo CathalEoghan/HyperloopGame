@@ -2543,6 +2543,14 @@ function App() {
         // only ever grows within a run and is wiped by startPrestigeRun/clearGameState (SaveManager.js), unlike
         // usedPostIds above which prunes itself back down as entries age out of the 3-hour window.
         const firedDevPostIds = readStoredList('hyperloop_hyperlink_fired_devposts')
+        // The Global Events on now in the cities earning for the terminal (connected and scheduled), for their posts, and
+        // the event posts already shown while their event is still on: once an event ends, its posts are free again
+        const activeGlobalEvents = featureOn('globalEvents') ? (() => {
+          const earning = new Set(progressionManager.purchasedCities.filter(c => economyManager.isCityEarning(c)).map(c => c.name))
+          return currentGlobalEvents(globalEventsNow()).filter(e => earning.has(e.city)).map(e => ({ type: e.type, city: e.city, start: e.start }))
+        })() : []
+        const liveEventKeys = new Set(currentGlobalEvents(globalEventsNow()).map(globalEventKey))
+        const usedEventPostRecords = readStoredList('hyperloop_hyperlink_used_event_posts').filter(r => r && liveEventKeys.has(r.key))
         // readSchedule never throws, so an unreadable schedule can't stop the rest of the tick (as bug #178)
         const sched = readSchedule(departuresKey())
         const todaysArrivals = readSchedule(arrivalsKey())
@@ -2576,6 +2584,8 @@ function App() {
           templateLastUsed,
           pfpLastUsed,
           firedDevPostIds,
+          activeGlobalEvents,
+          usedEventPostIds: usedEventPostRecords.map(r => r.id),
           trigger: hyperLinkTriggerRef.current,
         })
         if (post) {
@@ -2596,6 +2606,10 @@ function App() {
           if (post.dailyPostId) {
             usedDailyPostRecords.push({ id: post.dailyPostId, day: todayText })
             localStorage.setItem('hyperloop_hyperlink_used_daily_posts', JSON.stringify(usedDailyPostRecords))
+          }
+          if (post.eventPost) {
+            usedEventPostRecords.push(post.eventPost)
+            localStorage.setItem('hyperloop_hyperlink_used_event_posts', JSON.stringify(usedEventPostRecords))
           }
           if (post.isOwnedPost) {
             firedDevPostIds.push(post.usedPostId)
