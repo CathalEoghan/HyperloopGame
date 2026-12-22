@@ -3092,6 +3092,24 @@ export const POSTS = {
         'Got my grandma an embroidered cushion cover for her birthday at the silk & embroidery place 😊',
     ],
 
+        couscousRestaurant: [
+        'A huge bowl of couscous with roasted vegetables and chickpeas mmhmm 🥘 #couscousrestaurant',
+        'the couscous place at {terminalName} serves it on a platter big enough for six! lol the 2 of us were fighting for our lives',
+        'Didn\'t know couscous could be this good!! I\'ve been eating sad microwave couscous my whole life 😔',
+    ],
+
+    squidShack: [
+        'Crispy calamari from the squid shack and a squeeze of lemon 🦑 #squidshack',
+        'the squid shack at {terminalName} does grilled squid on a stick fyi',
+        'Tried the squid ink pasta at the squid shack. My teeth are black now, anyone got some toothpaste??',
+    ],
+
+    sausageShop: [
+        'Someone teach me loop manners: is it ok to eat a ring of sausages mid-loop? 🌭 #sausageshop',
+        'the sausage shop at {terminalName} has over 30 kinds and the guy behind the counter knows the story of every single one what a dude',
+        'Picked up some sausages to take home hopefully they survive the journey lol',
+    ],
+
     officialGeneral: [
         'Welcome to {terminalName}! We hope you enjoy your journey 🚄',
         'Reminder: please keep the terminal tidy. Bins are located throughout the building 🗑️',
