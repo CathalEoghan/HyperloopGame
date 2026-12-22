@@ -227,6 +227,9 @@ const DEV_KEY_MAP = {
     'Chili Restaurant': 'chiliRestaurant',
     'Arepa Restaurant': 'arepaRestaurant',
     'Incense Store': 'incenseStore',
+    'Jollof Rice Restaurant': 'jollofRiceRestaurant',
+    'Tofu Restaurant': 'tofuRestaurant',
+    'Silk & Embroidery Shop': 'silkEmbroideryShop',
 }
 
 export const UPGRADE_KEY_MAP = {
