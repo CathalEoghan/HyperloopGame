@@ -3056,7 +3056,7 @@ export const POSTS = {
         'Picked up a hand-knitted sweater as a gift (for myself)',
     ],
 
-        chiliRestaurant: [
+    chiliRestaurant: [
         'Ordered the hottest chili on the menu 😁 Sweating, crying and ordering another 🌶️ #chilirestaurant',
         'the chili restaurant at {terminalName} has a wall of fame for people who finished the extra hot bowl! Anyone brave enough to try??',
         'A big bowl of chili before a loop is either a great idea or a terrible one. I\'ll keep you updated 🚽',
