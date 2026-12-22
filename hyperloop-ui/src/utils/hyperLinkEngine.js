@@ -309,6 +309,9 @@ export const UPGRADE_KEY_MAP = {
     'Credit Card Lounges': 'creditCardLounges',
     'Business-Class Cabins': 'businessClassCabins',
     "Workers' Solidarity Fund": 'workersSolidarityFund',
+    'Map Room': 'mapRoom',
+    'Security Streamlining': 'securityStreamlining',
+    'Expanded Family Rooms': 'expandedFamilyRooms',
 }
 
 // Prestige upgrades with their own posts (bought with Prestige Points, not built in a city)
