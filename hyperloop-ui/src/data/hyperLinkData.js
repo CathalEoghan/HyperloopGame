@@ -3074,7 +3074,7 @@ export const POSTS = {
         'Bought a pack of lavender incense to help me relax after this trip 😌',
     ],
 
-        jollofRiceRestaurant: [
+    jollofRiceRestaurant: [
         'Let\'s just enjoy the jollof rice without arguing which country does it best 🍛 #jollofricerestaurant',
         'the jollof place at {terminalName} gives you fried plantain on the side for free check it out',
         'Smoky, spicy, perfect. Jollof rice before my loop 10/10',
