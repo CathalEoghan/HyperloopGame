@@ -3038,7 +3038,7 @@ export const POSTS = {
         'Picked up padded shorts for my cycling trip. Walking to my gate like a cowboy now yeehaw',
     ],
 
-        pastriesStall: [
+    pastriesStall: [
         'Bought a big croissant from the pastries stall and now there are flakes EVERYWHERE 🥐 #pastriesstall',
         'the pastries stall at {terminalName} usually sells out of the cinnamon rolls by 9am? what time is it now??',
         'Bought a box of pastries for ... uh... yeah i cant think of an excuse lol.',

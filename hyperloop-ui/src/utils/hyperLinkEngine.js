@@ -221,6 +221,9 @@ const DEV_KEY_MAP = {
     'Shrimp Restaurant': 'shrimpRestaurant',
     'Fresh Fruit Stall': 'freshFruitStall',
     'Biking Accessories Store': 'bikingAccessoriesStore',
+    'Pastries Stall': 'pastriesStall',
+    'Sandal Store': 'sandalStore',
+    'Knitwear Shop': 'knitwearShop',
 }
 
 export const UPGRADE_KEY_MAP = {
