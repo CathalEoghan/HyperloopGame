@@ -323,6 +323,9 @@ export const UPGRADE_KEY_MAP = {
     'Exterior Beautification Project': 'exteriorBeautificationProject',
     'Premier Wine Imports': 'premierWineImports',
     'Tree Planting Schemes': 'treePlantingSchemes',
+    'Reef Conservation Funds': 'reefConservationFunds',
+    'Riverside Expansion Project': 'riversideExpansionProject',
+    'Star Architect Recruitment': 'starArchitectRecruitment',
 }
 
 // Prestige upgrades with their own posts (bought with Prestige Points, not built in a city)
