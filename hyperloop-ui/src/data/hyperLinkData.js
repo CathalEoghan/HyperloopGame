@@ -3146,6 +3146,24 @@ export const POSTS = {
         'The bigger family rooms are so nice - feel like you could fit an army of rowdy kids in here 😂',
     ],
 
+        foundersHall: [
+        'Walked through the Founders\' Hall at {terminalName}... who knew the manager was so... suave?? #foundershall',
+        'the founders\' hall has a display of the very first ticket ever sold here!',
+        'Didn\'t expect to get emotional reading about how this terminal started. The Founders\' Hall got me guys 😭',
+    ],
+
+    temperatureRegulationEnhancements: [
+        'Finally, a terminal that isn\'t either a sauna or an igloo...! #temperatureregulationenhancements',
+        'I work at {terminalName} and, honestly, the temp regulation here is an unsung hero. Like, everywhere you go is a perfect room temperature. Even the most isolated parts of the terminal!',
+        'The AC at security is so needed, that place can get so warm with so many ppl 🥵',
+    ],
+
+    translationServiceAugmentations: [
+        'The new translation service is actual insanity - practically every language is covered 🌐',
+        'the translation services at {terminalName} helped my elderly parents find their gate! so appreciated',
+        'Loving the translations at {terminalName}, how\'d they get it so accurate?',
+    ],
+
     officialGeneral: [
         'Welcome to {terminalName}! We hope you enjoy your journey 🚄',
         'Reminder: please keep the terminal tidy. Bins are located throughout the building 🗑️',
