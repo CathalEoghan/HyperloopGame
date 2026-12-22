@@ -3671,4 +3671,22 @@ export const POSTS = {
         'Every hotel in {city} is fully booked for the papal visit #{cityTag}',
         'Saw the popemobile go past in {city}!! Kind of smaller than I expected tbh',
     ],
+
+        globalEvent_superstarConcert: [
+        'ITS THE DAY!!! Still cant believe i actually got tickets😭😭 {city} im coming 4 u!! 🎤',
+        'The whole loop to {city} is just people in matching tour t-shirts #{cityTag}',
+        'Lost my voice at the concert in {city}, defo going to need a laser pointer for work tomorrow #worthit',
+    ],
+
+    globalEvent_songContest: [
+        'Watching the song contest in {city} with my friends and we\'re taking a shot every time they thank their home country #cliche',
+        'The song contest in {city} had a gal in a giant hamster ball and she didn\'t even win, SO rigged #{cityTag}',
+        'Off to {city} for the song contest. Packed glitter, flags, you know the drill 🎶',
+    ],
+
+    globalEvent_escapedConvicts: [
+        'Escaped convicts in {city}? Think I\'ll just stay here thanks lmao',
+        'Everyone in {city} feeling so apprenhensive... cant imagine wanting to come here as a tourist #{cityTag} #worldnews',
+        'My mama texted me "be careful in {city}" like 11 times in one hour 😅',
+    ],
 }
