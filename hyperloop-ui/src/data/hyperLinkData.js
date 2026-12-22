@@ -61,7 +61,8 @@ export const FIRST_NAMES_MALE = [
     'Cecil', 'Ralph', 'Raphael', 'Raph', 'Don', 'Duncan', 'Vitaly', 'Karlos', 'Bruce', 'Deano', 'Kane', 'Wally', 'Monty',
     'Brucie', 'Davood', 'Oran', 'Ibrahim', 'Matheus', 'Etienne', 'Wolfgang', 'Jabari', 'Jonno', 'Bruno', 'Kenta', 'Cyril',
     'Josiah', 'Jermaine', 'Lamar', 'Terrell', 'Trevon', 'Francisco', 'Jin', 'Yusuf', 'Rahul', 'Yuto', 'Ishaan', 'Amit', 'Tunde',
-    'Rashad', 'Khalil', 'Elias', 'Grayson', 'Brooks', 'Sipho', 'Minh', 'Duc', 'Tuan', 'Huy', 'Damo',
+    'Rashad', 'Khalil', 'Elias', 'Grayson', 'Brooks', 'Sipho', 'Minh', 'Duc', 'Tuan', 'Huy', 'Damo', 'Kian', 'Emre', 'Casper',
+    'Eamon', 'Blaise', 'Ivo', 'Vaughan', 'Shea', 'Arlo', 'Simeon', 'Kendrick', 'Forrest', 'Fletcher', 'Florian', 'Armin', 'Tobin',
 ]
 
 export const FIRST_NAMES_FEMALE = [ 
