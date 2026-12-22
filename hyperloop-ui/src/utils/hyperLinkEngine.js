@@ -312,6 +312,9 @@ function getDayCategory() {
     return days[new Date().getDay()]
 }
 
+// A city's name as one hashtag word, each part capitalised: "Rio de Janeiro" -> "RioDeJaneiro", "Washington, D.C." -> "WashingtonDC"
+const cityTag = name => name.split(/[^\p{L}\p{N}]+/u).filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join('')
+
 // This month's name as written in a post or an upgrade's name ("January")
 const currentMonthName = (d = new Date()) => d.toLocaleString('en-GB', { month: 'long' })
 
@@ -348,6 +351,12 @@ function getMonthCategory() {
 // single run. These specific lines (via firedDevPostIds below) are excluded for the rest of the run once shown,
 // not just for 3 hours, and only clear when a new run starts.
 const OWNED_POSTS_WEIGHT = 4
+// Posts about the Global Events on now in the cities earning for the terminal (connected and scheduled, the same cities
+// the events pay or cost in). Each kind of event has its own list (globalEvent_<id>, e.g. globalEvent_royalWedding), so
+// every post is written for its event; a kind with no list of its own simply has no posts. A post shows once per time its
+// event runs (App.jsx keeps hyperloop_hyperlink_used_event_posts to the events still on), so a kind that comes round
+// again weeks later can use its posts again.
+const GLOBAL_EVENT_POSTS_WEIGHT = 3
 
 // Posts for the home city (the list is `homeCity_<name in lower case letters only>` in hyperLinkData.js, for the six starter
 // cities). The weight puts them at roughly 1 post in 15, so they are noticed without becoming the whole feed.
@@ -588,6 +597,15 @@ function buildEligibleCategories(gameState) {
     const devForKey = Object.fromEntries(purchasedDevelopments.filter(dev => DEV_KEY_MAP[dev.name]).map(dev => [DEV_KEY_MAP[dev.name], dev.name]))
     ownedKeys.forEach(key => add(key, OWNED_POSTS_WEIGHT / ownedKeys.length, devForKey[key] ? { ownedDev: devForKey[key] } : packageData[key]?.() || {}, true))
 
+    // Global Events in the terminal's earning cities, one entry per kind that has posts ({city} is one of the cities it's on in)
+    const eventsByKind = {}
+    for (const e of gameState.activeGlobalEvents || []) if (POSTS[`globalEvent_${e.type}`]?.length) (eventsByKind[e.type] ||= []).push(e)
+    const eventKinds = Object.keys(eventsByKind)
+    eventKinds.forEach(kind => {
+        const on = eventsByKind[kind], e = on[Math.floor(Math.random() * on.length)]
+        add(`globalEvent_${kind}`, GLOBAL_EVENT_POSTS_WEIGHT / eventKinds.length, { city: e.city, eventKey: `${e.city}@${e.start}` })
+    })
+
     return cats
 }
 
@@ -646,6 +664,8 @@ function substituteText(text, data, gameState) {
         .replace(/\{developmentName\}/g, () => data.developmentName || (data.development ? 'the ' + inPost(data.development) : 'the development'))
         .replace(/\{currentTime\}/g, formatClock(now))
         .replace(/\{month\}/g, currentMonthName(now))
+        // A city written as a hashtag: "Rio de Janeiro" becomes #RioDeJaneiro (accents kept), for "#{cityTag}" in a post
+        .replace(/\{cityTag\}/g, () => cityTag(data.city || ''))
         .replace(/\{continent\}/g, data.continent || '')
         // A season is an ordinary word ("a summer getaway"), with a capital only where it starts the post
         .replace(/\{season\}/g, (_, at) => at === 0 ? (data.season || '').replace(/^./, c => c.toUpperCase()) : (data.season || ''))
@@ -720,13 +740,14 @@ export function withManagerName(text, playerName, playerTitle = '', rnd = Math.r
 }
 
 export function generateHyperLinkPost(gameState) {
-    const { terminalName, usedPostIds, usedMonthPostIds = [], usedDailyPostIds = [], usedPfps, trigger, templateLastUsed = {}, pfpLastUsed = {}, firedDevPostIds = [] } = gameState
+    const { terminalName, usedPostIds, usedMonthPostIds = [], usedDailyPostIds = [], usedPfps, trigger, templateLastUsed = {}, pfpLastUsed = {}, firedDevPostIds = [], usedEventPostIds = [] } = gameState
 
     // firedDevPostIds holds the IDs of owned-development/upgrade/prestige posts already shown this run (see
     // OWNED_POSTS_WEIGHT above) - it never expires the way usedPostIds does, only clearing on a new run. Folded
     // into one exclusion list used everywhere below: every category's IDs are namespaced by its own category
     // name, so this never excludes anything outside the owned categories it's actually meant for.
-    const excludedPostIds = firedDevPostIds.length ? [...usedPostIds, ...firedDevPostIds] : usedPostIds
+    // usedEventPostIds: Global Event posts already shown while their event is still on (see GLOBAL_EVENT_POSTS_WEIGHT)
+    const excludedPostIds = firedDevPostIds.length || usedEventPostIds.length ? [...usedPostIds, ...firedDevPostIds, ...usedEventPostIds] : usedPostIds
 
     // Categories whose templates are all in use are left out of the draw, so a pick is never wasted
     // on one that cannot produce a post (bug #71).
@@ -809,6 +830,8 @@ export function generateHyperLinkPost(gameState) {
         monthPostId: isMonthPost ? chosenPost.id : null,
         // App.jsx records it in hyperloop_hyperlink_used_daily_posts so it isn't shown again today
         dailyPostId: isDailyPost ? chosenPost.id : null,
+        // A Global Event post and the event it's about, which App.jsx keeps in hyperloop_hyperlink_used_event_posts while it's on
+        eventPost: selected.category.startsWith('globalEvent_') ? { id: chosenPost.id, key: selected.data.eventKey } : null,
         // Tells App.jsx to also record this one in firedDevPostIds, so it's excluded for the rest of the
         // run - not just the next 3 hours - the same as every other owned-category post.
         isOwnedPost: !!selected.isOwned,
