@@ -3092,7 +3092,7 @@ export const POSTS = {
         'Got my grandma an embroidered cushion cover for her birthday at the silk & embroidery place 😊',
     ],
 
-        couscousRestaurant: [
+    couscousRestaurant: [
         'A huge bowl of couscous with roasted vegetables and chickpeas mmhmm 🥘 #couscousrestaurant',
         'the couscous place at {terminalName} serves it on a platter big enough for six! lol the 2 of us were fighting for our lives',
         'Didn\'t know couscous could be this good!! I\'ve been eating sad microwave couscous my whole life 😔',
