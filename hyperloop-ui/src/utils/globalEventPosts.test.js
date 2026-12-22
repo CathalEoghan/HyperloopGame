@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import { generateHyperLinkPost } from './hyperLinkEngine.js'
 import { POSTS } from '../data/hyperLinkData.js'
+import { GLOBAL_EVENT_BY_ID } from '../data/globalEvents.js'
 
 // Global Event posts: each kind of event has its own list (globalEvent_<id>), shown only while that event is on in a city
 // earning for the terminal (App.jsx passes those as activeGlobalEvents), with {city} and {cityTag} filled from that city
@@ -49,5 +50,18 @@ describe('Global Event posts', () => {
         expect(tag('São Paulo')).toBe('#SãoPaulo')
         expect(tag('Washington, D.C.')).toBe('#WashingtonDC')
         expect(tag('Tbilisi')).toBe('#Tbilisi')
+    })
+
+    // The lists written so far: each named for a real kind of event, and every {…} in them one the game fills
+    it('are each for a real kind of event, with no stray or unknown {…}', () => {
+        const known = ['{city}', '{cityTag}', '{terminalName}', '{currentTime}', '{month}', '{homeCity}']
+        for (const key of Object.keys(POSTS).filter(k => k.startsWith('globalEvent_') && k !== POOL)) {
+            expect(GLOBAL_EVENT_BY_ID[key.slice('globalEvent_'.length)], `${key} isn't a kind of event`).toBeTruthy()
+            for (const text of POSTS[key]) {
+                const braces = text.replace(/\{[a-zA-Z]+\}/g, '')
+                expect(braces, `stray brace in ${key}: ${text}`).not.toMatch(/[{}]/)
+                for (const p of text.match(/\{[a-zA-Z]+\}/g) || []) expect(known, `unknown ${p} in ${key}`).toContain(p)
+            }
+        }
     })
 })
