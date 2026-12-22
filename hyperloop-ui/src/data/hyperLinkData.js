@@ -3965,4 +3965,22 @@ export const POSTS = {
         'Why is there a massive crowd at arrivals?? Who\'s coming in from {city}?',
         'having to navigate through this crowd of paparazzi in arrivals is a nightmare ngl lol'
     ],
+
+        globalEvent_musicFestival: [
+        'Heading to {city} for my first ever music festival 🎶 #{cityTag}',
+        'Half this terminal is wearing wristbands and glitter, is there something going on??',
+        'My friend at the festival in {city} just sent me a video of the headliner 😭 need to be there ASAP',
+    ],
+
+    globalEvent_filmFestival: [
+        'Off to {city} for the film festival 🎬 #{cityTag}',
+        'What films is everyone hyped for? For the festival i mean',
+        'Got tickets to a premiere at the film festival in {city} eeeee',
+    ],
+
+    globalEvent_fashionWeek: [
+        'Packing for fashion week in {city} and I have changed my outfit four times lol #{cityTag}',
+        'Everyone heading to {city} today is dressed better than I have ever been dressed in my life',
+        'My friend is walking in a show at fashion week in {city} #proud',
+    ],
 }
