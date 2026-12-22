@@ -3128,7 +3128,7 @@ export const POSTS = {
         'Every mug in the ceramics store is slightly different, I\'d defo recommend having a lil browse guys',
     ],
 
-        mapRoom: [
+    mapRoom: [
         'The new map room at {terminalName} has a giant globe you can spin 🌍 #maproom',
         'found my hometown on the wall map in the map room... it\'s a tiny dot. I\'m still proud!',
         'Spent my whole wait in the map room planning trips I will never be able to afford 😢',
