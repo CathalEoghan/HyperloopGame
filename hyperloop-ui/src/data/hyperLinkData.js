@@ -3689,4 +3689,22 @@ export const POSTS = {
         'Everyone in {city} feeling so apprenhensive... cant imagine wanting to come here as a tourist #{cityTag} #worldnews',
         'My mama texted me "be careful in {city}" like 11 times in one hour 😅',
     ],
+
+        globalEvent_nerdConvention: [
+        'So many wizards on the loop to {city} for the convention 🧙',
+        'Spent six months on my costume for the convention in {city}!! so excited}',
+        'Buzzing for the big convention in {city} today - come see my stuff at the artist alley #supportlocalart',
+    ],
+
+    globalEvent_rocketLaunch: [
+        'When does the rocket take off from {city}?? 🚀',
+        'Im not a space enthusiast, why do ppl care its just a rocket #{cityTag}',
+        'Spontaneous {city} trip to catch the latest rocket launch',
+    ],
+
+    globalEvent_viralHoax: [
+        'Apparently there\'s a "giant sinkhole" in {city}? Pretty sure it\'s just a big puddle in a filter 🙄',
+        'My uncle sent me the {city} rumor four times today, its obviously ai generated #{cityTag}',
+        'How do i reason with my best friend refusing to go on the loop today cus of that viral hoax??',
+    ],
 }
