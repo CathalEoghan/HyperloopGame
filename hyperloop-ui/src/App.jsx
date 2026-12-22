@@ -791,8 +791,10 @@ function App() {
     setFarewellsGiven(newCount);
     triggerSave(newCount);
     finishDeparture(dep);
-    // The celebrity's farewell gets its own kind of post: passengers wondering who it was, never saying
-    const farewellPost = { type: dep?.celebrity ? 'celebrityFarewell' : 'farewellGiven', data: { city: dep?.name }, readyAt: socialPostDelay() };
+    // The celebrity's farewell gets its own kind of post: passengers wondering who it was, never saying. A VIP's gets its
+    // own too (vipFarewell in hyperLinkData.js), and an ordinary farewell's posts while that list is empty
+    const farewellKind = dep?.celebrity ? 'celebrityFarewell' : dep?.vip && POSTS.vipFarewell?.length ? 'vipFarewell' : 'farewellGiven';
+    const farewellPost = { type: farewellKind, data: { city: dep?.name }, readyAt: socialPostDelay() };
     hyperLinkTriggerRef.current = farewellPost;
   }
   // The tick is set up once, so it calls the newest copy through this
