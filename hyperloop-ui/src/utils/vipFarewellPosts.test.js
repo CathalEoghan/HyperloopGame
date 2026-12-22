@@ -21,4 +21,17 @@ describe('VIP farewell posts', () => {
         }
         expect(seen.size).toBe(POSTS.vipFarewell.length)
     })
+
+    it('a VIP greeting comes from its own list too, naming the city', () => {
+        const seen = new Set()
+        for (let i = 0; i < 400; i++) {
+            const p = generateHyperLinkPost({ terminalName: 'Grand Central', homeCity: { name: 'London' }, usedPostIds: [], usedPfps: [], purchasedCities: [], purchasedDevelopments: [], purchasedUpgrades: [], schedule: [], arrivals: [], reputation: 100, trigger: { type: 'vipArrival', data: { city: 'Lisbon' } } })
+            if (p?.usedPostId?.startsWith('vipArrival_')) {
+                seen.add(p.usedPostId)
+                expect(p.text).not.toMatch(/[{}]/)
+                if (POSTS.vipArrival[+p.usedPostId.split('_')[1]].includes('{city}')) expect(p.text).toContain('Lisbon')
+            }
+        }
+        expect(seen.size).toBe(POSTS.vipArrival.length)
+    })
 })

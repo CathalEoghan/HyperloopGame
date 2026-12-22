@@ -767,7 +767,9 @@ function App() {
       if (dep?.vip) { achievements.addCounter('vips'); unlockAchievement('veryImportantPassenger'); }
       triggerSave();
       finishDeparture(dep);
-      const greetingPost = { type: 'arrivalGiven', data: { city: dep?.name }, readyAt: socialPostDelay() };
+      // A VIP's greeting has its own posts (vipArrival in hyperLinkData.js), and an ordinary greeting's while that list is empty
+      const greetingKind = dep?.vip && POSTS.vipArrival?.length ? 'vipArrival' : 'arrivalGiven';
+      const greetingPost = { type: greetingKind, data: { city: dep?.name }, readyAt: socialPostDelay() };
       hyperLinkTriggerRef.current = greetingPost;
       return;
     }
