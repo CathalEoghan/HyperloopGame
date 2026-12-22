@@ -3074,6 +3074,24 @@ export const POSTS = {
         'Bought a pack of lavender incense to help me relax after this trip 😌',
     ],
 
+        jollofRiceRestaurant: [
+        'Let\'s just enjoy the jollof rice without arguing which country does it best 🍛 #jollofricerestaurant',
+        'the jollof place at {terminalName} gives you fried plantain on the side for free check it out',
+        'Smoky, spicy, perfect. Jollof rice before my loop 10/10',
+    ],
+
+    tofuRestaurant: [
+        'Crispy tofu at the tofu restaurant converted my meat-loving friend in one bite lol #tofurestaurant',
+        'the tofu restaurant at {terminalName} has a mapo tofu so spicy I had to sit quietly for a minute afterwards 🤯',
+        'Never thought I\'d say this but I\'m excited about tofu!!',
+    ],
+
+    silkEmbroideryShop: [
+        'Bought a silk scarf with hand-stitched flowers at the embroidery shop, who wants it? #silkembroideryshop',
+        'the silk and embroidery shop at {terminalName} has a woman stitching right there in the window, think shes a famous influencer or something #notaclue',
+        'Got my grandma an embroidered cushion cover for her birthday at the silk & embroidery place 😊',
+    ],
+
     officialGeneral: [
         'Welcome to {terminalName}! We hope you enjoy your journey 🚄',
         'Reminder: please keep the terminal tidy. Bins are located throughout the building 🗑️',
