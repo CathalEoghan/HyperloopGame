@@ -3110,6 +3110,24 @@ export const POSTS = {
         'Picked up some sausages to take home hopefully they survive the journey lol',
     ],
 
+        biscuitsShop: [
+        'Bought a tin of fancy biscuits for my host family 🍪 #biscuitsshop',
+        'the biscuits shop at {terminalName} lets you dunk a sample in tea before you buy?? BEST TERMINAL EVER!',
+        'Spent 10 minutes choosing between shortbread and chocolate digestives just to buy both 😂',
+    ],
+
+    marzipanCafe: [
+        'The marzipan café makes little fruits out of marzipan! closest im getting to actual fruits lol 🍓 #marzipancafé',
+        'the marzipan café at {terminalName} has a marzipan hyperloop in the window - creds to the artist/baker!',
+        'How is this marzipan? The one question I\'ve had in my head since coming into this shop',
+    ],
+
+    ceramicsStore: [
+        'How do i transport this bowl home? #ceramicsstore',
+        'the ceramics store at {terminalName} has a mug with a tiny frog sitting inside it 🐸',
+        'Every mug in the ceramics store is slightly different, I\'d defo recommend having a lil browse guys',
+    ],
+
     officialGeneral: [
         'Welcome to {terminalName}! We hope you enjoy your journey 🚄',
         'Reminder: please keep the terminal tidy. Bins are located throughout the building 🗑️',
