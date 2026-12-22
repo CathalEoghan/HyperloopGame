@@ -218,6 +218,9 @@ const DEV_KEY_MAP = {
     'Necktie Shop': 'necktieShop',
     'Yoghurt Shop': 'yoghurtShop',
     'Thermal Wear Store': 'thermalWearStore',
+    'Shrimp Restaurant': 'shrimpRestaurant',
+    'Fresh Fruit Stall': 'freshFruitStall',
+    'Biking Accessories Store': 'bikingAccessoriesStore',
 }
 
 export const UPGRADE_KEY_MAP = {

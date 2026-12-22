@@ -3020,7 +3020,7 @@ export const POSTS = {
         'Packing for a snowy trip: thermal leggings, thermal top, thermal socks. Oh and thermal gloves',
     ],
 
-        shrimpRestaurant: [
+    shrimpRestaurant: [
         'Garlic butter shrimp before my loop... sorry for the breath 🍤 #shrimprestaurant',
         'the shrimp restaurant at {terminalName} serves them in a bucket thats as big as my thigh',
         'Peeling shrimp in my nice clothes was a mistake... anyone got a spare top?',
