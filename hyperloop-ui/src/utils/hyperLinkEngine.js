@@ -224,6 +224,9 @@ const DEV_KEY_MAP = {
     'Pastries Stall': 'pastriesStall',
     'Sandal Store': 'sandalStore',
     'Knitwear Shop': 'knitwearShop',
+    'Chili Restaurant': 'chiliRestaurant',
+    'Arepa Restaurant': 'arepaRestaurant',
+    'Incense Store': 'incenseStore',
 }
 
 export const UPGRADE_KEY_MAP = {
