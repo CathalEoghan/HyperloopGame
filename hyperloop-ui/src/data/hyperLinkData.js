@@ -3180,6 +3180,18 @@ export const POSTS = {
         'Took a photo of the terminal entrance for my mom. She thought I had already got to my hotel 😂😂',
     ],
 
+      premierWineImports: [
+        'the wine at the terminal is delish 🍷 #wine',
+        'my friend who works at a warehouse heard that the manager signed new contracts with a wine - wait that\'s a secret, sorry',
+        'Why is there a crate of wine bottles just sitting outside? Can I have one?',
+    ],
+
+    treePlantingSchemes: [
+        'The terminal planted a tree for every thousand passengers this year. WHY NOT FOR EVERY PASSENGER? 🌳 #treeplanting',
+        'they\'ve planted a whole row of trees along the road to {terminalName}, defo helps SPRUCE the place up!',
+        'Read on the info board that the terminal has planted over 10,000 trees? love 2 see it!',
+    ],
+
     officialGeneral: [
         'Welcome to {terminalName}! We hope you enjoy your journey 🚄',
         'Reminder: please keep the terminal tidy. Bins are located throughout the building 🗑️',
