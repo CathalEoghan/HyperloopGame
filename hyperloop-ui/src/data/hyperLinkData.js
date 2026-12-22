@@ -3691,7 +3691,7 @@ export const POSTS = {
     ],
 
         globalEvent_nerdConvention: [
-        'So many wizards on the loop to {city} for the convention 🧙',
+        'So many wizards in this terminal heading to {city} for the convention 🧙',
         'Spent six months on my costume for the convention in {city}!! so excited',
         'Buzzing for the big convention in {city} today - come see my stuff at the artist alley #supportlocalart',
     ],
