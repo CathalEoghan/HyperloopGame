@@ -3961,7 +3961,8 @@ export const POSTS = {
 
     // A VIP's greeting (App.jsx sends this instead of arrivalGiven when the arriving passenger is a VIP)
     vipArrival: [
-        'Someone very important just arrived from {city}. The manager was waiting at the gate with a welcome sign 👀',
-        'Why is there a red carpet at arrivals?? Who\'s coming in from {city}?',
+        'I KNEW I RECOGNISED THAT PERSON ON THE LOOP!',
+        'Why is there a massive crowd at arrivals?? Who\'s coming in from {city}?',
+        'having to navigate through this crowd of paparazzi in arrivals is a pain in the ass ngl lol'
     ],
 }
