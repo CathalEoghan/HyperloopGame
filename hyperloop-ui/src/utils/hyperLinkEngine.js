@@ -313,6 +313,9 @@ export const UPGRADE_KEY_MAP = {
     'Security Streamlining': 'securityStreamlining',
     'Expanded Family Rooms': 'expandedFamilyRooms',
     "Founders' Hall": 'foundersHall',
+    // The Rank 10 and Rank 50 upgrades: their posts used to be rank milestone posts, shown only for a few ranks
+    'Commemorative Displays': 'commemorativeDisplays',
+    'Early Retirement': 'earlyRetirement',
     'Temperature Regulation Enhancements': 'temperatureRegulationEnhancements',
     'Translation Service Augmentations': 'translationServiceAugmentations',
     'Improved Accessibility Services': 'improvedAccessibilityServices',
@@ -389,12 +392,6 @@ const GLOBAL_EVENT_POSTS_WEIGHT = 3
 // cities). The weight puts them at roughly 1 post in 15, so they are noticed without becoming the whole feed.
 const HOME_CITY_POSTS_WEIGHT = 1.5
 
-// Ranks that have their own milestone posts (the list is `milestone<rank>` in hyperLinkData.js). To add one, add the
-// rank here and the list there. A milestone shows from that rank until MILESTONE_WINDOW ranks after it; the weight is
-// higher than the old 1 so that the short window is reliably seen.
-const MILESTONE_RANKS = [10, 50, 100]
-const MILESTONE_WINDOW = 4
-const MILESTONE_WEIGHT = 4
 
 // Easter Sunday of a year (the same calculation the Easter Weekend Deals bonus uses)
 function easterSunday(year) {
@@ -507,7 +504,7 @@ export function specialDayWishes(d = new Date()) {
 function buildEligibleCategories(gameState) {
     const {
         purchasedCities, purchasedDevelopments, purchasedUpgrades,
-        activeEvent, schedule, arrivals, trigger, rankSet,
+        activeEvent, schedule, arrivals, trigger,
     } = gameState
 
     const cats = []
@@ -596,12 +593,6 @@ function buildEligibleCategories(gameState) {
     if (adCampaigns.length > 0) {
         const campaign = adCampaigns[Math.floor(Math.random() * adCampaigns.length)]
         add('advertisingCampaign', 2, { campaignCountry: campaign.country })
-    }
-
-    // A rank milestone's posts are about reaching that rank, so they only show from the rank itself until a few ranks later
-    for (const rank of MILESTONE_RANKS) {
-        const key = `milestone${rank}`
-        if (POSTS[key]?.length && rankSet >= rank && rankSet <= rank + MILESTONE_WINDOW) add(key, MILESTONE_WEIGHT)
     }
 
     const ownedContinents = purchasedUpgrades.map(upg => CONTINENT_PACKAGES[upg.name]).filter(Boolean)

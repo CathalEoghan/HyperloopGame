@@ -1117,26 +1117,6 @@ export const POSTS = {
         'negative vibes only i guess',
     ],
 
-    milestone10: [
-        'This terminal just keeps getting better. Glad they got a chance to celebrate',
-        'What a commemoration 🎇🎆',
-        'did anyone see the fireworks?? so good'
-    ],
-
-    // Rank 50 is when Early Retirement unlocks
-    milestone50: [
-        'Is it just me or is the manager already looking at retirement brochures??',
-        'Rank 50 and the boss is quietly eyeing the exit. Who runs this place after?',
-        'Saw retirement leaflets on the manager\'s desk. Not saying anything. Just saying',
-    ],
-
-    // Rank 100 is when the Founders' Hall opens
-    milestone100: [
-        'The terminal has really grown since it started. The new founders hall is amaze',
-        'Anyone been to the new founders hall? Defo worth a visit',
-        'The founders hall is nice but like that self portrait of the manager is a bit 😬😬',
-    ],
-
     fewCities: [
         'This place desperately needs more options to travel to. Sick of the limited choices',
         'Can we get some more destinations plz?',
@@ -3150,6 +3130,23 @@ export const POSTS = {
         'Walked through the Founders\' Hall at {terminalName}... who knew the manager was so... suave?? #foundershall',
         'the founders\' hall has a display of the very first ticket ever sold here!',
         'Didn\'t expect to get emotional reading about how this terminal started. The Founders\' Hall got me guys 😭',
+        'The terminal has really grown since it started. The new founders hall is amaze',
+        'Anyone been to the new founders hall? Defo worth a visit',
+        'The founders hall is nice but like that self portrait of the manager is a bit 😬😬',
+    ],
+
+    // Rank 10's upgrade, handed over on reaching it (these were the Rank 10 milestone posts)
+    commemorativeDisplays: [
+        'This terminal just keeps getting better. Glad they got a chance to celebrate',
+        'What a commemoration 🎇🎆',
+        'did anyone see the fireworks?? so good',
+    ],
+
+    // Unlocked at Rank 50 and bought with Reputation (these were the Rank 50 milestone posts)
+    earlyRetirement: [
+        'Is it just me or is the manager already looking at retirement brochures??',
+        'Rank 50 and the boss is quietly eyeing the exit. Who runs this place after?',
+        'Saw retirement leaflets on the manager\'s desk. Not saying anything. Just saying',
     ],
 
     temperatureRegulationEnhancements: [
