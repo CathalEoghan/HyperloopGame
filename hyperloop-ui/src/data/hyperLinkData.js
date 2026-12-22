@@ -3952,4 +3952,10 @@ export const POSTS = {
         'Charging every device I own before I head to {city}. Not taking any chances with this power cut #{cityTag} #responsible',
         'Hope everyone in {city} gets their power back soon! Bringing a flashlight just in case 🔦',
     ],
+
+        vipFarewell: [
+        'Pretty sure someone very important just left for {city}... the manager walked them all the way to the gate 👀',
+        'Where\'s our red carpet treatment? Is that a famous person or something?',
+        'Was that...? In the gate going to {city}...??',
+    ],
 }
