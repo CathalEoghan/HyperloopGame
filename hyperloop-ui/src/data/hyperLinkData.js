@@ -3056,6 +3056,24 @@ export const POSTS = {
         'Picked up a hand-knitted sweater as a gift (for myself)',
     ],
 
+        chiliRestaurant: [
+        'Ordered the hottest chili on the menu 😁 Sweating, crying and ordering another 🌶️ #chilirestaurant',
+        'the chili restaurant at {terminalName} has a wall of fame for people who finished the extra hot bowl! Anyone brave enough to try??',
+        'A big bowl of chili before a loop is either a great idea or a terrible one. I\'ll keep you updated 🚽',
+    ],
+
+    arepaRestaurant: [
+        'First time trying an arepa... when can I have another 1 #areparestaurant',
+        'the arepa place at {terminalName} stuffs them so full the cheese escapes thru the sides. crazy',
+        'Shredded beef, black beans and cheese in a warm arepa. Yum yum',
+    ],
+
+    incenseStore: [
+        'Walked past the incense store and now I smell like sandalwood lol #incensestore',
+        'the incense store at {terminalName} is the calmest corner of the whole terminal tbh.. could spend hours here',
+        'Bought a pack of lavender incense to help me relax after this trip 😌',
+    ],
+
     officialGeneral: [
         'Welcome to {terminalName}! We hope you enjoy your journey 🚄',
         'Reminder: please keep the terminal tidy. Bins are located throughout the building 🗑️',
