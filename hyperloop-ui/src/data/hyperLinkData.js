@@ -3707,4 +3707,22 @@ export const POSTS = {
         'My uncle sent me the {city} rumor four times today, its obviously ai generated #{cityTag}',
         'How do i reason with my best friend refusing to go on the loop today cus of that viral hoax??',
     ],
+
+        globalEvent_streetCarnival: [
+        'Half the people in this terminal are already wearing feathers! The carnival in {city} is going to be wild 🎉',
+        'Heading to {city} for the carnival!! Anyone else going? #{cityTag}',
+        'Dancing at the carnival in {city}. No videos pls 😂',
+    ],
+
+    globalEvent_chessChampionship: [
+        'Heading to {city} to watch the chess championship ♟️',
+        'Anyone wanna warm up game of chess? Before the big chess championship? Im not competing but we can still practise #{cityTag}',
+        'Last time the chess championship in {city} had a match that went on for six hours!! All im saying is - bring breakfast, lunch and dinner if youre staying for the full thing lol',
+    ],
+
+    globalEvent_heavyFog: [
+        '{city} is completely covered in fog today. affecting services which is annoying 🌫️',
+        'My friend in {city} says she can\'t see the end of her own street #{cityTag}',
+        'Heading to {city} in the fog. If I\'m not back by tomorrow, assume I got lost walking to the hotel lol',
+    ],
 }
