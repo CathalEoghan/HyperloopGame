@@ -21,7 +21,7 @@ import { formatTime } from '../utils/time.js'
 import { makeStarPositions } from '../utils/stars.js'
 import { allCities } from '../../../CityManager/CityRegistry.js'
 import { PrestigeManager } from 'Managers/PrestigeManager/PrestigeManager.js'
-import openEyeIcon from '../assets/misc/open-eye.png'
+import eyeIcon from '../assets/misc/eye.png'
 import cityIcon from '../assets/misc/city.png'
 // The night sky behind the globe: Solar System Scope's star map (CC BY 4.0, based on NASA data; see CREDITS.txt)
 import starMapUrl from '../assets/misc/stars_milky_way.jpg'
@@ -1558,7 +1558,7 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                             })
                         }}
                     >
-                        <span className="globe-toggle-eye" style={{ '--eye-icon': `url(${openEyeIcon})` }} aria-hidden="true" />
+                        <img src={eyeIcon} alt="" className="globe-toggle-eye" aria-hidden="true" />
                         {GLOBE_CITY_FILTER_LABELS[showOwned]}
                     </button>
                 <div className="globe-view-switch" role="tablist" aria-label="Globe view">
