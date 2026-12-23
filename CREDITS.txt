@@ -971,6 +971,7 @@ quizMusic.mp3 - Franzian-Deo (Pixabay Content License)
 journalChangeSection.mp3 - DRAGON_STUDIO (Pixabay Content License)
 journalClose.mp3 - OxidVideos (Pixabay Content License)
 journalOpen.mp3 - TommasoMotteran (Pixabay Content License)
+delay.mp3 - Universfield (Pixabay Content License)
 
 STATION ANNOUNCEMENTS
 public/announcer/emma - Emma's voice, recorded with Kokoro-82M by hexgrad (Apache License 2.0, https://huggingface.co/hexgrad/Kokoro-82M), using its bf_emma voice, run with kokoro-onnx by thewh1teagle (MIT License, https://github.com/thewh1teagle/kokoro-onnx). The scripts that record them are in tools/announcer
