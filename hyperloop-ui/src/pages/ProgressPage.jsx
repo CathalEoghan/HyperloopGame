@@ -47,6 +47,7 @@ import sparkleIcon from '../assets/misc/sparkle.png'
 import phoneIcon from '../assets/misc/phone.png'
 import crowdIcon from '../assets/misc/crowd.png'
 import rocketIcon from '../assets/misc/rocket.png'
+import increaseIcon from '../assets/misc/increase.png'
 import constructionIcon from '../assets/misc/construction.png'
 import './ProgressPage.css'
 
@@ -95,7 +96,7 @@ const CashValue = ({ amount, suffix = '' }) => (
 
 // Each section bar's icon, beside its title (Cities and Developments match their tabs in the bottom bar, and the
 // current run the Prestige tab's rocket)
-const SECTION_ICONS = { lifetime: clockIcon, currentRun: rocketIcon, bonuses: sparkleIcon, countries: globeIcon, cities: cityIcon, developments: constructionIcon }
+const SECTION_ICONS = { lifetime: clockIcon, currentRun: rocketIcon, bonuses: increaseIcon, countries: globeIcon, cities: cityIcon, developments: constructionIcon }
 
 function ProgressPage({ terminalName = 'My terminal', purchasedCities, unlockedCities, economyManager, purchasedDevelopments, purchasedUpgrades, unlockedDevelopments, unlockedUpgrades, farewellsGiven, achievementManager, createdAt, lifetimeCreatedAt, onCollectReward, onRefreshCounts, onClaimedSummaryOpen = () => {}, topOffset = 113 }) {
     const tip = useHoverTip()   // the game's own tooltips, in place of the browser's plain ones
