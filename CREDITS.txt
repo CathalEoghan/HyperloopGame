@@ -1140,6 +1140,7 @@ earlyBird.png - <a href="https://www.flaticon.com/free-icons/morning" title="mor
 wrongContinent.png - <a href="https://www.flaticon.com/free-icons/unknown" title="unknown icons">Unknown icons created by Magnific - Flaticon</a>
 chasingTheCrowd.png - <a href="https://www.flaticon.com/free-icons/running" title="running icons">Running icons created by Magnific - Flaticon</a>
 journalist.png - <a href="https://www.flaticon.com/free-icons/journal" title="journal icons">Journal icons created by Magnific - Flaticon</a>
+medal.png - <a href="https://www.flaticon.com/free-icons/medal" title="medal icons">Medal icons created by Magnific - Flaticon</a>
 
 MISC ICONS
 
@@ -1153,7 +1154,7 @@ monitor.png - Photo by xnimrodx via flaticon.com (Flaticon license), <a href="ht
 fireworks.png - Photo by Icon Mela via flaticon.com (Flaticon license), <a href="https://www.flaticon.com/free-icons/fireworks" title="fireworks icons">Fireworks icons created by Design Circle - Flaticon</a>
 poor.png - Photo by Puckung via flaticon.com (Flaticon license), <a href="https://www.flaticon.com/free-icons/debt" title="debt icons">Debt icons created by Puckung - Flaticon</a>
 warning.png - Photo by Gregor Cresnar via flaticon.com (Flaticon license), <a href="https://www.flaticon.com/free-icons/error" title="error icons">Error icons created by Gregor Cresnar - Flaticon</a>
-phone.png - Photo by Magnific via flaticon.com (Flaticon license), <a href="https://www.flaticon.com/free-icons/sms" title="sms icons">Sms icons created by Magnific - Flaticon</a>
+phone.png - <a href="https://www.flaticon.com/free-icons/sms" title="sms icons">Sms icons created by Magnific - Flaticon</a>
 battery.png - Photo by Stockio via flaticon.com (Flaticon license), <a href="https://www.flaticon.com/free-icons/battery" title="battery icons">Battery icons created by Stockio - Flaticon</a>
 signal.png - Photo by Andrejs Kirma via flaticon.com (Flaticon license), <a href="https://www.flaticon.com/free-icons/ui" title="ui icons">Ui icons created by Andrejs Kirma - Flaticon</a>
 wifi.png - Photo by Prosymbols Premium via flaticon.com (Flaticon license), <a href="https://www.flaticon.com/free-icons/wifi" title="wifi icons">Wifi icons created by Magnific - Flaticon</a>
@@ -1201,7 +1202,7 @@ shoppingCategory.png - <a href="https://www.flaticon.com/free-icons/shopping-bag
 recreationCategory.png - <a href="https://www.flaticon.com/free-icons/pub" title="pub icons">Pub icons created by Magnific - Flaticon</a>
 infrastructureCategory.png - <a href="https://www.flaticon.com/free-icons/obra" title="obra icons">Obra icons created by Magnific - Flaticon</a>
 globe.png - <a href="https://www.flaticon.com/free-icons/earth" title="earth icons">Earth icons created by Magnific - Flaticon</a>
-email.png - <a href="https://www.flaticon.com/free-icons/email" title="email icons">Email icons created by Magnific - Flaticon</a>
+email.png - <a href="https://www.flaticon.com/free-icons/mail" title="mail icons">Mail icons created by Magnific - Flaticon</a>
 emailFail.png - <a href="https://www.flaticon.com/free-icons/failed" title="failed icons">Failed icons created by Futuer - Flaticon</a>
 tickerStar.png - <a href="https://www.flaticon.com/free-icons/shine" title="shine icons">Shine icons created by Grand Iconic - Flaticon</a>
 dragHand.png - <a href="https://www.flaticon.com/free-icons/drag" title="drag icons">Drag icons created by Pixel perfect - Flaticon</a>
