@@ -563,7 +563,7 @@ function DepartureBoard({ purchasedCities, homeCity, terminalName, purchasedUpgr
                 {onClose && (
                     <button onClick={() => { playClickSound2(); onClose() }} style={{
                         background: 'none', border: '1px solid #444', color: '#888',
-                        fontFamily: 'Courier New, monospace', fontSize: '0.75rem',
+                        fontFamily: "'B612 Mono', 'Courier New', monospace", fontSize: '0.75rem',
                         padding: '4px 12px', borderRadius: '4px', cursor: 'var(--cursor-pointer, pointer)',
                         letterSpacing: '1px', transition: 'color 0.2s, border-color 0.2s', flexShrink: 0, whiteSpace: 'nowrap'
                     }}
@@ -588,11 +588,11 @@ function DepartureBoard({ purchasedCities, homeCity, terminalName, purchasedUpgr
             </div>
             {list.length === 0 ? (
                 purchasedCities.length <= 1 ? (
-                    <p style={{ color: 'var(--board-accent-readable, var(--board-accent, #f5a623))', fontFamily: 'Courier New', marginTop: '24px' }}>
+                    <p className="board-empty" style={{ marginTop: '24px' }}>
                         Connect more cities to unlock {isArrivals ? 'arrivals' : 'departures'}!
                     </p>
                 ) : (
-                    <p style={{ color: 'var(--board-accent-readable, var(--board-accent, #f5a623))', fontFamily: 'Courier New' }}>
+                    <p className="board-empty">
                         {isArrivals
                             ? (isTomorrow ? "Tomorrow's arrivals aren't on the board yet." : 'No arrivals today. New loops will arrive tomorrow.')
                             : nothingScheduled
