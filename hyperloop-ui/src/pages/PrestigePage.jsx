@@ -346,7 +346,7 @@ function PrestigePage({ rank = 1, hasEarlyRetirement = false, runStats = null, o
             {history.length === 0 && (
                 <div className="prestige-lock-banner">
                     <img src={padlockIcon} alt="" />
-                    <span><b>Prestige upgrades are locked.</b> {rank >= PRESTIGE_MIN_RANK ? 'Retire once to unlock them.' : `Reach Rank ${PRESTIGE_MIN_RANK} and retire to unlock them.`} Here's what you'll be able to buy.</span>
+                    <span><b>Prestige upgrades are locked.</b> {rank >= PRESTIGE_MIN_RANK ? 'Retire once to unlock them.' : `Reach Rank ${PRESTIGE_MIN_RANK} and retire to unlock them.`} Here's a taste of what you'll be able to buy.</span>
                 </div>
             )}
             <div className={`prestige-tree-wrap ${history.length === 0 ? 'prestige-tree-wrap-locked' : ''}`}>

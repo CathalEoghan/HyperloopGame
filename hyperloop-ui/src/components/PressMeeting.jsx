@@ -143,7 +143,7 @@ function Intro({ live, onStart, onLeave }) {
             <img className="pm-intro-icon" src={pressIcon} alt="" />
             <h2 className="pm-intro-title">Is your geography up to it?</h2>
             {/* The questions aren't the journalists' own: they test the world knowledge the press conference calls for */}
-            <p className="pm-intro-sub">Running a worldwide network means knowing the world. Show the press you do.</p>
+            <p className="pm-intro-sub">Running a worldwide network means knowing the world! Can you convince the press?</p>
             <ul className="pm-intro-rules">
                 <li><b>4 quick questions</b><span>{QUESTION_SECONDS * timeFactor()} seconds each, longer with a picture or a fact to read{timeFactor() > 1 ? ' (doubled by Intimidating Aura)' : ''} · +{QUESTION_REP} <img src={reputationIcon} alt="Reputation" /> for each right answer</span></li>
                 <li><b>A bonus map question</b><span>{MAP_SECONDS * timeFactor()} seconds to find a city · up to +{MAP_REP_BEST} <img src={reputationIcon} alt="Reputation" /></span></li>

@@ -1223,6 +1223,7 @@ meh.png - <a href="https://www.flaticon.com/free-icons/trouble" title="trouble i
 pleased.png - <a href="https://www.flaticon.com/free-icons/smiley" title="smiley icons">Smiley icons created by Sofyan Rofiq - Flaticon</a>
 happy.png - <a href="https://www.flaticon.com/free-icons/smiley" title="smiley icons">Smiley icons created by Sofyan Rofiq - Flaticon</a>
 overjoyed.png - <a href="https://www.flaticon.com/free-icons/excited" title="Excited icons">Excited icons created by Sofyan Rofiq - Flaticon</a>
+eye.png - <a href="https://www.flaticon.com/free-icons/eye" title="eye icons">Eye icons created by Sergei Kokota - Flaticon</a>
 
 WORK CLICK SOUNDS
 poltergeist1.mp3, poltergeist2.mp3, poltergeist3.mp3 - Universfield (Pixabay Content License)
