@@ -239,6 +239,8 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
     const visibleBundles = SHOP_BUNDLES.filter(b => matchesSearch(b.name) && inView(isBundleOwned(cosmetics, b)))
         // Classic (the one set everybody owns) stays on top; the rest go alphabetically
         .sort((a, b) => (b.id === 'default') - (a.id === 'default') || a.name.localeCompare(b.name))
+    // This month's featured bundles (getFeaturedThemes), at the top of the Bundles tab in their own group
+    const featuredBundles = visibleBundles.filter(b => getFeaturedThemes().some(f => f.id === b.id))
 
     // The small second line under each sidebar entry: what's currently equipped in that category, or how many
     // bundle sets are fully owned - so you can see your whole loadout at a glance without clicking through
@@ -307,14 +309,14 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
     }
     // A bundle's Buy / Equip all / Equipped, the same on its card and at the foot of its preview window
     const renderBundleAction = (bundle) => {
-        const { pieces, owned, equipped, locked } = bundleState(bundle)
+        const { owned, equipped, locked } = bundleState(bundle)
         if (locked) return <span className="shop-locked-note">Coming with the Supporter's Set</span>
         if (equipped) return <span className="shop-equipped"><img src={checkIcon} alt="" />Equipped</span>
         if (owned) return <button className="shop-btn" onClick={() => { playClickSound2(); onEquipBundle(bundle) }}>Equip all</button>
         const price = bundlePrice(cosmetics, bundle)
-        // What the whole set costs to someone who owns none of it, at the usual 20% off. Shown crossed out when the price
-        // is lower: some pieces are owned already, or Manager's Discount takes its extra 40% off
-        const fullPrice = Math.round(pieces.reduce((sum, pc) => sum + (pc.item.cost || 0), 0) * (1 - BUNDLE_DISCOUNT))
+        // What the pieces still to buy would cost one by one, crossed out beside the bundle price, so the saving shows at a
+        // glance (20% off, or 60% with Manager's Discount)
+        const fullPrice = bundleUnownedTotal(cosmetics, bundle)
         const need = shortfall(reputation, price)
         return (
             <>
@@ -324,6 +326,48 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
                     <img src={reputationIcon} alt="" /> {rep(price)}
                 </button>
             </>
+        )
+    }
+
+    // One bundle's card, shared by the Featured group and the full list below it (a Featured card is the same card, so its
+    // Buy / Equip all state is too)
+    const renderBundleCard = (bundle, { featured = false } = {}) => {
+        const { pieces, ownedPieces, owned, equipped, locked } = bundleState(bundle)
+        const tag = bundleTag(bundle)
+        const pic = bundlePic(bundle)
+        return (
+            <div key={featured ? `featured-${bundle.id}` : bundle.id} data-bundle-id={bundle.id} className={`shop-item shop-bundle-card${focusBundleId === bundle.id ? ' shop-bundle-card-focus' : ''}${equipped ? ' shop-item-equipped' : ''}${locked ? ' shop-item-locked' : ''}${shaking === bundle.id ? ' shop-item-shake' : ''}`} style={cardStyle(bundle.id)} onMouseEnter={() => playHoverSound()}>
+                <div className={`shop-bundle-banner${pic ? '' : ' shop-bundle-banner-plain'}`} style={pic ? { backgroundImage: `url(${pic})` } : undefined}>
+                    {tag && <span className={`shop-bundle-tag shop-bundle-tag-${tag.kind}`}>{tag.label}</span>}
+                </div>
+                <div className="shop-bundle-head">
+                    <span className="shop-item-name">{bundle.name}{locked && <img src={padlockIcon} alt="" className="shop-item-lock" />}</span>
+                    {ownedPieces > 0 && !owned && <span className="shop-bundle-progress">{ownedPieces} of {pieces.length} owned</span>}
+                </div>
+                <div className="shop-bundle-pieces" aria-label={pieces.map(pc => `${PIECE_LABELS[pc.category]}: ${pc.item.name}${isOwned(cosmetics, pc.category, pc.id) ? ' (owned)' : ''}`).join(', ')}>
+                    {pieces.map(({ category: pc, id, item: pieceItem }) => {
+                        const pieceOwned = isOwned(cosmetics, pc, id)
+                        const tooltipText = `${PIECE_LABELS[pc]}: ${pieceItem.name}${pieceOwned ? ' (owned)' : ''}`
+                        return (
+                            <span
+                                key={pc}
+                                className={`shop-bundle-chip${pieceOwned ? ' shop-bundle-chip-owned' : ''}`}
+                                onMouseEnter={(e) => showChipTooltip(e, tooltipText)}
+                                onMouseLeave={() => setChipTooltip(null)}
+                            >
+                                <img src={NAV_ICONS[pc]} alt="" className="shop-bundle-chip-icon" />
+                                {pieceOwned && <img src={checkIcon} alt="" className="shop-bundle-chip-check" />}
+                            </span>
+                        )
+                    })}
+                </div>
+                <div className="shop-item-actions">
+                    <button className="shop-btn shop-btn-ghost" onClick={() => { playClickSound2(); setLightbox({ bundle }) }}>
+                        <MaskIcon src={openEyeIcon} size="1em" style={{ marginRight: '5px' }} />Preview
+                    </button>
+                    {renderBundleAction(bundle)}
+                </div>
+            </div>
         )
     }
 
@@ -456,46 +500,19 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
                         {isBundlesTab ? (
                             <div className="shop-groups" key={categoryId} ref={groupsFade} onScroll={onGroupsScroll}>
                                 {visibleBundles.length === 0 && <p className="shop-empty">No bundles match.</p>}
+                                {/* This month's themes first, as on every other tab, then every bundle A to Z */}
+                                {featuredBundles.length > 0 && (
+                                    <div className="shop-tier-group shop-featured-group">
+                                        <div className="shop-tier-heading shop-tier-heading-featured">Featured</div>
+                                        <p className="shop-featured-tagline">{getFeaturedThemes().filter(f => featuredBundles.some(b => b.id === f.id)).map(f => f.tagline).join(' · ')}</p>
+                                        <div className="shop-grid shop-bundle-grid">
+                                            {featuredBundles.map(bundle => renderBundleCard(bundle, { featured: true }))}
+                                        </div>
+                                    </div>
+                                )}
+                                {featuredBundles.length > 0 && visibleBundles.length > featuredBundles.length && <div className="shop-tier-heading shop-tier-heading-more">More bundles</div>}
                                 <div className="shop-grid shop-bundle-grid">
-                                    {visibleBundles.map(bundle => {
-                                        const { pieces, ownedPieces, owned, equipped, locked } = bundleState(bundle)
-                                        const tag = bundleTag(bundle)
-                                        const pic = bundlePic(bundle)
-                                        return (
-                                            <div key={bundle.id} data-bundle-id={bundle.id} className={`shop-item shop-bundle-card${focusBundleId === bundle.id ? ' shop-bundle-card-focus' : ''}${equipped ? ' shop-item-equipped' : ''}${locked ? ' shop-item-locked' : ''}${shaking === bundle.id ? ' shop-item-shake' : ''}`} style={cardStyle(bundle.id)} onMouseEnter={() => playHoverSound()}>
-                                                <div className={`shop-bundle-banner${pic ? '' : ' shop-bundle-banner-plain'}`} style={pic ? { backgroundImage: `url(${pic})` } : undefined}>
-                                                    {tag && <span className={`shop-bundle-tag shop-bundle-tag-${tag.kind}`}>{tag.label}</span>}
-                                                </div>
-                                                <div className="shop-bundle-head">
-                                                    <span className="shop-item-name">{bundle.name}{locked && <img src={padlockIcon} alt="" className="shop-item-lock" />}</span>
-                                                    {ownedPieces > 0 && !owned && <span className="shop-bundle-progress">{ownedPieces} of {pieces.length} owned</span>}
-                                                </div>
-                                                <div className="shop-bundle-pieces" aria-label={pieces.map(pc => `${PIECE_LABELS[pc.category]}: ${pc.item.name}${isOwned(cosmetics, pc.category, pc.id) ? ' (owned)' : ''}`).join(', ')}>
-                                                    {pieces.map(({ category: pc, id, item: pieceItem }) => {
-                                                        const pieceOwned = isOwned(cosmetics, pc, id)
-                                                        const tooltipText = `${PIECE_LABELS[pc]}: ${pieceItem.name}${pieceOwned ? ' (owned)' : ''}`
-                                                        return (
-                                                            <span
-                                                                key={pc}
-                                                                className={`shop-bundle-chip${pieceOwned ? ' shop-bundle-chip-owned' : ''}`}
-                                                                onMouseEnter={(e) => showChipTooltip(e, tooltipText)}
-                                                                onMouseLeave={() => setChipTooltip(null)}
-                                                            >
-                                                                <img src={NAV_ICONS[pc]} alt="" className="shop-bundle-chip-icon" />
-                                                                {pieceOwned && <img src={checkIcon} alt="" className="shop-bundle-chip-check" />}
-                                                            </span>
-                                                        )
-                                                    })}
-                                                </div>
-                                                <div className="shop-item-actions">
-                                                    <button className="shop-btn shop-btn-ghost" onClick={() => { playClickSound2(); setLightbox({ bundle }) }}>
-                                                        <MaskIcon src={openEyeIcon} size="1em" style={{ marginRight: '5px' }} />Preview
-                                                    </button>
-                                                    {renderBundleAction(bundle)}
-                                                </div>
-                                            </div>
-                                        )
-                                    })}
+                                    {visibleBundles.filter(b => !featuredBundles.includes(b)).map(bundle => renderBundleCard(bundle))}
                                 </div>
                             </div>
                         ) : (

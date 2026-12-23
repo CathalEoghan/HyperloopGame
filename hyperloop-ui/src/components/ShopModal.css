@@ -371,7 +371,7 @@ html.reduce-motion .shop-playing-bars i { animation: none; transform: scaleY(0.7
     background-image: linear-gradient(rgba(10, 10, 10, 0.82), rgba(10, 10, 10, 0.82)), var(--board-bg-image, none);
     background-size: cover;
     background-position: center;
-    font-family: 'Courier New', monospace; letter-spacing: 0.6px; color: var(--board-accent, #f5a623); padding: 4px 6px; border: 1px solid var(--board-accent, #f5a623); border-radius: 5px; margin: 3px;
+    font-family: 'B612 Mono', 'Courier New', monospace;   /* the Terminal Board's own font, so the preview looks like what you buy */ letter-spacing: 0.6px; color: var(--board-accent, #f5a623); padding: 4px 6px; border: 1px solid var(--board-accent, #f5a623); border-radius: 5px; margin: 3px;
 }
 .pv-board-head { display: grid; grid-template-columns: 1.1fr 0.7fr 1fr; opacity: 0.6; font-size: 0.5rem; border-bottom: 1px solid var(--board-accent, #f5a623); padding-bottom: 2px; margin-bottom: 2px; }
 .pv-board-row { display: grid; grid-template-columns: 1.1fr 0.7fr 1fr; padding: 1px 0; }
