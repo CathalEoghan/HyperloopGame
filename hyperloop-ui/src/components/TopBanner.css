@@ -547,3 +547,7 @@ html.reduce-motion .MysterySpot:hover::before { transform: none; }
 /* The Shop sits in a wrap like the others (after Global Events, as it unlocks last), so it takes the wraps' margins, not
    its own */
 .TopBanner .EmailsButtonWrap > .ShopButton.ShopButton { margin: 0; }
+
+/* Large text (Settings > Accessibility > Text Size): the top bar is packed edge to edge with buttons and chips sized to fit,
+   so it grows only a little (zoomed back towards its normal size) instead of pushing the Shop button under Work */
+html.text-large .TopBanner { zoom: 0.95; }

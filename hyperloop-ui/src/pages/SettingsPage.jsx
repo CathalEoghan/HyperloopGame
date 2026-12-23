@@ -1,6 +1,7 @@
 import '../components/PopupKit.css'
 import { reduceMotion, setReduceMotion, applyReduceMotion } from '../utils/reduceMotion.js'
 import { colourBlind, setColourBlind } from '../utils/colourBlind.js'
+import { textSize, setTextSize } from '../utils/textSize.js'
 import { cameraFlashesSetting, setCameraFlashes } from '../utils/cameraFlashes.js'
 import { globeEventRingsOn, setGlobeEventRings } from '../utils/globeEventRings.js'
 import MaskIcon from '../components/MaskIcon.jsx'
@@ -220,7 +221,7 @@ function ShortcutsModal({ onClose, prestigeOnBar }) {
 // Back to how they started: the sound, graphics, accessibility and units choices (not the game, names, pictures or perks)
 const RESET_SETTING_KEYS = ['soundEnabled', 'soundVolumes', 'soundMuted', 'hyperloop_announcements', 'hyperloop_announcer_voice', 'hyperloop_notifications',
     'globeQuality', 'globeNightMode', 'globeClouds', 'globeLiveClouds', 'globeEventRings', 'hyperloop_event_tint', 'splitFlap',
-    'reduceMotion', 'cameraFlashes', 'colourBlind', 'distanceUnit', 'timeFormat']
+    'reduceMotion', 'cameraFlashes', 'colourBlind', 'textSize', 'distanceUnit', 'timeFormat']
 
 function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [], onTerminalNameChange, lastSaved, onDeleteSave, onExportSave, onImportSave, onManualSave, onReputationBonus, onSurprise, topOffset = 113 }) {
     const [logOpen, setLogOpen] = useState(false)
@@ -569,6 +570,8 @@ function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [
     // Reduce Motion: starts out matching the computer's own setting, until one is picked here (utils/reduceMotion.js)
     const [reduceMotionOn, setReduceMotionOn] = useState(() => reduceMotion())
     const [colourBlindOn, setColourBlindOn] = useState(() => colourBlind())
+    const [textSizeChoice, setTextSizeChoice] = useState(() => textSize())
+    const handleTextSize = (size) => { setTextSize(size); setTextSizeChoice(size) }
     const handleColourBlindToggle = (on) => { setColourBlind(on); setColourBlindOn(on) }
     const handleReduceMotionToggle = (on) => {
         setReduceMotion(on)
@@ -1044,6 +1047,17 @@ function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [
             <div className="settings-section" id="settings-accessibility">
                 <h2 className="settings-section-title"><SectionIcon src={accessibilityIcon} />Accessibility</h2>
                 <div className="settings-row">
+                    <div className="settings-label">
+                        <span className="settings-label-title">Text Size<ResetLink show={textSizeChoice !== 'normal'} onReset={() => handleTextSize('normal')} what="Text Size" /></span>
+                        <span className="settings-label-desc">Makes the game's text smaller or larger.</span>
+                    </div>
+                    <div className="settings-options">
+                        <OptionBtn active={textSizeChoice === 'small'} onClick={() => handleTextSize('small')}>Small</OptionBtn>
+                        <OptionBtn active={textSizeChoice === 'normal'} onClick={() => handleTextSize('normal')}>Normal</OptionBtn>
+                        <OptionBtn active={textSizeChoice === 'large'} onClick={() => handleTextSize('large')}>Large</OptionBtn>
+                    </div>
+                </div>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
                         <span className="settings-label-title">Reduce Motion<ResetLink show={reduceMotionOn !== defaultWithout('reduceMotion', reduceMotion)} onReset={resetReduceMotion} what="Reduce Motion" /></span>
                         <span className="settings-label-desc">Stops pulsing and sliding animations, flip tiles and rolling numbers. At first it matches your computer's setting.</span>

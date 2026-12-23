@@ -75,8 +75,9 @@
     align-items: center;
     justify-content: center;
     background: #1a1a1a;
-    width: var(--flap-w, 14px);
-    height: 22px;
+    /* Grown with Text Size (--ts); a width the board sets itself (--flap-w, to fit the screen) is used as it is */
+    width: var(--flap-w, calc(14px * var(--ts, 1)));
+    height: calc(22px * var(--ts, 1));
     border-radius: 2px;
     font-family: 'B612 Mono', 'Courier New', monospace;
     font-size: var(--flap-font, 0.82rem);
@@ -269,8 +270,8 @@
    destination name (19 letters), instead of hiding the right-hand Status column off to the side (bug #174) */
 @media (max-width: 1439px) {
     .flap-char {
-        width: var(--flap-w, 10px);
-        height: 20px;
+        width: var(--flap-w, calc(10px * var(--ts, 1)));
+        height: calc(20px * var(--ts, 1));
         font-size: var(--flap-font, 0.7rem);
     }
     .flip-card {

@@ -30,6 +30,11 @@ body, html {
     --good-soft: #eaf5e5;                                        /* tinted backgrounds */
     --good-pale: #7dffa8;
 }
+/* Settings > Accessibility > Text Size (utils/textSize.js): the page's own size, which every rem in the game follows.
+   --ts is the same factor, for the few things in pixels that must grow with their text. */
+html.text-small { font-size: 93.75%; --ts: 0.9375; }
+html.text-large { font-size: 112.5%; --ts: 1.125; }
+
 html.colour-blind {
     --good-bright: #4da3ff;   --good-bright-rgb: 77, 163, 255;
     --good: #2f80ed;          --good-rgb: 47, 128, 237;

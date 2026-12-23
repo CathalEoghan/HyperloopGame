@@ -610,3 +610,7 @@
 .city-hover-event-up { background: var(--good-dark); }
 .city-hover-event-down { background: #c0392b; }
 .city-hover-event-none { background: #8a8580; }
+
+/* Large text on a narrower window: the globe bar's chips and switches fill it, so the drag hint gives way rather than
+   running under them */
+@media (max-width: 1279px) { html.text-large .globe-hint { display: none; } }

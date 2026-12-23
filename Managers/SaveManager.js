@@ -287,6 +287,8 @@ const SETTINGS_KEYS = [
     'cameraFlashes',
     // Colour-Blind Friendly: 'on', absent when off (utils/colourBlind.js)
     'colourBlind',
+    // Text Size: 'small' / 'large', absent at Normal (utils/textSize.js)
+    'textSize',
     'hyperloop_notifications',
     'terminalBoardTab',
     // The Cities and Development pages' sort order and filter tab, and the Achievements panel's
