@@ -115,7 +115,9 @@
 }
 
 .flap-char-space {
-    opacity: 0.3;
+    /* Blank flaps padding a word out (PARIS then blanks): only just there, like an unlit flap on a real board, so the
+       words stand out from a wall of little boxes */
+    opacity: 0.1;
 }
 
 @keyframes charFlipIn {
@@ -354,7 +356,8 @@
 /* Greyed out but still clickable, so clicking it can play the "not enough" sound */
 .board-action[aria-disabled="true"] { opacity: 0.35; cursor: var(--cursor-default, default); }
 
-.board-sched-status { font-size: 0.72rem; letter-spacing: 1px; color: #777; }
+/* A sentence, so in the game's reading font (Inter); the board's own font stays on its labels, codes and the date */
+.board-sched-status { font-family: 'Inter', sans-serif; font-size: 0.8rem; color: #8a8a8a; }
 .board-sched-status-low { color: var(--board-accent-readable, var(--board-accent, #f5a623)); }
 
 /* Nothing is scheduled to depart: a small blinking dot on the Departures tab */
@@ -371,7 +374,7 @@
 html.reduce-motion .board-tab-dot { animation: none; }
 
 /* The Arrivals/Departures tabs and the Today/Tomorrow switch sit together, with the action buttons after them */
-.board-tabgroup { display: inline-flex; flex-wrap: wrap; gap: 10px; align-self: flex-start; }
+.board-tabgroup { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; align-self: flex-start; }
 
 /* The day shown and the timetable's state, in one line under the tabs */
 .board-subline { font-family: 'B612 Mono', 'Courier New', monospace; line-height: 1.5; }
@@ -393,18 +396,52 @@ html.reduce-motion .board-tab-dot { animation: none; }
     border: none;
     padding: 0;
     color: #777;
-    font-family: 'B612 Mono', 'Courier New', monospace;
-    font-size: 0.7rem;
-    letter-spacing: 1px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.75rem;
     text-decoration: underline;
     text-underline-offset: 3px;
     cursor: var(--cursor-pointer, pointer);
 }
 .board-clear-link:hover { color: #e06c5f; }
-.board-clear-confirm { display: flex; align-items: center; gap: 10px; font-family: 'B612 Mono', 'Courier New', monospace; font-size: 0.7rem; color: #aaa; }
+.board-clear-confirm { display: flex; align-items: center; gap: 10px; font-family: 'Inter', sans-serif; font-size: 0.75rem; color: #aaa; }
 .board-clear-yes { color: #e06c5f; }
 
 /* A departure can be clicked to change it: its five cells light up together */
 .board-cell-edit { cursor: var(--cursor-pointer, pointer); transition: background-color 0.15s; }
 .board-cell-hover { background-color: rgba(255, 255, 255, 0.06); }
 .board-cell-edit:focus-visible { outline: 1px solid var(--board-accent, #f5a623); outline-offset: -1px; }
+
+/* A message in place of the timetable (nothing scheduled, no arrivals yet): a sentence, in Inter */
+.board-empty { color: var(--board-accent-readable, var(--board-accent, #f5a623)); font-family: 'Inter', sans-serif; font-size: 0.95rem; line-height: 1.5; }
+
+/* Today / Tomorrow: a light switch of two words, the chosen one underlined, so it doesn't compete with the main
+   Arrivals / Departures tabs beside it */
+.board-days { display: inline-flex; align-items: center; gap: 16px; align-self: center; }
+.board-day {
+    background: none;
+    border: none;
+    padding: 4px 0;
+    font-family: 'B612 Mono', 'Courier New', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    color: #777;
+    border-bottom: 2px solid transparent;
+    cursor: var(--cursor-pointer, pointer);
+    transition: color 0.2s, border-color 0.2s;
+}
+.board-day:hover { color: var(--board-accent-readable, var(--board-accent, #f5a623)); }
+.board-day-active,
+.board-day-active:hover {
+    color: var(--board-accent-readable, var(--board-accent, #f5a623));
+    border-bottom-color: var(--board-accent, #f5a623);
+    cursor: var(--cursor-default, default);
+}
+
+/* Its own full-width line under the heading row, so it never wraps beside the buttons on the right */
+.board-subline-row { margin: -6px 0 16px; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+/* The date on the left; how the timetable stands on the right, on its own rather than strung onto the date */
+.board-subline-row .board-sched-status { text-align: right; }
+.board-edit-row { display: flex; align-items: center; gap: 18px; margin-top: 14px; flex-wrap: wrap; }
+.board-edit-hint { margin: 0; font-family: 'Inter', sans-serif; font-size: 0.8rem; color: #6f6f6f; }
+/* A gate not given yet: its blank flaps kept visible, so the cell reads as "to come" rather than missing */
+.board-gate .flap-char-space { opacity: 0.4; }

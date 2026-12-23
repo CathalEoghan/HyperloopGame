@@ -45,6 +45,7 @@ import { useHoverTip } from '../components/useHoverTip.jsx'
 import { formatEventEffect } from '../data/globalEvents.js'
 import { globalEventIcon } from '../utils/globalEventIcons.js'
 import { useScrollFade } from '../components/useScrollFade.js'
+import { goodColour, COLOUR_BLIND_EVENT } from '../utils/colourBlind.js'
 
 // Departures are drawn in the game's gold, arrivals in blue
 // Every route is white; the ones being pointed at (on the globe or in the list) light up: gold for a departure, blue for an arrival
@@ -893,7 +894,7 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
             events.forEach((e, i) => {
                 const coords = cityCoordinates[e.city]
                 if (!coords) return
-                const marker = new THREE.Sprite(new THREE.SpriteMaterial({ map: ringTexture, color: e.city === purchasedCitiesRef.current[0]?.name ? 0xb8b0a8 : e.multiplier >= 1 ? 0x5fd35a : 0xff5a4a, transparent: true, depthTest: true, depthWrite: false }))
+                const marker = new THREE.Sprite(new THREE.SpriteMaterial({ map: ringTexture, color: e.city === purchasedCitiesRef.current[0]?.name ? 0xb8b0a8 : e.multiplier >= 1 ? goodColour() : 0xff5a4a, transparent: true, depthTest: true, depthWrite: false }))
                 marker.position.copy(latLngToVector3(coords.lat, coords.lng, globeRadius + 0.03))
                 marker.userData = { surfaceNormal: latLngToVector3(coords.lat, coords.lng, 1), phase: i / 7, city: e.city }
                 scene.add(marker)
@@ -1484,6 +1485,12 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
         const onCloudsChange = () => cloudsApplyRef.current?.()
         window.addEventListener('globeCloudsChange', onCloudsChange)
         return () => window.removeEventListener('globeCloudsChange', onCloudsChange)
+    }, [])
+    // Colour-Blind Friendly switched (Settings): redraw the event rings in the new "good" colour
+    useEffect(() => {
+        const onColourBlind = () => setEventMarkersRef.current?.(globalEventsRef.current || [])
+        window.addEventListener(COLOUR_BLIND_EVENT, onColourBlind)
+        return () => window.removeEventListener(COLOUR_BLIND_EVENT, onColourBlind)
     }, [])
 
     // The medal (Achievements) button is fixed to the bottom of the window, but the globe can sit lower than expected (a long

@@ -683,7 +683,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                                                     )}
                                                     <IncomeRow label="Live revenue right now" amount={liveRevenue}>
                                                         <span
-                                                            style={{ color: '#27ae60', fontSize: '0.78rem', fontWeight: 'bold', cursor: 'var(--cursor-help, help)', position: 'relative' }}
+                                                            style={{ color: 'var(--good)', fontSize: '0.78rem', fontWeight: 'bold', cursor: 'var(--cursor-help, help)', position: 'relative' }}
                                                             onMouseEnter={(e) => setShowBusyTooltip({ anchor: e.currentTarget, text: `What this earns this moment: how busy the terminal is right now (${busyPct}% footfall) applied on top of the figures above.` })}
                                                             onMouseLeave={() => setShowBusyTooltip(null)}
                                                         >

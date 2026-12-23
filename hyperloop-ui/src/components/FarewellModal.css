@@ -168,9 +168,9 @@
 }
 
 /* What multiplies the Reputation (FarewellBoostBadge): the same pill, in green, like a boosted reward on the Progress page */
-.farewell-boost { border-color: #4cd964; background: rgba(76, 217, 100, 0.12); }
-.farewell-boost .farewell-retinue-icon { border-color: #4cd964; }
-.farewell-boost .farewell-retinue-text { color: #4cd964; }
+.farewell-boost { border-color: var(--good-bright); background: rgba(var(--good-bright-rgb), 0.12); }
+.farewell-boost .farewell-retinue-icon { border-color: var(--good-bright); }
+.farewell-boost .farewell-retinue-text { color: var(--good-bright); }
 /* Both badges at once: side by side, not stacked, so the popup doesn't grow */
 .farewell-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 8px; }
 .farewell-badges > .farewell-retinue { margin-left: 0; margin-right: 0; }

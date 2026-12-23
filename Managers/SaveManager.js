@@ -285,6 +285,8 @@ const SETTINGS_KEYS = [
     'reduceMotion',
     // The press conference's camera flashes (utils/cameraFlashes.js)
     'cameraFlashes',
+    // Colour-Blind Friendly: 'on', absent when off (utils/colourBlind.js)
+    'colourBlind',
     'hyperloop_notifications',
     'terminalBoardTab',
     // The Cities and Development pages' sort order and filter tab, and the Achievements panel's

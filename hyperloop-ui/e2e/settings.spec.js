@@ -6,7 +6,7 @@ test('Reduce Motion turns on, and stays on after a reload', async ({ page }) => 
     await enterGame(page)
     await openTab(page, 'Settings')
 
-    await page.locator('.settings-row', { hasText: 'Reduce Motion' }).getByRole('button', { name: 'On' }).click()
+    await page.getByRole('switch', { name: 'Reduce Motion' }).click()   // a switch: Off to On
     await expect(page.locator('html')).toHaveClass(/reduce-motion/)
 
     await enterGame(page)

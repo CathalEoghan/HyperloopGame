@@ -51,7 +51,7 @@ export default function ConnectCityModal({ city, cost, balance, onConnect, onClo
                         ? <>Earns up to <strong><img src={cashIcon} alt="£" className="pk-inline-cash" />{earnsPerHour.toLocaleString('en-GB')}/hr</strong> once a <strong>loop is scheduled</strong> for it.</>
                         : <>Starts earning once a <strong>loop is scheduled</strong> for it.</>}</p></div>
                     {cityEvent && (
-                        <div className="pk-point"><img src={globalEventIcon(cityEvent.type) || planetIcon} alt="" /><p><strong>{cityEvent.name}</strong> on now: <strong style={{ color: cityEvent.multiplier >= 1 ? '#3d7a31' : '#c0392b' }}>{formatEventEffect(cityEvent.multiplier)}</strong> income here <span style={{ whiteSpace: 'nowrap' }}>({formatEventTimeLeft(cityEvent.end)})</span>.</p></div>
+                        <div className="pk-point"><img src={globalEventIcon(cityEvent.type) || planetIcon} alt="" /><p><strong>{cityEvent.name}</strong> on now: <strong style={{ color: cityEvent.multiplier >= 1 ? 'var(--good-dark)' : '#c0392b' }}>{formatEventEffect(cityEvent.multiplier)}</strong> income here <span style={{ whiteSpace: 'nowrap' }}>({formatEventTimeLeft(cityEvent.end)})</span>.</p></div>
                     )}
                 </div>
                 <div className="pk-actions">

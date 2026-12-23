@@ -3648,6 +3648,7 @@ function App() {
       )}
       {activeTab === "Settings" && (
         <SettingsPage
+          prestigeOnBar={prestigeOnBar}
           topOffset={topOffset}
           terminalName={terminalName}
           connectedCities={progressionManager.purchasedCities}

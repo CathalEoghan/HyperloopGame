@@ -200,7 +200,7 @@
     flex-shrink: 0;
     font-size: 0.95rem;
     font-weight: 800;
-    color: #4a8f3c;
+    color: var(--good);
 }
 
 .daily-login-modal-meeting { position: relative; width: 560px; max-width: calc(100vw - 32px); box-sizing: border-box; }
@@ -235,11 +235,11 @@
 .pm-dot { width: 24px; height: 8px; border-radius: 4px; background: #e8d9c8; box-sizing: border-box; transition: background 0.2s; }
 .pm-dot-bonus { width: 34px; }
 .pm-dot-current { background: #fff; box-shadow: inset 0 0 0 2px var(--ui-accent-on-light, var(--ui-accent, #f5a623)); }
-.pm-dot-right { background: #4a8f3c; }
+.pm-dot-right { background: var(--good); }
 .pm-dot-wrong { background: #c0392b; }
 .pm-dot-skipped { background: #b3a99e; }
 .pm-head-right { display: flex; align-items: center; gap: 12px; }
-.pm-sofar { display: inline-flex; align-items: center; gap: 3px; font-size: 0.95rem; font-weight: 800; color: #4a8f3c; font-variant-numeric: tabular-nums; }
+.pm-sofar { display: inline-flex; align-items: center; gap: 3px; font-size: 0.95rem; font-weight: 800; color: var(--good); font-variant-numeric: tabular-nums; }
 .pm-sofar img { width: 16px; height: 16px; object-fit: contain; border: none; }
 .pm-sofar-none { color: #9a9087; }
 /* Reputation just won: "+5" rises off the total, which gives a little bump */
@@ -252,7 +252,7 @@
     bottom: 100%;
     font-size: 0.9rem;
     font-weight: 900;
-    color: #4a8f3c;
+    color: var(--good);
     pointer-events: none;
     opacity: 0;
     animation: pm-sofar-gain 1.2s ease-out;
@@ -434,7 +434,7 @@ html.reduce-motion .pm-zoom { animation: none; }
 }
 .pm-option:not(:disabled):hover { background: var(--ui-accent, #f5a623); color: var(--ui-accent-fill-text, #fff); }
 .pm-option:disabled { cursor: var(--cursor-default, default); }
-.pm-option-right { background: #4a8f3c; border-color: #2f6427; color: #fff; box-shadow: 0 2px 0 #2f6427; }
+.pm-option-right { background: var(--good); border-color: var(--good-dark); color: #fff; box-shadow: 0 2px 0 var(--good-dark); }
 .pm-option-wrong { background: #c0392b; border-color: #8e2a20; color: #fff; box-shadow: 0 2px 0 #8e2a20; }
 .pm-option-faded { opacity: 0.45; }
 /* "Which flag matches this city?": four flags in a 2 by 2 grid, each named once answered */
@@ -477,17 +477,17 @@ html.reduce-motion .pm-zoom { animation: none; }
 @keyframes pm-mark-in { from { transform: translateY(-50%) scale(0.4); opacity: 0; } to { transform: translateY(-50%) scale(1); opacity: 1; } }
 
 .pm-result { margin: 16px 0 4px; font-size: 1rem; font-weight: 800; color: #c0392b; }
-.pm-result-right { color: #4a8f3c; }
+.pm-result-right { color: var(--good); }
 /* How the answer went, in a panel tinted green, red or grey */
 .pm-feedback { margin: 14px 0 0; padding: 10px 12px; border: 1.5px solid #efc0b9; border-radius: 10px; background: #fbeae6; }
 .pm-feedback .pm-result { margin: 0 0 3px; }
-.pm-feedback-right { border-color: #b9dcb0; background: #eaf5e5; }
-.pm-feedback-right .pm-result { color: #3d7a31; }
+.pm-feedback-right { border-color: var(--good-soft-border); background: var(--good-soft); }
+.pm-feedback-right .pm-result { color: var(--good-dark); }
 .pm-feedback-skipped { border-color: #d9cfc4; background: #f3eee8; }
 .pm-feedback-skipped .pm-result { color: #555; }
 .pm-next { margin-top: 14px; }
 .pm-next .pm-kbd { opacity: 0.6; }
-.pm-rep { display: inline-flex; align-items: center; gap: 3px; color: #4a8f3c; }
+.pm-rep { display: inline-flex; align-items: center; gap: 3px; color: var(--good); }
 .pm-rep-after { margin-left: 8px; }
 .pm-rep img { width: 16px; height: 16px; object-fit: contain; border: none; }
 .pm-fact { margin: 0; font-size: 0.82rem; color: #666; line-height: 1.5; }
@@ -555,13 +555,13 @@ html.reduce-motion .pm-zoom { animation: none; }
 .pm-chips { display: flex; flex-wrap: wrap; gap: 4px; }
 /* Tight enough that all five chips, "600+ miles (0)" included, fit on one line beside Skip and Confirm pin */
 .pm-chip { padding: 2px 8px; border: 1.5px solid #ddcfbf; border-radius: 999px; background: #fff; font-size: 0.75rem; color: #555; }
-.pm-chip b { color: #4a8f3c; }
+.pm-chip b { color: var(--good); }
 /* After the pin: the band it landed in lit up, the others faded */
 .pm-map-foot .pm-feedback .pm-chips { margin-top: 8px; }
 .pm-chip-dim { opacity: 0.45; }
 .pm-chip-hit { font-weight: 800; color: #fff; }
 .pm-chip-hit b { color: #fff; }
-.pm-chip-hit-close, .pm-chip-hit-near { border-color: #2f6427; background: #4a8f3c; }
+.pm-chip-hit-close, .pm-chip-hit-near { border-color: var(--good-dark); background: var(--good); }
 .pm-chip-hit-far { border-color: #8e2a20; background: #c0392b; }
 .pm-map-buttons { display: flex; align-items: center; gap: 12px; }
 .pm-map-buttons .pm-skip { margin: 0; }
@@ -572,7 +572,7 @@ html.reduce-motion .pm-zoom { animation: none; }
 }
 .pm-key { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin: 0 4px 0 10px; vertical-align: -1px; }
 .pm-key:first-child { margin-left: 0; }
-.pm-key-green { background: #2ecc71; }
+.pm-key-green { background: var(--good-bright); }
 .pm-key-red { background: #e53935; }
 
 /* The end of the meeting */
@@ -588,14 +588,14 @@ html.reduce-motion .pm-zoom { animation: none; }
 .pm-breakdown-text { flex: 1; }
 .pm-breakdown-row + .pm-breakdown-row { border-top: 1px solid #efe3d6; }
 .pm-breakdown-mark { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; color: #fff; font-size: 0.72rem; font-weight: 900; background: #c0392b; }
-.pm-breakdown-right .pm-breakdown-mark { background: #4a8f3c; }
+.pm-breakdown-right .pm-breakdown-mark { background: var(--good); }
 .pm-breakdown-skipped .pm-breakdown-mark { background: #b3a99e; }
 .pm-breakdown-text { display: flex; flex-direction: column; min-width: 0; }
 .pm-breakdown-q { font-size: 0.74rem; color: #7a7067; line-height: 1.3; }
 .pm-breakdown-a { font-size: 0.84rem; color: #333; line-height: 1.35; }
 .pm-breakdown-a b { color: #111; }
 .pm-breakdown-rep { font-size: 0.85rem; font-weight: 800; color: #a59b91; font-variant-numeric: tabular-nums; }
-.pm-breakdown-right .pm-breakdown-rep { color: #4a8f3c; }
+.pm-breakdown-right .pm-breakdown-rep { color: var(--good); }
 
 /* The summary's face: how the journalists took it */
 .pm-face { display: block; width: 84px; height: 84px; margin: 6px auto 4px; object-fit: contain; border: none; animation: pm-face-in 0.5s ease; }
@@ -606,7 +606,7 @@ html.reduce-motion .pm-zoom { animation: none; }
     margin: 4px 0 2px;
     padding: 3px 14px;
     border-radius: 999px;
-    background: #4a8f3c;
+    background: var(--good);
     color: #fff;
     font-size: 0.85rem;
     font-weight: 900;
@@ -632,7 +632,7 @@ html.reduce-motion .pm-zoom { animation: none; }
 .pm-intro-rules span { font-size: 0.85rem; color: #666; line-height: 1.45; }
 .pm-intro-rules img, .pm-intro-max img { width: 15px; height: 15px; object-fit: contain; border: none; vertical-align: -2px; }
 .pm-intro-max { margin: 14px 0 0; font-size: 0.95rem; color: #333; }
-.pm-intro-max b { color: #4a8f3c; }
+.pm-intro-max b { color: var(--good); }
 .pm-intro .pm-next { margin-top: 16px; }
 
 /* ---- The daily streak (utils/dailyStreak.js), for show only ---- */
@@ -716,26 +716,26 @@ html.reduce-motion .pm-zoom { animation: none; }
     border: 1px solid rgba(255, 255, 255, 0.35);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
 }
-.pm-pin-label-true { background: #1f9d55; margin: -12px 0 0 16px; }
+.pm-pin-label-true { background: var(--good); margin: -12px 0 0 16px; }
 /* Beside the head of the guess's map pin, which stands up from the spot */
 .pm-pin-label-guess { background: #c62828; margin: -36px 0 0 18px; }
 /* The scoring rings' "+30" and so on, at the top of each ring */
 .pm-pin-label-ring { margin: -9px 0 0 0; padding: 1px 6px; translate: -50% 0; background: rgba(8, 14, 30, 0.6); border-color: rgba(255, 255, 255, 0.25); font-size: 0.65rem; box-shadow: none; }
-.pm-pin-label-ring-hit { background: #1f9d55; border-color: #7dffa8; }
+.pm-pin-label-ring-hit { background: var(--good); border-color: var(--good-pale); }
 
 /* The two map pins: the guess as a pin standing on its spot, the answer as a dot with a ring pulsing out from it */
 .pm-pin { position: absolute; left: 0; top: 0; pointer-events: none; }
 .pm-pin-guess svg { display: block; margin: -37px 0 0 -14px; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5)); }
 .pm-pin-true::before,
 .pm-pin-true::after { content: ''; position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; border-radius: 50%; box-sizing: border-box; }
-.pm-pin-true::before { background: #2ecc71; border: 2.5px solid #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5); z-index: 1; }
-.pm-pin-true::after { border: 2px solid #7dffa8; animation: pm-pin-pulse 1.8s ease-out infinite; }
+.pm-pin-true::before { background: var(--good-bright); border: 2.5px solid #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5); z-index: 1; }
+.pm-pin-true::after { border: 2px solid var(--good-pale); animation: pm-pin-pulse 1.8s ease-out infinite; }
 @keyframes pm-pin-pulse { from { transform: scale(1); opacity: 0.9; } to { transform: scale(3); opacity: 0; } }
 /* "Which pin is Madrid?": numbered pins, then each named once answered */
 .pm-pins-map { margin: -6px 0 16px; }
 .pm-pins-map .pm-globe { height: min(300px, 34vh); min-height: 200px; cursor: var(--cursor-pointer, grab); }
 .pm-pin-label-number { background: var(--ui-accent, #f5a623); color: var(--ui-accent-contrast, #111); font-size: 0.85rem; }
-.pm-pin-label-right { background: #1f9d55; }
+.pm-pin-label-right { background: var(--good); }
 .pm-pin-label-wrong { background: #c62828; }
 .pm-pin-label-faded { background: rgba(60, 60, 60, 0.85); }
 
@@ -878,7 +878,7 @@ html.reduce-motion .pm-zoom { animation: none; }
     box-shadow: 0 4px 0 var(--ui-accent, #f5a623), 0 10px 18px rgba(80, 50, 20, 0.1);
     transform: translateY(-2px);
 }
-.pm-option-right { background: #4a8f3c; border-color: #2f6427; color: #fff; box-shadow: 0 2px 0 #2f6427; }
+.pm-option-right { background: var(--good); border-color: var(--good-dark); color: #fff; box-shadow: 0 2px 0 var(--good-dark); }
 /* A wrong pick gives a small shake (none with Reduce Motion) */
 .pm-option-wrong { background: #c0392b; border-color: #8e2a20; color: #fff; box-shadow: 0 2px 0 #8e2a20; animation: pm-shake 0.36s ease; }
 @keyframes pm-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }

@@ -24,6 +24,7 @@ function toLatLng(v) {
 
 // The day picture: utils/pressPreload.js (at most 8K, and downloaded with the rest of the press conference beforehand)
 import { quizDayMapUrl as dayMapUrl } from '../utils/pressPreload.js'
+import { goodColour, goodColourPale } from '../utils/colourBlind.js'
 
 // The day picture's sea is one flat blue (30, 59, 117) everywhere, which looks like clip-art beside the photographic land. The
 // globe's shader finds it by that colour and paints a deeper sea instead, lit from the upper left with a soft highlight, so
@@ -197,7 +198,7 @@ export default function MapQuizGlobe({ start, guess, reveal, onGuess, onReady, o
             return pin
         }
         const guessPin = makePin(0xe53935)
-        const truePin = makePin(0x2ecc71)
+        const truePin = makePin(goodColour())
         // These two are drawn as proper map pins over the globe (below), so their meshes only mark the spot
         guessPin.material.visible = false
         truePin.material.visible = false
@@ -228,7 +229,7 @@ export default function MapQuizGlobe({ start, guess, reveal, onGuess, onReady, o
         let markerPins = []
         // A numbered pin takes the equipped theme's accent, like its label (DailyLoginModal.css .pm-pin-label-number)
         const accent = getComputedStyle(document.documentElement).getPropertyValue('--ui-accent').trim()
-        const MARKER_COLOURS = { number: /^#[0-9a-f]{6}$/i.test(accent) ? parseInt(accent.slice(1), 16) : 0xf5a623, right: 0x2ecc71, wrong: 0xe53935, faded: 0x9a9a9a }
+        const MARKER_COLOURS = { number: /^#[0-9a-f]{6}$/i.test(accent) ? parseInt(accent.slice(1), 16) : 0xf5a623, right: goodColour(), wrong: 0xe53935, faded: 0x9a9a9a }
         const towardCamera = new THREE.Vector3()
         const placeLabels = () => {
             const w = mount.clientWidth, h = mount.clientHeight
@@ -387,7 +388,7 @@ export default function MapQuizGlobe({ start, guess, reveal, onGuess, onReady, o
                     for (let deg = 0; deg <= 360; deg += 3) { const q = pointAt(target.lat, target.lng, km, deg); points.push(toVector(q.lat, q.lng, 1.0012)) }
                     const hit = i === ringHit
                     const ringLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),
-                        new THREE.LineBasicMaterial({ color: hit ? 0x7dffa8 : 0xffffff, transparent: true, opacity: hit ? 0.9 : 0.28 }))
+                        new THREE.LineBasicMaterial({ color: hit ? goodColourPale() : 0xffffff, transparent: true, opacity: hit ? 0.9 : 0.28 }))
                     scene.add(ringLine)
                     const top = pointAt(target.lat, target.lng, km, 0)
                     return { line: ringLine, anchor: toVector(top.lat, top.lng, 1.0012), el: ringLabel(label, hit) }

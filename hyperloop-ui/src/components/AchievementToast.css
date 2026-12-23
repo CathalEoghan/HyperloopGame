@@ -41,7 +41,7 @@
 }
 
 /* What multiplied an announced reward (Prestige Points doubled by Five-Star Researchers...): green, like the Progress page's */
-.achievement-toast-sub.achievement-toast-boosted { color: #4cd964; font-weight: 700; }
+.achievement-toast-sub.achievement-toast-boosted { color: var(--good-bright); font-weight: 700; }
 
 .achievement-toast-logo {
     width: 44px;

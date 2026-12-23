@@ -125,8 +125,8 @@
 .achievements-chip.active { background: #222; border-color: #222; color: #fff; }
 .achievements-chip.active span { color: var(--ui-accent-readable, var(--ui-accent, #f5a623)); }
 /* A group with every achievement in it unlocked */
-.achievements-chip.complete:not(.active) { border-color: #9fd193; background: #eef8ea; }
-.achievements-chip.complete:not(.active) span { color: #3d7a31; }
+.achievements-chip.complete:not(.active) { border-color: var(--good-soft-border); background: var(--good-soft); }
+.achievements-chip.complete:not(.active) span { color: var(--good-dark); }
 
 .achievements-close {
     background: rgba(255, 255, 255, 0.2);
@@ -253,7 +253,7 @@ html.reduce-motion .achievement-card.achievement-focus { animation: none; box-sh
 .achievement-progress-bar { flex: 1; height: 5px; border-radius: 3px; background: #d2d2d2; overflow: hidden; }
 .achievement-progress-bar span { display: block; height: 100%; border-radius: 3px; background: var(--ui-accent, #f5a623); }
 .achievement-progress-text { flex-shrink: 0; font-size: 0.66rem; font-weight: 700; color: #777; font-variant-numeric: tabular-nums; }
-.achievement-unlocked-tag { margin-top: 3px; font-size: 0.66rem; font-weight: 800; color: #3d7a31; }
+.achievement-unlocked-tag { margin-top: 3px; font-size: 0.66rem; font-weight: 800; color: var(--good-dark); }
 
 /* Just earned, at the top */
 .achievement-new { margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px dashed #ccc; }

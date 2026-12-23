@@ -194,11 +194,10 @@
 /* A colour-coded left bar plus a small icon per tier (via ::before) so Standard/Special/Supporter/Featured are
    told apart at a glance rather than by reading the small grey caption text. */
 .shop-tier-heading {
-    font-family: 'Courier New', monospace;
-    font-size: 0.72rem;
-    font-weight: bold;
-    letter-spacing: 2px;
-    text-transform: uppercase;
+    /* The game's own font, as a plain heading: no typewriter capitals */
+    font-family: 'Inter', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
     color: #999;
     display: flex;
     align-items: center;
@@ -227,7 +226,9 @@
    before you notice the heading above it - the same card component as everywhere else, just dressed up. */
 .shop-featured-group { padding-bottom: 4px; border-bottom: 1px dashed #e5c38a; }
 .shop-item-featured { border-color: #e8941a; box-shadow: 0 0 0 1px #e8941a, 0 2px 8px rgba(232, 148, 26, 0.25); }
-.shop-featured-tagline { margin: -4px 0 8px 11px; font-size: 0.74rem; font-style: italic; color: #b9791a; }
+/* A Featured card's reason for being there ("The longest night of the year"), under its name */
+.shop-card-tagline { margin: -2px 0 6px; font-size: 0.78rem; color: #a0702a; }
+.shop-card-tagline-bundle { margin: -4px 12px 6px; }
 
 .shop-grid {
     display: grid;
@@ -337,8 +338,8 @@ html.reduce-motion .shop-playing-bars i { animation: none; transform: scaleY(0.7
 /* A pill the same size as the Equip button beside it on other cards, so the two states line up */
 .shop-equipped {
     display: inline-flex; align-items: center; gap: 4px;
-    font-size: 0.8rem; font-weight: bold; color: #4a8f3c;
-    border: 2px solid color-mix(in srgb, #4a8f3c 45%, white); background: color-mix(in srgb, #4a8f3c 10%, white);
+    font-size: 0.8rem; font-weight: bold; color: var(--good);
+    border: 2px solid color-mix(in srgb, var(--good) 45%, white); background: color-mix(in srgb, var(--good) 10%, white);
     border-radius: 16px; padding: 3px 10px;
 }
 .shop-equipped img { width: 10px; height: 10px; object-fit: contain; }
@@ -371,7 +372,7 @@ html.reduce-motion .shop-playing-bars i { animation: none; transform: scaleY(0.7
     background-image: linear-gradient(rgba(10, 10, 10, 0.82), rgba(10, 10, 10, 0.82)), var(--board-bg-image, none);
     background-size: cover;
     background-position: center;
-    font-family: 'Courier New', monospace; letter-spacing: 0.6px; color: var(--board-accent, #f5a623); padding: 4px 6px; border: 1px solid var(--board-accent, #f5a623); border-radius: 5px; margin: 3px;
+    font-family: 'B612 Mono', 'Courier New', monospace;   /* the Terminal Board's own font, so the preview looks like what you buy */ letter-spacing: 0.6px; color: var(--board-accent, #f5a623); padding: 4px 6px; border: 1px solid var(--board-accent, #f5a623); border-radius: 5px; margin: 3px;
 }
 .pv-board-head { display: grid; grid-template-columns: 1.1fr 0.7fr 1fr; opacity: 0.6; font-size: 0.5rem; border-bottom: 1px solid var(--board-accent, #f5a623); padding-bottom: 2px; margin-bottom: 2px; }
 .pv-board-row { display: grid; grid-template-columns: 1.1fr 0.7fr 1fr; padding: 1px 0; }
@@ -448,7 +449,7 @@ html.reduce-motion .shop-bundle-card-focus { animation: none; box-shadow: 0 0 0 
 .shop-bundle-tag-featured { background: #c0392b; color: white; }
 .shop-bundle-tag-premium { background: #8b5cf6; color: white; }
 .shop-bundle-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
-.shop-bundle-progress { font-size: 0.68rem; font-weight: bold; color: #4a8f3c; white-space: nowrap; }
+.shop-bundle-progress { font-size: 0.68rem; font-weight: bold; color: var(--good); white-space: nowrap; }
 /* The crossed-out price of the whole set, shown once some pieces are owned and the price has come down */
 .shop-bundle-original-price { text-decoration: line-through; color: #999; font-weight: normal; margin-right: 2px; }
 /* One icon per piece (the same icons as the sidebar); a green ring and tick on the ones already owned. The
@@ -464,12 +465,12 @@ html.reduce-motion .shop-bundle-card-focus { animation: none; box-shadow: 0 0 0 
     cursor: var(--cursor-default, default);
 }
 .shop-bundle-chip-icon { width: 15px; height: 15px; object-fit: contain; opacity: 0.55; filter: grayscale(1); }
-.shop-bundle-chip-owned { border-color: #4a8f3c; background: color-mix(in srgb, #4a8f3c 12%, white); }
+.shop-bundle-chip-owned { border-color: var(--good); background: color-mix(in srgb, var(--good) 12%, white); }
 .shop-bundle-chip-owned .shop-bundle-chip-icon { opacity: 1; filter: none; }
 .shop-bundle-chip-check {
     position: absolute; right: -4px; bottom: -4px;
     width: 11px; height: 11px; padding: 1px; box-sizing: content-box;
-    object-fit: contain; border-radius: 50%; background: white; border: 1px solid #4a8f3c;
+    object-fit: contain; border-radius: 50%; background: white; border: 1px solid var(--good);
 }
 
 /* A whole bundle's preview: the theme's photo across the top, its themes' mock-ups two by two, its sounds, and
@@ -498,7 +499,7 @@ html.reduce-motion .shop-bundle-card-focus { animation: none; box-shadow: 0 0 0 
 .shop-bundle-preview-label > img { width: 15px; height: 15px; object-fit: contain; flex-shrink: 0; }
 .shop-bundle-preview-name { white-space: nowrap; }
 .shop-bundle-preview-kind { font-weight: normal; color: #999; font-size: 0.7rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.shop-bundle-preview-owned { display: inline-flex; align-items: center; gap: 3px; margin-left: auto; font-size: 0.66rem; color: #4a8f3c; white-space: nowrap; }
+.shop-bundle-preview-owned { display: inline-flex; align-items: center; gap: 3px; margin-left: auto; font-size: 0.66rem; color: var(--good); white-space: nowrap; }
 .shop-bundle-preview-owned img { width: 9px; height: 9px; object-fit: contain; }
 .shop-bundle-preview-sounds { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px 14px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #eee; }
 .shop-bundle-preview-sound { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
