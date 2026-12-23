@@ -46,6 +46,9 @@ import starIcon from '../assets/misc/star.png'
 import sparkleIcon from '../assets/misc/sparkle.png'
 import phoneIcon from '../assets/misc/phone.png'
 import crowdIcon from '../assets/misc/crowd.png'
+import rocketIcon from '../assets/misc/rocket.png'
+import increaseIcon from '../assets/misc/increase.png'
+import constructionIcon from '../assets/misc/construction.png'
 import './ProgressPage.css'
 
 // Shown after a stat's value when the bonus is active right now, in place of a plain ✓ tick
@@ -89,6 +92,11 @@ const STATS_FOLDED = { lifetime: true, currentRun: true }
 const CashValue = ({ amount, suffix = '' }) => (
     <AbbreviatedNumber value={amount} icon={cashIcon} iconAlt="£" suffix={suffix} threshold={1_000_000} />
 )
+
+
+// Each section bar's icon, beside its title (Cities and Developments match their tabs in the bottom bar, and the
+// current run the Prestige tab's rocket)
+const SECTION_ICONS = { lifetime: clockIcon, currentRun: rocketIcon, bonuses: increaseIcon, countries: globeIcon, cities: cityIcon, developments: constructionIcon }
 
 function ProgressPage({ terminalName = 'My terminal', purchasedCities, unlockedCities, economyManager, purchasedDevelopments, purchasedUpgrades, unlockedDevelopments, unlockedUpgrades, farewellsGiven, achievementManager, createdAt, lifetimeCreatedAt, onCollectReward, onRefreshCounts, onClaimedSummaryOpen = () => {}, topOffset = 113 }) {
     const tip = useHoverTip()   // the game's own tooltips, in place of the browser's plain ones
@@ -151,6 +159,7 @@ function ProgressPage({ terminalName = 'My terminal', purchasedCities, unlockedC
             <span className="progress-chevron" aria-hidden="true">
                 <svg viewBox="0 0 16 16" width="16" height="16"><path d="M3.5 6 L8 10.5 L12.5 6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </span>
+            {SECTION_ICONS[id] && <img src={SECTION_ICONS[id]} alt="" aria-hidden="true" className="progress-section-icon" draggable={false} />}
             <span className="progress-section-title">{title}</span>
             {tip.show(`section-${id}`, collapsed[id] ? 'Click to show' : 'Click to hide')}
             {extra}

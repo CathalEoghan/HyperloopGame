@@ -175,6 +175,7 @@
 }
 
 .progress-section-title { flex: 0 1 auto; }
+.progress-section-icon { width: 28px; height: 28px; object-fit: contain; flex: none; margin-right: -2px; }
 
 .progress-chevron {
     display: inline-flex;
