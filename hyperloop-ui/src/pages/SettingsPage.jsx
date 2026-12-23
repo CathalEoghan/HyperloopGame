@@ -1,10 +1,10 @@
 import '../components/PopupKit.css'
-import { reduceMotion, setReduceMotion } from '../utils/reduceMotion.js'
+import { reduceMotion, setReduceMotion, applyReduceMotion } from '../utils/reduceMotion.js'
 import { cameraFlashesSetting, setCameraFlashes } from '../utils/cameraFlashes.js'
 import { globeEventRingsOn, setGlobeEventRings } from '../utils/globeEventRings.js'
 import MaskIcon from '../components/MaskIcon.jsx'
 import caretIcon from '../assets/misc/caret.png'
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useLayoutEffect } from 'react'
 import { getDistanceUnit, setDistanceUnit, getTimeFormat, setTimeFormat, formatClock } from '../utils/units.js'
 import { fullscreenSupported, isFullscreen, setFullscreen, onFullscreenChange } from '../utils/display.js'
 import { playHoverSound, playClickSound2, playSaveConfirmSound, SOUND_CATEGORIES, SOUND_GROUPS, getCategoryVolume, setCategoryVolume, isCategoryMuted, setCategoryMuted, setSoundEnabled as saveSoundEnabled } from '../utils/sound.js'
@@ -35,10 +35,11 @@ import { AUTO_CLAIM_RANKUPS_KEY, autoClaimRankUpsEnabled } from '../utils/autoCl
 import { VIDEO_MESSAGE_POPUPS_KEY, videoMessagePopupsEnabled } from '../utils/videoMessagePopups.js'
 import { announcementMode, setAnnouncementMode, announcerVoice, setAnnouncerVoice, previewAnnouncement, stopPreview } from '../utils/announcer.js'
 import { VOICES } from '../utils/announcerScript.js'
-import { PLAYER_TITLE_KEY, PLAYER_TITLES, DEFAULT_SIGN_OFF, SIGN_OFF_MAX_LENGTH, getSignOff, JOB_TITLE_MAX_LENGTH, getJobTitle, saveSignOff, saveJobTitle, EMAIL_SETTINGS_EVENT, getEmailPfpId, saveEmailPfp, getEmailUpload } from '../utils/emailEngine.js'
-import { getManagerProfile, defaultUsername, defaultHandle, setUsername, setHandle, setPfpPreset, uploadPfp, shrinkPicture, cleanHandle, PFP_PRESETS, USERNAME_MAX_LENGTH, HANDLE_MAX_LENGTH, HL_USERNAME_KEY, HL_HANDLE_KEY, HL_PROFILE_EVENT } from '../utils/hyperLinkProfile.js'
+import { PLAYER_TITLE_KEY, PLAYER_TITLES, DEFAULT_SIGN_OFF, SIGN_OFF_MAX_LENGTH, getSignOff, JOB_TITLE_MAX_LENGTH, getJobTitle, saveSignOff, saveJobTitle, EMAIL_SETTINGS_EVENT, getEmailPfpId, saveEmailPfp, getEmailUpload, emailPfpSrc } from '../utils/emailEngine.js'
+import { getManagerProfile, defaultUsername, defaultHandle, setUsername, setHandle, setPfpPreset, uploadPfp, shrinkPicture, cleanHandle, PFP_PRESETS, USERNAME_MAX_LENGTH, HANDLE_MAX_LENGTH, HL_USERNAME_KEY, HL_HANDLE_KEY, HL_PROFILE_EVENT, HL_PFP_KEY, HL_PFP_UPLOAD_KEY } from '../utils/hyperLinkProfile.js'
 import phoneIcon from '../assets/misc/phone.png'
 import emailIcon from '../assets/misc/email.png'
+import accessibilityIcon from '../assets/misc/eye.png'
 import './SettingsPage.css'
 import { useDoubleClickGuard } from '../utils/doubleClick.js'
 import { useScrollFade } from '../components/useScrollFade.js'
@@ -48,6 +49,66 @@ const savedCheckEl = <img src={checkIcon} alt="" style={{ width: '12px', height:
 
 // Small icon shown to the left of each settings section's subheading (Terminal, Audio, Alerts, ...)
 const SectionIcon = ({ src }) => <img src={src} alt="" className="settings-section-icon" />
+
+// An On/Off setting: a sliding switch, with the state written beside it, instead of a pair of On and Off buttons (where it
+// took a moment to see which of the two was lit)
+// `disabled`: a setting that can't do anything right now (it needs another one on), greyed out with a note under its title
+const Toggle = ({ on, onChange, label, disabled = false }) => (
+    <button
+        type="button"
+        role="switch"
+        aria-checked={!!on}
+        aria-label={label}
+        disabled={disabled}
+        className={`settings-switch${on ? ' settings-switch-on' : ''}${disabled ? ' settings-switch-disabled' : ''}`}
+        onMouseEnter={() => { if (!disabled) playHoverSound() }}
+        onClick={() => { if (disabled) return; playClickSound2(); onChange(!on) }}
+    >
+        <span className="settings-switch-state" aria-hidden="true">{on ? 'On' : 'Off'}</span>
+        <span className="settings-switch-track" aria-hidden="true"><span className="settings-switch-knob" /></span>
+    </button>
+)
+
+// A text setting that keeps itself: saved on Enter or on clicking away (no Save button to forget), with a brief "Saved" after it
+const AutoSaveField = ({ value, onChange, onCommit, saved, prefix, ...inputProps }) => (
+    <div className="settings-name-input-row">
+        {prefix}
+        <input data-typing-sound
+            className="settings-name-input"
+            type="text"
+            value={value}
+            onChange={onChange}
+            onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }}
+            onBlur={onCommit}
+            {...inputProps}
+        />
+        <span className={`settings-saved-note${saved ? ' settings-saved-note-show' : ''}`} aria-live="polite">{saved ? <>{savedCheckEl}Saved</> : null}</span>
+    </div>
+)
+
+// Beside a setting's name once it's been changed from how it started: puts just that one back
+const ResetLink = ({ show, onReset, what }) => show ? (
+    <button type="button" className="settings-reset-link" aria-label={`Reset ${what} to its default`}
+        onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onReset() }}>Reset</button>
+) : null
+
+// What a setting would be with no choice saved (some depend on the device, the connection or the computer's own settings,
+// so they're read rather than written down): the saved choice is set aside for a moment and the setting read without it
+function defaultWithout(key, read) {
+    let saved
+    try { saved = localStorage.getItem(key); localStorage.removeItem(key) } catch { return read() }
+    try { return read() } finally { try { if (saved !== null) localStorage.setItem(key, saved) } catch { /* storage full */ } }
+}
+
+// Where the page was scrolled to, so coming back to Settings (from testing a setting on Home, say) finds the same spot.
+// For this visit to the game only.
+let lastSettingsScroll = 0
+
+// The sections, in page order, for the row of links under the search box
+const SETTINGS_SECTIONS = [
+    ['profile', 'Profile'], ['gameplay', 'Gameplay'], ['sound', 'Sound'], ['graphics', 'Graphics'], ['accessibility', 'Accessibility'],
+    ['units', 'Units'], ['emails', 'Emails'], ['hyperlink', 'Hyper-Link'], ['save', 'Save Data'], ['info', 'Info'],
+]
 
 const OptionBtn = ({ active, onClick, children, className = '' }) => {
     const [hovered, setHovered] = useState(false)
@@ -111,13 +172,106 @@ function LegalModal({ onClose }) {
     )
 }
 
-function SettingsPage({ terminalName, connectedCities = [], onTerminalNameChange, lastSaved, onDeleteSave, onExportSave, onImportSave, onManualSave, onReputationBonus, onSurprise, topOffset = 113 }) {
+// Every keyboard shortcut in the game, in one place (they're otherwise only found by trying them)
+function ShortcutsModal({ onClose, prestigeOnBar }) {
+    useEscapeToClose(() => { playClickSound2(); onClose() })
+    const groups = [
+        ['Anywhere', [
+            [prestigeOnBar ? '1 – 6' : '1 – 5', `Open a tab: Home, Cities, Development, Progress${prestigeOnBar ? ', Prestige' : ''}, Settings`],
+            ['Esc', 'Close a popup or card, leave a search box, or go back to Home'],
+            ['Enter', 'Collect the Daily Bonus or offline earnings'],
+        ]],
+        ['Settings', [
+            ['/', 'Search the settings'],
+        ]],
+        ['Press conference', [
+            ['1 – 4', 'Answer (T or F for true or false)'],
+            ['S', 'Skip the question'],
+            ['Z', 'Zoom in on the picture'],
+            ['Enter', 'Next question'],
+        ]],
+    ]
+    return (
+        <div className="modal-overlay" onClick={onClose}>
+            <div className="credits-modal shortcuts-modal" onClick={e => e.stopPropagation()} role="dialog" aria-label="Keyboard shortcuts">
+                <p className="credits-heading">KEYBOARD SHORTCUTS</p>
+                <div className="credits-body">
+                    {groups.map(([title, rows]) => (
+                        <div key={title}>
+                            <p className="credits-section">{title.toUpperCase()}</p>
+                            {rows.map(([keys, what]) => (
+                                <div key={keys + what} className="shortcut-row">
+                                    <span className="shortcut-keys">{keys.split(/(\s–\s|\s)/).map((k, i) => /^\s/.test(k) ? <span key={i} className="shortcut-sep">{k}</span> : <kbd key={i}>{k}</kbd>)}</span>
+                                    <span className="shortcut-what">{what}</span>
+                                </div>
+                            ))}
+                        </div>
+                    ))}
+                </div>
+                <div className="pk-actions">
+                    <button className="pk-btn-secondary" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onClose() }}>Close</button>
+                </div>
+            </div>
+        </div>
+    )
+}
+
+// Back to how they started: the sound, graphics, accessibility and units choices (not the game, names, pictures or perks)
+const RESET_SETTING_KEYS = ['soundEnabled', 'soundVolumes', 'soundMuted', 'hyperloop_announcements', 'hyperloop_announcer_voice', 'hyperloop_notifications',
+    'globeQuality', 'globeNightMode', 'globeClouds', 'globeLiveClouds', 'globeEventRings', 'hyperloop_event_tint', 'splitFlap',
+    'reduceMotion', 'cameraFlashes', 'distanceUnit', 'timeFormat']
+
+function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [], onTerminalNameChange, lastSaved, onDeleteSave, onExportSave, onImportSave, onManualSave, onReputationBonus, onSurprise, topOffset = 113 }) {
     const [logOpen, setLogOpen] = useState(false)
     const [globeQuality, setGlobeQuality] = useState(savedGlobeQuality() || 'auto')
     const [globeClouds, setGlobeClouds] = useState(getGlobeClouds())
     const [globeLiveClouds, setGlobeLiveClouds] = useState(getGlobeLiveClouds())
     const [settingsQuery, setSettingsQuery] = useState('')
     const pageRef = useRef(null)
+    // The section links under the search box: which section is at the top of the page now, lit as you scroll
+    const [activeSection, setActiveSection] = useState(SETTINGS_SECTIONS[0][0])
+    const jumpRef = useRef(null)
+    const onPageScroll = () => {
+        const page = pageRef.current
+        if (!page) return
+        lastSettingsScroll = page.scrollTop
+        const line = page.getBoundingClientRect().top + (jumpRef.current?.offsetHeight || 0) + 24
+        let current = SETTINGS_SECTIONS[0][0]
+        for (const [key] of SETTINGS_SECTIONS) {
+            const el = page.querySelector(`#settings-${key}`)
+            if (el && el.getBoundingClientRect().top <= line) current = key
+        }
+        // At the very bottom, the last sections can't reach the top: light the last one
+        if (page.scrollTop + page.clientHeight >= page.scrollHeight - 4) current = SETTINGS_SECTIONS[SETTINGS_SECTIONS.length - 1][0]
+        setActiveSection(current)
+    }
+    // Back where it was last time (before the first paint, so it doesn't flash at the top first)
+    useLayoutEffect(() => {
+        const page = pageRef.current
+        if (page && lastSettingsScroll > 0) { page.scrollTop = lastSettingsScroll; onPageScroll() }
+    }, [])
+    // "/" jumps to the search box, as on many sites' settings - not while typing, or with a popup open
+    const searchRef = useRef(null)
+    useEffect(() => {
+        const onKey = (e) => {
+            if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return
+            const el = document.activeElement
+            if (el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable)) return
+            const shown = n => n.getClientRects().length > 0 && getComputedStyle(n).display !== 'none' && getComputedStyle(n).visibility !== 'hidden'
+            if ([...document.querySelectorAll('[class*="overlay"], [role="dialog"]')].some(shown)) return
+            e.preventDefault()
+            searchRef.current?.focus()
+        }
+        window.addEventListener('keydown', onKey)
+        return () => window.removeEventListener('keydown', onKey)
+    }, [])
+    const jumpTo = (key) => {
+        const page = pageRef.current
+        const el = page?.querySelector(`#settings-${key}`)
+        if (!page || !el) return
+        const top = el.getBoundingClientRect().top - page.getBoundingClientRect().top + page.scrollTop - (jumpRef.current?.offsetHeight || 0) - 12
+        page.scrollTo({ top, behavior: reduceMotion() ? 'auto' : 'smooth' })
+    }
     const searchEmptyRef = useRef(null)
     const [globeNightMode, setGlobeNightMode] = useState(localStorage.getItem('globeNightMode') !== 'false')
     const [soundEnabled, setSoundEnabled] = useState(localStorage.getItem('soundEnabled') !== 'false')
@@ -157,7 +311,8 @@ function SettingsPage({ terminalName, connectedCities = [], onTerminalNameChange
     }
     // The picture beside the player's replies (one of the Hyper-Link collection, or 'upload' for their own). Used at once.
     const [emailPfpId, setEmailPfpId] = useState(() => getEmailPfpId())
-    const handleEmailPfp = (id) => { setEmailUploadError(false); setEmailPfpId(saveEmailPfp(id)) }
+    const [emailPickerOpen, setEmailPickerOpen] = useState(false)
+    const handleEmailPfp = (id) => { setEmailUploadError(false); const kept = saveEmailPfp(id); setEmailPfpId(kept); if (!hlPicOwn) copyEmailPicToHl(kept) }
     // The player's own picture for emails, shrunk to a small square (kept apart from their Hyper-Link one)
     const [emailUploadError, setEmailUploadError] = useState(false)
     const emailFileRef = useRef(null)
@@ -170,6 +325,7 @@ function SettingsPage({ terminalName, connectedCities = [], onTerminalNameChange
         const kept = saveEmailPfp('upload', data)
         setEmailUploadError(kept !== 'upload')
         setEmailPfpId(kept)
+        if (!hlPicOwn) copyEmailPicToHl(kept)
     }
     // A line under the player's name in their replies (empty: none)
     const [jobTitleInput, setJobTitleInput] = useState(() => getJobTitle())
@@ -188,6 +344,7 @@ function SettingsPage({ terminalName, connectedCities = [], onTerminalNameChange
     const [hlUploadError, setHlUploadError] = useState(false)
     const hlFileRef = useRef(null)
     const refreshHl = () => setHlProfile(getManagerProfile(terminalName))
+    const storedHl = (key) => { try { return localStorage.getItem(key) || '' } catch { return '' } }
     const flashHlSaved = (which) => { setHlSaved(which); setTimeout(() => setHlSaved(s => (s === which ? '' : s)), 2000) }
     const handleHlUsernameSave = () => { setUsername(hlUsernameInput); setHlUsernameInput(localStorage.getItem(HL_USERNAME_KEY) || ''); refreshHl(); flashHlSaved('username') }
     const handleHlHandleSave = () => { setHandle(hlHandleInput); setHlHandleInput(localStorage.getItem(HL_HANDLE_KEY) || ''); refreshHl(); flashHlSaved('handle') }
@@ -211,6 +368,28 @@ function SettingsPage({ terminalName, connectedCities = [], onTerminalNameChange
         setHlUploadError(!ok)
         refreshHl()
     }
+    // Hyper-Link's picture can simply follow the email one (a switch), so the 21-picture grid is shown once, not twice. On
+    // when the two are the same (as they are for a new game), so nothing changes for a player until they want them to differ.
+    const hlMatchesEmail = emailPfpId === 'upload'
+        ? hlProfile.pfpId === 'upload' && hlProfile.pfp === getEmailUpload()
+        : hlProfile.pfpId === emailPfpId
+    // Switched off here, or the two no longer match (changed from the cog in Mail or Hyper-Link): Hyper-Link's own choice shows
+    const [hlPicOwnChosen, setHlPicOwn] = useState(false)
+    const hlPicOwn = hlPicOwnChosen || !hlMatchesEmail
+    function copyEmailPicToHl(id) {
+        if (id === 'upload') {
+            const upload = getEmailUpload()
+            if (!upload) return
+            try { localStorage.setItem(HL_PFP_UPLOAD_KEY, upload); localStorage.setItem(HL_PFP_KEY, 'upload') } catch { return }
+            window.dispatchEvent(new Event(HL_PROFILE_EVENT))
+        } else setPfpPreset(id)
+        setHlUploadError(false)
+        refreshHl()
+    }
+    const handleHlSameToggle = (same) => {
+        if (same) { copyEmailPicToHl(emailPfpId); setHlPicOwn(false) }
+        else setHlPicOwn(true)
+    }
     const [confirmDelete, setConfirmDelete] = useState(false)
     // "Confirm Delete" can show where "Delete" was: a double-click on that is one click, not the confirmation
     const deleteGuard = useDoubleClickGuard()
@@ -218,6 +397,17 @@ function SettingsPage({ terminalName, connectedCities = [], onTerminalNameChange
     const [showCredits, setShowCredits] = useState(false)
     const [showGuide, setShowGuide] = useState(false)
     const [showLegal, setShowLegal] = useState(false)
+    const [showShortcuts, setShowShortcuts] = useState(false)
+    const [confirmReset, setConfirmReset] = useState(false)
+    const resetGuard = useDoubleClickGuard()
+    // Saved first, then the stored choices go and the game reloads, so every part of it starts from the defaults together
+    const handleResetSettings = () => {
+        onManualSave()
+        try { RESET_SETTING_KEYS.forEach(k => localStorage.removeItem(k)) } catch { /* storage blocked */ }
+        disableNotifications()
+        if (isFullscreen()) setFullscreen(false)
+        window.location.reload()
+    }
     const [manualSaved, setManualSaved] = useState(false)
     const [deleteHover, setDeleteHover] = useState(false)
     const [confirmDeleteHover, setConfirmDeleteHover] = useState(false)
@@ -410,6 +600,33 @@ function SettingsPage({ terminalName, connectedCities = [], onTerminalNameChange
         setTimeFormat(format)
     }
 
+    // Each setting's way back to how it started (the Reset beside its name). Ones whose default depends on the device or the
+    // computer go back to following it, rather than being set to whatever that is today.
+    const soundChanged = !soundEnabled || SOUND_CATEGORIES.some(c => (soundVolumes[c.key] ?? 1) !== 1 || soundMutes[c.key])
+    const resetSound = () => {
+        handleSoundToggle(true)
+        SOUND_CATEGORIES.forEach(c => { handleCategoryVolume(c.key, 1); handleCategoryMute(c.key, false) })
+    }
+    const resetNightMode = () => {
+        try { localStorage.removeItem('globeNightMode') } catch { /* blocked */ }
+        setGlobeNightMode(true)
+        window.dispatchEvent(new Event('globeNightModeChange'))
+    }
+    const resetClouds = (key, set, read) => {
+        try { localStorage.removeItem(key) } catch { /* blocked */ }
+        set(read())
+        window.dispatchEvent(new Event('globeCloudsChange'))
+    }
+    const resetReduceMotion = () => {
+        try { localStorage.removeItem('reduceMotion') } catch { /* blocked */ }
+        applyReduceMotion()
+        setReduceMotionOn(reduceMotion())
+    }
+    const resetTimeFormat = () => {
+        try { localStorage.removeItem('timeFormat') } catch { /* blocked */ }
+        setTimeFormatState(getTimeFormat())
+    }
+
     const handleNameSave = () => {
         // Runs of spaces become one, as the header shows it (it collapsed them anyway, but the save, ticker and posts kept
         // them), and characters that show as nothing are dropped (Managers/textClean.js)
@@ -426,6 +643,21 @@ function SettingsPage({ terminalName, connectedCities = [], onTerminalNameChange
         setPlayerNameInput(trimmed)
         setPlayerNameSaved(true)
         setTimeout(() => setPlayerNameSaved(false), 2000)
+    }
+
+    // Saved on Enter or on clicking away, only when it changed (so clicking in and out doesn't flash "Saved"). An empty
+    // terminal name isn't allowed: the box goes back to the current one.
+    const commitName = () => {
+        const trimmed = tidyLine(nameInput)
+        if (!trimmed) { setNameInput(terminalName); return }
+        if (trimmed !== terminalName) handleNameSave()
+        else if (nameInput !== trimmed) setNameInput(trimmed)
+    }
+    const commitPlayerName = () => {
+        let stored = ''
+        try { stored = localStorage.getItem('hyperloop_player_name') || '' } catch { /* blocked */ }
+        if (tidyLine(playerNameInput) !== stored) handlePlayerNameSave()
+        else if (playerNameInput !== stored) setPlayerNameInput(stored)
     }
 
     const handleManualSave = () => {
@@ -481,26 +713,22 @@ function SettingsPage({ terminalName, connectedCities = [], onTerminalNameChange
         }
     }
     return (
-        <div className="settings-page" ref={pageRef} style={{ height: `calc(100vh - ${topOffset + 141}px)`, overflowY: "auto" }}>
+        <div className="settings-page" ref={pageRef} onScroll={onPageScroll} style={{ height: `calc(100vh - ${topOffset + 141}px)`, overflowY: "auto" }}>
             {showCredits && <CreditsModal onClose={() => setShowCredits(false)} onReputationBonus={onReputationBonus} onSurprise={onSurprise} />}
             {showGuide && <GuideModal onClose={() => setShowGuide(false)} />}
             {pendingImport && <ImportSaveModal fileName={pendingImport.fileName} file={pendingImport.summary} current={pendingImport.current}
                 onConfirm={confirmImport} onCancel={() => setPendingImport(null)} />}
             {showLegal && <LegalModal onClose={() => setShowLegal(false)} />}
+            {showShortcuts && <ShortcutsModal onClose={() => setShowShortcuts(false)} prestigeOnBar={prestigeOnBar} />}
 
-            <h1 className="settings-title">
-                <svg className="settings-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="3"></circle>
-                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                </svg>
-                Settings
-            </h1>
-
-            <div className="settings-search">
+            {/* The search box and the links to each section, in one bar like the Cities and Development pages' search and
+                filters, kept at the top as the page scrolls. The links hide while searching, which already narrows the page. */}
+            <div className="settings-topbar" ref={jumpRef}>
                 <input
+                    ref={searchRef}
                     type="search"
                     className="settings-search-input"
-                    placeholder="Search settings..."
+                    placeholder="Search settings...  ( / )"
                     aria-label="Search settings"
                     value={settingsQuery}
                     onChange={e => {
@@ -511,56 +739,58 @@ function SettingsPage({ terminalName, connectedCities = [], onTerminalNameChange
                     }}
                     onKeyDown={e => { if (e.key === 'Escape') setSettingsQuery('') }}
                 />
-                <div className="settings-search-empty" ref={searchEmptyRef} style={{ display: 'none' }}>No settings match "{settingsQuery.trim()}".</div>
+            {!settingsQuery.trim() && (
+                <nav className="settings-jump" aria-label="Settings sections">
+                    {SETTINGS_SECTIONS.map(([key, label]) => (
+                        <button
+                            key={key}
+                            type="button"
+                            className={`settings-jump-link${activeSection === key ? ' settings-jump-link-active' : ''}`}
+                            aria-current={activeSection === key ? 'true' : undefined}
+                            onMouseEnter={() => playHoverSound()}
+                            onClick={() => { playClickSound2(); jumpTo(key) }}
+                        >{label}</button>
+                    ))}
+                </nav>
+            )}
             </div>
+            <div className="settings-search-empty" ref={searchEmptyRef} style={{ display: 'none' }}>No settings match "{settingsQuery.trim()}".</div>
 
-            <div className="settings-section">
+            <div className="settings-section" id="settings-profile">
                 <h2 className="settings-section-title"><SectionIcon src={profileIcon} />Profile</h2>
                 <div className="settings-row">
                     <div className="settings-label">
                         <span className="settings-label-title">Terminal Name</span>
                         <span className="settings-label-desc">The name displayed in the top banner.</span>
                     </div>
-                    <div className="settings-name-input-row">
-                        <input data-typing-sound
-                            className="settings-name-input"
-                            type="text"
-                            value={nameInput}
-                            maxLength={32}
-                            aria-label="Terminal name"
-                            onChange={e => { setNameInput(e.target.value); setNameSaved(false) }}
-                            onKeyDown={e => e.key === 'Enter' && handleNameSave()}
-                        />
-                        <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); handleNameSave(); }}>
-                            {nameSaved ? <>{savedCheckEl}Saved</> : 'Save'}
-                        </button>
-                    </div>
+                    <AutoSaveField
+                        value={nameInput}
+                        maxLength={32}
+                        aria-label="Terminal name"
+                        onChange={e => { setNameInput(e.target.value); setNameSaved(false) }}
+                        onCommit={commitName}
+                        saved={nameSaved}
+                    />
                 </div>
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
                         <span className="settings-label-title">Manager Name</span>
                         <span className="settings-label-desc">What emails and greetings call you. Left empty, emails call you Manager.</span>
                     </div>
-                    <div className="settings-name-input-row">
-                        <input data-typing-sound
-                            className="settings-name-input"
-                            type="text"
-                            value={playerNameInput}
-                            maxLength={32}
-                            placeholder="Manager"
-                            aria-label="Manager name"
-                            onChange={e => { setPlayerNameInput(e.target.value); setPlayerNameSaved(false) }}
-                            onKeyDown={e => e.key === 'Enter' && handlePlayerNameSave()}
-                        />
-                        <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); handlePlayerNameSave(); }}>
-                            {playerNameSaved ? <>{savedCheckEl}Saved</> : 'Save'}
-                        </button>
-                    </div>
+                    <AutoSaveField
+                        value={playerNameInput}
+                        maxLength={32}
+                        placeholder="Manager"
+                        aria-label="Manager name"
+                        onChange={e => { setPlayerNameInput(e.target.value); setPlayerNameSaved(false) }}
+                        onCommit={commitPlayerName}
+                        saved={playerNameSaved}
+                    />
                 </div>
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
                         <span className="settings-label-title">Manager Title</span>
-                        <span className="settings-label-desc">How emails address you: a title uses your surname ("Dear Dr. Smith"), None uses your first name.</span>
+                        <span className="settings-label-desc">How emails address you: a title uses your surname ("Dear Dr. Smith"), None your first name.</span>
                     </div>
                     <div className="settings-options">
                         {/* Round chips, as on the new-game screen's "What should we call you?" */}
@@ -580,17 +810,14 @@ function SettingsPage({ terminalName, connectedCities = [], onTerminalNameChange
                 )}
             </div>
 
-            <div className="settings-section">
+            <div className="settings-section" id="settings-gameplay">
                 <h2 className="settings-section-title"><SectionIcon src={rocketIcon} />Gameplay</h2>
                 <div className="settings-row">
                     <div className="settings-label">
-                        <span className="settings-label-title">Auto-Claim Rank-Ups</span>
-                        <span className="settings-label-desc">Claims every rank-up for you with a random city, with no pop-ups. You give up choosing and re-rolling.</span>
+                        <span className="settings-label-title">Auto-Claim Rank-Ups<ResetLink show={autoClaimRankUps} onReset={() => handleAutoClaimToggle(false)} what="Auto-Claim Rank-Ups" /></span>
+                        <span className="settings-label-desc">Claims each rank-up with a random city and no pop-up, so you don't choose or re-roll.</span>
                     </div>
-                    <div className="settings-options">
-                        <OptionBtn active={autoClaimRankUps} onClick={() => handleAutoClaimToggle(true)}>On</OptionBtn>
-                        <OptionBtn active={!autoClaimRankUps} onClick={() => handleAutoClaimToggle(false)}>Off</OptionBtn>
-                    </div>
+                    <Toggle on={autoClaimRankUps} onChange={handleAutoClaimToggle} label="Auto-Claim Rank-Ups" />
                 </div>
                 {PrestigeManager.owns('bestPAEver') && (
                     <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
@@ -598,10 +825,7 @@ function SettingsPage({ terminalName, connectedCities = [], onTerminalNameChange
                             <span className="settings-label-title">Best P.A. Ever</span>
                             <span className="settings-label-desc">Your assistant presses Work for you. Turn it off to press Work yourself.</span>
                         </div>
-                        <div className="settings-options">
-                            <OptionBtn active={autoWork} onClick={() => handleAutoWorkToggle(true)}>On</OptionBtn>
-                            <OptionBtn active={!autoWork} onClick={() => handleAutoWorkToggle(false)}>Off</OptionBtn>
-                        </div>
+                        <Toggle on={autoWork} onChange={handleAutoWorkToggle} label="Best P.A. Ever" />
                     </div>
                 )}
                 {PrestigeManager.owns('crisisAvoidanceSpecialists') && (
@@ -610,10 +834,7 @@ function SettingsPage({ terminalName, connectedCities = [], onTerminalNameChange
                             <span className="settings-label-title">Crisis Avoidance Specialists</span>
                             <span className="settings-label-desc">Your specialists keep every negative event away. Switch them off to let negative events happen again.</span>
                         </div>
-                        <div className="settings-options">
-                            <OptionBtn active={perkOn.crisisAvoidanceSpecialists} onClick={() => handlePerkToggle('crisisAvoidanceSpecialists', true)}>On</OptionBtn>
-                            <OptionBtn active={!perkOn.crisisAvoidanceSpecialists} onClick={() => handlePerkToggle('crisisAvoidanceSpecialists', false)}>Off</OptionBtn>
-                        </div>
+                        <Toggle on={perkOn.crisisAvoidanceSpecialists} onChange={v => handlePerkToggle('crisisAvoidanceSpecialists', v)} label="Crisis Avoidance Specialists" />
                     </div>
                 )}
                 {PrestigeManager.owns('governmentGrants') && (
@@ -622,10 +843,7 @@ function SettingsPage({ terminalName, connectedCities = [], onTerminalNameChange
                             <span className="settings-label-title">Government Grants</span>
                             <span className="settings-label-desc">Each new run starts at Rank 25 with 24 cities unlocked. Switch off to start from Rank 1 instead, from your next retirement.</span>
                         </div>
-                        <div className="settings-options">
-                            <OptionBtn active={perkOn.governmentGrants} onClick={() => handlePerkToggle('governmentGrants', true)}>On</OptionBtn>
-                            <OptionBtn active={!perkOn.governmentGrants} onClick={() => handlePerkToggle('governmentGrants', false)}>Off</OptionBtn>
-                        </div>
+                        <Toggle on={perkOn.governmentGrants} onChange={v => handlePerkToggle('governmentGrants', v)} label="Government Grants" />
                     </div>
                 )}
                 {PrestigeManager.owns('videoMessage') && (
@@ -634,30 +852,37 @@ function SettingsPage({ terminalName, connectedCities = [], onTerminalNameChange
                             <span className="settings-label-title">Video Message Banners</span>
                             <span className="settings-label-desc">Video Message still sends every farewell and welcome for you. Off just hides the banner at the top, and its sound.</span>
                         </div>
-                        <div className="settings-options">
-                            <OptionBtn active={videoMessagePopups} onClick={() => handleVideoMessagePopupsToggle(true)}>On</OptionBtn>
-                            <OptionBtn active={!videoMessagePopups} onClick={() => handleVideoMessagePopupsToggle(false)}>Off</OptionBtn>
-                        </div>
+                        <Toggle on={videoMessagePopups} onChange={handleVideoMessagePopupsToggle} label="Video Message Banners" />
                     </div>
                 )}
             </div>
 
-            <div className="settings-section">
+            <div className="settings-section" id="settings-sound">
                 <h2 className="settings-section-title"><SectionIcon src={soundIcon} />Sound & Alerts</h2>
                 <div className="settings-row">
                     <div className="settings-label">
-                        <span className="settings-label-title">Sounds</span>
-                        <span className="settings-label-desc">Enable or disable all in-game sound effects.</span>
+                        <span className="settings-label-title">Sounds<ResetLink show={soundChanged} onReset={resetSound} what="Sounds" /></span>
+                        <span className="settings-label-desc">All of the game's sound, and its overall volume.</span>
                     </div>
-                    <div className="settings-options">
-                        <OptionBtn active={soundEnabled} onClick={() => handleSoundToggle(true)}>On</OptionBtn>
-                        <OptionBtn active={!soundEnabled} onClick={() => handleSoundToggle(false)}>Off</OptionBtn>
+                    <div className="settings-sound-master">
+                        {/* Master volume, where people look for it (it's also first in Sound Volumes below) */}
+                        <input
+                            className="sound-volume-slider settings-master-slider"
+                            type="range"
+                            min={0}
+                            max={100}
+                            aria-label="Master volume"
+                            value={Math.round((soundVolumes.master ?? 1) * 100)}
+                            disabled={!soundEnabled || soundMutes.master}
+                            onChange={e => handleCategoryVolume('master', Number(e.target.value) / 100)}
+                        />
+                        <Toggle on={soundEnabled} onChange={handleSoundToggle} label="Sounds" />
                     </div>
                 </div>
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
-                        <span className="settings-label-title">Station Announcements</span>
-                        <span className="settings-label-desc">A voice over the terminal's speakers for final calls. All adds boarding calls, departure delays, a welcome when you come in, special-day greetings and the terminal's general announcements.</span>
+                        <span className="settings-label-title">Station Announcements<ResetLink show={announceMode !== 'all'} onReset={() => handleAnnounceMode('all')} what="Station Announcements" /></span>
+                        <span className="settings-label-desc">Calls over the terminal's speakers. All adds boarding calls, delays, welcomes and greetings to the final calls.</span>
                     </div>
                     <div className="settings-options">
                         <OptionBtn active={announceMode === 'all'} onClick={() => handleAnnounceMode('all')}>All</OptionBtn>
@@ -687,7 +912,10 @@ function SettingsPage({ terminalName, connectedCities = [], onTerminalNameChange
                     onMouseEnter={() => playHoverSound()}
                     onClick={() => { playClickSound2(); setSoundVolOpen(o => !o) }}
                 >
-                    <span className="version-log-toggle-title">Sound Volumes</span>
+                    <span className="sound-volumes-toggle-text">
+                        <span className="version-log-toggle-title">Sound Volumes</span>
+                        <span className="settings-label-desc">Set how loud each kind of sound is, or mute it.</span>
+                    </span>
                     <span className="sound-volumes-toggle-badge">
                         <span className="sound-volumes-toggle-arrow"><MaskIcon src={caretIcon} size="0.95em" style={{ verticalAlign: "-0.15em" }} /></span>
                     </span>
@@ -738,22 +966,19 @@ function SettingsPage({ terminalName, connectedCities = [], onTerminalNameChange
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
                         <span className="settings-label-title">Browser Notifications</span>
-                        <span className="settings-label-desc">Get a notification when a departure, arrival, delay, event or rank-up needs you while this tab is in the background.</span>
+                        <span className="settings-label-desc">A notification when a departure, arrival, delay, event or rank-up needs you while this tab is hidden.</span>
                         {notifyMessage && <span className="settings-label-desc" style={{ color: '#c0392b' }}>{notifyMessage}</span>}
                     </div>
-                    <div className="settings-options">
-                        <OptionBtn active={notify} onClick={() => handleNotifyToggle(true)}>On</OptionBtn>
-                        <OptionBtn active={!notify} onClick={() => handleNotifyToggle(false)}>Off</OptionBtn>
-                    </div>
+                    <Toggle on={notify} onChange={handleNotifyToggle} label="Browser Notifications" />
                 </div>
             </div>
 
-            <div className="settings-section">
+            <div className="settings-section" id="settings-graphics">
                 <h2 className="settings-section-title"><SectionIcon src={imageIcon} />Graphics</h2>
                 <div className="settings-row">
                     <div className="settings-label">
-                        <span className="settings-label-title">Globe Texture Quality</span>
-                        <span className="settings-label-desc">Sharper globes take longer to load. Auto picks for your device. Applies next time you open the Home screen.</span>
+                        <span className="settings-label-title">Globe Texture Quality<ResetLink show={globeQuality !== 'auto'} onReset={() => handleQualityChange('auto')} what="Globe Texture Quality" /></span>
+                        <span className="settings-label-desc">Sharper globes take longer to load; Auto picks for your device. Applies next time you open Home.</span>
                         {/* Why Auto chose less than Max here, so a lighter globe on a computer that seems capable isn't a mystery */}
                         {globeQuality === 'auto' && autoGlobeQualityReason() && (
                             <span className="settings-label-desc settings-auto-reason">Auto chose {{ '2k': 'Standard', '8k': 'Ultra' }[autoGlobeQuality()]} because {autoGlobeQualityReason()}. You can still pick a sharper one; if the globe gets jerky, go back to Auto.</span>
@@ -768,83 +993,39 @@ function SettingsPage({ terminalName, connectedCities = [], onTerminalNameChange
                 </div>
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
-                        <span className="settings-label-title">Globe Night Mode</span>
+                        <span className="settings-label-title">Globe Night Mode<ResetLink show={!globeNightMode} onReset={resetNightMode} what="Globe Night Mode" /></span>
                         <span className="settings-label-desc">Day and night shading on the globe.</span>
                     </div>
-                    <div className="settings-options">
-                        <OptionBtn active={globeNightMode} onClick={() => handleNightModeChange(true)}>On</OptionBtn>
-                        <OptionBtn active={!globeNightMode} onClick={() => handleNightModeChange(false)}>Off</OptionBtn>
-                    </div>
+                    <Toggle on={globeNightMode} onChange={handleNightModeChange} label="Globe Night Mode" />
                 </div>
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
-                        <span className="settings-label-title">Globe Clouds</span>
-                        <span className="settings-label-desc">Soft, slowly drifting clouds over the globe that fade as you zoom in.{localStorage.getItem(GLOBE_CLOUDS_KEY) === null && (savedGlobeQuality() || autoGlobeQuality()) === '2k' ? ' Off at first on the Standard globe; turn them on if you like.' : ''}</span>
+                        <span className="settings-label-title">Globe Clouds<ResetLink show={globeClouds !== defaultWithout(GLOBE_CLOUDS_KEY, getGlobeClouds)} onReset={() => resetClouds(GLOBE_CLOUDS_KEY, setGlobeClouds, getGlobeClouds)} what="Globe Clouds" /></span>
+                        <span className="settings-label-desc">Soft drifting clouds that fade as you zoom in.{localStorage.getItem(GLOBE_CLOUDS_KEY) === null && (savedGlobeQuality() || autoGlobeQuality()) === '2k' ? ' Off at first on the Standard globe; turn them on if you like.' : ''}</span>
                     </div>
-                    <div className="settings-options">
-                        <OptionBtn active={globeClouds} onClick={() => handleCloudsChange(true)}>On</OptionBtn>
-                        <OptionBtn active={!globeClouds} onClick={() => handleCloudsChange(false)}>Off</OptionBtn>
-                    </div>
+                    <Toggle on={globeClouds} onChange={handleCloudsChange} label="Globe Clouds" />
                 </div>
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
-                        <span className="settings-label-title">Live Clouds</span>
-                        <span className="settings-label-desc">Real cloud cover from a satellite picture updated every three hours. Needs Globe Clouds on and an internet connection.</span>
+                        <span className="settings-label-title">Live Clouds<ResetLink show={globeLiveClouds !== defaultWithout(GLOBE_LIVE_CLOUDS_KEY, getGlobeLiveClouds)} onReset={() => resetClouds(GLOBE_LIVE_CLOUDS_KEY, setGlobeLiveClouds, getGlobeLiveClouds)} what="Live Clouds" /></span>
+                        <span className="settings-label-desc">Real cloud cover from a satellite picture, updated every three hours. Needs an internet connection.</span>
+                        {!globeClouds && <span className="settings-label-desc settings-needs">Needs Globe Clouds on.</span>}
                     </div>
-                    <div className="settings-options">
-                        <OptionBtn active={globeLiveClouds} onClick={() => handleLiveCloudsChange(true)}>On</OptionBtn>
-                        <OptionBtn active={!globeLiveClouds} onClick={() => handleLiveCloudsChange(false)}>Off</OptionBtn>
-                    </div>
+                    <Toggle on={globeLiveClouds && globeClouds} onChange={handleLiveCloudsChange} label="Live Clouds" disabled={!globeClouds} />
                 </div>
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
-                        <span className="settings-label-title">Global Event Rings</span>
-                        <span className="settings-label-desc">Green and red rings pulsing under cities with a Global Event on the globe.</span>
+                        <span className="settings-label-title">Global Event Rings<ResetLink show={!eventRings} onReset={() => handleEventRingsToggle(true)} what="Global Event Rings" /></span>
+                        <span className="settings-label-desc">Green and red rings under cities with a Global Event.</span>
                     </div>
-                    <div className="settings-options">
-                        <OptionBtn active={eventRings} onClick={() => handleEventRingsToggle(true)}>On</OptionBtn>
-                        <OptionBtn active={!eventRings} onClick={() => handleEventRingsToggle(false)}>Off</OptionBtn>
-                    </div>
+                    <Toggle on={eventRings} onChange={handleEventRingsToggle} label="Global Event Rings" />
                 </div>
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
-                        <span className="settings-label-title">Event Screen Tint</span>
-                        <span className="settings-label-desc">Subtle gold or red tint when a positive or negative event is active.</span>
-                    </div>
-                    <div className="settings-options">
-                        <OptionBtn active={eventTint} onClick={() => handleEventTintToggle(true)}>On</OptionBtn>
-                        <OptionBtn active={!eventTint} onClick={() => handleEventTintToggle(false)}>Off</OptionBtn>
-                    </div>
-                </div>
-                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
-                    <div className="settings-label">
-                        <span className="settings-label-title">Split-Flap Animation</span>
+                        <span className="settings-label-title">Split-Flap Animation<ResetLink show={!splitFlap} onReset={() => handleSplitFlapToggle(true)} what="Split-Flap Animation" /></span>
                         <span className="settings-label-desc">Animated flip tiles and mechanical sound on the Terminal Board.</span>
                     </div>
-                    <div className="settings-options">
-                        <OptionBtn active={splitFlap} onClick={() => handleSplitFlapToggle(true)}>On</OptionBtn>
-                        <OptionBtn active={!splitFlap} onClick={() => handleSplitFlapToggle(false)}>Off</OptionBtn>
-                    </div>
-                </div>
-                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
-                    <div className="settings-label">
-                        <span className="settings-label-title">Reduce Motion</span>
-                        <span className="settings-label-desc">Stops pulsing and sliding animations, flip tiles and numbers rolling up. Starts out matching your computer's own setting.</span>
-                    </div>
-                    <div className="settings-options">
-                        <OptionBtn active={reduceMotionOn} onClick={() => handleReduceMotionToggle(true)}>On</OptionBtn>
-                        <OptionBtn active={!reduceMotionOn} onClick={() => handleReduceMotionToggle(false)}>Off</OptionBtn>
-                    </div>
-                </div>
-                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
-                    <div className="settings-label">
-                        <span className="settings-label-title">Camera Flashes</span>
-                        <span className="settings-label-desc">Soft camera flashes either side of the press conference each time you move on from a question. Never shown while motion is reduced.</span>
-                    </div>
-                    <div className="settings-options">
-                        <OptionBtn active={cameraFlashesOnState} onClick={() => handleCameraFlashesToggle(true)}>On</OptionBtn>
-                        <OptionBtn active={!cameraFlashesOnState} onClick={() => handleCameraFlashesToggle(false)}>Off</OptionBtn>
-                    </div>
+                    <Toggle on={splitFlap} onChange={handleSplitFlapToggle} label="Split-Flap Animation" />
                 </div>
                 {fullscreenSupported() && (
                     <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
@@ -852,19 +1033,42 @@ function SettingsPage({ terminalName, connectedCities = [], onTerminalNameChange
                             <span className="settings-label-title">Fullscreen</span>
                             <span className="settings-label-desc">Fill the whole screen. Press Esc to leave.</span>
                         </div>
-                        <div className="settings-options">
-                            <OptionBtn active={fullscreen} onClick={() => setFullscreen(true)}>On</OptionBtn>
-                            <OptionBtn active={!fullscreen} onClick={() => setFullscreen(false)}>Off</OptionBtn>
-                        </div>
+                        <Toggle on={fullscreen} onChange={setFullscreen} label="Fullscreen" />
                     </div>
                 )}
             </div>
 
-            <div className="settings-section">
+            <div className="settings-section" id="settings-accessibility">
+                <h2 className="settings-section-title"><SectionIcon src={accessibilityIcon} />Accessibility</h2>
+                <div className="settings-row">
+                    <div className="settings-label">
+                        <span className="settings-label-title">Reduce Motion<ResetLink show={reduceMotionOn !== defaultWithout('reduceMotion', reduceMotion)} onReset={resetReduceMotion} what="Reduce Motion" /></span>
+                        <span className="settings-label-desc">Stops pulsing, sliding, flip tiles and rolling numbers. Starts out matching your computer's setting.</span>
+                    </div>
+                    <Toggle on={reduceMotionOn} onChange={handleReduceMotionToggle} label="Reduce Motion" />
+                </div>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
+                        <span className="settings-label-title">Camera Flashes<ResetLink show={!cameraFlashesOnState} onReset={() => handleCameraFlashesToggle(true)} what="Camera Flashes" /></span>
+                        <span className="settings-label-desc">Soft flashes in the press conference as you move on from each question.</span>
+                        {reduceMotionOn && <span className="settings-label-desc settings-needs">Off while Reduce Motion is on.</span>}
+                    </div>
+                    <Toggle on={cameraFlashesOnState && !reduceMotionOn} onChange={handleCameraFlashesToggle} label="Camera Flashes" disabled={reduceMotionOn} />
+                </div>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
+                        <span className="settings-label-title">Event Screen Tint<ResetLink show={!eventTint} onReset={() => handleEventTintToggle(true)} what="Event Screen Tint" /></span>
+                        <span className="settings-label-desc">Subtle gold or red tint when a positive or negative event is active.</span>
+                    </div>
+                    <Toggle on={eventTint} onChange={handleEventTintToggle} label="Event Screen Tint" />
+                </div>
+            </div>
+
+            <div className="settings-section" id="settings-units">
                 <h2 className="settings-section-title"><SectionIcon src={rulerIcon} />Units</h2>
                 <div className="settings-row">
                     <div className="settings-label">
-                        <span className="settings-label-title">Distance</span>
+                        <span className="settings-label-title">Distance<ResetLink show={distanceUnit !== 'mi'} onReset={() => handleDistanceUnit('mi')} what="Distance" /></span>
                         <span className="settings-label-desc">Show distances in miles or kilometres.</span>
                     </div>
                     <div className="settings-options">
@@ -874,7 +1078,7 @@ function SettingsPage({ terminalName, connectedCities = [], onTerminalNameChange
                 </div>
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
-                        <span className="settings-label-title">Time</span>
+                        <span className="settings-label-title">Time<ResetLink show={timeFormat !== defaultWithout('timeFormat', getTimeFormat)} onReset={resetTimeFormat} what="Time" /></span>
                         <span className="settings-label-desc">Show times as 12-hour (02:46 pm) or 24-hour (14:46).</span>
                     </div>
                     <div className="settings-options">
@@ -884,7 +1088,7 @@ function SettingsPage({ terminalName, connectedCities = [], onTerminalNameChange
                 </div>
             </div>
 
-            <div className="settings-section">
+            <div className="settings-section" id="settings-emails">
                 <h2 className="settings-section-title"><SectionIcon src={emailIcon} />Emails</h2>
                 <div className="settings-row">
                     <div className="settings-label">
@@ -892,132 +1096,126 @@ function SettingsPage({ terminalName, connectedCities = [], onTerminalNameChange
                         <span className="settings-label-desc">The picture beside your replies in Mail. Uploads are kept on this device only.</span>
                         {emailUploadError && <span className="settings-label-desc" style={{ color: '#c0392b' }}>That picture couldn't be used. Try a JPG or PNG image.</span>}
                     </div>
-                    <div className="settings-pfp-picker">
-                        {PFP_PRESETS.map(([id, src]) => (
-                            <button key={id} className={`settings-pfp-option${emailPfpId === id ? ' settings-pfp-option-active' : ''}`} aria-label={`Email picture: ${id}`} aria-pressed={emailPfpId === id}
-                                onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); handleEmailPfp(id) }}>
-                                <img src={src} alt="" draggable={false} />
-                            </button>
-                        ))}
-                        <button className={`settings-pfp-option settings-pfp-upload${emailPfpId === 'upload' ? ' settings-pfp-option-active' : ''}`} aria-label="Upload your own email picture"
-                            onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); emailFileRef.current?.click() }}>
-                            {emailPfpId === 'upload' && getEmailUpload() ? <img src={getEmailUpload()} alt="" draggable={false} className="settings-pfp-photo" /> : <span>Upload</span>}
-                        </button>
-                        <input type="file" accept="image/*" ref={emailFileRef} style={{ display: 'none' }} onChange={handleEmailUpload} />
+                    <div className="settings-pfp-same">
+                        <img src={emailPfpSrc(emailPfpId)} alt="" draggable={false} className="settings-pfp-same-thumb" />
+                        <button className="settings-save-btn settings-pfp-change" aria-expanded={emailPickerOpen} onMouseEnter={() => playHoverSound()}
+                            onClick={() => { playClickSound2(); setEmailPickerOpen(o => !o) }}>{emailPickerOpen ? 'Done' : 'Change'}</button>
                     </div>
                 </div>
+                {emailPickerOpen && (
+                    <div className="settings-row settings-row-pfp-own">
+                        <div className="settings-pfp-picker">
+                            {PFP_PRESETS.map(([id, src]) => (
+                                <button key={id} className={`settings-pfp-option${emailPfpId === id ? ' settings-pfp-option-active' : ''}`} aria-label={`Email picture: ${id}`} aria-pressed={emailPfpId === id}
+                                    onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); handleEmailPfp(id) }}>
+                                    <img src={src} alt="" draggable={false} />
+                                </button>
+                            ))}
+                            <button className={`settings-pfp-option settings-pfp-upload${emailPfpId === 'upload' ? ' settings-pfp-option-active' : ''}`} aria-label="Upload your own email picture"
+                                onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); emailFileRef.current?.click() }}>
+                                {emailPfpId === 'upload' && getEmailUpload() ? <img src={getEmailUpload()} alt="" draggable={false} className="settings-pfp-photo" /> : <span>Upload</span>}
+                            </button>
+                            <input type="file" accept="image/*" ref={emailFileRef} style={{ display: 'none' }} onChange={handleEmailUpload} />
+                        </div>
+                    </div>
+                )}
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
                         <span className="settings-label-title">Job Title</span>
                         <span className="settings-label-desc">An optional line under your name when you sign a reply, such as "Head of Vibes".</span>
                     </div>
-                    <div className="settings-name-input-row">
-                        <input data-typing-sound
-                            className="settings-name-input"
-                            type="text"
-                            value={jobTitleInput}
-                            maxLength={JOB_TITLE_MAX_LENGTH}
-                            placeholder="None"
-                            aria-label="Job title"
-                            onChange={e => { setJobTitleInput(e.target.value); setJobTitleSaved(false) }}
-                            onKeyDown={e => e.key === 'Enter' && handleJobTitleSave()}
-                        />
-                        <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); handleJobTitleSave(); }}>
-                            {jobTitleSaved ? <>{savedCheckEl}Saved</> : 'Save'}
-                        </button>
-                    </div>
+                    <AutoSaveField
+                        value={jobTitleInput}
+                        maxLength={JOB_TITLE_MAX_LENGTH}
+                        placeholder="None"
+                        aria-label="Job title"
+                        onChange={e => { setJobTitleInput(e.target.value); setJobTitleSaved(false) }}
+                        onCommit={() => { if (jobTitleInput !== getJobTitle()) handleJobTitleSave() }}
+                        saved={jobTitleSaved}
+                    />
                 </div>
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
                         <span className="settings-label-title">Sign-Off</span>
                         <span className="settings-label-desc">How your replies end, above your name, such as "Best regards" or "Thanks".</span>
                     </div>
-                    <div className="settings-name-input-row">
-                        <input data-typing-sound
-                            className="settings-name-input"
-                            type="text"
-                            value={signOffInput}
-                            maxLength={SIGN_OFF_MAX_LENGTH}
-                            placeholder={DEFAULT_SIGN_OFF}
-                            aria-label="Sign-off"
-                            onChange={e => { setSignOffInput(e.target.value); setSignOffSaved(false) }}
-                            onKeyDown={e => e.key === 'Enter' && handleSignOffSave()}
-                        />
-                        <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); handleSignOffSave(); }}>
-                            {signOffSaved ? <>{savedCheckEl}Saved</> : 'Save'}
-                        </button>
-                    </div>
+                    <AutoSaveField
+                        value={signOffInput}
+                        maxLength={SIGN_OFF_MAX_LENGTH}
+                        placeholder={DEFAULT_SIGN_OFF}
+                        aria-label="Sign-off"
+                        onChange={e => { setSignOffInput(e.target.value); setSignOffSaved(false) }}
+                        onCommit={() => { if (signOffInput !== getSignOff()) handleSignOffSave() }}
+                        saved={signOffSaved}
+                    />
                 </div>
             </div>
 
-            <div className="settings-section">
+            <div className="settings-section" id="settings-hyperlink">
                 <h2 className="settings-section-title"><SectionIcon src={phoneIcon} />Hyper-Link</h2>
                 <div className="settings-row">
                     <div className="settings-label">
                         <span className="settings-label-title">Username</span>
                         <span className="settings-label-desc">The name on your Manager account's posts. Leave empty to use {defaultUsername()}.</span>
                     </div>
-                    <div className="settings-name-input-row">
-                        <input data-typing-sound
-                            className="settings-name-input"
-                            type="text"
-                            value={hlUsernameInput}
-                            maxLength={USERNAME_MAX_LENGTH}
-                            placeholder={defaultUsername()}
-                            aria-label="Username"
-                            onChange={e => { setHlUsernameInput(e.target.value); setHlSaved('') }}
-                            onKeyDown={e => e.key === 'Enter' && handleHlUsernameSave()}
-                        />
-                        <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); handleHlUsernameSave(); }}>
-                            {hlSaved === 'username' ? <>{savedCheckEl}Saved</> : 'Save'}
-                        </button>
-                    </div>
+                    <AutoSaveField
+                        value={hlUsernameInput}
+                        maxLength={USERNAME_MAX_LENGTH}
+                        placeholder={defaultUsername()}
+                        aria-label="Username"
+                        onChange={e => { setHlUsernameInput(e.target.value); setHlSaved('') }}
+                        onCommit={() => { if (hlUsernameInput !== storedHl(HL_USERNAME_KEY)) handleHlUsernameSave() }}
+                        saved={hlSaved === 'username'}
+                    />
                 </div>
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
                         <span className="settings-label-title">User Handle</span>
                         <span className="settings-label-desc">Letters, numbers and underscores. Leave empty to use @{defaultHandle(terminalName)}.</span>
                     </div>
-                    <div className="settings-name-input-row">
-                        <span className="settings-handle-at">@</span>
-                        <input data-typing-sound
-                            className="settings-name-input"
-                            type="text"
-                            value={hlHandleInput}
-                            maxLength={HANDLE_MAX_LENGTH}
-                            placeholder={defaultHandle(terminalName)}
-                            aria-label="User handle"
-                            onChange={e => { setHlHandleInput(cleanHandle(e.target.value)); setHlSaved('') }}
-                            onKeyDown={e => e.key === 'Enter' && handleHlHandleSave()}
-                        />
-                        <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); handleHlHandleSave(); }}>
-                            {hlSaved === 'handle' ? <>{savedCheckEl}Saved</> : 'Save'}
-                        </button>
-                    </div>
+                    <AutoSaveField
+                        prefix={<span className="settings-handle-at">@</span>}
+                        value={hlHandleInput}
+                        maxLength={HANDLE_MAX_LENGTH}
+                        placeholder={defaultHandle(terminalName)}
+                        aria-label="User handle"
+                        onChange={e => { setHlHandleInput(cleanHandle(e.target.value)); setHlSaved('') }}
+                        onCommit={() => { if (hlHandleInput !== storedHl(HL_HANDLE_KEY)) handleHlHandleSave() }}
+                        saved={hlSaved === 'handle'}
+                    />
                 </div>
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
                         <span className="settings-label-title">Profile Picture</span>
-                        <span className="settings-label-desc">The picture on your Manager account's posts. Uploads are kept on this device only.</span>
+                        <span className="settings-label-desc">The picture on your Manager account's posts. Same as your email picture, or switch that off to choose another.</span>
                         {hlUploadError && <span className="settings-label-desc" style={{ color: '#c0392b' }}>That picture couldn't be used. Try a JPG or PNG image.</span>}
                     </div>
-                    <div className="settings-pfp-picker">
-                        {PFP_PRESETS.map(([id, src]) => (
-                            <button key={id} className={`settings-pfp-option${hlProfile.pfpId === id ? ' settings-pfp-option-active' : ''}`} aria-label={`Picture: ${id}`} aria-pressed={hlProfile.pfpId === id}
-                                onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); handleHlPreset(id) }}>
-                                <img src={src} alt="" draggable={false} />
-                            </button>
-                        ))}
-                        <button className={`settings-pfp-option settings-pfp-upload${hlProfile.pfpId === 'upload' ? ' settings-pfp-option-active' : ''}`} aria-label="Upload your own picture"
-                            onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); hlFileRef.current?.click() }}>
-                            {hlProfile.pfpId === 'upload' ? <img src={hlProfile.pfp} alt="" draggable={false} className="settings-pfp-photo" /> : <span>Upload</span>}
-                        </button>
-                        <input type="file" accept="image/*" ref={hlFileRef} style={{ display: 'none' }} onChange={handleHlUpload} />
+                    <div className="settings-pfp-same">
+                        <img src={hlProfile.pfp} alt="" draggable={false} className="settings-pfp-same-thumb" />
+                        <span className="settings-pfp-same-text">Same as email</span>
+                        <Toggle on={!hlPicOwn} onChange={handleHlSameToggle} label="Same picture as emails" />
                     </div>
                 </div>
+                {hlPicOwn && (
+                    <div className="settings-row settings-row-pfp-own">
+                        <div className="settings-pfp-picker">
+                            {PFP_PRESETS.map(([id, src]) => (
+                                <button key={id} className={`settings-pfp-option${hlProfile.pfpId === id ? ' settings-pfp-option-active' : ''}`} aria-label={`Picture: ${id}`} aria-pressed={hlProfile.pfpId === id}
+                                    onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); handleHlPreset(id) }}>
+                                    <img src={src} alt="" draggable={false} />
+                                </button>
+                            ))}
+                            <button className={`settings-pfp-option settings-pfp-upload${hlProfile.pfpId === 'upload' ? ' settings-pfp-option-active' : ''}`} aria-label="Upload your own picture"
+                                onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); hlFileRef.current?.click() }}>
+                                {hlProfile.pfpId === 'upload' ? <img src={hlProfile.pfp} alt="" draggable={false} className="settings-pfp-photo" /> : <span>Upload</span>}
+                            </button>
+                            <input type="file" accept="image/*" ref={hlFileRef} style={{ display: 'none' }} onChange={handleHlUpload} />
+                        </div>
+                    </div>
+                )}
             </div>
 
-            <div className="settings-section">
+            <div className="settings-section" id="settings-save">
                 <h2 className="settings-section-title"><SectionIcon src={saveSectionIcon} />Save Data</h2>
                 <div className="settings-row">
                     <div className="settings-label">
@@ -1031,20 +1229,34 @@ function SettingsPage({ terminalName, connectedCities = [], onTerminalNameChange
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
                         <span className="settings-label-title">Export Save</span>
-                        <span className="settings-label-desc">Download your save as a JSON file to back it up or move to another device.</span>
+                        <span className="settings-label-desc">Download your save as a file, to back it up or move it to another device.</span>
                     </div>
                     <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onExportSave(); }}>Export</button>
                 </div>
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
                         <span className="settings-label-title">Import Save</span>
-                        <span className="settings-label-desc">Load a previously exported save file. This will overwrite your current save.</span>
+                        <span className="settings-label-desc">Load an exported save file. It replaces your current game.</span>
                         {importError && <span className="settings-label-desc" style={{ color: '#c0392b' }}>{importError}</span>}
                     </div>
                     <input type="file" accept=".json" ref={fileInputRef} style={{ display: 'none' }} onChange={handleImport} />
                     <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); fileInputRef.current.click(); }}>Import</button>
                 </div>
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
+                        <span className="settings-label-title">Reset Settings</span>
+                        <span className="settings-label-desc">Puts sound, graphics, accessibility and units back to how they started, then reloads. Your game, names and pictures stay.</span>
+                    </div>
+                    {confirmReset ? (
+                        <div style={{ display: 'flex', gap: '8px' }}>
+                            <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { if (resetGuard.tooSoon()) return; playClickSound2(); handleResetSettings() }}>Reset now</button>
+                            <button className="settings-save-btn" style={{ background: '#888', color: '#fff' }} onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setConfirmReset(false) }}>Cancel</button>
+                        </div>
+                    ) : (
+                        <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); resetGuard.shown(); setConfirmReset(true) }}>Reset</button>
+                    )}
+                </div>
+                <div className="settings-row settings-row-danger">
                     <div className="settings-label">
                         <span className="settings-label-title">Delete Save</span>
                         <span className="settings-label-desc">Permanently delete your save and start a new game. This cannot be undone.</span>
@@ -1055,7 +1267,7 @@ function SettingsPage({ terminalName, connectedCities = [], onTerminalNameChange
                                 className="settings-save-btn"
                                 onMouseEnter={() => { playHoverSound(); setConfirmDeleteHover(true) }}
                                 onMouseLeave={() => setConfirmDeleteHover(false)}
-                                style={{ background: confirmDeleteHover ? '#a93226' : '#c0392b' }}
+                                style={{ background: confirmDeleteHover ? '#a93226' : '#c0392b', color: '#fff' }}
                                 onClick={() => { if (deleteGuard.tooSoon()) return; playClickSound2(); onDeleteSave(); }}
                             >
                                 Confirm Delete
@@ -1064,7 +1276,7 @@ function SettingsPage({ terminalName, connectedCities = [], onTerminalNameChange
                                 className="settings-save-btn"
                                 onMouseEnter={() => { playHoverSound(); setCancelHover(true) }}
                                 onMouseLeave={() => setCancelHover(false)}
-                                style={{ background: cancelHover ? '#666' : '#888' }}
+                                style={{ background: cancelHover ? '#666' : '#888', color: '#fff' }}
                                 onClick={() => { playClickSound2(); setConfirmDelete(false); }}
                             >
                                 Cancel
@@ -1075,7 +1287,7 @@ function SettingsPage({ terminalName, connectedCities = [], onTerminalNameChange
                             className="settings-save-btn"
                             onMouseEnter={() => { playHoverSound(); setDeleteHover(true) }}
                             onMouseLeave={() => setDeleteHover(false)}
-                            style={{ background: deleteHover ? '#a93226' : '#c0392b' }}
+                            style={{ background: deleteHover ? '#a93226' : '#c0392b', color: '#fff' }}
                             onClick={() => { playClickSound2(); deleteGuard.shown(); setConfirmDelete(true); }}
                         >
                             Delete
@@ -1084,7 +1296,7 @@ function SettingsPage({ terminalName, connectedCities = [], onTerminalNameChange
                 </div>
             </div>
 
-            <div className="settings-section">
+            <div className="settings-section" id="settings-info">
                 <h2 className="settings-section-title"><SectionIcon src={infoIcon} />Info</h2>
                 <div className="settings-row">
                     <div className="settings-label">
@@ -1092,6 +1304,13 @@ function SettingsPage({ terminalName, connectedCities = [], onTerminalNameChange
                         <span className="settings-label-desc">Learn how to play Hyperloop Empire.</span>
                     </div>
                     <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setShowGuide(true); }}>Guide</button>
+                </div>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
+                        <span className="settings-label-title">Keyboard Shortcuts</span>
+                        <span className="settings-label-desc">Number keys for the tabs, Esc, / to search here, and the press conference keys.</span>
+                    </div>
+                    <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setShowShortcuts(true); }}>View</button>
                 </div>
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
