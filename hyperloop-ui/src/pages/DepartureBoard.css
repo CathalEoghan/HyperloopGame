@@ -161,15 +161,17 @@
     text-align: center;
     max-width: 500px;
     width: 90%;
-    font-family: 'Courier New', Courier, monospace;
+    /* The game's own font for everything read; the board's font for the title and countdown, like the delay popup */
+    font-family: 'Inter', sans-serif;
     box-shadow: 0 0 50px rgb(255, 239, 224), 0 20px 60px rgba(0, 0, 0, 0.8);
 }
 
 .farewell-attention {
+    font-family: 'B612 Mono', 'Courier New', monospace;
     color: var(--board-accent-readable, var(--board-accent, #f5a623));
     font-size: 1.8rem;
     font-weight: bold;
-    letter-spacing: 12px;
+    letter-spacing: 6px;
     margin: 0 0 12px;
 }
 
@@ -201,7 +203,7 @@
     color: #fff;
     font-size: 1.6rem;
     font-weight: bold;
-    letter-spacing: 3px;
+    letter-spacing: 1px;
 }
 
 .farewell-message {
@@ -217,6 +219,7 @@
 }
 
 .farewell-timer {
+    font-family: 'B612 Mono', 'Courier New', monospace;
     font-size: 3rem;
     font-weight: bold;
     letter-spacing: 6px;
@@ -239,9 +242,10 @@
     background: none;
     border: 2px solid var(--board-accent-readable, var(--board-accent, #f5a623));
     color: var(--board-accent-readable, var(--board-accent, #f5a623));
-    font-family: 'Courier New', Courier, monospace;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
     font-size: 1rem;
-    letter-spacing: 1px;
+    letter-spacing: 0.5px;
     padding: 14px 32px;
     cursor: var(--cursor-pointer, pointer);
     transition: background 0.2s, color 0.2s;
