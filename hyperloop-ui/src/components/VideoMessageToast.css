@@ -44,7 +44,7 @@
 .video-toast-flag { width: 20px; height: 14px; flex-shrink: 0; object-fit: cover; border-radius: 2px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15); }
 
 .video-toast-sub { font-size: 0.78rem; color: #ccc; }
-.video-toast-boost { color: #4cd964; font-weight: 700; }
+.video-toast-boost { color: var(--good-bright); font-weight: 700; }
 .video-toast-rep { width: 13px; height: 13px; vertical-align: -2px; margin: 0 1px; border: none; }
 
 @keyframes video-toast-in {

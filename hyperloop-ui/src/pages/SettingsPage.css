@@ -565,7 +565,7 @@ html.reduce-motion .settings-switch-knob { transition: none; }
     width: 64px;
     font-size: 0.8rem;
     font-weight: 700;
-    color: #2e8b57;
+    color: var(--good);
     opacity: 0;
     transition: opacity 0.2s;
 }

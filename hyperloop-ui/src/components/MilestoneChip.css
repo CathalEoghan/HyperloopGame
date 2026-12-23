@@ -23,5 +23,5 @@
 .ms-chip-rep { display: inline-flex; align-items: center; gap: 2px; font-weight: 800; color: var(--ui-accent-readable, var(--ui-accent, #f5a623)); }
 .ms-chip-rep img { width: 14px; height: 14px; border: none; }
 .ms-chip-done { border-color: #9ccc9c; }
-.ms-chip-done .ms-chip-text { display: inline-flex; align-items: center; gap: 4px; color: #2e7d32; font-weight: 700; }
+.ms-chip-done .ms-chip-text { display: inline-flex; align-items: center; gap: 4px; color: var(--good-dark); font-weight: 700; }
 .ms-chip-tick { width: 13px; height: 13px; border: none; }

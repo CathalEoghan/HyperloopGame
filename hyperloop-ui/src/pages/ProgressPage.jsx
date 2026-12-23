@@ -954,7 +954,7 @@ function ProgressPage({ terminalName = 'My terminal', purchasedCities, unlockedC
                     display: 'flex', alignItems: 'center', gap: '4px',
                     fontFamily: 'Courier New, monospace', fontWeight: 'bold',
                     // Green with its multiplier when Viral Superstar or Expanded Duty-Free boosted it
-                    fontSize: '1rem', color: f.reward.factor > 1 ? '#4cd964' : f.reward.type === 'cash' ? 'var(--ui-accent-readable, var(--ui-accent, #f5a623))' : '#e74c3c',
+                    fontSize: '1rem', color: f.reward.factor > 1 ? 'var(--good-bright)' : f.reward.type === 'cash' ? 'var(--ui-accent-readable, var(--ui-accent, #f5a623))' : '#e74c3c',
                     background: 'rgba(0,0,0,0.75)', borderRadius: '20px', padding: '4px 12px',
                     whiteSpace: 'nowrap',
                 }}>

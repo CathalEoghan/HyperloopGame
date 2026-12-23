@@ -1,5 +1,6 @@
 import '../components/PopupKit.css'
 import { reduceMotion, setReduceMotion, applyReduceMotion } from '../utils/reduceMotion.js'
+import { colourBlind, setColourBlind } from '../utils/colourBlind.js'
 import { cameraFlashesSetting, setCameraFlashes } from '../utils/cameraFlashes.js'
 import { globeEventRingsOn, setGlobeEventRings } from '../utils/globeEventRings.js'
 import MaskIcon from '../components/MaskIcon.jsx'
@@ -219,7 +220,7 @@ function ShortcutsModal({ onClose, prestigeOnBar }) {
 // Back to how they started: the sound, graphics, accessibility and units choices (not the game, names, pictures or perks)
 const RESET_SETTING_KEYS = ['soundEnabled', 'soundVolumes', 'soundMuted', 'hyperloop_announcements', 'hyperloop_announcer_voice', 'hyperloop_notifications',
     'globeQuality', 'globeNightMode', 'globeClouds', 'globeLiveClouds', 'globeEventRings', 'hyperloop_event_tint', 'splitFlap',
-    'reduceMotion', 'cameraFlashes', 'distanceUnit', 'timeFormat']
+    'reduceMotion', 'cameraFlashes', 'colourBlind', 'distanceUnit', 'timeFormat']
 
 function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [], onTerminalNameChange, lastSaved, onDeleteSave, onExportSave, onImportSave, onManualSave, onReputationBonus, onSurprise, topOffset = 113 }) {
     const [logOpen, setLogOpen] = useState(false)
@@ -567,6 +568,8 @@ function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [
 
     // Reduce Motion: starts out matching the computer's own setting, until one is picked here (utils/reduceMotion.js)
     const [reduceMotionOn, setReduceMotionOn] = useState(() => reduceMotion())
+    const [colourBlindOn, setColourBlindOn] = useState(() => colourBlind())
+    const handleColourBlindToggle = (on) => { setColourBlind(on); setColourBlindOn(on) }
     const handleReduceMotionToggle = (on) => {
         setReduceMotion(on)
         setReduceMotionOn(on)
@@ -1016,7 +1019,7 @@ function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
                         <span className="settings-label-title">Global Event Rings<ResetLink show={!eventRings} onReset={() => handleEventRingsToggle(true)} what="Global Event Rings" /></span>
-                        <span className="settings-label-desc">Green and red rings under cities that have a Global Event.</span>
+                        <span className="settings-label-desc">Rings under cities that have a Global Event, coloured by whether it boosts or cuts.</span>
                     </div>
                     <Toggle on={eventRings} onChange={handleEventRingsToggle} label="Global Event Rings" />
                 </div>
@@ -1046,6 +1049,13 @@ function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [
                         <span className="settings-label-desc">Stops pulsing and sliding animations, flip tiles and rolling numbers. At first it matches your computer's setting.</span>
                     </div>
                     <Toggle on={reduceMotionOn} onChange={handleReduceMotionToggle} label="Reduce Motion" />
+                </div>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
+                        <span className="settings-label-title">Colour-Blind Friendly<ResetLink show={colourBlindOn} onReset={() => handleColourBlindToggle(false)} what="Colour-Blind Friendly" /></span>
+                        <span className="settings-label-desc">Shows good things in blue instead of green, so they stand apart from the red of bad ones: event rings, boosts, statuses and right answers.</span>
+                    </div>
+                    <Toggle on={colourBlindOn} onChange={handleColourBlindToggle} label="Colour-Blind Friendly" />
                 </div>
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">

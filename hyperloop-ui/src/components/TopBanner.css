@@ -53,7 +53,7 @@ font-size: 1rem;
 
 /* Work events: a green outline ring while a positive Work event is active, red while a negative one is. Set by TopBanner.jsx
    (workEventTone) only for workBoost / workPenalty events. The idle pulse ring takes the same colour. */
-.work-banner-btn.work-event-boost   { border-color: #27ae60; outline: 3px solid #27ae60; outline-offset: 2px; animation-name: work-pulse-boost; animation-duration: 1.3s; animation-timing-function: ease-out; }
+.work-banner-btn.work-event-boost   { border-color: var(--good); outline: 3px solid var(--good); outline-offset: 2px; animation-name: work-pulse-boost; animation-duration: 1.3s; animation-timing-function: ease-out; }
 .work-banner-btn.work-event-penalty { border-color: #e74c3c; outline: 3px solid #e74c3c; outline-offset: 2px; animation-name: work-pulse-penalty; animation-duration: 1.3s; animation-timing-function: ease-out; }
 .work-banner-btn.work-event-boost:hover,   .work-banner-btn.work-event-boost:active,   .work-banner-btn.work-event-boost.work-banner-auto,
 .work-banner-btn.work-event-penalty:hover, .work-banner-btn.work-event-penalty:active, .work-banner-btn.work-event-penalty.work-banner-auto {
@@ -64,9 +64,9 @@ font-size: 1rem;
 html.reduce-motion .work-banner-btn, html.reduce-motion .work-banner-btn.work-event-boost, html.reduce-motion .work-banner-btn.work-event-penalty { animation: none; }
 
 @keyframes work-pulse-boost {
-    0%   { box-shadow: 0 0 0 0 rgba(39, 174, 96, 0.85), 0 0 0 0 rgba(39, 174, 96, 0); transform: scale(1); }
-    35%  { box-shadow: 0 0 0 10px rgba(39, 174, 96, 0.45), 0 0 26px 6px rgba(39, 174, 96, 0.55); transform: scale(1.07); }
-    100% { box-shadow: 0 0 0 22px rgba(39, 174, 96, 0), 0 0 0 0 rgba(39, 174, 96, 0); transform: scale(1); }
+    0%   { box-shadow: 0 0 0 0 rgba(var(--good-rgb), 0.85), 0 0 0 0 rgba(var(--good-rgb), 0); transform: scale(1); }
+    35%  { box-shadow: 0 0 0 10px rgba(var(--good-rgb), 0.45), 0 0 26px 6px rgba(var(--good-rgb), 0.55); transform: scale(1.07); }
+    100% { box-shadow: 0 0 0 22px rgba(var(--good-rgb), 0), 0 0 0 0 rgba(var(--good-rgb), 0); transform: scale(1); }
 }
 
 @keyframes work-pulse-penalty {
@@ -265,7 +265,7 @@ html.reduce-motion .MysterySpot:hover::before { transform: none; }
 }
 
 .event-indicator-positive {
-    background: #27ae60;
+    background: var(--good);
     color: white;
 }
 
@@ -447,8 +447,8 @@ html.reduce-motion .MysterySpot:hover::before { transform: none; }
 .ShopButton.GlobalEventsButton { min-width: 0; margin: 0; position: relative; }
 /* Boosts and cuts at once: half green, half red, like a shared dot on the Global Events map. Not the theme's accent,
    which on a red theme (Zen, Patriot, Prix) read as all cuts, and on a green one as all boosts */
-.GlobalEventsBadge { background: linear-gradient(90deg, #3d9a36 50%, #e74c3c 50%); color: #fff; }
-.GlobalEventsBadge-up { background: #3d9a36; color: #fff; }
+.GlobalEventsBadge { background: linear-gradient(90deg, var(--good) 50%, #e74c3c 50%); color: #fff; }
+.GlobalEventsBadge-up { background: var(--good); color: #fff; }
 .GlobalEventsBadge-down { background: #e74c3c; color: #fff; }
 @media (max-width: 1400px) { .ShopButton.GlobalEventsButton { margin: 0; } }
 

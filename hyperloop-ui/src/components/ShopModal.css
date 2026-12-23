@@ -338,8 +338,8 @@ html.reduce-motion .shop-playing-bars i { animation: none; transform: scaleY(0.7
 /* A pill the same size as the Equip button beside it on other cards, so the two states line up */
 .shop-equipped {
     display: inline-flex; align-items: center; gap: 4px;
-    font-size: 0.8rem; font-weight: bold; color: #4a8f3c;
-    border: 2px solid color-mix(in srgb, #4a8f3c 45%, white); background: color-mix(in srgb, #4a8f3c 10%, white);
+    font-size: 0.8rem; font-weight: bold; color: var(--good);
+    border: 2px solid color-mix(in srgb, var(--good) 45%, white); background: color-mix(in srgb, var(--good) 10%, white);
     border-radius: 16px; padding: 3px 10px;
 }
 .shop-equipped img { width: 10px; height: 10px; object-fit: contain; }
@@ -449,7 +449,7 @@ html.reduce-motion .shop-bundle-card-focus { animation: none; box-shadow: 0 0 0 
 .shop-bundle-tag-featured { background: #c0392b; color: white; }
 .shop-bundle-tag-premium { background: #8b5cf6; color: white; }
 .shop-bundle-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
-.shop-bundle-progress { font-size: 0.68rem; font-weight: bold; color: #4a8f3c; white-space: nowrap; }
+.shop-bundle-progress { font-size: 0.68rem; font-weight: bold; color: var(--good); white-space: nowrap; }
 /* The crossed-out price of the whole set, shown once some pieces are owned and the price has come down */
 .shop-bundle-original-price { text-decoration: line-through; color: #999; font-weight: normal; margin-right: 2px; }
 /* One icon per piece (the same icons as the sidebar); a green ring and tick on the ones already owned. The
@@ -465,12 +465,12 @@ html.reduce-motion .shop-bundle-card-focus { animation: none; box-shadow: 0 0 0 
     cursor: var(--cursor-default, default);
 }
 .shop-bundle-chip-icon { width: 15px; height: 15px; object-fit: contain; opacity: 0.55; filter: grayscale(1); }
-.shop-bundle-chip-owned { border-color: #4a8f3c; background: color-mix(in srgb, #4a8f3c 12%, white); }
+.shop-bundle-chip-owned { border-color: var(--good); background: color-mix(in srgb, var(--good) 12%, white); }
 .shop-bundle-chip-owned .shop-bundle-chip-icon { opacity: 1; filter: none; }
 .shop-bundle-chip-check {
     position: absolute; right: -4px; bottom: -4px;
     width: 11px; height: 11px; padding: 1px; box-sizing: content-box;
-    object-fit: contain; border-radius: 50%; background: white; border: 1px solid #4a8f3c;
+    object-fit: contain; border-radius: 50%; background: white; border: 1px solid var(--good);
 }
 
 /* A whole bundle's preview: the theme's photo across the top, its themes' mock-ups two by two, its sounds, and
@@ -499,7 +499,7 @@ html.reduce-motion .shop-bundle-card-focus { animation: none; box-shadow: 0 0 0 
 .shop-bundle-preview-label > img { width: 15px; height: 15px; object-fit: contain; flex-shrink: 0; }
 .shop-bundle-preview-name { white-space: nowrap; }
 .shop-bundle-preview-kind { font-weight: normal; color: #999; font-size: 0.7rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.shop-bundle-preview-owned { display: inline-flex; align-items: center; gap: 3px; margin-left: auto; font-size: 0.66rem; color: #4a8f3c; white-space: nowrap; }
+.shop-bundle-preview-owned { display: inline-flex; align-items: center; gap: 3px; margin-left: auto; font-size: 0.66rem; color: var(--good); white-space: nowrap; }
 .shop-bundle-preview-owned img { width: 9px; height: 9px; object-fit: contain; }
 .shop-bundle-preview-sounds { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px 14px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #eee; }
 .shop-bundle-preview-sound { display: flex; align-items: center; justify-content: space-between; gap: 8px; }

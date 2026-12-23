@@ -11,7 +11,7 @@
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
 }
 
-.event-positive { border-color: #27ae60; }
+.event-positive { border-color: var(--good); }
 .event-negative { border-color: #c0392b; }
 
 .event-type-label {
@@ -23,7 +23,7 @@
     margin: 0 0 8px;
 }
 
-.event-positive .event-type-label { color: #27ae60; }
+.event-positive .event-type-label { color: var(--good); }
 .event-negative .event-type-label { color: #c0392b; }
 
 /* In place of the plain ▲/▼ triangle, both in this label and in the effect box below it */
@@ -104,17 +104,17 @@
     width: fit-content;
     margin: -6px auto 14px;
     padding: 5px 14px 5px 5px;
-    border: 1.5px solid #2e9e4f;
+    border: 1.5px solid var(--good);
     border-radius: 999px;
-    background: #effaf1;
+    background: var(--good-soft);
     font-family: 'Inter', sans-serif;
 }
 .event-party-icon { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: none; }
-.event-party-text { display: flex; flex-direction: column; align-items: flex-start; text-align: left; line-height: 1.25; color: #1f7a3a; font-size: 0.78rem; }
+.event-party-text { display: flex; flex-direction: column; align-items: flex-start; text-align: left; line-height: 1.25; color: var(--good-dark); font-size: 0.78rem; }
 .event-party-text strong { font-size: 0.85rem; }
 /* Legal Loopholes saving the Reputation a negative event would take */
-.event-saved-text { color: #1f7a3a; font-weight: 700; }
-.event-modifier-tag.event-modifier-tag-saved { color: #1f7a3a; background: #e3f5e7; }
+.event-saved-text { color: var(--good-dark); font-weight: 700; }
+.event-modifier-tag.event-modifier-tag-saved { color: var(--good-dark); background: var(--good-soft); }
 
 .event-modifier-tag {
     font-family: 'Inter', sans-serif;
@@ -142,7 +142,7 @@
     mask-position: center;
 }
 
-.event-positive-text { color: #27ae60; }
+.event-positive-text { color: var(--good); }
 .event-negative-text { color: #c0392b; }
 
 .event-effect-text {
@@ -173,7 +173,7 @@
     cursor: var(--cursor-pointer, pointer);
     transition: transform 0.1s, box-shadow 0.1s, filter 0.15s;
 }
-.event-positive .event-continue-btn { background: #27ae60; }
+.event-positive .event-continue-btn { background: var(--good); }
 .event-negative .event-continue-btn { background: #c0392b; }
 .event-continue-btn:hover { filter: brightness(1.08); transform: translateY(-1px); box-shadow: 0 4px 0 black; }
 .event-continue-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 black; }

@@ -85,7 +85,7 @@ export default function ConnectedCityModal({ city, economyManager, progressionMa
                     </p>
                 )}
                 {cityEvent && (
-                    <p className="devinfo-status" style={{ color: cityEvent.multiplier >= 1 ? '#3d7a31' : '#c0392b' }}>
+                    <p className="devinfo-status" style={{ color: cityEvent.multiplier >= 1 ? 'var(--good-dark)' : '#c0392b' }}>
                         {globalEventIcon(cityEvent.type) && <img src={globalEventIcon(cityEvent.type)} alt="" style={{ width: 16, height: 16, objectFit: 'contain', verticalAlign: '-3px', marginRight: 5, border: 'none', borderRadius: 0 }} />}
                         <strong>{cityEvent.name}</strong> on now: {formatEventEffect(cityEvent.multiplier)} income here <span style={{ whiteSpace: 'nowrap' }}>({formatEventTimeLeft(cityEvent.end)})</span>
                     </p>
@@ -109,7 +109,7 @@ export default function ConnectedCityModal({ city, economyManager, progressionMa
                     lands below the boosted figure rather than looking like a bug. */}
                 {capacity && (
                     <IncomeRow label="Live income right now" amount={economyManager.withFoundersHall(economyManager.calculateCityEarning(city, coordsMap))}>
-                        <span style={{ color: '#27ae60', fontSize: '0.78rem', fontWeight: 'bold' }}>
+                        <span style={{ color: 'var(--good)', fontSize: '0.78rem', fontWeight: 'bold' }}>
                             ({Math.round(capacity.percent)}% capacity)
                         </span>
                     </IncomeRow>

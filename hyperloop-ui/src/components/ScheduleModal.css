@@ -119,7 +119,7 @@
 
 .sched-hint { margin: 0; font-size: 0.8rem; color: #7fd4ff; }
 .sched-error { margin: 0; font-size: 0.8rem; color: #e74c3c; }
-.sched-notice { margin: 0; font-size: 0.82rem; color: limegreen; }
+.sched-notice { margin: 0; font-size: 0.82rem; color: var(--good-bright); }
 .sched-done, .sched-empty { margin: 0; font-size: 0.82rem; color: #888; }
 /* Nothing left to schedule: in the same gold as the times, so it stands out */
 .sched-done { color: var(--board-accent, #f5a623); font-weight: bold; }

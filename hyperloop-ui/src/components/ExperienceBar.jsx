@@ -1,6 +1,7 @@
 import AbbreviatedNumber from './AbbreviatedNumber.jsx'
 import './ExperienceBar.css'
 import { blackOrWhiteOn } from '../utils/cosmetics.js'
+import { colourBlind } from '../utils/colourBlind.js'
 
 // nextReward: { rank, text } - the next thing a rank hands over (a feature opening, or a rank milestone's upgrade), shown
 // small at the bar's right-hand end so every rank-up has something visible to aim for
@@ -10,7 +11,7 @@ function ExperienceBar({current, max, nextRank, activeEvent, nextReward = null})
     // Rank-ups can wait behind a popup, so for a moment the XP can be past the target: never show a negative amount or an overfull bar
     const percent = atMaxRank ? 100 : Math.min(100, Math.max(0, (current / max) * 100));
     const xpRemaining = Math.max(0, max - current);
-    const eventFill = activeEvent?.type === 'positive' ? '#27ae60' : activeEvent?.type === 'negative' ? '#e74c3c' : null;
+    const eventFill = activeEvent?.type === 'positive' ? (colourBlind() ? '#2f80ed' : '#27ae60') : activeEvent?.type === 'negative' ? '#e74c3c' : null;
     const fillColour = eventFill || 'var(--ui-accent, #f5a623)';
     // The number over the filled part: black or white, whichever reads on that fill (a dark accent like Gingerbread's
     // brown needs white). The theme's choice comes from cosmetics.js as --xp-fill-text; an event's green/red is fixed.

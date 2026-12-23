@@ -11,6 +11,8 @@ import '@fontsource/b612-mono/700.css'
 import './index.css'
 // Puts the Reduce Motion class on the page before the first frame (utils/reduceMotion.js)
 import './utils/reduceMotion.js'
+// And Colour-Blind Friendly's (utils/colourBlind.js)
+import './utils/colourBlind.js'
 import App from './App.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import { applyCosmetics } from './utils/cosmetics.js'

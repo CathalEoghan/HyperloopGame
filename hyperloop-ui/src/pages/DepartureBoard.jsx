@@ -58,7 +58,7 @@ function getStatus(hour, minute, delayed, lag = 0, dayMs = null) {
     if (diff <= 0)  return { label: 'DEPARTED',    color: '#666' }
     if (diff <= 5)  return { label: 'GATE CLOSED', color: '#e74c3c' }
     if (diff <= 10) return { label: 'FINAL CALL',  color: 'red' }
-    if (diff <= 30) return { label: 'BOARDING',    color: 'limegreen' }
+    if (diff <= 30) return { label: 'BOARDING',    color: 'var(--good-bright)' }
     if (diff <= 45) return { label: 'GO TO GATE',  color: 'var(--board-accent, #f5a623)' }
     if (delayed)    return { label: 'DELAYED',      color: '#e74c3c' }
     return              { label: 'SCHEDULED',    color: '#aaa' }

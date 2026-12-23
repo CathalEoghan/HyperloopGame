@@ -51,10 +51,10 @@
     opacity: 0;
     animation: global-events-ping 2.2s ease-out infinite;
 }
-.global-events-dot-up { background: #3d9a36; color: #3d9a36; }
+.global-events-dot-up { background: var(--good); color: var(--good); }
 .global-events-dot-down { background: #e74c3c; color: #e74c3c; }
 /* Boosts and cuts sharing a dot: half and half. The home city's event changes nothing, so it's grey */
-.global-events-dot-mixed { background: linear-gradient(90deg, #3d9a36 50%, #e74c3c 50%); color: #c98a2e; }
+.global-events-dot-mixed { background: linear-gradient(90deg, var(--good) 50%, #e74c3c 50%); color: #c98a2e; }
 .global-events-dot-none { background: #9a928a; color: #9a928a; }
 /* Events in cities too close together to tell apart (Bath and Bristol) share a bigger dot with their number in it */
 .global-events-dot-group { width: 18px; height: 18px; margin: -9px 0 0 -9px; display: flex; align-items: center; justify-content: center; }
@@ -128,7 +128,7 @@
 .global-event-mine { border-color: var(--ui-accent, #f5a623); }
 /* A thin outline in the event's colour: green for a boost, red for a cut, grey in the home city (no effect there).
    Pointing at a row still turns it the accent colour */
-.global-event-up { border-color: #a9d69e; }
+.global-event-up { border-color: var(--good-soft-border); }
 .global-event-down { border-color: #eeaaa2; }
 .global-event-none { border-color: #ddd4cb; }
 .global-event:hover, .global-event-hovered { border-color: var(--ui-accent, #f5a623); background: #fffaf3; }
@@ -147,7 +147,7 @@
 /* Only the city and country shorten when there isn't room; the flag and a tag after them (Unlocked, Home terminal) don't */
 .global-event-place-name { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .global-event-place-tag { flex: none; margin-left: 4px; }
-.global-event-unlocked { color: #3d7a31; font-weight: 700; }
+.global-event-unlocked { color: var(--good-dark); font-weight: 700; }
 .global-event-home { color: #888; font-weight: 700; }
 /* A connected city not on the timetable: the same red as "Not scheduled" on its Cities card */
 .global-event-unscheduled { color: #c0392b; font-weight: 700; }
@@ -157,7 +157,7 @@
 .global-event-tag-soon { background: var(--ui-accent, #f5a623); color: #3a2a10; }
 /* The effect as coloured text rather than a filled chip: quieter, still easy to pick out */
 .global-event-effect { font-size: 0.95rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-.global-event-effect-up { color: #3d8a33; }
+.global-event-effect-up { color: var(--good); }
 .global-event-effect-down { color: #c0392b; }
 .global-event-effect-none { color: #999; font-size: 0.8rem; }
 /* The effect with the time left under it, right-aligned */
@@ -167,7 +167,7 @@
 .global-event:hover .global-event-chevron { color: var(--ui-accent, #f5a623); transform: translateX(2px); }
 .global-event-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #f1e7dc; }
 .global-event-bar-fill { display: block; height: 100%; opacity: 0.8; }
-.global-event-bar-up { background: #4a8f3c; }
+.global-event-bar-up { background: var(--good); }
 .global-event-bar-down { background: #c0392b; }
 .global-event-bar-none { background: #bdb5ad; }
 .global-events-more {
