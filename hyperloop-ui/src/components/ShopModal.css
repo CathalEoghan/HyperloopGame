@@ -194,11 +194,10 @@
 /* A colour-coded left bar plus a small icon per tier (via ::before) so Standard/Special/Supporter/Featured are
    told apart at a glance rather than by reading the small grey caption text. */
 .shop-tier-heading {
-    font-family: 'Courier New', monospace;
-    font-size: 0.72rem;
-    font-weight: bold;
-    letter-spacing: 2px;
-    text-transform: uppercase;
+    /* The game's own font, as a plain heading: no typewriter capitals */
+    font-family: 'Inter', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
     color: #999;
     display: flex;
     align-items: center;
@@ -227,7 +226,9 @@
    before you notice the heading above it - the same card component as everywhere else, just dressed up. */
 .shop-featured-group { padding-bottom: 4px; border-bottom: 1px dashed #e5c38a; }
 .shop-item-featured { border-color: #e8941a; box-shadow: 0 0 0 1px #e8941a, 0 2px 8px rgba(232, 148, 26, 0.25); }
-.shop-featured-tagline { margin: -4px 0 8px 11px; font-size: 0.74rem; font-style: italic; color: #b9791a; }
+/* A Featured card's reason for being there ("The longest night of the year"), under its name */
+.shop-card-tagline { margin: -2px 0 6px; font-size: 0.78rem; color: #a0702a; }
+.shop-card-tagline-bundle { margin: -4px 12px 6px; }
 
 .shop-grid {
     display: grid;
