@@ -1225,6 +1225,7 @@ overjoyed.png - <a href="https://www.flaticon.com/free-icons/excited" title="Exc
 eye.png - <a href="https://www.flaticon.com/free-icons/eye" title="eye icons">Eye icons created by Sergei Kokota - Flaticon</a>
 cog.png - <a href="https://www.flaticon.com/free-icons/settings" title="settings icons">Settings icons created by Royyan Wijaya - Flaticon</a>
 connection.png - <a href="https://www.flaticon.com/free-icons/link" title="link icons">Link icons created by Magnific - Flaticon</a>
+loop.png - <a href="https://www.flaticon.com/free-icons/hyperloop" title="hyperloop icons">Hyperloop icons created by Kalashnyk - Flaticon</a>
 
 WORK CLICK SOUNDS
 poltergeist1.mp3, poltergeist2.mp3, poltergeist3.mp3 - Universfield (Pixabay Content License)
