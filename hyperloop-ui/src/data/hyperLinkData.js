@@ -732,7 +732,7 @@ export const POSTS = {
         'So excited that {terminalName} just added {city} to their network #woo',
         'brb booking my ticket to {city} which is now connected to the loop 😊',
         'PACK YOUR BAGS we r going to {city}!!',
-        'yay #newconnection #{city}',
+        'yay #newconnection #{cityTag}',
     ],
 
     newCityTier1: [
@@ -776,7 +776,7 @@ export const POSTS = {
         'A route to {city} was non-negotiable at this point #travel #bigcity',
         'direct line to {city}??',
         'OMG no way they connected to {city} can i change loop lol',
-        'I genuinely foresee airports closing down now that this terminal is poaching all the good spots #{city}',
+        'I genuinely foresee airports closing down now that this terminal is poaching all the good spots #{cityTag}',
     ],
 
     newDevelopmentShopping: [
@@ -2410,7 +2410,7 @@ export const POSTS = {
         'anyone know what aisle the mops are at in the supermarket dont ask why',
     ],
 
-     sauna: [
+    sauna: [
         'Didn\'t think I\'d be sweating this much before my 8am loop 🥵 #sauna',
         'The man next to me in the sauna has been narrating his whole holiday for 20 minutes. I can\'t even leave I\'ve paid',
         'Finnish people do this for FUN?? #sauna',
@@ -3377,7 +3377,7 @@ export const POSTS = {
             'We\'re firing on all cylinders! So proud to set a new passenger traffic record today at {terminalName} 🏅',
             'More passengers than ever before! Thanks for making {terminalName} your go-to hub today 🌟',
         ],
-       staff_motivated: [
+        staff_motivated: [
             'Shoutout to the incredible team at {terminalName} today — you\'re the reason we keep getting better 💛',
             'Our staff are going above and beyond today. {terminalName} is in great hands 🙌',
             'Big smiles and high energy across all shifts at {terminalName} today. Our team truly rocks! ⚡',
@@ -3845,7 +3845,7 @@ export const POSTS = {
         'hot cross buns: toasted or not. i need answers 🥯',
     ],
 
-        globalEvent_royalWedding: [
+    globalEvent_royalWedding: [
         'Feel like {city} is a weird place to have a royal wedding? 👑',
         'Booked a loop to {city} just to stand in a crowd and wave at a carriage',
         'My mom has already bought a special royal wedding mug for the royal wedding in {city} lol',
@@ -3863,7 +3863,7 @@ export const POSTS = {
         'Saw the popemobile go past in {city}!! Kind of smaller than I expected tbh',
     ],
 
-        globalEvent_superstarConcert: [
+    globalEvent_superstarConcert: [
         'ITS THE DAY!!! Still cant believe i actually got tickets😭😭 {city} im coming 4 u!! 🎤',
         'The whole loop to {city} is just people in matching tour t-shirts #{cityTag}',
         'Lost my voice at the concert in {city}, defo going to need a laser pointer for work tomorrow #worthit',
@@ -3881,7 +3881,7 @@ export const POSTS = {
         'My mama texted me "be careful in {city}" like 11 times in one hour 😅',
     ],
 
-        globalEvent_nerdConvention: [
+    globalEvent_nerdConvention: [
         'So many wizards in this terminal heading to {city} for the convention 🧙',
         'Spent six months on my costume for the convention in {city}!! so excited',
         'Buzzing for the big convention in {city} today - come see my stuff at the artist alley #supportlocalart',
@@ -3899,7 +3899,7 @@ export const POSTS = {
         'How do i reason with my best friend refusing to go on the loop today cus of that viral hoax??',
     ],
 
-        globalEvent_streetCarnival: [
+    globalEvent_streetCarnival: [
         'Half the people in this terminal are already wearing feathers! The carnival in {city} is going to be wild 🎉',
         'Heading to {city} for the carnival!! Anyone else going? #{cityTag}',
         'Dancing at the carnival in {city}. No videos pls 😂',
@@ -3917,7 +3917,7 @@ export const POSTS = {
         'Heading to {city} in the fog. If I\'m not back by tomorrow, assume I got lost walking to the hotel lol',
     ],
 
-        globalEvent_marathon: [
+    globalEvent_marathon: [
         'Heading to {city} for the marathon. I\'ll be cheering and eating snacks 🏃 #{cityTag}',
         'Half the people in this terminal are wearing running shoes and carbo-loading. Is there a marathon or something happening?',
         'My sister is running the marathon in {city}. I\'ve made a sign with her face on it. She\'s going to hate it hehe',
@@ -3935,7 +3935,7 @@ export const POSTS = {
         'Rethinking my {city} plans with the strikes on, might just stay in the terminal and eat my weight in pastries lol',
     ],
 
-        globalEvent_grandPrix: [
+    globalEvent_grandPrix: [
         'Heading to {city} for the Grand Prix 🏎️ #{cityTag}',
         'Someone in the waiting area is doing car engine noises under their breath... must be going to the grand prix lol',
         'My friend has a grandstand seat at the Grand Prix in {city}, so jealous',
@@ -3953,7 +3953,7 @@ export const POSTS = {
         'Hope everyone in {city} gets their power back soon! Bringing a flashlight just in case 🔦',
     ],
 
-        vipFarewell: [
+    vipFarewell: [
         'Pretty sure someone very important just left for {city}... the manager walked them all the way to the gate 👀',
         'Where\'s our red carpet treatment? Is that a famous person or something?',
         'Was that...? In the gate going to {city}...??',
@@ -3966,7 +3966,7 @@ export const POSTS = {
         'having to navigate through this crowd of paparazzi in arrivals is a nightmare ngl lol'
     ],
 
-        globalEvent_musicFestival: [
+    globalEvent_musicFestival: [
         'Heading to {city} for my first ever music festival 🎶 #{cityTag}',
         'Half this terminal is wearing wristbands and glitter, is there something going on??',
         'My friend at the festival in {city} just sent me a video of the headliner 😭 need to be there ASAP',
@@ -3984,7 +3984,7 @@ export const POSTS = {
         'My friend is walking in a show at fashion week in {city} #proud',
     ],
 
-        globalEvent_sportsFinal: [
+    globalEvent_sportsFinal: [
         'Heading to {city} for the final in my lucky shirt 👕',
         'Half the people at this gate are in one team\'s colors and the other half are in the other team\'s 😬',
         'Can\'t believe I\'m acc going to the final in {city}!! buzzin',
@@ -3999,6 +3999,6 @@ export const POSTS = {
     globalEvent_esportsChampionship: [
         'Anyone else going to the esports championship in {city}?? Who r u supporting 🎮 #{cityTag}',
         'Pretty sure the team sitting across from me is in that esports championship happening in {city}, they just have that look lol',
-        'Told my parents playing games all day would pay off one day... #{city}',
+        'Told my parents playing games all day would pay off one day... #{cityTag}',
     ],
 }
