@@ -3768,7 +3768,7 @@ export const POSTS = {
         'my family sent me a photo of the rangoli they made this year. so colourful 🌈',
         'happy Diwali to everyone travelling today. safe journey! 🪔',
         'the lights around the terminal for Diwali are so pretty 🪔',
-        'rangoli on the floor of the terminal for Diwali. so colourful 🌈',
+        'rangoli on the floor of the terminal for Diwali, so colourful 🌈',
     ],
     specialDay_lunarNewYear: [
         'Happy Lunar New Year!! 🧧🏮',
