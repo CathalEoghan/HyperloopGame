@@ -453,7 +453,7 @@ function DepartureBoard({ purchasedCities, homeCity, terminalName, purchasedUpgr
                     <div className="flip-card"><StaticText text={entry.time} /></div>
                 </td>
                 <td {...cell(true)} style={{ opacity: isGone ? 0.4 : 1 }}>
-                    <div className="flip-card" key={showGate ? `gate-${entry.gate}` : 'gate-hidden'}>
+                    <div className="flip-card board-gate" key={showGate ? `gate-${entry.gate}` : 'gate-hidden'}>
                         {enabled
                             ? <FlapText text={gateText} maxDelay={boardInitialized ? 800 : 5500} />
                             : <StaticText text={gateText} />}
@@ -497,68 +497,58 @@ function DepartureBoard({ purchasedCities, homeCity, terminalName, purchasedUpgr
                             >{label}{id === 'departures' && nothingScheduled && <span className="board-tab-dot" onMouseEnter={e => tip.enter(e, 'dot')} onMouseLeave={tip.leave}>{tip.show('dot', 'Nothing is scheduled for departure')}</span>}</button>
                         ))}
                     </div>
-                    <div className="board-tabs" role="group" aria-label="Day shown">
+                    <div className="board-days" role="group" aria-label="Day shown">
                         {DAYS.map(([id, label]) => (
                             <button
                                 key={id}
                                 aria-pressed={day === id}
-                                className={`board-tab${day === id ? ' board-tab-active' : ''}`}
+                                className={`board-day${day === id ? ' board-day-active' : ''}`}
                                 onMouseEnter={() => { if (day !== id) playHoverSound() }}
                                 onClick={() => chooseDay(id)}
                             >{label}</button>
                         ))}
                     </div>
                     </div>
-                    {canSchedule && !isArrivals && (() => {
-                        const tooPoor = reputation < AUTOMATE_SCHEDULE_REP_COST
-                        const automateDisabled = everyCityScheduled || tooPoor
-                        // What it does, then what's stopping it (or what it costs)
-                        const automateLines = [
-                            'Gives every connected city without a departure one, at a free time and gate',
-                            everyCityScheduled
-                                ? 'Every city already has a departure, so there is nothing to do'
-                                : tooPoor
-                                    ? `Costs ${AUTOMATE_SCHEDULE_REP_COST} Reputation: you have ${Math.floor(reputation)}`
-                                    : `Costs ${AUTOMATE_SCHEDULE_REP_COST} Reputation (only charged if it schedules something)`,
-                        ]
-                        return (
-                            <div className="board-actions">
-                                <button className="board-action" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setShowSchedule(true) }}>SCHEDULE LOOP</button>
-                                <button
-                                    className="board-action"
-                                    aria-disabled={automateDisabled}
-                                    onMouseEnter={(e) => { setAutomateTip(e.currentTarget); if (!automateDisabled) playHoverSound() }}
-                                    onMouseLeave={() => setAutomateTip(null)}
-                                    onFocus={(e) => setAutomateTip(e.currentTarget)}
-                                    onBlur={() => setAutomateTip(null)}
-                                    onClick={automate}
-                                >
-                                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                                        AUTOMATE SCHEDULE
-                                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '2px', fontSize: '0.78rem', opacity: 0.85 }}>
-                                            (<img src={reputationIcon} alt="rep" style={{ width: '11px', height: '11px', border: 'none', verticalAlign: 'middle' }} />{AUTOMATE_SCHEDULE_REP_COST})
-                                        </span>
-                                    </span>
-                                </button>
-                                {automateTip && <BoostTooltip anchor={automateTip} lines={automateLines} text />}
-                            </div>
-                        )
-                    })()}
                   </div>
-                    {/* The day shown, and how the timetable stands (the tabs above already say Arrivals or Departures, and which day) */}
-                    <div className="board-subline">
-                        <span className="board-date">{today}</span>
-                        {canSchedule && (isArrivals ? (
-                            <span className="board-sched-status"> · Arrival times are handled by other terminals automatically</span>
-                        ) : (
-                            <span className={`board-sched-status${scheduledCount < totalCities ? ' board-sched-status-low' : ''}`}>
-                                {' · '}{scheduledCount} of {totalCities} {totalCities === 1 ? 'city' : 'cities'} scheduled for departure{list.length > 0 ? ' · click a departure to change it' : ''}{notice ? ` · ${notice}` : ''}
-                            </span>
-                        ))}
-                    </div>
                 </div>
                 <div className="board-side">
                 <div className="board-side-top">
+                {/* What you can do sits on the right, by the clock; what you're looking at (the tabs) on the left */}
+                    {canSchedule && !isArrivals && (() => {
+                    const tooPoor = reputation < AUTOMATE_SCHEDULE_REP_COST
+                    const automateDisabled = everyCityScheduled || tooPoor
+                    // What it does, then what's stopping it (or what it costs)
+                    const automateLines = [
+                        'Gives every connected city without a departure one, at a free time and gate',
+                        everyCityScheduled
+                            ? 'Every city already has a departure, so there is nothing to do'
+                            : tooPoor
+                                ? `Costs ${AUTOMATE_SCHEDULE_REP_COST} Reputation: you have ${Math.floor(reputation)}`
+                                : `Costs ${AUTOMATE_SCHEDULE_REP_COST} Reputation (only charged if it schedules something)`,
+                    ]
+                    return (
+                        <div className="board-actions">
+                            <button className="board-action" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setShowSchedule(true) }}>SCHEDULE LOOP</button>
+                            <button
+                                className="board-action"
+                                aria-disabled={automateDisabled}
+                                onMouseEnter={(e) => { setAutomateTip(e.currentTarget); if (!automateDisabled) playHoverSound() }}
+                                onMouseLeave={() => setAutomateTip(null)}
+                                onFocus={(e) => setAutomateTip(e.currentTarget)}
+                                onBlur={() => setAutomateTip(null)}
+                                onClick={automate}
+                            >
+                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                                    AUTOMATE SCHEDULE
+                                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '2px', fontSize: '0.78rem', opacity: 0.85 }}>
+                                        (<img src={reputationIcon} alt="rep" style={{ width: '11px', height: '11px', border: 'none', verticalAlign: 'middle' }} />{AUTOMATE_SCHEDULE_REP_COST})
+                                    </span>
+                                </span>
+                            </button>
+                            {automateTip && <BoostTooltip anchor={automateTip} lines={automateLines} text />}
+                        </div>
+                    )
+                })()}
                 <BoardClock />
                 {onClose && (
                     <button onClick={() => { playClickSound2(); onClose() }} style={{
@@ -572,19 +562,18 @@ function DepartureBoard({ purchasedCities, homeCity, terminalName, purchasedUpgr
                     ><img src={closeIcon} alt="" className="modal-close-icon" /> CLOSE</button>
                 )}
                 </div>
-                {/* Clearing the whole timetable: a quiet link, out of the way of the everyday buttons, and asked twice */}
-                {canSchedule && !isArrivals && scheduledCount > 0 && (confirmClear ? (
-                    <div className="board-clear board-clear-confirm">
-                        <span>Clear all {scheduledCount} departure{scheduledCount === 1 ? '' : 's'}?</span>
-                        <button className="board-clear-link board-clear-yes" onMouseEnter={() => playHoverSound()} onClick={clearAll}>Yes, clear</button>
-                        <button className="board-clear-link" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setConfirmClear(false) }}>Cancel</button>
-                    </div>
-                ) : (
-                    <button className="board-clear board-clear-link" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); clearGuard.shown(); setConfirmClear(true) }}>
-                        Clear timetable
-                    </button>
-                ))}
                 </div>
+            </div>
+            {/* The day shown, and how the timetable stands (the tabs above already say Arrivals or Departures, and which day) */}
+            <div className="board-subline board-subline-row">
+                <span className="board-date">{today}</span>
+                {canSchedule && (isArrivals ? (
+                    <span className="board-sched-status">Arrival times are set by the other terminals</span>
+                ) : (
+                    <span className={`board-sched-status${scheduledCount < totalCities ? ' board-sched-status-low' : ''}`}>
+                        {scheduledCount} of {totalCities} {totalCities === 1 ? 'city' : 'cities'} scheduled{notice ? ` · ${notice}` : ''}
+                    </span>
+                ))}
             </div>
             {list.length === 0 ? (
                 purchasedCities.length <= 1 ? (
@@ -627,6 +616,24 @@ function DepartureBoard({ purchasedCities, homeCity, terminalName, purchasedUpgr
                         ))}
                     </tbody>
                 </table>
+            )}
+            {/* How to change a departure: under the timetable, out of the way of the date line */}
+            {canSchedule && !isArrivals && list.length > 0 && (
+                <div className="board-edit-row">
+                    <p className="board-edit-hint">Click a departure to change or remove it.</p>
+                    {/* Clearing the whole timetable: a quiet link by the editing hint, out of the way of the everyday buttons, and asked twice */}
+                    {canSchedule && !isArrivals && scheduledCount > 0 && (confirmClear ? (
+                        <div className="board-clear board-clear-confirm">
+                            <span>Clear all {scheduledCount} departure{scheduledCount === 1 ? '' : 's'}?</span>
+                            <button className="board-clear-link board-clear-yes" onMouseEnter={() => playHoverSound()} onClick={clearAll}>Yes, clear</button>
+                            <button className="board-clear-link" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setConfirmClear(false) }}>Cancel</button>
+                        </div>
+                    ) : (
+                        <button className="board-clear board-clear-link" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); clearGuard.shown(); setConfirmClear(true) }}>
+                            Clear timetable
+                        </button>
+                    ))}
+                </div>
             )}
             {/* In the page itself, not the board: the board's pop-in animation would otherwise pin a fixed overlay to it */}
             {showSchedule && createPortal(
