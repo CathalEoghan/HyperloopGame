@@ -5,7 +5,18 @@ import {
     playBottomNavbarHoverSound
 } from '../utils/sound.js'
 
+import terminalIcon from '../assets/misc/terminal.png'
+import cityIcon from '../assets/misc/city.png'
+import constructionIcon from '../assets/misc/construction.png'
+import progressIcon from '../assets/misc/progress.png'
+import rocketIcon from '../assets/misc/rocket.png'
+import cogIcon from '../assets/misc/cog.png'
+
 import './BottomNav.css'
+
+// Each tab's icon, before its name (decorative: the name says it all, so screen readers skip it)
+const TAB_ICONS = { Home: terminalIcon, Cities: cityIcon, Development: constructionIcon, Progress: progressIcon, Prestige: rocketIcon, Settings: cogIcon }
+const TabIcon = ({ tab }) => <img src={TAB_ICONS[tab]} alt="" aria-hidden="true" className="nav-tab-icon" draggable={false} />
 
 // How many new cities or developments wait on a page (utils/newUnlocks.js), or rewards to claim on Progress
 // (utils/progressRewards.js): a small red count beside its name
@@ -41,6 +52,7 @@ function BottomNav({ activeTab, onSelect, showPrestige = true, newCities = 0, ne
                 onMouseEnter={playBottomNavbarHoverSound}
                 onClick={() => { if (activeTab !== "Home") handleClick("Home", "Home") }}
             >
+                <TabIcon tab="Home" />
                 Home
             </button>
 
@@ -50,6 +62,7 @@ function BottomNav({ activeTab, onSelect, showPrestige = true, newCities = 0, ne
                 onMouseEnter={playBottomNavbarHoverSound}
                 onClick={() => handleClick("Cities", targetCities)}
             >
+                <TabIcon tab="Cities" />
                 Cities
                 <NewCount count={newCities} />
             </button>
@@ -60,6 +73,7 @@ function BottomNav({ activeTab, onSelect, showPrestige = true, newCities = 0, ne
                 onMouseEnter={playBottomNavbarHoverSound}
                 onClick={() => handleClick("Development", targetDevelopment)}
             >
+                <TabIcon tab="Development" />
                 Development
                 <NewCount count={newDevelopments} />
             </button>
@@ -70,6 +84,7 @@ function BottomNav({ activeTab, onSelect, showPrestige = true, newCities = 0, ne
                 onMouseEnter={playBottomNavbarHoverSound}
                 onClick={() => handleClick("Progress", targetProgress)}
             >
+                <TabIcon tab="Progress" />
                 Progress
                 <NewCount count={progressRewards} what={progressRewards === 1 ? 'reward to claim' : 'rewards to claim'} />
             </button>
@@ -82,6 +97,7 @@ function BottomNav({ activeTab, onSelect, showPrestige = true, newCities = 0, ne
                 onMouseEnter={playBottomNavbarHoverSound}
                 onClick={() => handleClick("Prestige", targetPrestige)}
             >
+                <TabIcon tab="Prestige" />
                 Prestige
             </button>
             )}
@@ -92,6 +108,7 @@ function BottomNav({ activeTab, onSelect, showPrestige = true, newCities = 0, ne
                 onMouseEnter={playBottomNavbarHoverSound}
                 onClick={() => handleClick("Settings", targetSettings)}
             >
+                <TabIcon tab="Settings" />
                 Settings
             </button>
         </div>

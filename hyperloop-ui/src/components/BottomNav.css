@@ -72,13 +72,32 @@ font-family: 'Inter', sans-serif;
 }
 
 
-/* Up to six tabs (Home to Settings) have to fit on a narrow screen */
+/* Each tab's icon sits before its name, the pair centred in the tab */
+.bottomNav button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.bottomNav .nav-tab-icon {
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
+    margin-right: 9px;
+    flex-shrink: 0;
+    pointer-events: none;
+}
+
+/* Up to six tabs (Home to Settings) have to fit on a narrow screen: the icon goes above the name, smaller */
 @media (max-width: 600px) {
     .bottomNav button {
         font-size: 0.72rem;
         padding: 0 2px;
         min-width: 0;
+        flex-direction: column;
+        gap: 3px;
     }
+    .bottomNav .nav-tab-icon { width: 20px; height: 20px; margin-right: 0; }
+    .bottomNav .nav-new-count { position: absolute; top: 4px; right: 6px; margin-left: 0; }
 }
 
 /* New cities or developments waiting on that page (utils/newUnlocks.js) */
