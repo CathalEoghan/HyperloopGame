@@ -790,7 +790,7 @@ function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
                         <span className="settings-label-title">Manager Title</span>
-                        <span className="settings-label-desc">How emails address you: a title uses your surname ("Dear Dr. Smith"), None your first name.</span>
+                        <span className="settings-label-desc">How emails address you. A title uses your surname ("Dear Dr. Smith"); None uses your first name.</span>
                     </div>
                     <div className="settings-options">
                         {/* Round chips, as on the new-game screen's "What should we call you?" */}
@@ -815,7 +815,7 @@ function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [
                 <div className="settings-row">
                     <div className="settings-label">
                         <span className="settings-label-title">Auto-Claim Rank-Ups<ResetLink show={autoClaimRankUps} onReset={() => handleAutoClaimToggle(false)} what="Auto-Claim Rank-Ups" /></span>
-                        <span className="settings-label-desc">Claims each rank-up with a random city and no pop-up, so you don't choose or re-roll.</span>
+                        <span className="settings-label-desc">Rank-ups are claimed for you with a random city and no pop-up, so you can't choose or re-roll the city.</span>
                     </div>
                     <Toggle on={autoClaimRankUps} onChange={handleAutoClaimToggle} label="Auto-Claim Rank-Ups" />
                 </div>
@@ -862,7 +862,7 @@ function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [
                 <div className="settings-row">
                     <div className="settings-label">
                         <span className="settings-label-title">Sounds<ResetLink show={soundChanged} onReset={resetSound} what="Sounds" /></span>
-                        <span className="settings-label-desc">All of the game's sound, and its overall volume.</span>
+                        <span className="settings-label-desc">Turns all of the game's sound on or off. The slider sets the overall volume.</span>
                     </div>
                     <div className="settings-sound-master">
                         {/* Master volume, where people look for it (it's also first in Sound Volumes below) */}
@@ -882,7 +882,7 @@ function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
                         <span className="settings-label-title">Station Announcements<ResetLink show={announceMode !== 'all'} onReset={() => handleAnnounceMode('all')} what="Station Announcements" /></span>
-                        <span className="settings-label-desc">Calls over the terminal's speakers. All adds boarding calls, delays, welcomes and greetings to the final calls.</span>
+                        <span className="settings-label-desc">Calls over the terminal's speakers. "Final calls" plays only those; All adds boarding calls, delays, welcomes and greetings.</span>
                     </div>
                     <div className="settings-options">
                         <OptionBtn active={announceMode === 'all'} onClick={() => handleAnnounceMode('all')}>All</OptionBtn>
@@ -966,7 +966,7 @@ function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
                         <span className="settings-label-title">Browser Notifications</span>
-                        <span className="settings-label-desc">A notification when a departure, arrival, delay, event or rank-up needs you while this tab is hidden.</span>
+                        <span className="settings-label-desc">Get a notification when a departure, arrival, delay, event or rank-up needs you while this tab is hidden.</span>
                         {notifyMessage && <span className="settings-label-desc" style={{ color: '#c0392b' }}>{notifyMessage}</span>}
                     </div>
                     <Toggle on={notify} onChange={handleNotifyToggle} label="Browser Notifications" />
@@ -978,7 +978,7 @@ function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [
                 <div className="settings-row">
                     <div className="settings-label">
                         <span className="settings-label-title">Globe Texture Quality<ResetLink show={globeQuality !== 'auto'} onReset={() => handleQualityChange('auto')} what="Globe Texture Quality" /></span>
-                        <span className="settings-label-desc">Sharper globes take longer to load; Auto picks for your device. Applies next time you open Home.</span>
+                        <span className="settings-label-desc">Sharper globes take longer to load. Auto picks one for your device. Changes apply the next time you open Home.</span>
                         {/* Why Auto chose less than Max here, so a lighter globe on a computer that seems capable isn't a mystery */}
                         {globeQuality === 'auto' && autoGlobeQualityReason() && (
                             <span className="settings-label-desc settings-auto-reason">Auto chose {{ '2k': 'Standard', '8k': 'Ultra' }[autoGlobeQuality()]} because {autoGlobeQualityReason()}. You can still pick a sharper one; if the globe gets jerky, go back to Auto.</span>
@@ -1001,7 +1001,7 @@ function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
                         <span className="settings-label-title">Globe Clouds<ResetLink show={globeClouds !== defaultWithout(GLOBE_CLOUDS_KEY, getGlobeClouds)} onReset={() => resetClouds(GLOBE_CLOUDS_KEY, setGlobeClouds, getGlobeClouds)} what="Globe Clouds" /></span>
-                        <span className="settings-label-desc">Soft drifting clouds that fade as you zoom in.{localStorage.getItem(GLOBE_CLOUDS_KEY) === null && (savedGlobeQuality() || autoGlobeQuality()) === '2k' ? ' Off at first on the Standard globe; turn them on if you like.' : ''}</span>
+                        <span className="settings-label-desc">Soft clouds drifting over the globe, fading as you zoom in.{localStorage.getItem(GLOBE_CLOUDS_KEY) === null && (savedGlobeQuality() || autoGlobeQuality()) === '2k' ? ' Off at first on the Standard globe; turn them on if you like.' : ''}</span>
                     </div>
                     <Toggle on={globeClouds} onChange={handleCloudsChange} label="Globe Clouds" />
                 </div>
@@ -1009,14 +1009,14 @@ function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [
                     <div className="settings-label">
                         <span className="settings-label-title">Live Clouds<ResetLink show={globeLiveClouds !== defaultWithout(GLOBE_LIVE_CLOUDS_KEY, getGlobeLiveClouds)} onReset={() => resetClouds(GLOBE_LIVE_CLOUDS_KEY, setGlobeLiveClouds, getGlobeLiveClouds)} what="Live Clouds" /></span>
                         <span className="settings-label-desc">Real cloud cover from a satellite picture, updated every three hours. Needs an internet connection.</span>
-                        {!globeClouds && <span className="settings-label-desc settings-needs">Needs Globe Clouds on.</span>}
+                        {!globeClouds && <span className="settings-label-desc settings-needs">Turn on Globe Clouds to use this.</span>}
                     </div>
                     <Toggle on={globeLiveClouds && globeClouds} onChange={handleLiveCloudsChange} label="Live Clouds" disabled={!globeClouds} />
                 </div>
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
                         <span className="settings-label-title">Global Event Rings<ResetLink show={!eventRings} onReset={() => handleEventRingsToggle(true)} what="Global Event Rings" /></span>
-                        <span className="settings-label-desc">Green and red rings under cities with a Global Event.</span>
+                        <span className="settings-label-desc">Green and red rings under cities that have a Global Event.</span>
                     </div>
                     <Toggle on={eventRings} onChange={handleEventRingsToggle} label="Global Event Rings" />
                 </div>
@@ -1043,15 +1043,15 @@ function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [
                 <div className="settings-row">
                     <div className="settings-label">
                         <span className="settings-label-title">Reduce Motion<ResetLink show={reduceMotionOn !== defaultWithout('reduceMotion', reduceMotion)} onReset={resetReduceMotion} what="Reduce Motion" /></span>
-                        <span className="settings-label-desc">Stops pulsing, sliding, flip tiles and rolling numbers. Starts out matching your computer's setting.</span>
+                        <span className="settings-label-desc">Stops pulsing and sliding animations, flip tiles and rolling numbers. At first it matches your computer's setting.</span>
                     </div>
                     <Toggle on={reduceMotionOn} onChange={handleReduceMotionToggle} label="Reduce Motion" />
                 </div>
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
                         <span className="settings-label-title">Camera Flashes<ResetLink show={!cameraFlashesOnState} onReset={() => handleCameraFlashesToggle(true)} what="Camera Flashes" /></span>
-                        <span className="settings-label-desc">Soft flashes in the press conference as you move on from each question.</span>
-                        {reduceMotionOn && <span className="settings-label-desc settings-needs">Off while Reduce Motion is on.</span>}
+                        <span className="settings-label-desc">Soft camera flashes in the press conference as you move on from each question.</span>
+                        {reduceMotionOn && <span className="settings-label-desc settings-needs">Turned off while Reduce Motion is on.</span>}
                     </div>
                     <Toggle on={cameraFlashesOnState && !reduceMotionOn} onChange={handleCameraFlashesToggle} label="Camera Flashes" disabled={reduceMotionOn} />
                 </div>
@@ -1187,7 +1187,7 @@ function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
                         <span className="settings-label-title">Profile Picture</span>
-                        <span className="settings-label-desc">The picture on your Manager account's posts. Same as your email picture, or switch that off to choose another.</span>
+                        <span className="settings-label-desc">The picture on your Manager account's posts. It matches your email picture unless you switch that off.</span>
                         {hlUploadError && <span className="settings-label-desc" style={{ color: '#c0392b' }}>That picture couldn't be used. Try a JPG or PNG image.</span>}
                     </div>
                     <div className="settings-pfp-same">
@@ -1229,14 +1229,14 @@ function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
                         <span className="settings-label-title">Export Save</span>
-                        <span className="settings-label-desc">Download your save as a file, to back it up or move it to another device.</span>
+                        <span className="settings-label-desc">Download your save as a file to back it up or move it to another device.</span>
                     </div>
                     <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onExportSave(); }}>Export</button>
                 </div>
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
                         <span className="settings-label-title">Import Save</span>
-                        <span className="settings-label-desc">Load an exported save file. It replaces your current game.</span>
+                        <span className="settings-label-desc">Load a save file you exported. It replaces your current game.</span>
                         {importError && <span className="settings-label-desc" style={{ color: '#c0392b' }}>{importError}</span>}
                     </div>
                     <input type="file" accept=".json" ref={fileInputRef} style={{ display: 'none' }} onChange={handleImport} />
@@ -1245,7 +1245,7 @@ function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
                         <span className="settings-label-title">Reset Settings</span>
-                        <span className="settings-label-desc">Puts sound, graphics, accessibility and units back to how they started, then reloads. Your game, names and pictures stay.</span>
+                        <span className="settings-label-desc">Puts sound, graphics, accessibility and units back to their defaults, then reloads the game. Your progress, names and pictures are kept.</span>
                     </div>
                     {confirmReset ? (
                         <div style={{ display: 'flex', gap: '8px' }}>
@@ -1308,7 +1308,7 @@ function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
                         <span className="settings-label-title">Keyboard Shortcuts</span>
-                        <span className="settings-label-desc">Number keys for the tabs, Esc, / to search here, and the press conference keys.</span>
+                        <span className="settings-label-desc">Number keys for the tabs, Esc, / to search Settings, and the press conference keys.</span>
                     </div>
                     <button className="settings-save-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setShowShortcuts(true); }}>View</button>
                 </div>
