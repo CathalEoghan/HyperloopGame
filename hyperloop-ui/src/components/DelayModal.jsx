@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { playBoardClickSound as playClickSound2, playBoardHoverSound as playHoverSound, playEventSound, playNotEnoughFundsSound } from '../utils/sound.js'
+import { playBoardClickSound as playClickSound2, playBoardHoverSound as playHoverSound, playDelaySound, playNotEnoughFundsSound } from '../utils/sound.js'
 import cashIcon from '../assets/misc/cash.png'
 import reputationIcon from '../assets/misc/reputation.png'
 import AbbreviatedNumber from './AbbreviatedNumber.jsx'
@@ -27,7 +27,7 @@ function DelayModal({ delay, onCompensate, onDismiss, economyManager, balance })
     const canAffordCompensation = balance >= adjustedCompensation
 
     useEffect(() => {
-        playEventSound()
+        playDelaySound()
     }, [])
 
     return (

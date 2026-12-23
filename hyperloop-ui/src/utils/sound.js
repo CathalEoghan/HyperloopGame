@@ -16,6 +16,7 @@ import automatedScheduleSound from '../assets/sounds/automatedSchedule.mp3'
 import developmentUnlocked from '../assets/sounds/developmentUnlocked.mp3'
 import newGlobalEvent from '../assets/sounds/newGlobalEvent.mp3'
 import eventSound from '../assets/sounds/eventSound.mp3'
+import delaySound from '../assets/sounds/delay.mp3'
 import diceRollSound from '../assets/sounds/diceRoll.mp3'
 import tier3CitySound from '../assets/sounds/tier3City.mp3'
 import dailyLoginSound from '../assets/sounds/dailyLogin.wav'
@@ -113,6 +114,7 @@ export const SOUND_CATEGORIES = [
     { key: 'construction', label: 'Construction Sound', group: 'Terminal' },
     { key: 'saveSound', label: 'Save Sound', group: 'Interface' },
     { key: 'farewellGreeting', label: 'Farewell/Greeting Notification', group: 'Terminal' },
+    { key: 'delay', label: 'Delay Notification', group: 'Terminal' },
 ]
 export const SOUND_GROUPS = ['Music', 'Terminal', 'Notifications', 'Press Conference', 'Interface']
 
@@ -258,6 +260,8 @@ function playHover(src = hoverSound) {
 }
 
 export const playEventSound = () => play(eventSound, 'event')
+// A loop running late (the delay popup): its own sound, so it isn't mistaken for a random event
+export const playDelaySound = () => play(delaySound, 'delay')
 // A Global Event Campaign: a boost in one of the player's cities, and the Reputation it brings (App.jsx)
 export const playGlobalEventSound = () => play(newGlobalEvent, 'globalEvent')
 export const playDiceRollSound = () => play(diceRollSound, 'clickSounds')
