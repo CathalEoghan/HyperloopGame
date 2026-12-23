@@ -1486,8 +1486,8 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
         return () => window.removeEventListener('globeCloudsChange', onCloudsChange)
     }, [])
 
-    // The trophy button is fixed to the bottom of the window, but the globe can sit lower than expected (a long
-    // terminal name wraps onto more lines on a narrow window). Keep the controls column ending above the trophy.
+    // The medal (Achievements) button is fixed to the bottom of the window, but the globe can sit lower than expected (a long
+    // terminal name wraps onto more lines on a narrow window). Keep the controls column ending above the medal.
     const rightControlsRef = useRef(null)
     useEffect(() => {
         const fit = () => {

@@ -3,7 +3,7 @@ import { useEscapeToClose } from '../utils/useEscapeToClose.js'
 import { useHoverTip } from './useHoverTip.jsx'
 import './AchievementsModal.css'
 import './HyperLink.css'
-import trophyIcon from '../assets/misc/trophy.svg'
+import medalIcon from '../assets/misc/medal.png'
 import padlockIcon from '../assets/misc/padlock.png'
 import closeIcon from '../assets/misc/close.png'
 import { playHoverSound, playClickSound2 } from '../utils/sound.js'
@@ -33,7 +33,7 @@ export function AchievementsButton({ unseen = 0, showBubble = false, bubbleKey =
                 aria-label="Achievements"
             >
                 {tip.show('btn', unseen > 0 ? `Achievements · ${unseen} new` : 'Achievements')}
-                <img src={trophyIcon} alt="Achievements" />
+                <img src={medalIcon} alt="Achievements" />
                 {unseen > 0 && <span className="hyperlink-badge">{unseen > 9 ? '9+' : unseen}</span>}
             </button>
         </div>
@@ -165,7 +165,7 @@ export default function AchievementsModal({ achievementManager, purchasedUpgrade
                 <span className={`achievement-card-logo${isDone ? '' : ' achievement-card-logo-locked'}`}>
                     {logo
                         ? <img src={logo} alt="" loading="lazy" />
-                        : <img src={isDone ? trophyIcon : padlockIcon} alt="" className="achievement-card-emoji" />}
+                        : <img src={isDone ? medalIcon : padlockIcon} alt="" className="achievement-card-emoji" />}
                     {logo && !isDone && <span className="achievement-card-lock" style={{ '--lock-icon': `url(${padlockIcon})` }} aria-hidden="true" />}
                 </span>
                 <div className="achievement-card-text">
@@ -192,7 +192,7 @@ export default function AchievementsModal({ achievementManager, purchasedUpgrade
             <div className="achievements-panel" onClick={e => e.stopPropagation()} role="dialog" aria-label="Achievements">
                 <div className="achievements-header">
                     <div className="achievements-title">
-                        <img src={trophyIcon} alt="" />
+                        <img src={medalIcon} alt="" />
                         <span>Achievements</span>
                         <span className="achievements-count">{count} / {total}</span>
                         <span className="achievements-progress" aria-hidden="true"><span style={{ width: `${pct}%` }} /></span>
@@ -238,7 +238,7 @@ export default function AchievementsModal({ achievementManager, purchasedUpgrade
                         <div className="achievement-bonuses">
                             {bonuses.map(b => (
                                 <div key={b.name} className="achievement-bonus">
-                                    <img src={trophyIcon} alt="" className="achievement-bonus-icon" />
+                                    <img src={medalIcon} alt="" className="achievement-bonus-icon" />
                                     <div className="achievement-bonus-text">
                                         <span className="achievement-bonus-name">{b.name}</span>
                                         <span className="achievement-bonus-what">{b.what}</span>
