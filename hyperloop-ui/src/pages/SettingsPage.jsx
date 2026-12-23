@@ -2,6 +2,7 @@ import '../components/PopupKit.css'
 import { reduceMotion, setReduceMotion, applyReduceMotion } from '../utils/reduceMotion.js'
 import { colourBlind, setColourBlind } from '../utils/colourBlind.js'
 import { textSize, setTextSize } from '../utils/textSize.js'
+import { POPUP_KEYS, popupsOn, setPopupsOn } from '../utils/popupSettings.js'
 import { cameraFlashesSetting, setCameraFlashes } from '../utils/cameraFlashes.js'
 import { globeEventRingsOn, setGlobeEventRings } from '../utils/globeEventRings.js'
 import MaskIcon from '../components/MaskIcon.jsx'
@@ -9,7 +10,7 @@ import caretIcon from '../assets/misc/caret.png'
 import { useState, useRef, useEffect, useLayoutEffect } from 'react'
 import { getDistanceUnit, setDistanceUnit, getTimeFormat, setTimeFormat, formatClock } from '../utils/units.js'
 import { fullscreenSupported, isFullscreen, setFullscreen, onFullscreenChange } from '../utils/display.js'
-import { playHoverSound, playClickSound2, playSaveConfirmSound, SOUND_CATEGORIES, SOUND_GROUPS, getCategoryVolume, setCategoryVolume, isCategoryMuted, setCategoryMuted, setSoundEnabled as saveSoundEnabled } from '../utils/sound.js'
+import { playHoverSound, playClickSound2, playSaveConfirmSound, SOUND_CATEGORIES, SOUND_GROUPS, getCategoryVolume, setCategoryVolume, isCategoryMuted, setCategoryMuted, setSoundEnabled as saveSoundEnabled, backgroundSoundOn, setBackgroundSound, BACKGROUND_SOUND_KEY } from '../utils/sound.js'
 import CreditsModal from '../components/CreditsModal.jsx'
 import ImportSaveModal from '../components/ImportSaveModal.jsx'
 import BirthdayPicker from '../components/BirthdayPicker.jsx'
@@ -221,7 +222,8 @@ function ShortcutsModal({ onClose, prestigeOnBar }) {
 // Back to how they started: the sound, graphics, accessibility and units choices (not the game, names, pictures or perks)
 const RESET_SETTING_KEYS = ['soundEnabled', 'soundVolumes', 'soundMuted', 'hyperloop_announcements', 'hyperloop_announcer_voice', 'hyperloop_notifications',
     'globeQuality', 'globeNightMode', 'globeClouds', 'globeLiveClouds', 'globeEventRings', 'hyperloop_event_tint', 'splitFlap',
-    'reduceMotion', 'cameraFlashes', 'colourBlind', 'textSize', 'distanceUnit', 'timeFormat']
+    'reduceMotion', 'cameraFlashes', 'colourBlind', 'textSize', 'distanceUnit', 'timeFormat',
+    BACKGROUND_SOUND_KEY, ...Object.values(POPUP_KEYS)]
 
 function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [], onTerminalNameChange, lastSaved, onDeleteSave, onExportSave, onImportSave, onManualSave, onReputationBonus, onSurprise, topOffset = 113 }) {
     const [logOpen, setLogOpen] = useState(false)
@@ -571,6 +573,10 @@ function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [
     const [reduceMotionOn, setReduceMotionOn] = useState(() => reduceMotion())
     const [colourBlindOn, setColourBlindOn] = useState(() => colourBlind())
     const [textSizeChoice, setTextSizeChoice] = useState(() => textSize())
+    const [bgSound, setBgSoundState] = useState(() => backgroundSoundOn())
+    const handleBgSound = (on) => { setBackgroundSound(on); setBgSoundState(on) }
+    const [popups, setPopupsState] = useState(() => ({ achievements: popupsOn('achievements'), globalEvents: popupsOn('globalEvents'), emails: popupsOn('emails') }))
+    const handlePopups = (kind, on) => { setPopupsOn(kind, on); setPopupsState(p => ({ ...p, [kind]: on })) }
     const handleTextSize = (size) => { setTextSize(size); setTextSizeChoice(size) }
     const handleColourBlindToggle = (on) => { setColourBlind(on); setColourBlindOn(on) }
     const handleReduceMotionToggle = (on) => {
@@ -887,6 +893,13 @@ function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [
                 </div>
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
+                        <span className="settings-label-title">Sounds in Background<ResetLink show={!bgSound} onReset={() => handleBgSound(true)} what="Sounds in Background" /></span>
+                        <span className="settings-label-desc">Keeps playing the game's sounds while its tab is hidden. Off: the game goes quiet until you come back to it.</span>
+                    </div>
+                    <Toggle on={bgSound} onChange={handleBgSound} label="Sounds in Background" />
+                </div>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
                         <span className="settings-label-title">Station Announcements<ResetLink show={announceMode !== 'all'} onReset={() => handleAnnounceMode('all')} what="Station Announcements" /></span>
                         <span className="settings-label-desc">Calls over the terminal's speakers. "Final calls" plays only those; All adds boarding calls, delays, welcomes and greetings.</span>
                     </div>
@@ -976,6 +989,27 @@ function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [
                         {notifyMessage && <span className="settings-label-desc" style={{ color: '#c0392b' }}>{notifyMessage}</span>}
                     </div>
                     <Toggle on={notify} onChange={handleNotifyToggle} label="Browser Notifications" />
+                </div>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
+                        <span className="settings-label-title">Achievement Pop-Ups<ResetLink show={!popups.achievements} onReset={() => handlePopups('achievements', true)} what="Achievement Pop-Ups" /></span>
+                        <span className="settings-label-desc">A pop-up when you unlock an achievement. Off: they still unlock, with a count on the medal button.</span>
+                    </div>
+                    <Toggle on={popups.achievements} onChange={v => handlePopups('achievements', v)} label="Achievement Pop-Ups" />
+                </div>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
+                        <span className="settings-label-title">Global Event Pop-Ups<ResetLink show={!popups.globalEvents} onReset={() => handlePopups('globalEvents', true)} what="Global Event Pop-Ups" /></span>
+                        <span className="settings-label-desc">A pop-up when a Global Event campaign starts in one of your cities. Off: its Reputation is still paid.</span>
+                    </div>
+                    <Toggle on={popups.globalEvents} onChange={v => handlePopups('globalEvents', v)} label="Global Event Pop-Ups" />
+                </div>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
+                        <span className="settings-label-title">Email Pop-Ups<ResetLink show={!popups.emails} onReset={() => handlePopups('emails', true)} what="Email Pop-Ups" /></span>
+                        <span className="settings-label-desc">"New email!" and pop-ups when a request is fulfilled, failed or settled. Off: emails still arrive, with their sound and count.</span>
+                    </div>
+                    <Toggle on={popups.emails} onChange={v => handlePopups('emails', v)} label="Email Pop-Ups" />
                 </div>
             </div>
 
@@ -1269,7 +1303,7 @@ function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
                         <span className="settings-label-title">Reset Settings</span>
-                        <span className="settings-label-desc">Puts sound, graphics, accessibility and units back to their defaults, then reloads the game. Your progress, names and pictures are kept.</span>
+                        <span className="settings-label-desc">Puts sound and alerts, graphics, accessibility and units back to their defaults, then reloads the game. Your progress, names and pictures are kept.</span>
                     </div>
                     {confirmReset ? (
                         <div style={{ display: 'flex', gap: '8px' }}>

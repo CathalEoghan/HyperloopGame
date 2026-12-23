@@ -289,6 +289,11 @@ const SETTINGS_KEYS = [
     'colourBlind',
     // Text Size: 'small' / 'large', absent at Normal (utils/textSize.js)
     'textSize',
+    // Sounds in Background, and the pop-ups switched off in Settings > Sound & Alerts: 'off', absent when on
+    'hyperloop_background_sound',
+    'hyperloop_popups_achievements',
+    'hyperloop_popups_global_events',
+    'hyperloop_popups_emails',
     'hyperloop_notifications',
     'terminalBoardTab',
     // The Cities and Development pages' sort order and filter tab, and the Achievements panel's

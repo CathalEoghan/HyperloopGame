@@ -87,6 +87,7 @@ import { RANK_MILESTONES } from "./utils/rankMilestones.js";
 import { AUTO_WORK_INTERVAL_MS, workClicksDue, autoWorkEnabled } from "Managers/PrestigeManager/autoWork.js";
 import { autoClaimRankUpsEnabled, AUTO_CLAIM_RANKUPS_KEY } from "./utils/autoClaimRankUps.js";
 import { videoMessagePopupsEnabled } from "./utils/videoMessagePopups.js";
+import { popupsOn } from "./utils/popupSettings.js";
 import { bumpLivestreamClicks, livestreamRepFor } from "Managers/PrestigeManager/livestream.js";
 import { isBirthday, BIRTHDAY_PAID_KEY } from "Managers/PrestigeManager/birthday.js";
 import { PRESTIGE_VALUES, PRESTIGE_UPGRADES } from "Managers/PrestigeManager/prestigeUpgrades.js";
@@ -444,9 +445,11 @@ function App() {
     const items = ids.length > 3
       ? [{ key: `batch-${Date.now()}`, title: `${ids.length} achievements unlocked!`, subtitle: 'Click the medal button at the bottom right to see them.' }]
       : ids.map(id => ({ key: id, id, achievement: true, title: AchievementManager.byId(id).name, subtitle: AchievementManager.byId(id).description }));
-    setAchievementQueue(prev => [...prev, ...items]);
+    // Not with Achievement Pop-Ups off (Settings): the red count on the medal button still shows they're there
+    if (popupsOn('achievements')) setAchievementQueue(prev => [...prev, ...items]);
     // Same indications as the Hyper-Link button: pulse and red count (from the unseen total), and a bubble for 3 seconds
     setUnseenAchievements(achievements.unseenCount);
+    if (!popupsOn('achievements')) return;
     if (quizOnRef.current) { heldDuringQuiz.current.achievementBubble = true; return; }
     setAchievementBubble(n => n + 1);
     clearTimeout(achievementBubbleTimer.current);
@@ -1103,7 +1106,7 @@ function App() {
             title: `People travelling to the ${e.name} in ${e.city} are flocking to your loops!`,
             subtitle: `+${GLOBAL_EVENT_CAMPAIGN_REP} Reputation${still(e)}`,
           }))
-      setAchievementQueue(prev => [...prev, ...toasts])
+      if (popupsOn('globalEvents')) setAchievementQueue(prev => [...prev, ...toasts])
     }
     // Forget the ones that have ended: nothing can find them again
     for (const key of st.counted) if (Number(key.split('@').pop()) <= now) { st.counted.delete(key); changed = true }
@@ -1309,8 +1312,9 @@ function App() {
     if (emailsMutedRef.current) return
     if (quizOnRef.current) { heldDuringQuiz.current.email = true; return }
     playNewEmailSound()
-    // The sound plays wherever the player is, including in the inbox; the bubble only when it isn't open
-    if (emailsOpenRef.current) return
+    // The sound plays wherever the player is, including in the inbox; the bubble only when it isn't open, and Email
+    // Pop-Ups are on (Settings)
+    if (emailsOpenRef.current || !popupsOn('emails')) return
     setEmailBubble(true)
     setTimeout(() => setEmailBubble(false), 3000)
   }
@@ -1393,7 +1397,7 @@ function App() {
     if (!emailsOpenRef.current) { const fresh = emailEngine.dropOld(list, now); if (fresh !== list) { list = fresh; changed = true } }
     if (changed) { setEmails(list); if (announced) announceEmail() }
     if (settledUnread.length) settleUnreadReplies(settledUnread, now)
-    if (fulfilledToasts.length) setAchievementQueue(prev => [...prev, ...fulfilledToasts])
+    if (fulfilledToasts.length && popupsOn('emails')) setAchievementQueue(prev => [...prev, ...fulfilledToasts])
   }
   // Pays the replies that settled unopened, with one toast for them all ("Unopened reply settled", "Rashid Aziz: −25 Reputation").
   // The toast brings the sound: the Reputation sound for a gain, nothing for a loss (as when a reply is opened)
@@ -1401,6 +1405,7 @@ function App() {
     const total = settled.reduce((sum, e) => sum + (e.repChange || 0), 0)
     if (total) { progressionManager.addReputation(total); setReputation(shownReputation()); triggerSave() }
     const rep = `${total > 0 ? '+' : total < 0 ? '−' : ''}${Math.abs(total)} Reputation`
+    if (!popupsOn('emails')) return
     setAchievementQueue(prev => [...prev, {
       key: `email-settled-${now}`, label: 'Mail', icon: emailIcon, sound: total > 0 ? playReputationWorkBonusSound : () => {},
       title: settled.length === 1 ? 'Unopened reply settled' : `${settled.length} unopened replies settled`,

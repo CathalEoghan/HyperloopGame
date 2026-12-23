@@ -57,8 +57,25 @@ document.addEventListener('touchstart', unlockAudio, { once: true })
 document.addEventListener('click', unlockAudio, { once: true })
 
 function canPlay() {
-    return localStorage.getItem('soundEnabled') !== 'false'
+    return localStorage.getItem('soundEnabled') !== 'false' && !mutedInBackground()
 }
+
+// Settings > Sound & Alerts > Sounds in Background: with it off, the game goes quiet while its tab is hidden (another tab,
+// or the window minimised) and picks up again when it's back. Sounds already playing are turned down to nothing and back
+// (refreshPlayingSounds), the ambient music follows on its next tick, and announcements stop (utils/announcer.js asks
+// soundLevel). On until switched off.
+export const BACKGROUND_SOUND_KEY = 'hyperloop_background_sound'
+export function backgroundSoundOn() {
+    try { return localStorage.getItem(BACKGROUND_SOUND_KEY) !== 'off' } catch { return true }
+}
+function mutedInBackground() {
+    return typeof document !== 'undefined' && document.hidden && !backgroundSoundOn()
+}
+export function setBackgroundSound(on) {
+    try { if (on) localStorage.removeItem(BACKGROUND_SOUND_KEY); else localStorage.setItem(BACKGROUND_SOUND_KEY, 'off') } catch { /* storage unavailable */ }
+    refreshPlayingSounds()
+}
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => refreshPlayingSounds())
 
 // Whether the player has actually entered the game yet - past the Loading screen for a returning player, or
 // the Construction screen for a new city. App.jsx is the only thing that calls this (it mirrors its own
