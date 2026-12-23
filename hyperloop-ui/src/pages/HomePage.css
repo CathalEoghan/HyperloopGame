@@ -335,6 +335,14 @@
     transition: background 0.2s, color 0.2s;
 }
 
+/* Each view's icon, before its name: a chain link for Connections, a pod for Active Loops */
+.globe-view-icon {
+    height: 1.35em;
+    width: auto;
+    flex-shrink: 0;
+    margin-right: -1px;
+}
+
 .globe-view-btn + .globe-view-btn {
     border-left: 1px solid var(--ui-accent-readable, var(--ui-accent, #f5a623));
 }
