@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { playSpecialChime, playHoverSound, playClickSound2 } from '../utils/sound.js'
 import { achievementLogo } from '../utils/achievementLogos.js'
-import trophyIcon from '../assets/misc/trophy.svg'
+import medalIcon from '../assets/misc/medal.png'
 import './AchievementToast.css'
 
 const SHOW_MS = 4500
@@ -25,7 +25,7 @@ function AchievementToast({ queue, onShift, onView }) {
         <div className="achievement-toast" key={current.key} role="status" aria-live="polite">
             {logo
                 ? <img className="achievement-toast-logo" src={logo} alt="" />
-                : <img className="achievement-toast-icon" src={trophyIcon} alt="" />}
+                : <img className="achievement-toast-icon" src={medalIcon} alt="" />}
             <div className="achievement-toast-text">
                 {/* Other announcements use the same toast: `label: null` leaves the small heading off (an email request fulfilled) */}
                 {current.label !== null && <span className="achievement-toast-label">{current.label ?? 'Achievement unlocked'}</span>}
