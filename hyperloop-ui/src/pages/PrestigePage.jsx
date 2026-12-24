@@ -145,9 +145,6 @@ function PrestigePage({ rank = 1, hasEarlyRetirement = false, runStats = null, o
     // The next £500M milestone, the cash equivalent of nextStepRank above
     const cashSteps = Math.floor((runStats?.cash ?? 0) / CASH_PER_PRESTIGE_POINT)
     const nextCashStep = (cashSteps + 1) * CASH_PER_PRESTIGE_POINT
-    // How far into the current rank block and £500M block the run is, for the two progress bars in the retire dialog
-    const rankProgress = Math.min(1, (rank % RANKS_PER_PRESTIGE_POINT) / RANKS_PER_PRESTIGE_POINT)
-    const cashProgress = Math.min(1, ((runStats?.cash ?? 0) % CASH_PER_PRESTIGE_POINT) / CASH_PER_PRESTIGE_POINT)
     // What this payout buys: the next layer that isn't complete yet, how many of its upgrades the new total covers
     const pointsAfter = prestige.points + retirePoints
     const nextLayer = PRESTIGE_LAYERS.find(l => !prestige.layerComplete(l.layer))
@@ -230,77 +227,54 @@ function PrestigePage({ rank = 1, hasEarlyRetirement = false, runStats = null, o
                         Retire… are never pushed out of sight at the bottom */}
                     <div className="prestige-modal prestige-modal-retire" onClick={e => e.stopPropagation()}>
                         <div className="prestige-modal-scroll" ref={modalFade}>
+                            {/* Three parts: what you get, what you lose and keep, and the buttons. It used to repeat the rank, cities and
+                                cash in a stats block and again under Resets, and explain how to earn more with two progress bars */}
                             <h2 style={{ textAlign: 'center' }}>Retire this terminal?</h2>
-                            <p className="prestige-modal-sub" style={{ textAlign: 'center' }}>This ends your run and pays out Prestige Points.</p>
+                            <p className="prestige-modal-sub" style={{ textAlign: 'center' }}>This ends your {fmtSpan(Date.now() - runStats.startedAt)} run and pays out Prestige Points.</p>
 
                             <div className="prestige-reward">
-                                <span className="prestige-reward-label">You will earn</span>
                                 <span className="prestige-reward-value">+{fmtPoints(retirePoints)}</span>
-                                <div className="prestige-progress">
-                                    <div className="prestige-progress-row">
-                                        <div className="prestige-progress-line">
-                                            <span>Rank {rank} · <b>+{fmtPoints(rankPoints)}</b></span>
-                                            {nextStepRank <= MAX_RANK && <span>{nextStepRank - rank} more ranks for +{pointsPerStep}</span>}
-                                        </div>
-                                        <div className="prestige-bar" role="progressbar" aria-label="Progress to the next rank point" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(rankProgress * 100)}>
-                                            <div className="prestige-bar-fill" style={{ width: `${rankProgress * 100}%` }} />
-                                        </div>
-                                    </div>
-                                    <div className="prestige-progress-row">
-                                        <div className="prestige-progress-line">
-                                            <span>{fmtCashIcon(runStats?.cash ?? 0)} earned · <b>+{fmtPoints(cashPoints)}</b></span>
-                                            <span>{fmtCashIcon(nextCashStep - (runStats?.cash ?? 0))} more for +{cashPointsPerStep}</span>
-                                        </div>
-                                        <div className="prestige-bar" role="progressbar" aria-label="Progress to the next cash point" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(cashProgress * 100)}>
-                                            <div className="prestige-bar-fill" style={{ width: `${cashProgress * 100}%` }} />
-                                        </div>
-                                    </div>
-                                </div>
-                                <span className="prestige-reward-balance">Prestige Points: {formatCompact(prestige.points, 1e9)} <ArrowIcon size="0.8em" style={{ margin: '0 3px' }} /> <b>{formatCompact(pointsAfter, 1e9)}</b></span>
-                                {nextLayer && (affordableInLayer > 0
-                                    ? <span className="prestige-reward-buys">Enough for {plural(affordableInLayer, 'Layer ' + nextLayer.layer + ' upgrade')} ({plural(nextLayer.cost, 'point')} each)</span>
-                                    : <span className="prestige-reward-buys">A Layer {nextLayer.layer} upgrade costs {plural(nextLayer.cost, 'point')}: you'd need {nextLayer.cost - pointsAfter} more</span>)}
+                                <span className="prestige-reward-label">Prestige Point{retirePoints === 1 ? '' : 's'}</span>
+                                <span className="prestige-reward-balance">
+                                    {formatCompact(prestige.points, 1e9)} <ArrowIcon size="0.8em" style={{ margin: '0 3px' }} /> <b>{formatCompact(pointsAfter, 1e9)}</b>
+                                    {nextLayer && (affordableInLayer > 0
+                                        ? <> · enough for {plural(affordableInLayer, 'Layer ' + nextLayer.layer + ' upgrade')}</>
+                                        : <> · a Layer {nextLayer.layer} upgrade needs {nextLayer.cost - pointsAfter} more</>)}
+                                </span>
+                                {/* How to get more, as one quiet line: rank points and cash points, whichever comes next */}
+                                <span className="prestige-reward-next">
+                                    Next: {nextStepRank <= MAX_RANK && <>+{pointsPerStep} at Rank {nextStepRank}, or </>}+{cashPointsPerStep} with {fmtCashIcon(nextCashStep - (runStats?.cash ?? 0))} more earned
+                                </span>
                             </div>
-
-                            <div className="prestige-modal-stats">
-                                <span>Total cash earned</span><b>{fmtCashIcon(runStats.cash)}</b>
-                                <span>Cities connected</span><b>{runStats.cities}</b>
-                                <span>Time on this run</span><b>{fmtSpan(Date.now() - runStats.startedAt)}</b>
-                            </div>
-                            <p className="prestige-modal-also">Also: {plural(runStats.developments, 'development')} built · {plural(runStats.farewells, 'farewell')} · {plural(runStats.greets, 'greeting')}</p>
 
                             <div className="prestige-reset-keep">
                                 <div className="prestige-reset">
-                                    <h4>Resets</h4>
+                                    <h4>You lose</h4>
                                     <ul>
-                                        <li>Cash and rank (Rank {rank})</li>
-                                        <li>Reputation ({Math.floor(runStats.reputation || 0).toLocaleString('en-GB')})</li>
-                                        <li>Cities ({runStats.cities})</li>
-                                        <li>Developments and upgrades ({runStats.developments + (runStats.upgrades || 0)})</li>
-                                        <li>Milestones ({runStats.milestones})</li>
-                                        {runStats.underConstruction > 0 && <li>Work in progress ({runStats.underConstruction})</li>}
+                                        <li>Cash and Rank {rank}</li>
+                                        <li>{Math.floor(runStats.reputation || 0).toLocaleString('en-GB')} Reputation</li>
+                                        <li>{runStats.cities} {runStats.cities === 1 ? 'city' : 'cities'}</li>
+                                        <li>{plural(runStats.developments + (runStats.upgrades || 0), 'development')} and upgrades</li>
+                                        <li>{plural(runStats.milestones, 'milestone')}</li>
+                                        {runStats.underConstruction > 0 && <li>{runStats.underConstruction} still being built</li>}
                                     </ul>
+                                    <p className="prestige-next-run">
+                                        {perkActive('governmentGrants')
+                                            ? <>You start again at Rank {GRANT_RANK} with {GRANT_CITIES} extra cities unlocked and </>
+                                            : <>You start again at Rank 1 with </>}{fmtCashIcon(nextRunCash)}{signOn ? ' (Sign-On Bonus included)' : ''}
+                                        {runStats.home ? <> in {runStats.home}, or pick a new home terminal first.</> : '.'}
+                                    </p>
                                 </div>
                                 <div className="prestige-keep">
-                                    <h4>Kept</h4>
+                                    <h4>You keep</h4>
                                     <ul>
                                         <li>Prestige Points and upgrades</li>
                                         <li>Shop purchases</li>
                                         <li>Achievements</li>
-                                        <li>Terminal name</li>
-                                        <li>Hyper-Link likes</li>
-                                        <li>Journal</li>
-                                        <li>Run history</li>
                                     </ul>
+                                    <p className="prestige-next-run">…and your terminal name, Journal, Hyper-Link likes and run history.</p>
                                 </div>
                             </div>
-
-                            <p className="prestige-next-run">
-                                <b>Your next run:</b> {perkActive('governmentGrants')
-                                    ? <>back to Rank {GRANT_RANK} with {GRANT_CITIES} extra cities already unlocked (Government Grants), and </>
-                                    : <>back to Rank 1 with </>}{fmtCashIcon(nextRunCash)}{signOn ? ' (Sign-On Bonus included)' : ''}
-                                {runStats.home ? <>, starting from {runStats.home}. You can pick a different home terminal first.</> : '.'}
-                            </p>
                         </div>
 
                         <div className="prestige-modal-actions">

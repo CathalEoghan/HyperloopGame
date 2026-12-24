@@ -78,6 +78,11 @@ const randomGap = () => GAP_MIN_MS + Math.random() * (GAP_MAX_MS - GAP_MIN_MS)
 
 function stopTrack(resetGap) {
     if (audio) { audio.pause(); audio.src = ''; audio = null }
+    // A fade for the Shop or a preview ends with the track it was fading: left set (the sound muted part-way through it),
+    // it carried over to the next track minutes later, which then faded straight out and was skipped
+    fadeOutMs = 0
+    fadeGain = 1
+    pausedHidden = false
     if (resetGap) gapLeft = resetGap
 }
 

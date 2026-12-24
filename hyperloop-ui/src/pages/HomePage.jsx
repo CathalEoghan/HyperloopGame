@@ -504,6 +504,10 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
         const MAX_CAM_DIST = 5
 
         function updateCamera() {
+            // Kept within one turn: dragging round and round (or the idle spin) used to let it run into the thousands, and
+            // the turn to a city below only measured the way round correctly from inside a turn or two of it - past that,
+            // clicking a city sent the globe spinning extra times the wrong way before it settled
+            camLon = ((camLon % 360) + 540) % 360 - 180
             const lon = THREE.MathUtils.degToRad(camLon)
             const lat = THREE.MathUtils.degToRad(camLat)
             camera.position.set(
@@ -1102,7 +1106,8 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
         }
         const easeCamera = () => {
             if (!camTarget) return
-            const dLon = ((camTarget.lon - camLon + 540) % 360) - 180
+            // The short way round (JavaScript's % keeps the sign, so the difference is brought into one turn first)
+            const dLon = ((((camTarget.lon - camLon) % 360) + 540) % 360) - 180
             const dLat = camTarget.lat - camLat
             if (Math.abs(dLon) < 0.05 && Math.abs(dLat) < 0.05) { camTarget = null; return }
             camLon += dLon * 0.12
