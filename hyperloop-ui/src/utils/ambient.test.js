@@ -77,6 +77,26 @@ describe('the ambient music and Shop previews', () => {
     })
 })
 
+describe('a fade cut short', () => {
+    it("doesn't carry over to the next track when the sound is muted part-way through the Shop's fade", () => {
+        let volume = 1
+        ambient.startAmbient(() => volume)
+        vi.advanceTimersByTime(5 * MIN + 200)
+        ambient.setAmbientShopOpen(true)
+        vi.advanceTimersByTime(500)                          // fading...
+        volume = 0                                           // ...and the sound is switched off
+        vi.advanceTimersByTime(500)
+        expect(playing()).toHaveLength(0)
+        ambient.setAmbientShopOpen(false)
+        volume = 1
+        vi.advanceTimersByTime(6.5 * MIN)                    // the next track, after its gap
+        const next = playing()
+        expect(next).toHaveLength(1)
+        vi.advanceTimersByTime(5000)
+        expect(next[0].paused).toBe(false)                   // still playing, not faded out at once
+    })
+})
+
 describe('the ambient music in a hidden tab with Sounds in Background off', () => {
     it('pauses the track where it is and fades it back in on return, instead of dropping it', () => {
         let hidden = false

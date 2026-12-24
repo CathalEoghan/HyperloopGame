@@ -837,9 +837,11 @@ export function loadGame(progressionManager, rankManager) {
         // a renamed city keeps its timetable slot, and so on
         renameSideData()
 
-        progressionManager.balance = save.balance ?? STARTING_BALANCE
-        progressionManager.reputation = save.reputation ?? 50
-        let totalCashEarned = save.totalCashEarned ?? 0
+        // Never below zero: the game itself can't go there, but an edited or imported file can, and a negative Reputation
+        // turned its income bonus into a cut (every 2 below zero took 1% off all income)
+        progressionManager.balance = Math.max(0, save.balance ?? STARTING_BALANCE)
+        progressionManager.reputation = Math.max(0, save.reputation ?? 50)
+        let totalCashEarned = Math.max(0, save.totalCashEarned ?? 0)
         let bonusXp = Number.isFinite(save.bonusXp) && save.bonusXp > 0 ? Math.floor(save.bonusXp) : 0
         // A run that took Government Grants before bonusXp existed has the grant's XP folded into its cash earned. Moved
         // back out, once: a save with no bonusXp field, from a run with granted cities, whose total covers the grant.

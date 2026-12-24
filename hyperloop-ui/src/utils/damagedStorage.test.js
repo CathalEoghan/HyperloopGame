@@ -23,6 +23,13 @@ const load = save => {
 }
 
 describe('a damaged save in storage', () => {
+    it('never loads a balance, Reputation or cash earned below zero', () => {
+        const pm = load({ ...startedGame(), balance: -500, reputation: -400, totalCashEarned: -1 })
+        expect(pm.balance).toBe(0)
+        expect(pm.reputation).toBe(0)
+        expect(pm.totalCashEarned).toBe(0)
+    })
+
     it('keeps only usable upgrade levels', () => {
         const pm = load({ ...startedGame(), developmentUpgradeLevels: { Pub: 'x', Bakery: null, Cafe: 3, Gym: 11, Spa: 2.5 }, cityLineLevels: { Paris: 'x', Rome: 4 } })
         expect(pm.developmentUpgradeLevels).toEqual({ Cafe: 3 })
