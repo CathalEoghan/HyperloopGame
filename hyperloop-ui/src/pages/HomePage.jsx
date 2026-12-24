@@ -679,24 +679,11 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                 fade: { value: 1.0 },
             },
             vertexShader: `
-                uniform vec3 sunDirection;
                 varying vec2 vUv;
                 varying vec3 vWorldNormal;
-                varying vec2 vShadowShift;
                 void main() {
                     vUv = uv;
                     vWorldNormal = normalize(mat3(modelMatrix) * normal);
-                    // Which way along the map the sun lies from here (the layer turns slowly, so the sun is brought into
-                    // its own frame). A cloud's shadow falls on the side away from the sun, so the shadow at this spot comes
-                    // from the cloud a little way towards it. East and north follow the sphere's own map layout.
-                    mat3 m = mat3(modelMatrix);
-                    vec3 sun = vec3(dot(m[0], sunDirection), dot(m[1], sunDirection), dot(m[2], sunDirection));
-                    vec3 n = normalize(normal);
-                    vec3 east = normalize(vec3(n.z, 0.0, -n.x) + vec3(1e-5, 0.0, 0.0));
-                    vec3 north = cross(n, east);
-                    vec3 along = sun - n * dot(n, sun);
-                    float ring = max(length(n.xz), 0.25);   // map rows get shorter towards the poles
-                    vShadowShift = vec2(dot(along, east) / ring, dot(along, north) * 2.0) * 0.0035;
                     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
                 }
             `,
@@ -707,20 +694,19 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                 uniform float fade;
                 varying vec2 vUv;
                 varying vec3 vWorldNormal;
-                varying vec2 vShadowShift;
-                // Thin haze drops away and the edges trail off softly (a hard cut showed the map's blocky pixels)
-                float shape(float c) { return smoothstep(0.24, 0.78, c); }
                 void main() {
+                    float cover = texture2D(cloudTexture, vUv).a;
                     float lit = nightMode > 0.5 ? smoothstep(-0.15, 0.4, dot(vWorldNormal, sunDirection)) : 1.0;
-                    float dayside = mix(0.06, 1.0, lit) * fade;   // faded over the night side, a trace near dusk
-                    // Solid white at the cores, see-through only at the edges, so the ocean doesn't tint them blue-grey
-                    float cloud = shape(texture2D(cloudTexture, vUv).a) * 0.8 * dayside;
-                    // A faint shadow on the ground beside each cloud, which lifts the layer off the surface
-                    float shadow = shape(texture2D(cloudTexture, vUv + vShadowShift).a) * 0.32 * lit * fade;
-                    float alpha = cloud + shadow * (1.0 - cloud);
-                    vec3 white = vec3(mix(0.55, 1.0, lit));
-                    vec3 colour = alpha > 0.0 ? white * cloud / alpha : white;
-                    gl_FragColor = vec4(colour, alpha);
+                    // The live map is mostly very bright (thin haze reads mid-grey, and the cold polar regions near
+                    // white), so only its brightest part becomes cloud: the haze drops away, and the detail inside the
+                    // cloud banks (all in the top of the range) still shows as lighter and thinner patches.
+                    float cloud = smoothstep(0.7, 1.0, cover);
+                    // Towards the poles the map is guesswork (cold ground reads as cloud, and the project mirrors the
+                    // missing caps in), which buried the top and bottom of the globe under white: thinned out there
+                    float polar = mix(1.0, 0.4, smoothstep(0.82, 0.97, abs(vUv.y - 0.5) * 2.0));
+                    // Faded out over the night side, so the dark oceans and city lights come through (a trace near dusk)
+                    float alpha = cloud * 0.7 * polar * mix(0.06, 1.0, lit) * fade;
+                    gl_FragColor = vec4(vec3(mix(0.55, 1.0, lit)), alpha);
                 }
             `,
             transparent: true,
@@ -751,7 +737,7 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
         const tryLiveClouds = (attempt = 0) => {
             clearTimeout(liveRetryTimer)
             const token = ++liveToken
-            loadLiveCloudCanvas(getGlobeQuality() === '2k' ? 1024 : 2048).then(canvas => {
+            loadLiveCloudCanvas({ '2k': 1024, '8k': 4096, '16k': 4096 }[getGlobeQuality()] || 2048).then(canvas => {
                 if (disposedClouds || token !== liveToken || !getGlobeClouds() || !getGlobeLiveClouds()) return
                 setCloudCanvas(canvas, 'live')
             }).catch(() => {
