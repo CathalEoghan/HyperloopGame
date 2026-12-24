@@ -110,7 +110,7 @@ export function formatEventEffect(multiplier) {
     return `×${String(+multiplier.toFixed(2))}`
 }
 
-// Local Promoters (a Layer 4 Prestige upgrade): what an event does in the player's cities with it. A boost gains
+// Local Promoters (a Layer 3 Prestige upgrade): what an event does in the player's cities with it. A boost gains
 // PRESTIGE_VALUES.localPromotersBoost (x2 -> x2.5, x1.75 -> x2.25) and a cut loses half its bite, to the nearest 0.05 so it
 // reads cleanly (x0.5 -> x0.75, x0.6 -> x0.8, x0.75 -> x0.9 rather than x0.875). App.jsx applies it wherever the player's
 // own income or a city's effect is shown; the events themselves (the same for everyone) don't change.
