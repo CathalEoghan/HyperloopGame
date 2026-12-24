@@ -26,7 +26,7 @@ export const VERSION_LOG = [
             'The top bar buttons are now in the order they unlock, with equal gaps between them',
             'Connecting a city from the globe now shows how much it will earn, as the Cities page does',
             'Work sounds with several clips now play straight away after buying them, instead of lagging for the first few seconds',
-            'Somewhere in the terminal, a couple of secret developments are waiting to be found',
+            'Somewhere in the terminal, five secret developments are waiting to be found',
             'Local Promoters and Skeleton Staff have swapped Prestige layers: Local Promoters is now in Layer 3 and Skeleton Staff in Layer 4',
             'More Hyper-Link posts',
             'City facts corrected for 26 cities',

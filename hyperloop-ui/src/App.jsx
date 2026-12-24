@@ -111,7 +111,7 @@ import { getRandomEvent } from "./data/events.js"
 import cityCoordinates from "./data/cityCoordinates.js"
 import { allUpgrades } from "../../UpgradeManager/UpgradeRegistry.js"
 import { allDevelopments } from "../../DevelopmentManager/DevelopmentRegistry.js"
-import { isSecretDevelopment, markSecretFound, unlockFoundSecrets, SECRET_FOUND_EVENT } from "../../DevelopmentManager/SecretDevelopments.js"
+import { isSecretDevelopment, markSecretFound, unlockFoundSecrets, SECRET_FOUND_EVENT, BOARD_GAME_CAFE_REROLLS, DINER_HOUR } from "../../DevelopmentManager/SecretDevelopments.js"
 import monitorIcon from './assets/misc/monitor.png'
 import savedIcon from './assets/misc/save.png'
 import warningIcon from './assets/misc/warning.png'
@@ -1988,6 +1988,9 @@ function App() {
   // Finding one unlocks it there and then; the tick's reveal check then shows its popup (DevelopmentRevealModal, which
   // says it's a secret). Found again later, nothing happens: it's already in Ready to develop, or built.
   const discoverSecretRef = useRef(null);
+  // Re-rolls of the rank-up offer on screen (the Board Game Café, below): starts again with each new offer
+  const rerollsThisOfferRef = useRef(0);
+  useEffect(() => { if (!cityChoices) rerollsThisOfferRef.current = 0; }, [cityChoices]);
   discoverSecretRef.current = (name) => {
     if (blockedRef.current || !isSecretDevelopment(name) || progressionManager.purchasedCities.length === 0) return;
     const isNew = markSecretFound(name);
@@ -2430,6 +2433,8 @@ function App() {
 
       // Secret developments already found come back in every run (DevelopmentManager/SecretDevelopments.js). Put back
       // quietly: their popup was shown the time they were found
+      // The 24-Hour Diner, a secret development: found by having the game open in the small hours (the player's own clock)
+      if (hasEnteredRef.current && new Date().getHours() === DINER_HOUR) discoverSecretRef.current?.('24-Hour Diner');
       if (progressionManager.purchasedCities.length > 0) {
         const back = unlockFoundSecrets(progressionManager);
         if (back.length > 0) {
@@ -4052,6 +4057,9 @@ function App() {
               progressionManager.addReputation(-rerollCost);
               setReputation(shownReputation());
               setHasFreeReroll(false);
+              // The Board Game Café, a secret development: found by re-rolling one rank-up's offer enough times
+              rerollsThisOfferRef.current += 1;
+              if (rerollsThisOfferRef.current >= BOARD_GAME_CAFE_REROLLS) discoverSecretRef.current?.('Board Game Café');
               // The whole offer is being replaced without any of it being chosen - each of these cities is
               // skipped (Most Skipped City on the Progress page), same as the cities passed over in pickCityFromOffer.
               cityChoices.forEach(c => progressionManager.recordCitySkip(c.name));

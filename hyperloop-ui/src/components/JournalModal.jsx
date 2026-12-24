@@ -3,7 +3,7 @@ import './PopupKit.css'
 import './JournalModal.css'
 import { allCities } from '../../../CityManager/CityRegistry.js'
 import { allDevelopments } from '../../../DevelopmentManager/DevelopmentRegistry'
-import { secretDevelopments, readFoundSecrets, SECRET_HOW } from '../../../DevelopmentManager/SecretDevelopments.js'
+import { secretDevelopments, readFoundSecrets, SECRET_HOW, SECRET_FOUND_EVENT } from '../../../DevelopmentManager/SecretDevelopments.js'
 import { allUpgrades } from '../../../UpgradeManager/UpgradeRegistry.js'
 import { PRESTIGE_UPGRADES, PRESTIGE_LAYERS } from 'Managers/PrestigeManager/prestigeUpgrades.js'
 import cityThumbnails from '../data/cityThumbnails.js'
@@ -362,7 +362,9 @@ function JournalPage({ tab, name, journal, cityState, devState, countryState, pi
                             : distanceKm(homeCity, name) !== null && <Fact label={`From ${homeCity}`}>{formatDistance(distanceKm(homeCity, name) / 1.609344)}</Fact>)}
                         <Fact label="First connected">{fmtDate(entry.connected)}</Fact>
                         {/* "Did you know?", as the same fact is introduced on the screen where a terminal is built */}
-                        {city.fact && <p className="journal-quote"><span className="journal-quote-label"><img src={globeIcon} alt="" />Did you know?</span>{city.fact}</p>}
+                        {city.fact && <p className="journal-quote"><span className="journal-quote-label"><img src={globeIcon} alt=""
+                            // The Pool Hall, a secret development: Cardiff's globe is the way in
+                            onClick={name === 'Cardiff' ? () => window.dispatchEvent(new CustomEvent(SECRET_FOUND_EVENT, { detail: 'Pool Hall' })) : undefined} />Did you know?</span>{city.fact}</p>}
                         <p className="journal-section">Unlocks</p>
                         {(city.rewards || []).length === 0 ? <p className="journal-muted">Nothing</p> : (
                             <div className="journal-links">

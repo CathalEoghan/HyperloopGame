@@ -4,22 +4,36 @@
 // Development page, the Journal and the Progress page leave them out of their lists and totals, and a search can't find them.
 import { speakeasy } from './Speakeasy.js'
 import { newsagent } from './Newsagent.js'
+import { poolHall } from './PoolHall.js'
+import { boardGameCafe } from './BoardGameCafe.js'
+import { twentyFourHourDiner } from './TwentyFourHourDiner.js'
 
 export const SECRET_DEVELOPMENTS_KEY = 'hyperloop_secret_developments'
 
-export const secretDevelopments = [speakeasy, newsagent]
+export const secretDevelopments = [speakeasy, newsagent, poolHall, boardGameCafe, twentyFourHourDiner]
 
 // How each is found, as the Journal tells it once it has been (where it would name the city that unlocks a development)
 export const SECRET_HOW = {
     'Speakeasy': 'A secret: found by giving the password, "swordfish", in a search box',
     'Newsagent': 'A secret: found by tapping the announcement ticker three times in a row',
+    'Pool Hall': 'A secret: found by clicking the globe beside Cardiff\'s "Did you know?" in the Journal',
+    'Board Game Café': 'A secret: found by re-rolling a rank-up\'s cities five times',
+    '24-Hour Diner': 'A secret: found by playing between 3am and 4am',
 }
 
 // What the player did to find it, as its popup says ("Unlocked by: ...")
 export const SECRET_UNLOCKED_BY = {
     'Speakeasy': 'Typed the secret password',
     'Newsagent': 'Tapped the Announcement Ticker 3 times',
+    'Pool Hall': 'Clicked Cardiff\'s "Did you know?" globe',
+    'Board Game Café': 'Re-rolled 5 times in one rank-up',
+    '24-Hour Diner': 'Played between 3am and 4am',
 }
+
+// The Board Game Café: this many re-rolls of one rank-up's offer of cities (the free re-roll counts too)
+export const BOARD_GAME_CAFE_REROLLS = 5
+// The 24-Hour Diner: the game open during this hour of the player's own clock (3 = 3:00 to 3:59am)
+export const DINER_HOUR = 3
 
 const NAMES = new Set(secretDevelopments.map(d => d.name))
 export const isSecretDevelopment = name => NAMES.has(name)

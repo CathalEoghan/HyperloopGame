@@ -31,7 +31,8 @@ function DevelopmentRevealModal({ development, onContinue, waiting = 0, onClaimA
     const earns = !effect && development.revenue > 0 ? perHour(development.revenue) : 0
 
     return (
-        <div className="modal-overlay">
+        // A secret can be found with the Journal open (the Pool Hall is), so its popup sits above the Journal's
+        <div className={`modal-overlay${secret ? ' reveal-overlay-secret' : ''}`}>
             <div className="pk-panel reveal-panel" role="dialog" aria-label={`${secret ? 'Secret' : 'New'} development: ${development.name}`}>
                 <p className="pk-tag">{secret ? 'SECRET DEVELOPMENT UNLOCKED' : 'NEW DEVELOPMENT'}</p>
                 <h2 className="pk-title">{development.name}</h2>

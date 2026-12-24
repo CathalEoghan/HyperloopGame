@@ -217,6 +217,9 @@ import OutdoorGarden from '../assets/developments-reveal/OutdoorGarden.jpg'
 import VeganRestaurant from '../assets/developments-reveal/VeganRestaurant.jpg'
 import Speakeasy from '../assets/developments-reveal/Speakeasy.jpg'
 import Newsagent from '../assets/developments-reveal/Newsagents.jpg'
+import PoolHall from '../assets/developments-reveal/PoolHall.jpg'
+import BoardGameCafe from '../assets/developments-reveal/BoardGameCafe.jpg'
+import TwentyFourHourDiner from '../assets/developments-reveal/24HourDiner.jpg'
 import MaintenanceImprovements from '../assets/developments-reveal/MaintenanceImprovements.jpg'
 import SecurityStreamlining from '../assets/developments-reveal/SecurityStreamlining.jpg'
 import SnowGlobeStore from '../assets/developments-reveal/SnowGlobeStore.jpg'
@@ -627,6 +630,9 @@ const developmentRevealImages = {
     "Vegan Restaurant": VeganRestaurant,
     "Speakeasy": Speakeasy,
     "Newsagent": Newsagent,
+    "Pool Hall": PoolHall,
+    "Board Game Café": BoardGameCafe,
+    "24-Hour Diner": TwentyFourHourDiner,
     "Maintenance Improvements": MaintenanceImprovements,
     "Security Streamlining": SecurityStreamlining,
     "Snow Globe Store": SnowGlobeStore,
