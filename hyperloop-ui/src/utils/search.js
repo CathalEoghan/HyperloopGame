@@ -15,6 +15,23 @@ export function matchesSearch(text, query) {
     return normaliseForSearch(text).includes(normaliseForSearch(query))
 }
 
+// American spellings to the game's British ones, word by word: shared by the Settings search (settingsSearch.js) and the
+// plainer searches (Achievements, Shop, Emails) through matchesText
+export const AMERICAN_TO_BRITISH = {
+    color: 'colour', colors: 'colours', colored: 'coloured', colorful: 'colourful', colorblind: 'colourblind', gray: 'grey',
+    meter: 'metre', meters: 'metres', kilometer: 'kilometre', kilometers: 'kilometres', center: 'centre', theater: 'theatre',
+    license: 'licence', licenses: 'licences', favorite: 'favourite', favorites: 'favourites', behavior: 'behaviour',
+    customize: 'customise', minimize: 'minimise', minimized: 'minimised', optimize: 'optimise', analyze: 'analyse',
+    traveler: 'traveller', travelers: 'travellers', neighbor: 'neighbour', neighbors: 'neighbours', jewelry: 'jewellery',
+}
+export const britishSpelling = text => String(text ?? '').replace(/[A-Za-z]+/g, w => AMERICAN_TO_BRITISH[w.toLowerCase()] || w)
+
+// A plain name-or-description search (Achievements, Shop, Emails): as matchesSearch - case, accents, spaces and
+// punctuation don't matter ("jose" finds José, "pop ups" finds Pop-Ups) - and American spellings find British ones
+export function matchesText(text, query) {
+    return matchesSearch(text, query) || matchesSearch(text, britishSpelling(query))
+}
+
 // Other ways of writing what a development or upgrade is called: [what someone might type, what the game calls it], both as
 // normaliseForSearch makes them. American spellings for the game's British ones, and other everyday names for the same
 // thing. Longer phrases come first, so "movietheater" becomes "cinema" before "theater" becomes "theatre".
@@ -38,6 +55,16 @@ const DEVELOPMENT_ALIASES = [
     ['football', 'soccer'], ['chemist', 'pharmacy'], ['drugstore', 'pharmacy'], ['optometrist', 'optician'],
     ['mobile', 'phone'], ['cellphone', 'phone'], ['laundromat', 'laundry'], ['launderette', 'laundry'],
     ['boba', 'bubbletea'], ['gelato', 'icecream'], ['fries', 'chips'], ['fitness', 'gym'],
+    // Everyday words for what a development is, that aren't in its name
+    ['leftluggage', 'luggage'], ['lockers', 'luggagestorage'], ['drycleaning', 'drycleaner'], ['laundrette', 'laundry'],
+    ['groceries', 'supermarket'], ['grocery', 'supermarket'], ['pizza', 'pizzeria'], ['motel', 'budgethotel'],
+    ['shisha', 'hookah'], ['perfume', 'fragrance'], ['makeup', 'cosmetics'], ['eyewear', 'optician'], ['tobacco', 'cigar'],
+    ['videogame', 'gaming'], ['lgbt', 'gay'], ['bicycle', 'bike'], ['cycling', 'bike'], ['taxi', 'rideshare'], ['uber', 'rideshare'],
+    ['vinyl', 'records'], ['gambling', 'casino'], ['stars', 'planetarium'], ['bbq', 'barbecue'], ['doner', 'kebab'], ['shawarma', 'kebab'],
+    ['croissant', 'bakery'], ['bread', 'bakery'], ['pastry', 'pastries'], ['chocolate', 'chocolat'], ['sandwich', 'deli'],
+    ['capsule', 'sleepingpods'], ['nap', 'sleepingpods'], ['office', 'coworking'], ['doctor', 'healthclinic'], ['medical', 'healthclinic'],
+    ['firstaid', 'healthclinic'], ['souvenir', 'giftshop'], ['flower', 'florist'], ['bouldering', 'climbing'], ['skiing', 'skistore'],
+    ['pingpong', 'tabletennis'], ['kids', 'childrens'], ['children', 'childrens'], ['playarea', 'softplay'],
 ]
 
 // The Development page's search: as matchesSearch, but also finding a development by another spelling or name for it
@@ -100,6 +127,10 @@ const PLACE_ALIASES = {
     rsa: ['South Africa'], za: ['South Africa'], cotedivoire: ['Ivory Coast'], caboverde: ['Cape Verde'],
     bahamas: ['The Bahamas'], tt: ['Trinidad and Tobago'], trinidad: ['Trinidad and Tobago'],
     domrep: ['Dominican Republic'], pr: ['Puerto Rico'],
+    // Former names, and what some countries call themselves
+    persia: ['Iran'], siam: ['Thailand'], ceylon: ['Sri Lanka'], easttimor: ['Timor-Leste'], formosa: ['Taiwan'], abyssinia: ['Ethiopia'],
+    kampuchea: ['Cambodia'], rhodesia: ['Zimbabwe', 'Zambia'], brasil: ['Brazil'], nippon: ['Japan'], nihon: ['Japan'], osterreich: ['Austria'],
+    polska: ['Poland'], suomi: ['Finland'], sverige: ['Sweden'], norge: ['Norway'], danmark: ['Denmark'], hrvatska: ['Croatia'], cymru: ['Wales'],
 }
 const ALIAS_KEYS = Object.keys(PLACE_ALIASES)
 // Whether a query is one of those shorthands as a whole ("usa", "america", "uk"): the Journal then leaves out its
@@ -136,6 +167,22 @@ const CITY_ALIASES = {
     denpasar: ['Bali'],   // Bali's capital: the city was listed under its name until it was renamed to Bali
     cartagenadeindias: ['Cartagena'],   // its full name
     valpo: ['Valparaíso'],   // its everyday nickname in Chile
+    northernireland: ['Belfast', 'Derry'], ni: ['Belfast', 'Derry'],   // filed under Ireland (see PLACE_ALIASES)
+    // Former names, still widely used or met in books
+    bombay: ['Mumbai'], calcutta: ['Kolkata'], madras: ['Chennai'], bengaluru: ['Bangalore'], benares: ['Varanasi'], poona: ['Pune'],
+    peking: ['Beijing'], pekin: ['Beijing'], canton: ['Guangzhou'], kowloon: ['Hong Kong'], macao: ['Macau'], rangoon: ['Yangon'],
+    kiev: ['Kyiv'], odessa: ['Odesa'], lvov: ['Lviv'], lwow: ['Lviv'], lemberg: ['Lviv'], kishinev: ['Chișinău'],
+    leningrad: ['Saint Petersburg'], petrograd: ['Saint Petersburg'], constantinople: ['Istanbul'], byzantium: ['Istanbul'], angora: ['Ankara'],
+    danzig: ['Gdańsk'], breslau: ['Wrocław'], cracow: ['Kraków'], pressburg: ['Bratislava'], vilna: ['Vilnius'], reval: ['Tallinn'],
+    salonica: ['Thessaloniki'], tiflis: ['Tbilisi'], frunze: ['Bishkek'], almaata: ['Almaty'], nursultan: ['Astana'],
+    ulanbator: ['Ulaanbaatar'], ulaanbator: ['Ulaanbaatar'], katmandu: ['Kathmandu'], jiddah: ['Jeddah'], marrakesh: ['Marrakech'],
+    oporto: ['Porto'], bayrut: ['Beirut'],
+    // What the cities call themselves (and the German spellings with ue/oe for ü/ö)
+    wien: ['Vienna'], munchen: ['Munich'], muenchen: ['Munich'], koln: ['Cologne'], koeln: ['Cologne'], nurnberg: ['Nuremberg'], nuernberg: ['Nuremberg'],
+    zuerich: ['Zurich'], duesseldorf: ['Düsseldorf'], praha: ['Prague'], roma: ['Rome'], firenze: ['Florence'], venezia: ['Venice'],
+    napoli: ['Naples'], milano: ['Milan'], torino: ['Turin'], lisboa: ['Lisbon'], sevilla: ['Seville'], geneve: ['Geneva'], genf: ['Geneva'],
+    kobenhavn: ['Copenhagen'], warszawa: ['Warsaw'], moskva: ['Moscow'], athina: ['Athens'], bruxelles: ['Brussels'], brussel: ['Brussels'],
+    denhaag: ['The Hague'], sgravenhage: ['The Hague'], antwerpen: ['Antwerp'], goteborg: ['Gothenburg'],
 }
 const cityAliasMatches = (cityName, query) =>
     (CITY_ALIASES[normaliseForSearch(query)] || []).some(n => normaliseForSearch(n) === normaliseForSearch(cityName))

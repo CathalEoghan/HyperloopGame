@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
+import { matchesText } from '../utils/search.js'
 import { useHoverTip } from './useHoverTip.jsx'
 import './AchievementsModal.css'
 import './HyperLink.css'
@@ -101,7 +102,7 @@ export default function AchievementsModal({ achievementManager, purchasedUpgrade
     const shown = ACHIEVEMENTS.filter(a =>
         (group === 'all' || a.group === group) &&
         (status === 'all' || (status === 'unlocked') === done(a)) &&
-        (!q || a.name.toLowerCase().includes(q) || a.description.toLowerCase().includes(q)))
+        (!q || matchesText(a.name, q) || matchesText(a.description, q)))
     const byName = (a, b) => a.name.localeCompare(b.name)
     if (sort === 'closest') {
         // Unlocked last; then the locked ones nearest their target first, and those with no count after them

@@ -10,6 +10,7 @@ import MaskIcon from '../components/MaskIcon.jsx'
 import caretIcon from '../assets/misc/caret.png'
 import { useState, useRef, useEffect, useLayoutEffect } from 'react'
 import { getDistanceUnit, setDistanceUnit, getTimeFormat, setTimeFormat, formatClock } from '../utils/units.js'
+import { normaliseSearch, rowSearchText, searchMatches } from '../utils/settingsSearch.js'
 import { fullscreenSupported, isFullscreen, isBrowserFullscreen, setFullscreen, onFullscreenChange } from '../utils/display.js'
 import { playHoverSound, playClickSound2, playSaveConfirmSound, SOUND_CATEGORIES, SOUND_GROUPS, getCategoryVolume, setCategoryVolume, isCategoryMuted, setCategoryMuted, setSoundEnabled as saveSoundEnabled, backgroundSoundOn, setBackgroundSound, BACKGROUND_SOUND_KEY } from '../utils/sound.js'
 import CreditsModal from '../components/CreditsModal.jsx'
@@ -448,13 +449,13 @@ function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [
     useEffect(() => {
         const root = pageRef.current
         if (!root) return
-        const q = settingsQuery.trim().toLowerCase()
+        const q = settingsQuery.trim()
         let anyShown = false
         root.querySelectorAll('.settings-section').forEach(section => {
-            const titleMatch = (section.querySelector('.settings-section-title')?.textContent || '').toLowerCase().includes(q)
+            const titleMatch = !!q && searchMatches(normaliseSearch(section.querySelector('.settings-section-title')?.textContent), q)
             let shown = 0
             section.querySelectorAll('.settings-row').forEach(row => {
-                const show = !q || titleMatch || row.textContent.toLowerCase().includes(q)
+                const show = !q || titleMatch || searchMatches(rowSearchText(row), q)
                 row.style.display = show ? '' : 'none'
                 if (show) shown++
             })
@@ -462,10 +463,10 @@ function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [
             // it - showing just the sounds that match (the search box opens it)
             const volumes = section.querySelector('.sound-volumes-toggle')
             if (volumes) {
-                const volumesMatch = titleMatch || volumes.textContent.toLowerCase().includes(q)
+                const volumesMatch = titleMatch || (!!q && searchMatches(normaliseSearch(volumes.textContent + ' volume volumes audio'), q))
                 let soundsMatched = 0
                 section.querySelectorAll('.sound-volume-row').forEach(row => {
-                    const show = !q || volumesMatch || row.textContent.toLowerCase().includes(q)
+                    const show = !q || volumesMatch || searchMatches(normaliseSearch(row.textContent), q)
                     row.style.display = show ? '' : 'none'
                     if (show && q && !volumesMatch) soundsMatched++
                 })
