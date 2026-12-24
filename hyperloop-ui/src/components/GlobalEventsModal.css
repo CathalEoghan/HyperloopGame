@@ -154,7 +154,7 @@
 .global-event-tag { font-size: 0.6rem; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; padding: 1px 6px; border-radius: 999px; }
 .global-event-tag-new { background: #e74c3c; color: #fff; }
 /* In its last few hours: the game's orange, with dark text to stay readable */
-.global-event-tag-soon { background: var(--ui-accent, #f5a623); color: #3a2a10; }
+.global-event-tag-soon { background: var(--ui-accent, #f5a623); color: var(--ui-accent-contrast, #3a2a10); }   /* white on a dark accent (a red or blue theme), dark on a light one */
 /* The effect as coloured text rather than a filled chip: quieter, still easy to pick out */
 .global-event-effect { font-size: 0.95rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .global-event-effect-up { color: var(--good); }
