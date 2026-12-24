@@ -1082,7 +1082,7 @@ function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [
                     <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                         <div className="settings-label">
                             <span className="settings-label-title">Fullscreen</span>
-                            <span className="settings-label-desc">Fill the whole screen. Press Esc to leave.</span>
+                            <span className="settings-label-desc">Fill the whole screen. F11 switches it on and off, and Esc leaves it.</span>
                         </div>
                         <Toggle on={fullscreen} onChange={setFullscreen} label="Fullscreen" />
                     </div>

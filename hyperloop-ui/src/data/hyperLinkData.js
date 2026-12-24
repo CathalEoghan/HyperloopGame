@@ -220,7 +220,7 @@ export const SURNAMES = [
     'Hussein', 'Lefebvre', 'Sandoval', 'Cabrera', 'Figueroa', 'Mahmood', 'Begum', 'van Dijk', 'Islam', 'Christian', 'Hoffmann', 'Humphreys', 'Robson', 'Nicholson', 'Dupont', 'Hodgson', 'Das', 'Bakker', 'Paterson', 'Olsson', 'Pugh',
     'Corbett', 'Fielding', 'Lockwood', 'Awolowo', 'Mwangi', 'Okoye', 'Tshabalala', 'Desai', 'Sethi', 'Trivedi', 'Thakur', 'Shibata', 'Kwon', 'Leung', 'Goh', 'Okada', 'Maeda', 'Fujita', 'Bai', 'Peterson', 'Abernathy', 'McGraw',
     'Karim', 'Iqbal', 'Muir', 'Kaya', 'Yilmaz', 'Lewandowski', 'Woźniak', 'Perera', 'Sesay', 'Diop', 'Karimi', 'Gonzales', 'Parkinson', 'Whittaker', 'Preston', 'Reeves', 'Holt', 'Bentley', 'Ogunleye', 'Naidoo', 'Van der Merwe',
-    'Ahmadi', 'Jarafi', 'Abdullaev', 'Chaiyaporn', 'Karimov', 'Srisai', 'Halim', 'Ngata', 'Ganbaatar', 'Pratama', 'Pawlak', 'Leota', 'Hakim', 'Smit', 'Thongchai', 'Ismail', 'Pomare', 'Navabi', 'Lubis', 'Saetang', 'Aksoy', 'Polat',
+    'Ahmadi', 'Jafari', 'Abdullaev', 'Chaiyaporn', 'Karimov', 'Srisai', 'Halim', 'Ngata', 'Pratama', 'Pawlak', 'Leota', 'Hakim', 'Smit', 'Thongchai', 'Ismail', 'Pomare', 'Navabi', 'Lubis', 'Saetang', 'Aksoy', 'Polat',
 ] 
 
 export const POSTS = {

@@ -21,3 +21,16 @@ export function onFullscreenChange(listener) {
     document.addEventListener('fullscreenchange', handler)
     return () => document.removeEventListener('fullscreenchange', handler)
 }
+
+// F11 switches the game's own fullscreen on and off, the same as the Settings toggle. Left to the browser, F11 puts
+// the browser window full screen instead: the page can't see that (so the toggle stayed Off) and Esc doesn't leave
+// it. A key press counts as the gesture requestFullscreen needs. A browser that won't hand F11 over just does its own
+// full screen as before. F11 types nothing, so it works in text boxes too; with Ctrl, Alt or Cmd held it's left alone.
+export function handleFullscreenKey(e) {
+    if (e.key !== 'F11' || e.ctrlKey || e.altKey || e.metaKey || e.repeat || !fullscreenSupported()) return false
+    e.preventDefault()
+    setFullscreen(!isFullscreen())
+    return true
+}
+
+if (typeof window !== 'undefined') window.addEventListener('keydown', handleFullscreenKey)
