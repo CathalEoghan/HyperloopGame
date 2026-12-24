@@ -844,9 +844,14 @@ function ProgressPage({ terminalName = 'My terminal', purchasedCities, unlockedC
                                 <div key={label} className="bonus-card" onMouseEnter={() => playHoverSound()}>
                                     {/* The Wi-Fi icon is white, so it's drawn black here to show up on the light circle */}
                                     <span className="bonus-card-icon"><img src={bonusIcon(label)} alt="" className={bonusIcon(label) === wifiIcon ? 'bonus-card-icon-dark' : undefined} /></span>
-                                    <span className="bonus-card-text">
+                                    {/* A one-line name and a two-line value at most, so every card is the same size; one cut short
+                                        (Continent Travel Packages lists every continent) shows in full on hover */}
+                                    <span className="bonus-card-text" onMouseLeave={tip.leave} onMouseEnter={e => {
+                                        if ([...e.currentTarget.children].some(c => c.scrollWidth > c.clientWidth || c.scrollHeight > c.clientHeight + 1)) tip.enter(e, `bonus-${label}`)
+                                    }}>
                                         <span className="bonus-card-label">{label}</span>
                                         <span className="bonus-card-value">{value}</span>
+                                        {tip.show(`bonus-${label}`, [label, value])}
                                     </span>
                                 </div>
                             ))}
