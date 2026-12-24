@@ -444,8 +444,16 @@ function TopBanner({ terminalName, balance, rank, activeTab, onSelect, reputatio
                         </span>
                     )}
                 </div>
-                <div className="reputation" style={{ color: repColor, transition: 'color 0.3s ease' }}>
+                {/* Reputation isn't just a currency: what you hold boosts all income (EconomyManager.getReputationIncomeBonus,
+                    every 2 is +1%), which used to be shown only in the income tooltips on the Cities and Development pages */}
+                <div className="reputation" style={{ color: repColor, transition: 'color 0.3s ease' }}
+                    onMouseEnter={e => tip.enter(e, 'rep')} onMouseLeave={tip.leave}>
                     <img src={reputationIcon} alt="reputation" /> {formatCounter(displayReputation)}
+                    {tip.show('rep', [
+                        `Reputation: ${Math.floor(reputation).toLocaleString('en-GB')}`,
+                        `Worth +${(reputation / 2).toLocaleString('en-GB', { maximumFractionDigits: 1 })}% to all city and development income (every 2 Reputation you hold is +1%).`,
+                        'Spending it lowers the bonus.',
+                    ])}
                 </div>
             </div>
             <button
