@@ -109,6 +109,21 @@ export function looksSmeared(lum, width, height, { block = Math.max(8, Math.roun
     return blocks > 0 && smeared / blocks > share
 }
 
+// The live map is a JPEG with blocky compression edges, which show up close to the globe: a slight blur smooths
+// them out without losing the shape of the clouds (browsers without canvas filters just get the map as it is)
+function softened(canvas) {
+    try {
+        const out = document.createElement('canvas')
+        out.width = canvas.width
+        out.height = canvas.height
+        const ctx = out.getContext('2d')
+        if (!('filter' in ctx)) return canvas
+        ctx.filter = `blur(${Math.max(1, canvas.width / 1600)}px)`
+        ctx.drawImage(canvas, 0, 0)
+        return out
+    } catch { return canvas }
+}
+
 export function loadLiveCloudCanvas(width = 2048, timeoutMs = 15000) {
     return new Promise((resolve, reject) => {
         const img = new Image()
@@ -140,7 +155,7 @@ export function loadLiveCloudCanvas(width = 2048, timeoutMs = 15000) {
                 // live map, or the generated clouds) until the next update, three hours on
                 if (looksSmeared(lum, canvas.width, canvas.height)) { reject(new Error('smeared image')); return }
                 ctx.putImageData(data, 0, 0)
-                resolve(canvas)
+                resolve(softened(canvas))
             } catch (e) { reject(e) }   // e.g. a canvas the browser refuses to read
         }
         img.src = liveCloudUrl(width)

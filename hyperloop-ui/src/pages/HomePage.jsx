@@ -669,7 +669,7 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
         })
         scene.add(new THREE.Mesh(new THREE.SphereGeometry(globeRadius * 1.1, 48, 48), atmosMaterial))
 
-        // Soft drifting clouds just above the surface, shaded by the same sun as the globe (grey on the night side).
+        // Soft drifting clouds just above the surface, lit by the same sun as the globe and faded over the night side.
         // Drawn in code the first time they're switched on (Settings -> Globe Clouds), so there is nothing to download.
         const cloudMaterial = new THREE.ShaderMaterial({
             uniforms: {
@@ -679,11 +679,24 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                 fade: { value: 1.0 },
             },
             vertexShader: `
+                uniform vec3 sunDirection;
                 varying vec2 vUv;
                 varying vec3 vWorldNormal;
+                varying vec2 vShadowShift;
                 void main() {
                     vUv = uv;
                     vWorldNormal = normalize(mat3(modelMatrix) * normal);
+                    // Which way along the map the sun lies from here (the layer turns slowly, so the sun is brought into
+                    // its own frame). A cloud's shadow falls on the side away from the sun, so the shadow at this spot comes
+                    // from the cloud a little way towards it. East and north follow the sphere's own map layout.
+                    mat3 m = mat3(modelMatrix);
+                    vec3 sun = vec3(dot(m[0], sunDirection), dot(m[1], sunDirection), dot(m[2], sunDirection));
+                    vec3 n = normalize(normal);
+                    vec3 east = normalize(vec3(n.z, 0.0, -n.x) + vec3(1e-5, 0.0, 0.0));
+                    vec3 north = cross(n, east);
+                    vec3 along = sun - n * dot(n, sun);
+                    float ring = max(length(n.xz), 0.25);   // map rows get shorter towards the poles
+                    vShadowShift = vec2(dot(along, east) / ring, dot(along, north) * 2.0) * 0.0035;
                     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
                 }
             `,
@@ -694,15 +707,20 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                 uniform float fade;
                 varying vec2 vUv;
                 varying vec3 vWorldNormal;
+                varying vec2 vShadowShift;
+                // Thin haze drops away and the edges trail off softly (a hard cut showed the map's blocky pixels)
+                float shape(float c) { return smoothstep(0.24, 0.78, c); }
                 void main() {
-                    float cover = texture2D(cloudTexture, vUv).a;
                     float lit = nightMode > 0.5 ? smoothstep(-0.15, 0.4, dot(vWorldNormal, sunDirection)) : 1.0;
-                    // Crisp: thin haze (the low end of the cover) drops away and only real cloud banks show, so the day
-                    // side keeps its colour instead of being veiled. Faded out over the night side, so the deep blue oceans
-                    // and the city lights come through instead of a grey layer (a trace stays near dusk).
-                    float crisp = smoothstep(0.28, 0.8, cover);
-                    float alpha = crisp * 0.5 * mix(0.06, 1.0, lit) * fade;
-                    gl_FragColor = vec4(vec3(mix(0.55, 1.0, lit)), alpha);
+                    float dayside = mix(0.06, 1.0, lit) * fade;   // faded over the night side, a trace near dusk
+                    // Solid white at the cores, see-through only at the edges, so the ocean doesn't tint them blue-grey
+                    float cloud = shape(texture2D(cloudTexture, vUv).a) * 0.8 * dayside;
+                    // A faint shadow on the ground beside each cloud, which lifts the layer off the surface
+                    float shadow = shape(texture2D(cloudTexture, vUv + vShadowShift).a) * 0.32 * lit * fade;
+                    float alpha = cloud + shadow * (1.0 - cloud);
+                    vec3 white = vec3(mix(0.55, 1.0, lit));
+                    vec3 colour = alpha > 0.0 ? white * cloud / alpha : white;
+                    gl_FragColor = vec4(colour, alpha);
                 }
             `,
             transparent: true,
@@ -718,6 +736,7 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
         const setCloudCanvas = (canvas, source) => {
             const next = new THREE.CanvasTexture(canvas)
             next.wrapS = THREE.RepeatWrapping
+            next.anisotropy = maxAnisotropy   // keeps the clouds sharp near the edge of the globe
             cloudMaterial.uniforms.cloudTexture.value = next
             cloudTexture?.dispose()
             cloudTexture = next
