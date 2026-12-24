@@ -3119,8 +3119,8 @@ export const POSTS = {
     ],
 
     luggageStore: [
-        'My suitcase wheel snapped on the way in and the luggage store at {terminalName} had a new one in my hands in 5 mins. Lifesaver 🧳',
-        'Went into the luggage store "just to look" and came out with a carry-on in neon green. no regrets',
+        'My suitcase wheel snapped on the way in and the luggage store at {terminalName} had a new one in my hands in 5 mins. Lifesaver! 🧳',
+        'Went into the luggage store "just to look" and came out with a carry-on in neon green ??',
         'Overpacked again so I had to buy an extra bag at the luggage store... every single trip lol #overpacker',
     ],
 
