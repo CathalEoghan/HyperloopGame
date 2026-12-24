@@ -303,8 +303,10 @@ export const POSTS = {
         'does my bag miss me when i check it in 😞',
         'Someone remind the crying baby this is a public space and respect is non-negotiable!',
         'whoever scraped the suitcase over my foot ... count ur days ...',
-        'Knock knock. Who\'s there? I forget the rest.'
-
+        'Knock knock. Who\'s there? I forget the rest.',
+        // Hints at the secret developments (DevelopmentManager/SecretDevelopments.js)
+        'Swear I just heard someone at {terminalName} whisper "swordfish" to the search bar... is that a password for something?? 🐟',
+        'There\'s a rumor going around that tapping the scrolling announcements three times really fast does something. I tried twice and felt silly',
     ],
 
     morning: [
@@ -3122,6 +3124,18 @@ export const POSTS = {
         'My suitcase wheel snapped on the way in and the luggage store at {terminalName} had a new one in my hands in 5 mins. Lifesaver! 🧳',
         'Went into the luggage store "just to look" and came out with a carry-on in neon green ??',
         'Overpacked again so I had to buy an extra bag at the luggage store... every single trip lol #overpacker',
+    ],
+
+    speakeasy: [
+        'Took me three goes to remember the password but I FINALLY got into the speakeasy at {terminalName} 🥃 #secret',
+        'No sign, no menu on the door, just a bartender who asked for the password. Best old fashioned I\'ve ever had',
+        'Not telling anyone how to get into the speakeasy here. Ok fine, it involves a fish. That\'s all you\'re getting',
+    ],
+
+    newsagent: [
+        'Bought a paper at the newsagent in {terminalName} like it\'s 1995 and honestly it was very relaxing 📰',
+        'The newsagent here sells crosswords, gum and a magazine about trains. Everything a traveler could need',
+        'How did I not notice there\'s a newsagent here?? It\'s like it appeared out of nowhere',
     ],
 
     veganRestaurant: [

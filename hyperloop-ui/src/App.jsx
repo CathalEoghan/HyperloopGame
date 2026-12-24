@@ -111,6 +111,7 @@ import { getRandomEvent } from "./data/events.js"
 import cityCoordinates from "./data/cityCoordinates.js"
 import { allUpgrades } from "../../UpgradeManager/UpgradeRegistry.js"
 import { allDevelopments } from "../../DevelopmentManager/DevelopmentRegistry.js"
+import { isSecretDevelopment, markSecretFound, unlockFoundSecrets, SECRET_FOUND_EVENT } from "../../DevelopmentManager/SecretDevelopments.js"
 import monitorIcon from './assets/misc/monitor.png'
 import savedIcon from './assets/misc/save.png'
 import warningIcon from './assets/misc/warning.png'
@@ -1983,6 +1984,33 @@ function App() {
     setTimeout(() => setShowSaved(false), 2000);
   };
 
+  // Secret developments (DevelopmentManager/SecretDevelopments.js): found by doing something in the game, not by a city.
+  // Finding one unlocks it there and then; the tick's reveal check then shows its popup (DevelopmentRevealModal, which
+  // says it's a secret). Found again later, nothing happens: it's already in Ready to develop, or built.
+  const discoverSecretRef = useRef(null);
+  discoverSecretRef.current = (name) => {
+    if (blockedRef.current || !isSecretDevelopment(name) || progressionManager.purchasedCities.length === 0) return;
+    const isNew = markSecretFound(name);
+    unlockFoundSecrets(progressionManager);
+    if (isNew) triggerSave();
+  };
+  useEffect(() => {
+    const onFound = e => discoverSecretRef.current?.(e.detail);
+    // The Speakeasy: its password, "swordfish", typed into any search box (spaces, capitals and punctuation don't matter)
+    const onInput = e => {
+      const el = e.target;
+      if (!(el instanceof HTMLInputElement)) return;
+      const isSearch = el.type === 'search' || /search/i.test(`${el.placeholder} ${el.className} ${el.getAttribute('aria-label') || ''}`);
+      if (isSearch && el.value.toLowerCase().replace(/[^a-z]/g, '') === 'swordfish') discoverSecretRef.current?.('Speakeasy');
+    };
+    window.addEventListener(SECRET_FOUND_EVENT, onFound);
+    document.addEventListener('input', onInput, true);
+    return () => {
+      window.removeEventListener(SECRET_FOUND_EVENT, onFound);
+      document.removeEventListener('input', onInput, true);
+    };
+  }, []);
+
     // The official post about an event waits until the event popup has closed, then arrives a
   // moment later, so its notification sound doesn't play on top of the event sound.
   const pendingEventPostRef = useRef(null);
@@ -2398,6 +2426,17 @@ function App() {
         progressionManager.balance += PRESTIGE_VALUES.signOnBonus;
         setBalance(progressionManager.balance);
         triggerSave();
+      }
+
+      // Secret developments already found come back in every run (DevelopmentManager/SecretDevelopments.js). Put back
+      // quietly: their popup was shown the time they were found
+      if (progressionManager.purchasedCities.length > 0) {
+        const back = unlockFoundSecrets(progressionManager);
+        if (back.length > 0) {
+          const shownList = readStoredList('hyperloop_shown_reveals');
+          back.forEach(d => { if (!shownList.includes(d.name)) shownList.push(d.name) });
+          localStorage.setItem('hyperloop_shown_reveals', JSON.stringify(shownList));
+        }
       }
 
       const currentUnlocked = [...progressionManager.unlockedDevelopments, ...progressionManager.unlockedUpgrades];

@@ -220,6 +220,8 @@ import MuralCommissions from '../assets/developments-thumb/MuralCommissions.jpg'
 import OutdoorGarden from '../assets/developments-thumb/OutdoorGarden.jpg'
 import MaintenanceImprovements from '../assets/developments-thumb/MaintenanceImprovements.jpg'
 import VeganRestaurant from '../assets/developments-thumb/VeganRestaurant.jpg'
+import Speakeasy from '../assets/developments-thumb/Speakeasy.jpg'
+import Newsagent from '../assets/developments-thumb/Newsagents.jpg'
 import SpringVacationPackages from '../assets/developments-thumb/SpringVacationPackages.jpg'
 import SuperiorCoffeeImports from '../assets/developments-thumb/SuperiorCoffeeImports.jpg'
 import QualityTropicalFruitImports from '../assets/developments-thumb/QualityTropicalFruitImports.jpg'
@@ -625,6 +627,8 @@ const developmentImages = {
     "Mural Commissions": MuralCommissions,
     "Outdoor Garden": OutdoorGarden,
     "Vegan Restaurant": VeganRestaurant,
+    "Speakeasy": Speakeasy,
+    "Newsagent": Newsagent,
     "Maintenance Improvements": MaintenanceImprovements,
     "Security Streamlining": SecurityStreamlining,
     "Snow Globe Store": SnowGlobeStore,

@@ -3,6 +3,7 @@
 // all" headers, the Progress tab's count (components/BottomNav.jsx) and the daily goals all agree.
 import { allDevelopments } from 'DevelopmentManager/DevelopmentRegistry.js'
 import { allUpgrades } from 'UpgradeManager/UpgradeRegistry.js'
+import { secretDevelopments } from 'DevelopmentManager/SecretDevelopments.js'
 import { PrestigeManager } from 'Managers/PrestigeManager/PrestigeManager.js'
 import { PRESTIGE_UPGRADES } from 'Managers/PrestigeManager/prestigeUpgrades.js'
 import { readStoredList } from './storedList.js'
@@ -10,7 +11,8 @@ import { readStoredList } from './storedList.js'
 export const PROGRESS_REWARDS_KEY = 'hyperloop_progress_rewards'                 // claimed: 'city:X', 'country:X', 'dev:X'
 export const PRESTIGE_REWARDS_KEY = 'hyperloop_prestige_upgrade_rewards'         // claimed: 'prestige:id' (kept through a prestige)
 
-const COLLECTIBLE = new Set([...allDevelopments, ...allUpgrades].map(d => d.name))
+// Secret developments too: a card only waits once one is built, and none can be built before it's found
+const COLLECTIBLE = new Set([...allDevelopments, ...secretDevelopments, ...allUpgrades].map(d => d.name))
 
 // { cities, countries, developments, total }. The claimed lists are read from storage unless given (the Progress page
 // passes its own, which change the moment a card is clicked)

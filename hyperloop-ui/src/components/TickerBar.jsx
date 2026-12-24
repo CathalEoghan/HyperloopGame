@@ -5,6 +5,11 @@ import { departuresForDay } from '../utils/timetable.js'
 import { loopCode } from '../utils/loopCodes.js'
 import { specialDayWishes } from '../utils/hyperLinkEngine.js'
 import tickerStar from '../assets/misc/tickerStar.png'
+import { SECRET_FOUND_EVENT } from 'DevelopmentManager/SecretDevelopments.js'
+
+// The Newsagent, a secret development: found by tapping the ticker this many times within this long
+const NEWSAGENT_TAPS = 3
+const NEWSAGENT_WINDOW_MS = 1500
 
 function TickerBar({ terminalName, purchasedCities }) {
     const [messages, setMessages] = useState([])
@@ -93,6 +98,23 @@ function TickerBar({ terminalName, purchasedCities }) {
         setWishes(specialDayWishes(new Date(nowMs)))
     }
 
+    // The ticker lets clicks through to the page behind it (pointer-events: none, so the wheel still scrolls the page), so its
+    // taps are spotted by where they land. A tap on a popup that happens to cover the ticker doesn't count.
+    const barRef = useRef(null)
+    useEffect(() => {
+        let taps = []
+        const onDown = e => {
+            const r = barRef.current?.getBoundingClientRect()
+            if (!r || e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return
+            if (e.target instanceof Element && e.target.closest('[role="dialog"], [class*="overlay"], .bottomNav')) return
+            const now = Date.now()
+            taps = [...taps.filter(t => now - t <= NEWSAGENT_WINDOW_MS), now]
+            if (taps.length >= NEWSAGENT_TAPS) { taps = []; window.dispatchEvent(new CustomEvent(SECRET_FOUND_EVENT, { detail: 'Newsagent' })) }
+        }
+        document.addEventListener('pointerdown', onDown, true)
+        return () => document.removeEventListener('pointerdown', onDown, true)
+    }, [])
+
     useEffect(() => {
         loadMessages()
         const interval = setInterval(loadMessages, 30000)
@@ -119,7 +141,7 @@ function TickerBar({ terminalName, purchasedCities }) {
     const scrollSeconds = Math.max(60, Math.round(text.length * 0.16))
 
     return (
-        <div className="ticker-bar">
+        <div className="ticker-bar" ref={barRef}>
             {/* The star between messages is tickerStar.png, drawn in the ticker's own text colour (it follows the theme) */}
             <div className="ticker-inner" style={{ animationDuration: `${scrollSeconds}s`, '--ticker-star': `url(${tickerStar})` }}>
                 {displayMessages.map((m, i) => <span key={i}>{m}<span className="ticker-star" aria-hidden="true" /></span>)}

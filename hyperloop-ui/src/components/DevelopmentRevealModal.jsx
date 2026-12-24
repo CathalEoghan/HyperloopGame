@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import developmentImages from '../data/developmentImages.js'
-import { playClickSound2, playDevelopmentUnlockedSound, playHoverSound } from '../utils/sound.js'
+import { playClickSound2, playDevelopmentUnlockedSound, playBigMomentSound, playHoverSound } from '../utils/sound.js'
+import { isSecretDevelopment, SECRET_UNLOCKED_BY } from 'DevelopmentManager/SecretDevelopments.js'
 import developmentThumbnails from '../data/developmentThumbnails.js'
 import developmentRevealThumbnails from '../data/developmentRevealThumbnails.js'
 import { cloudinaryResize, fallbackTo } from '../utils/cloudinaryImage.js'
@@ -18,9 +19,12 @@ export const CLAIM_ALL_DEVS_FROM = 3
 function DevelopmentRevealModal({ development, onContinue, waiting = 0, onClaimAll }) {
     // Escape = Continue (this one only, not Claim all)
     useEscapeToClose(() => { playClickSound2(); onContinue() })
+    // A secret development (DevelopmentManager/SecretDevelopments.js) gets its own heading and the bigger fanfare
+    const secret = isSecretDevelopment(development.name)
     useEffect(() => {
-        playDevelopmentUnlockedSound()
-    }, [])
+        if (secret) playBigMomentSound()
+        else playDevelopmentUnlockedSound()
+    }, [secret])
 
     // What it does, as the upgrade reveals say: its effect, or what it earns once built (before this it was only a picture)
     const effect = EFFECT_DESCRIPTIONS[development.effectType]?.(development.effectValue, development, false)
@@ -28,9 +32,11 @@ function DevelopmentRevealModal({ development, onContinue, waiting = 0, onClaimA
 
     return (
         <div className="modal-overlay">
-            <div className="pk-panel reveal-panel" role="dialog" aria-label={`New development: ${development.name}`}>
-                <p className="pk-tag">NEW DEVELOPMENT</p>
+            <div className="pk-panel reveal-panel" role="dialog" aria-label={`${secret ? 'Secret' : 'New'} development: ${development.name}`}>
+                <p className="pk-tag">{secret ? 'SECRET DEVELOPMENT UNLOCKED' : 'NEW DEVELOPMENT'}</p>
                 <h2 className="pk-title">{development.name}</h2>
+                {secret && SECRET_UNLOCKED_BY[development.name] && <p className="reveal-secret-how">{SECRET_UNLOCKED_BY[development.name]}</p>}
+                {secret && <p className="reveal-secret">You found one of the terminal's secrets. No city unlocks it, and it's yours for good: it comes back in every run.</p>}
                 <p className="reveal-category">{development.category}</p>
                 <img
                     className="reveal-image"

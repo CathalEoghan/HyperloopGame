@@ -2,6 +2,7 @@ import { tidyLine, cutText } from './textClean.js'
 import { validBirthday } from './PrestigeManager/birthday.js'
 import { allCities } from '../CityManager/CityRegistry.js'
 import { allDevelopments } from '../DevelopmentManager/DevelopmentRegistry.js'
+import { secretDevelopments } from '../DevelopmentManager/SecretDevelopments.js'
 import { allUpgrades } from '../UpgradeManager/UpgradeRegistry.js'
 import { MAX_RANK } from './RankManager/RankManager.js'
 import { sanitizeDevelopmentName } from './ProgressionManager/ProgressionManager.js'
@@ -173,6 +174,8 @@ const AUX_KEYS = [
     'hyperloop_daily_streak',
     // The Journal: every city and development ever come across (utils/journal.js)
     'hyperloop_journal',
+    // The secret developments found (DevelopmentManager/SecretDevelopments.js)
+    'hyperloop_secret_developments',
     'hyperloop_hyperlink_muted',
     'hyperloop_emails_muted',
     // Lifetime cash/Reputation earned (ProgressionManager's own keys - see its LIFETIME_CASH_KEY/LIFETIME_REP_KEY)
@@ -429,6 +432,8 @@ const PRESTIGE_KEEP_KEYS = [
     'hyperloop_daily_streak',
     // The Journal is for the life of the save, not one run
     'hyperloop_journal',
+    // The secret developments found: found once, found for good (DevelopmentManager/SecretDevelopments.js)
+    'hyperloop_secret_developments',
     'hyperloop_hyperlink_muted',
     'hyperloop_emails_muted',
     'hyperloop_progress_collapsed',
@@ -698,7 +703,7 @@ function validateSave(save) {
     const bonusCash = Number.isFinite(save.bonusCashEarned) && save.bonusCashEarned > 0 ? save.bonusCashEarned : 0
     if (save.balance > save.totalCashEarned + bonusCash + STARTING_BALANCE + PRESTIGE_VALUES.signOnBonus + 1) return false
     if (save.purchasedCities.length > allCities.length) return false
-    if (save.purchasedDevelopments.length > allDevelopments.length) return false
+    if (save.purchasedDevelopments.length > allDevelopments.length + secretDevelopments.length) return false
     if (save.purchasedUpgrades.length > allUpgrades.length) return false
 
     // There is deliberately no limit on how fast a save may have earned (bug #140): the late game, with Prestige
@@ -877,8 +882,10 @@ export function loadGame(progressionManager, rankManager) {
             }
         })
 
+        // Secret developments too (SecretDevelopments.js): no city unlocks them, so they aren't in allDevelopments
+        const everyDevelopment = [...allDevelopments, ...secretDevelopments]
         save.purchasedDevelopments.forEach(name => {
-            const dev = allDevelopments.find(d => d.name === name)
+            const dev = everyDevelopment.find(d => d.name === name)
             if (dev && !progressionManager.purchasedDevelopments.includes(dev)) {
                 progressionManager.purchasedDevelopments.push(dev)
             }
@@ -892,7 +899,7 @@ export function loadGame(progressionManager, rankManager) {
         })
 
         save.unlockedDevelopments.forEach(name => {
-            const dev = allDevelopments.find(d => d.name === name)
+            const dev = everyDevelopment.find(d => d.name === name)
             if (dev && !progressionManager.unlockedDevelopments.includes(dev)) {
                 progressionManager.unlockedDevelopments.push(dev)
             }
@@ -914,7 +921,7 @@ export function loadGame(progressionManager, rankManager) {
             }
         })
 
-        const allItems = [...allDevelopments, ...allUpgrades]
+        const allItems = [...everyDevelopment, ...allUpgrades]
         ;(save.developmentsUnderConstruction || []).forEach(({ name, finishTime }) => {
             const dev = allItems.find(d => d.name === name)
             if (dev && !progressionManager.purchasedDevelopments.includes(dev) && !progressionManager.purchasedUpgrades.includes(dev)) {

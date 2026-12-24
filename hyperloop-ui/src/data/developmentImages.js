@@ -218,6 +218,8 @@ const developmentImages = {
     "Mural Commissions": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/MuralCommissions.jpg",
     "Outdoor Garden": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/OutdoorGarden.jpg",
     "Vegan Restaurant": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/VeganRestaurant.jpg",
+    "Speakeasy": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/Speakeasy.jpg",
+    "Newsagent": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/Newsagents.jpg",
     "Maintenance Improvements": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/MaintenanceImprovements.jpg",
     "Security Streamlining": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/SecurityStreamlining.jpg",
     "Snow Globe Store": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/SnowGlobeStore.jpg",

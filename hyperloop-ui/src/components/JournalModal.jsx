@@ -3,6 +3,7 @@ import './PopupKit.css'
 import './JournalModal.css'
 import { allCities } from '../../../CityManager/CityRegistry.js'
 import { allDevelopments } from '../../../DevelopmentManager/DevelopmentRegistry'
+import { secretDevelopments, readFoundSecrets, SECRET_HOW } from '../../../DevelopmentManager/SecretDevelopments.js'
 import { allUpgrades } from '../../../UpgradeManager/UpgradeRegistry.js'
 import { PRESTIGE_UPGRADES, PRESTIGE_LAYERS } from 'Managers/PrestigeManager/prestigeUpgrades.js'
 import cityThumbnails from '../data/cityThumbnails.js'
@@ -83,6 +84,13 @@ const ITEMS = [
     ...[...allDevelopments, ...allUpgrades].map(d => ({ kind: 'dev', name: d.name, item: d, category: d.category, image: developmentThumbnails[d.name] })),
     ...PRESTIGE_UPGRADES.map(u => ({ kind: 'prestige', name: u.name, item: u, category: 'Prestige', image: prestigeImage(u) })),
 ].sort((a, b) => a.name.localeCompare(b.name))
+// Secret developments (DevelopmentManager/SecretDevelopments.js) only join the Journal once found: until then it doesn't
+// count them, list them or leave a "?" for them
+const SECRET_ITEMS = secretDevelopments.map(d => ({ kind: 'dev', name: d.name, item: d, category: d.category, image: developmentThumbnails[d.name] }))
+const journalItems = () => {
+    const found = new Set(readFoundSecrets())
+    return [...ITEMS, ...SECRET_ITEMS.filter(d => found.has(d.name))].sort((a, b) => a.name.localeCompare(b.name))
+}
 const COUNTRIES = [...new Set(allCities.map(c => c.country))].sort((a, b) => a.localeCompare(b))
 const CITY_BY_NAME = Object.fromEntries(allCities.map(c => [c.name, c]))
 // A country's continent(s): Russia and Turkey have cities in Europe and Asia, the USA in North America and (Honolulu) Oceania
@@ -110,6 +118,7 @@ const placeName = (continents, journal) => antarcticaFound(journal) ? continents
 
 // What a development no city unlocks comes from instead: a rank milestone (utils/rankMilestones.js)
 const milestoneText = name => {
+    if (SECRET_HOW[name]) return SECRET_HOW[name]
     const m = RANK_MILESTONES.find(x => x.upgradeName === name)
     if (!m) return 'Not a city: it comes from another part of the game'
     return name === 'Early Retirement' ? `Not a city: it unlocks at Rank ${m.rank}, and costs 50 Reputation` : `Not a city: a rank milestone, handed over at Rank ${m.rank}`
@@ -125,6 +134,7 @@ export default function JournalModal({ onClose, offered = null, initialTab = 'ci
     useEscapeToClose(close)
     const [fade] = useScrollFade()
     const journal = useMemo(() => readJournal(), [])
+    const items = useMemo(() => journalItems(), [])
     const [tab, setTab] = useState(initialTab)
     const [search, setSearch] = useState('')
     const [group, setGroup] = useState('All')        // continent (cities, countries) or category (developments)
@@ -146,7 +156,7 @@ export default function JournalModal({ onClose, offered = null, initialTab = 'ci
         if (tab === 'cities') list = allCities.map(c => ({ name: c.name, country: c.country, state: cityState(c.name), group: placeName(c.continent, journal), sub: SHORT_COUNTRY[c.country] || c.country, image: cityThumbnails[c.name], flag: countryFlags[c.country] }))
             .sort((a, b) => a.name.localeCompare(b.name))
         else if (tab === 'countries') list = COUNTRIES.map(n => ({ name: n, country: n, state: countryState(n), group: placeName(COUNTRY_CONTINENT[n], journal), groups: continentsOf(n).map(c => placeName(c, journal)), sub: placeName(shortContinents(n), journal), flag: countryFlags[n] }))
-        else list = ITEMS.map(d => ({ name: d.name, state: devState(d.name), group: d.category, sub: d.kind === 'prestige' ? `Prestige · Layer ${d.item.layer}` : d.category, image: d.image }))
+        else list = items.map(d => ({ name: d.name, state: devState(d.name), group: d.category, sub: d.kind === 'prestige' ? `Prestige · Layer ${d.item.layer}` : d.category, image: d.image }))
         // Complete first, then found, then the ones still to find (grouped by continent or category, so their order doesn't
         // give their names away)
         const rank = { done: 0, seen: 1, unknown: 2 }
@@ -164,7 +174,7 @@ export default function JournalModal({ onClose, offered = null, initialTab = 'ci
     const counts = {
         cities: allCities.filter(c => cityState(c.name) === 'done').length,
         countries: COUNTRIES.filter(n => countryState(n) === 'done').length,
-        devs: ITEMS.filter(d => devState(d.name) === 'done').length,
+        devs: items.filter(d => devState(d.name) === 'done').length,
     }
     // Everything logged so far (a city connected, a country with a city connected, a development built), over all three
     // tabs, for the line under the title: the same count as the Journalist achievement and the share card
@@ -181,10 +191,10 @@ export default function JournalModal({ onClose, offered = null, initialTab = 'ci
                     <div className="journal-titleblock">
                         <p className="pk-tag journal-tag">Your travels</p>
                         <h2 className="pk-title journal-title">Journal</h2>
-                        <p className="journal-found">{loggedTotal.toLocaleString('en-GB')} of {(allCities.length + COUNTRIES.length + ITEMS.length).toLocaleString('en-GB')} logged</p>
+                        <p className="journal-found">{loggedTotal.toLocaleString('en-GB')} of {(allCities.length + COUNTRIES.length + items.length).toLocaleString('en-GB')} logged</p>
                     </div>
                     <div className="journal-tabs" role="tablist">
-                        {[['cities', 'Cities', counts.cities, allCities.length], ['countries', 'Countries', counts.countries, COUNTRIES.length], ['devs', 'Developments', counts.devs, ITEMS.length]].map(([id, label, n, total]) => (
+                        {[['cities', 'Cities', counts.cities, allCities.length], ['countries', 'Countries', counts.countries, COUNTRIES.length], ['devs', 'Developments', counts.devs, items.length]].map(([id, label, n, total]) => (
                             <button key={id} role="tab" aria-selected={tab === id} className={`journal-tab${tab === id ? ' journal-tab-on' : ''}`}
                                 onMouseEnter={() => playHoverSound()} onClick={() => switchTab(id)}>
                                 {label} <span className="journal-tab-count">{n} / {total}</span>
@@ -435,7 +445,7 @@ function JournalPage({ tab, name, journal, cityState, devState, countryState, pi
             </div>
         )
     }
-    const d = ITEMS.find(x => x.name === name)
+    const d = ITEMS.find(x => x.name === name) || SECRET_ITEMS.find(x => x.name === name)
     const state = devState(name)
     const entry = journal.devs[name] || {}
     const isPrestige = d.kind === 'prestige'

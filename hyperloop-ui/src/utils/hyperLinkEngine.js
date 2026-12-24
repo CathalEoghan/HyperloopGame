@@ -14,7 +14,7 @@ export function inPost(name) {
 }
 
 
-const DEV_KEY_MAP = {
+export const DEV_KEY_MAP = {
     'Irish Bar': 'irishBar',
     'Escape Room': 'escapeRoom',
     'Car Museum': 'carMuseum',
@@ -154,6 +154,8 @@ const DEV_KEY_MAP = {
     'Phone Repair': 'phoneRepair',
     'Salad Bar': 'saladBar',
     'Vegan Restaurant': 'veganRestaurant',
+    'Speakeasy': 'speakeasy',
+    'Newsagent': 'newsagent',
     'Luggage Store': 'luggageStore',
     'Ski Store': 'skiStore',
     'Frozen Cocktail Stand': 'frozenCocktailStand',

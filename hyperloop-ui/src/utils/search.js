@@ -66,6 +66,7 @@ const DEVELOPMENT_ALIASES = [
     ['firstaid', 'healthclinic'], ['souvenir', 'giftshop'], ['flower', 'florist'], ['bouldering', 'climbing'], ['skiing', 'skistore'],
     ['pingpong', 'tabletennis'], ['kids', 'childrens'], ['children', 'childrens'], ['playarea', 'softplay'],
     ['vegetarian', 'vegan'], ['veggie', 'vegan'], ['plantbased', 'vegan'],
+    ['newsstand', 'newsagent'], ['newspaper', 'newsagent'], ['magazine', 'newsagent'], ['hiddenbar', 'speakeasy'], ['secretbar', 'speakeasy'],
     ['suitcase', 'luggagestore'], ['travelgoods', 'luggagestore'], ['travelbag', 'luggagestore'], ['baggage', 'luggage'],
 ]
 

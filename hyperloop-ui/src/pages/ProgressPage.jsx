@@ -2,6 +2,7 @@ import ArrowIcon from '../components/ArrowIcon.jsx'
 import React, { useState, useEffect, useRef } from 'react'
 import { allCities } from '../../../CityManager/CityRegistry'
 import { allDevelopments } from '../../../DevelopmentManager/DevelopmentRegistry'
+import { foundSecretDevelopments } from '../../../DevelopmentManager/SecretDevelopments.js'
 import { allUpgrades } from '../../../UpgradeManager/UpgradeRegistry.js'
 import cityThumbnails from '../data/cityThumbnails.js'
 import cityImages from '../data/cityImages.js'
@@ -371,7 +372,8 @@ function ProgressPage({ terminalName = 'My terminal', purchasedCities, unlockedC
     // (`purchasedUpgrades.some(p => p.name === item.name)`) - the Upgrade/Development split is purely an internal
     // code distinction, so every item here is matched by name, same as cities/countries, and every one of them
     // belongs in this collectible pool, not just Experimental Technology on its own.
-    const collectibleDevelopments = [...allDevelopments, ...allUpgrades]
+    // Secret developments once found (DevelopmentManager/SecretDevelopments.js)
+    const collectibleDevelopments = [...allDevelopments, ...foundSecretDevelopments(), ...allUpgrades]
     const purchasedDevNames = new Set([...(purchasedDevelopments || []), ...(purchasedUpgrades || [])].map(d => d.name))
     const unlockedDevNames = new Set([...(unlockedDevelopments || []), ...(unlockedUpgrades || []), ...underConstructionDevs].map(d => d.name))
 

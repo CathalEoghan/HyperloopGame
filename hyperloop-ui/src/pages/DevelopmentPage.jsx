@@ -14,6 +14,7 @@ import crowdIcon from '../assets/misc/crowd.png'
 import growthIcon from '../assets/misc/growth.png'
 import { PrestigeManager } from 'Managers/PrestigeManager/PrestigeManager.js'
 import { allDevelopments } from '../../../DevelopmentManager/DevelopmentRegistry.js'
+import { foundSecretDevelopments, isSecretDevelopment } from '../../../DevelopmentManager/SecretDevelopments.js'
 import { allCities } from '../../../CityManager/CityRegistry.js'
 import { matchesSearch, matchesDevelopment } from '../utils/search.js'
 import './DevelopmentPage.css'
@@ -108,7 +109,8 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
     const closeIntro = () => { localStorage.setItem('hyperloop_development_intro_seen', 'true'); setShowIntro(false) }
 
     const progressionManager = constructionManager.progressionManager
-    const allItems = [...allDevelopments, ...allUpgrades]
+    // Secret developments only once found (DevelopmentManager/SecretDevelopments.js): until then they aren't counted or shown
+    const allItems = [...allDevelopments, ...foundSecretDevelopments(), ...allUpgrades]
     // What a development is called on screen: the player's name for it, or its own
     const nameOf = (d) => progressionManager.getDevelopmentName(d)
     const isRenamed = (d) => progressionManager.hasCustomDevelopmentName(d)
@@ -552,7 +554,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                             <div className="pk-panel devbuild-panel" onClick={e => e.stopPropagation()} role="dialog" aria-label={`${verb} ${dev.name}`}>
                                 <p className="pk-tag">{isRetirement ? 'PURCHASE' : dev.revenue ? `${verb.toUpperCase()} DEVELOPMENT` : `${verb.toUpperCase()} UPGRADE`}</p>
                                 <h2 className="pk-title">{dev.name}</h2>
-                                <p className="pk-sub">{dev.revenue ? dev.category : `${dev.category} upgrade`}{sourceCity ? <> · Unlocked with <strong>{sourceCity.name}</strong></> : null}</p>
+                                <p className="pk-sub">{dev.revenue ? dev.category : `${dev.category} upgrade`}{sourceCity ? <> · Unlocked with <strong>{sourceCity.name}</strong></> : isSecretDevelopment(dev.name) ? <> · <strong>Secret</strong></> : null}</p>
                                 <img className="devbuild-image" src={photo} alt={dev.name}
                                     onError={fallbackTo(developmentThumbnails[dev.name])}
                                     onClick={(e) => { e.stopPropagation(); setEnlargedImage(photo) }} />
@@ -617,6 +619,7 @@ function DevelopmentPage({ purchasedDevelopments, unlockedDevelopments, unlocked
                                     const builtVerb = dev.effectType === 'earlyRetirement' ? 'Purchased' : developmentVerbPast(dev.name)
                                     const sub = [
                                         sourceCity && <>Unlocked with <strong>{sourceCity.name}</strong>{sourceGone && <> (no longer connected)</>}</>,
+                                        !sourceCity && isSecretDevelopment(dev.name) && <>A <strong>secret</strong> development</>,
                                         date && <>{builtVerb} {date}</>,
                                     ].filter(Boolean)
                                     const image = developmentImages[dev.name] || developmentThumbnails[dev.name]
