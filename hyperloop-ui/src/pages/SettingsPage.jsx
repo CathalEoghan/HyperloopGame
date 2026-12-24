@@ -10,7 +10,7 @@ import MaskIcon from '../components/MaskIcon.jsx'
 import caretIcon from '../assets/misc/caret.png'
 import { useState, useRef, useEffect, useLayoutEffect } from 'react'
 import { getDistanceUnit, setDistanceUnit, getTimeFormat, setTimeFormat, formatClock } from '../utils/units.js'
-import { fullscreenSupported, isFullscreen, setFullscreen, onFullscreenChange } from '../utils/display.js'
+import { fullscreenSupported, isFullscreen, isBrowserFullscreen, setFullscreen, onFullscreenChange } from '../utils/display.js'
 import { playHoverSound, playClickSound2, playSaveConfirmSound, SOUND_CATEGORIES, SOUND_GROUPS, getCategoryVolume, setCategoryVolume, isCategoryMuted, setCategoryMuted, setSoundEnabled as saveSoundEnabled, backgroundSoundOn, setBackgroundSound, BACKGROUND_SOUND_KEY } from '../utils/sound.js'
 import CreditsModal from '../components/CreditsModal.jsx'
 import ImportSaveModal from '../components/ImportSaveModal.jsx'
@@ -287,7 +287,9 @@ function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [
     const [distanceUnit, setDistanceUnitState] = useState(getDistanceUnit())
     const [timeFormat, setTimeFormatState] = useState(getTimeFormat())
     const [fullscreen, setFullscreenState] = useState(isFullscreen())
-    useEffect(() => onFullscreenChange(setFullscreenState), [])
+    // The browser's own full screen (Chrome's F11): shown as On, but only F11 can leave it (utils/display.js)
+    const [browserFullscreen, setBrowserFullscreen] = useState(isBrowserFullscreen())
+    useEffect(() => onFullscreenChange(on => { setFullscreenState(on); setBrowserFullscreen(isBrowserFullscreen()) }), [])
     const [splitFlap, setSplitFlap] = useState(localStorage.getItem('splitFlap') !== 'false')
     const [notify, setNotify] = useState(() => notificationsEnabled())
     const [notifyMessage, setNotifyMessage] = useState('')
@@ -1082,9 +1084,9 @@ function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [
                     <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                         <div className="settings-label">
                             <span className="settings-label-title">Fullscreen</span>
-                            <span className="settings-label-desc">Fill the whole screen. F11 switches it on and off, and Esc leaves it.</span>
+                            <span className="settings-label-desc">{browserFullscreen ? "Your browser's full screen is on. Press F11 to leave it." : 'Fill the whole screen. F11 does the same.'}</span>
                         </div>
-                        <Toggle on={fullscreen} onChange={setFullscreen} label="Fullscreen" />
+                        <Toggle on={fullscreen} onChange={setFullscreen} label="Fullscreen" disabled={browserFullscreen} />
                     </div>
                 )}
             </div>
