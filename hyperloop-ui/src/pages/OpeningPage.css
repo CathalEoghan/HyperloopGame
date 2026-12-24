@@ -57,7 +57,7 @@
 /* The Loading screen's logo (Splash.jsx's Wordmark): the gold globe with the name under it. On the light cards the name is
    dark, with a deeper gold so it reads on cream */
 .opening-card .splash-name { color: #1d1d1d; text-shadow: none; }
-.opening-card .splash-name-gold { color: #c27c0e; }
+.opening-card .splash-name-gold { color: var(--ui-accent-on-light, var(--ui-accent, #f5a623)); }   /* the accent, like "Name your terminal" below */
 /* The city step has six cards to fit on one screen, so it gets a smaller logo and heading */
 .opening-city-step .opening-logo { margin-bottom: 10px; }
 .opening-city-step .opening-logo .splash-globe { width: 64px; height: 64px; }
