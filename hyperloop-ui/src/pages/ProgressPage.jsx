@@ -684,7 +684,8 @@ function ProgressPage({ terminalName = 'My terminal', purchasedCities, unlockedC
             { label: 'Positive Event Reputation', value: (() => { const base = sum('positiveEventReputationBonus'); if (base <= 0) return '—'; const news = PrestigeManager.owns('newsColumn'); return `+${base * (news ? PRESTIGE_VALUES.newsColumnFactor : 1)} Reputation per positive event${news ? ' (News Column ×2)' : ''}` })() },
             // Pizza Parties and Resilience: how strong positive events are and how long negative ones last
             { label: 'Positive Event Strength', value: PrestigeManager.owns('pizzaParties') ? `×${PRESTIGE_VALUES.pizzaParties} (Pizza Parties)` : '—' },
-            { label: 'Positive Event Preference', value: has('positiveEventBoost') ? 'Active' : '—' },
+            // Event Hall: said as its upgrade card says it, rather than a bare "Active"
+            { label: 'Positive Event Preference', value: has('positiveEventBoost') ? `+${Math.round(sum('positiveEventBoost') * 100)}% chance of positive events` : '—' },
             // The category rows read the same figure the income uses (getCategoryBoost), which adds Lost & Found Office's
             // bonus to Shopping and Recreation
             // The Prestige income multipliers, also listed in every city's and development's boost breakdown
