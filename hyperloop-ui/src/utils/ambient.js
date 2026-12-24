@@ -11,7 +11,7 @@
 // During the daily press conference (setQuizMusic) the soundtrack fades out and pauses where it is, and the quiz's own
 // track loops instead (its slider is "Press Conference Music"). Afterwards the quiz track fades away and the soundtrack
 // carries on from where it paused; a gap between tracks doesn't count down while the quiz is on.
-// A Shop preview (fadeOutAmbient, from sound.js) fades the track out and stops it, like the Opening audio: the preview is
+// A Shop preview (fadeOutAmbient, from sound.js) fades the track out (over a second) and stops it, like the Opening audio: the preview is
 // heard on its own. The soundtrack then waits a fresh gap and comes back with the next track. While the Shop is open
 // (setAmbientShopOpen) no track plays at all.
 // It carries on in a background tab, like the game's other sounds. Muting it (or turning the sound off) stops it, and
@@ -44,6 +44,9 @@ const ANNOUNCE_FADE_MS = 1200                      // a station announcement: th
 const QUIZ_LEVEL = 0.55                            // the quiz music's own loudness (before its slider)
 const QUIZ_FADE_IN_MS = 1200                       // the quiz music easing in,
 const QUIZ_FADE_OUT_MS = 1500                      //   and out once the quiz is over
+const SHOP_FADE_MS = 2000                          // opening the Shop: a playing track fades away over this long and stops
+const PREVIEW_FADE_MS = 1000                       // a Shop preview: quicker, as the preview is already starting
+                                                   //   (both on a curve, so the music eases away rather than dropping out)
 const QUIZ_HUSH_MS = 300                           // the soundtrack fading away as the quiz starts (quick: Attend shouldn't
                                                    //   leave it playing under the quiz music, which waits for it)
 
@@ -64,7 +67,8 @@ let held = false
 let heldReleasedAt = 0
 let level = 1                                      // smoothed duck/hold multiplier, 0..1
 let lastTick = 0
-let fadeOutMs = 0                                  // > 0 while a Shop preview is fading the track out (over this long)
+let fadeOutMs = 0                                  // > 0 while the Shop or a preview is fading the track out (over this long)
+let fadeGain = 1                                   // that fade, 1 → 0 (squared for the volume, which sounds even to the ear)
 let announcing = false                             // a station announcement is playing (setAmbientAnnouncing)
 let shopOpen = false                               // the Shop is open: no music at all (setAmbientShopOpen)
 const AFTER_SHOP_MS = 30 * 1000                    // at least this long after the Shop closes before a track can start
@@ -77,11 +81,12 @@ function stopTrack(resetGap) {
 }
 
 // The music's volume for the sliders' allowance and the current duck/hold level
-const musicVolume = (allowed) => Math.max(0, Math.min(1, allowed * MUSIC_LEVEL * level))
+const musicVolume = (allowed) => Math.max(0, Math.min(1, allowed * MUSIC_LEVEL * level * fadeGain * fadeGain))
 
 function startTrack(allowed) {
     // A track starting under an open popup (or a notification) starts at that lower level, not full then dipping
     level = levelTarget(performance.now())[0]
+    fadeGain = 1
     audio = new Audio(TRACKS[trackIndex])
     audio.volume = musicVolume(allowed)
     audio.addEventListener('ended', () => {
@@ -94,7 +99,6 @@ function startTrack(allowed) {
 // Where the duck/hold multiplier is heading right now, and how fast it moves there (ms for a full 0 → 1 swing)
 function levelTarget(now) {
     if (quizOn) return [0, QUIZ_HUSH_MS]
-    if (fadeOutMs) return [0, fadeOutMs]
     if (announcing) return [0, ANNOUNCE_FADE_MS]
     // A notification while a big popup is open dips from the popup's lower level, not from full
     if (now < duckUntil) return [Math.min(DUCK_LEVEL, held ? HELD_LEVEL * DUCK_LEVEL : 1), DUCK_FADE_MS]
@@ -146,9 +150,13 @@ function tick() {
     const step = dt / fadeMs
     level = level < target ? Math.min(target, level + step) : Math.max(target, level - step)
     if (level >= 1 && heldReleasedAt) heldReleasedAt = 0
-    // Faded away for a Shop preview: stopped, and the next track comes after a fresh gap
-    if (fadeOutMs && level <= 0) {
+    // Fading away for the Shop or a preview. It used to ride the duck/hold level, which fades in a straight line over
+    // half a second: to the ear that holds, then drops out, so opening the Shop sounded like the music being cut off.
+    // Its own gain, squared, eases away evenly instead. Once silent the track stops, and the next comes after a fresh gap.
+    if (fadeOutMs) fadeGain = Math.max(0, fadeGain - dt / fadeOutMs)
+    if (fadeOutMs && fadeGain <= 0) {
         fadeOutMs = 0
+        fadeGain = 1
         stopTrack(randomGap())
         trackIndex = (trackIndex + 1) % TRACKS.length
         return
@@ -173,9 +181,10 @@ export function startAmbient(getVolume, getQuizVolume = () => 0) {
 // A Shop preview has started: fade the track out and stop it (the countdown to the next one starts again either way, so
 // the music doesn't come in while the player is still trying things out). Nothing to do during the press conference,
 // which has paused the soundtrack already.
-export function fadeOutAmbient(fadeMs = 500) {
+export function fadeOutAmbient(fadeMs = PREVIEW_FADE_MS) {
     if (quizOn) return
-    if (audio && !audio.paused) fadeOutMs = fadeMs
+    // (already fading for the Shop: a preview hurries it along rather than starting it over)
+    if (audio && !audio.paused) fadeOutMs = fadeOutMs ? Math.min(fadeOutMs, fadeMs) : fadeMs
     else if (!audio) gapLeft = Math.max(gapLeft, randomGap())
 }
 
@@ -209,7 +218,7 @@ export const shopIsOpen = () => shopOpen
 export function setAmbientShopOpen(isOpen) {
     if (isOpen === shopOpen) return
     shopOpen = isOpen
-    if (isOpen) { if (audio && !audio.paused && !quizOn) fadeOutMs = 500 }   // (a gap already counting down carries on)
+    if (isOpen) { if (audio && !audio.paused && !quizOn) fadeOutMs = SHOP_FADE_MS }   // (a gap already counting down carries on)
     else gapLeft = Math.max(gapLeft, AFTER_SHOP_MS)
 }
 

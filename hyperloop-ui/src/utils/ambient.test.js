@@ -29,18 +29,33 @@ afterEach(() => {
 const playing = () => played.filter(a => !a.paused)
 
 describe('the ambient music and Shop previews', () => {
-    it('fades a playing track out over half a second and stops it', () => {
+    it('fades a playing track out over a second and stops it', () => {
         vi.advanceTimersByTime(5 * MIN + 200)               // the first gap: a track starts
         expect(playing()).toHaveLength(1)
         const track = playing()[0]
         const before = track.volume
         ambient.fadeOutAmbient()
-        vi.advanceTimersByTime(250)
+        vi.advanceTimersByTime(500)
         expect(track.volume).toBeGreaterThan(0)
         expect(track.volume).toBeLessThan(before)            // fading, not cut off
-        vi.advanceTimersByTime(400)
+        vi.advanceTimersByTime(600)
         expect(track.paused).toBe(true)
         expect(playing()).toHaveLength(0)
+    })
+
+    it('eases out over two seconds when the Shop opens, rather than cutting off', () => {
+        vi.advanceTimersByTime(5 * MIN + 200)
+        const track = playing()[0]
+        const before = track.volume
+        ambient.setAmbientShopOpen(true)
+        const levels = []
+        for (let i = 0; i < 19; i++) { vi.advanceTimersByTime(100); levels.push(track.volume / before) }
+        expect(track.paused).toBe(false)                     // still going after 1.9 seconds...
+        expect(levels[4]).toBeGreaterThan(0.5)               //   at half a second, most of the way up still
+        expect(levels[9]).toBeGreaterThan(0.15)              //   and audible at one second
+        expect(levels.every((v, i) => i === 0 || v <= levels[i - 1])).toBe(true)   // only ever going down
+        vi.advanceTimersByTime(300)
+        expect(track.paused).toBe(true)                      // ...and stopped once it has faded away
     })
 
     it('waits a fresh gap before the next track, which is a different one', () => {
