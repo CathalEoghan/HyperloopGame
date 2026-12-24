@@ -274,6 +274,8 @@ const SETTINGS_KEYS = [
     // Settings -> Global Event Rings (utils/globeEventRings.js)
     'globeEventRings',
     'globeQuality',
+    // Idle Globe Spin: 'off', absent when on (utils/globeSpin.js)
+    'globeIdleSpin',
     'globeView',
     'globeShowOwned',
     'globeCityFilter',

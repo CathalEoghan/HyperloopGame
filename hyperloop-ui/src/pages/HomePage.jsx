@@ -46,6 +46,7 @@ import { formatEventEffect } from '../data/globalEvents.js'
 import { globalEventIcon } from '../utils/globalEventIcons.js'
 import { useScrollFade } from '../components/useScrollFade.js'
 import { goodColour, COLOUR_BLIND_EVENT } from '../utils/colourBlind.js'
+import { globeSpinOn, GLOBE_SPIN_IDLE_MS, GLOBE_SPIN_DEG_PER_SEC } from '../utils/globeSpin.js'
 
 // Departures are drawn in the game's gold, arrivals in blue
 // Every route is white; the ones being pointed at (on the globe or in the list) light up: gold for a departure, blue for an arrival
@@ -696,7 +697,12 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                 void main() {
                     float cover = texture2D(cloudTexture, vUv).a;
                     float lit = nightMode > 0.5 ? smoothstep(-0.15, 0.4, dot(vWorldNormal, sunDirection)) : 1.0;
-                    gl_FragColor = vec4(vec3(mix(0.16, 1.0, lit)), cover * 0.55 * fade);
+                    // Crisp: thin haze (the low end of the cover) drops away and only real cloud banks show, so the day
+                    // side keeps its colour instead of being veiled. Faded out over the night side, so the deep blue oceans
+                    // and the city lights come through instead of a grey layer (a trace stays near dusk).
+                    float crisp = smoothstep(0.28, 0.8, cover);
+                    float alpha = crisp * 0.5 * mix(0.06, 1.0, lit) * fade;
+                    gl_FragColor = vec4(vec3(mix(0.55, 1.0, lit)), alpha);
                 }
             `,
             transparent: true,
@@ -1261,14 +1267,29 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
 
         const camPos = new THREE.Vector3()
         let animFrameId
+        // Idle Globe Spin (utils/globeSpin.js): the last time the player touched the mouse, keyboard or screen anywhere
+        let lastInputAt = performance.now()
+        let lastFrameAt = performance.now()
+        const noteInput = () => { lastInputAt = performance.now() }
+        const INPUT_EVENTS = ['pointermove', 'pointerdown', 'wheel', 'keydown', 'touchstart']
+        INPUT_EVENTS.forEach(ev => window.addEventListener(ev, noteInput, { passive: true }))
         const animate = () => {
             animFrameId = requestAnimationFrame(animate)
+            const frameAt = performance.now()
+            const frameSeconds = Math.min(0.1, (frameAt - lastFrameAt) / 1000)   // capped, so a hidden tab coming back doesn't jump
+            lastFrameAt = frameAt
             // Paused while another tab is showing, rather than stopped: the loop keeps ticking (cheap - one
             // function call and a return) so it's instantly ready to resume, with nothing to reload, the moment
             // this tab is active again - that's the whole point of keeping this page mounted instead of rebuilding
             // the globe from scratch on every visit.
             if (!activeRef.current || warming) return
             easeCamera()
+            // Nobody has touched anything for a while: turn slowly west to east (the camera goes the other way). Not while
+            // it's easing to a city or loop, mid-drag, or with Reduce Motion on.
+            if (!camTarget && pointers.size === 0 && frameAt - lastInputAt > GLOBE_SPIN_IDLE_MS && globeSpinOn() && !reduceMotion()) {
+                camLon -= GLOBE_SPIN_DEG_PER_SEC * frameSeconds
+                updateCamera()
+            }
             // The star map fades in over the dots once it has loaded (straight in with Reduce Motion), then the dots go
             if (skyFadeStart !== null) {
                 const t = reduceMotion() ? 1 : Math.min(1, (performance.now() - skyFadeStart) / 900)
@@ -1395,6 +1416,7 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
             cloudMaterial.dispose()
             cloudMesh.geometry.dispose()
             mount.removeEventListener('pointerdown', onPointerDown)
+            INPUT_EVENTS.forEach(ev => window.removeEventListener(ev, noteInput))
             mount.removeEventListener('pointerleave', onPointerLeave)
             window.removeEventListener('pointermove', onPointerMove)
             window.removeEventListener('pointerup', onPointerUp)
