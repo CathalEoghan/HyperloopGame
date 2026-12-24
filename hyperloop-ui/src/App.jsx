@@ -207,7 +207,7 @@ function globalEventsNow() {
   if (!globalEventsState || now >= nextGlobalEventChange() || now < globalEventsState.at) globalEventsState = ensureGlobalEvents(now);
   return globalEventsState;
 }
-// An event as it works for this player: with Local Promoters (a Layer 4 Prestige upgrade), boosts are stronger and cuts
+// An event as it works for this player: with Local Promoters (a Layer 3 Prestige upgrade), boosts are stronger and cuts
 // gentler (data/globalEvents.js promotedMultiplier). Used for their income and wherever a city's effect is shown; the
 // achievements still go by the kind of event (Jackpot is "a x3 Global Event", not a x2.5 one promoted).
 function forPlayer(e) {

@@ -212,14 +212,14 @@ import ExteriorBeautificationProject from '../assets/developments-thumb/Exterior
 import ScarfShop from '../assets/developments-thumb/ScarfShop.jpg'
 import RouteImprovements from '../assets/developments-thumb/RouteImprovements.jpg'
 import AutumnGetawayPackages from '../assets/developments-thumb/AutumnGetawayPackages.jpg'
-import ArtsAndCraftsStore from '../assets/developments-thumb/ArtsAndCraftsStore.jpg'
+import LuggageStore from '../assets/developments-thumb/LuggageStore.jpg'
 import SnowGlobeStore from '../assets/developments-thumb/SnowGlobeStore.jpg'
 import EmbassyHotlineCentre from '../assets/developments-thumb/EmbassyHotlineCentre.jpg'
 import SecurityStreamlining from '../assets/developments-thumb/SecurityStreamlining.jpg'
 import MuralCommissions from '../assets/developments-thumb/MuralCommissions.jpg'
 import OutdoorGarden from '../assets/developments-thumb/OutdoorGarden.jpg'
 import MaintenanceImprovements from '../assets/developments-thumb/MaintenanceImprovements.jpg'
-import PaintedCeramicsStore from '../assets/developments-thumb/PaintedCeramicsStore.jpg'
+import VeganRestaurant from '../assets/developments-thumb/VeganRestaurant.jpg'
 import SpringVacationPackages from '../assets/developments-thumb/SpringVacationPackages.jpg'
 import SuperiorCoffeeImports from '../assets/developments-thumb/SuperiorCoffeeImports.jpg'
 import QualityTropicalFruitImports from '../assets/developments-thumb/QualityTropicalFruitImports.jpg'
@@ -621,10 +621,10 @@ const developmentImages = {
     "Map Room": RouteImprovements,
     "Embassy Hotline Centre": EmbassyHotlineCentre,
     "Autumn Getaway Packages": AutumnGetawayPackages,
-    "Arts and Crafts Store": ArtsAndCraftsStore,
+    "Luggage Store": LuggageStore,
     "Mural Commissions": MuralCommissions,
     "Outdoor Garden": OutdoorGarden,
-    "Painted Ceramics Store": PaintedCeramicsStore,
+    "Vegan Restaurant": VeganRestaurant,
     "Maintenance Improvements": MaintenanceImprovements,
     "Security Streamlining": SecurityStreamlining,
     "Snow Globe Store": SnowGlobeStore,

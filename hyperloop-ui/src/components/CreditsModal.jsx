@@ -66,7 +66,8 @@ function CreditsModal({ onClose, onReputationBonus, onSurprise }) {
                     <p className="credits-line">Icons by {flaticonLine}, from <a className="credits-link" href="https://www.flaticon.com" target="_blank" rel="noopener noreferrer">Flaticon</a>.</p>
 
                     <p className="credits-section">Sounds &amp; Music</p>
-                    <p className="credits-line">Most sound effects and opening audios are sourced from Pixabay, which doesn't require attribution.</p>
+                    <p className="credits-line">Most sound effects, opening audios and music are sourced from Pixabay, which doesn't require attribution.</p>
+                    <p className="credits-line">Ambient soundtrack by <a className="credits-link" href="https://pixabay.com/users/velariomusic-54515099/" target="_blank" rel="noopener noreferrer">Marco Conti</a> and <a className="credits-link" href="https://pixabay.com/users/sub_clair-55456531/" target="_blank" rel="noopener noreferrer">Sub_Clair</a>, from Pixabay.</p>
                     <p className="credits-subheading">Individually licensed (Freesound, Creative Commons)</p>
                     {FREESOUND_CC_CREDITS.map((c, i) => (
                         <div key={i}>
@@ -75,12 +76,18 @@ function CreditsModal({ onClose, onReputationBonus, onSurprise }) {
                         </div>
                     ))}
 
+                    <p className="credits-section">Station Announcements</p>
+                    <p className="credits-line">Emma's voice was recorded with <a className="credits-link" href="https://huggingface.co/hexgrad/Kokoro-82M" target="_blank" rel="noopener noreferrer">Kokoro-82M</a> by hexgrad (Apache License 2.0), run with <a className="credits-link" href="https://github.com/thewh1teagle/kokoro-onnx" target="_blank" rel="noopener noreferrer">kokoro-onnx</a> by thewh1teagle (MIT licence).</p>
+
                     <p className="credits-section">Globe Imagery</p>
                     <p className="credits-line">NASA Visible Earth (public domain)</p>
                     <p className="credits-line">Live clouds: <a className="credits-link" href="https://github.com/matteason/live-cloud-maps" target="_blank" rel="noopener noreferrer">Live cloud maps</a> by Matt Eason (CC0). Contains modified EUMETSAT data.</p>
+                    <p className="credits-line">Stars and Milky Way: <a className="credits-link" href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener noreferrer">Solar System Scope</a>, based on NASA imagery (CC BY 4.0).</p>
+                    <p className="credits-line">Country borders on the press conference map: <a className="credits-link" href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a> (public domain), via the world-atlas package by Mike Bostock (ISC licence).</p>
 
                     <p className="credits-section">Fonts &amp; Open Source</p>
                     <p className="credits-line">Inter typeface - SIL Open Font License 1.1</p>
+                    <p className="credits-line">B612 Mono typeface (the Terminal Board) - SIL Open Font License 1.1</p>
                     <p className="credits-line">Country flags - the flag-icons project (MIT licence)</p>
 
                     <p className="credits-section">Full Attribution</p>

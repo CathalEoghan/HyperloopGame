@@ -36,7 +36,7 @@ const ALL_TIPS = [
     { text: "Emails open up at Rank 15 - up to 3 requests arrive a day, and fulfilling one earns Reputation, while missing one costs it." },
     { text: "From Rank 5, claim your Daily Bonus each day - spend 20 Reputation to double it." },
     { text: "From Rank 5, the Daily Bonus comes with a press conference - a quick geography quiz worth up to 50 Reputation. Attend it before you collect, or it's gone until tomorrow." },
-    { text: "Check the Progress page often! Newly connected cities and countries glow gold and reward you with cash or Reputation." },
+    { text: "Check the Progress page often! Every city, country, development and Prestige upgrade you get has a card there that glows gold until you claim its cash or Reputation." },
     { text: "Open Credits in Settings for the photo and sound attributions, and a surprise!" },
     { text: "Buy cool cosmetics like custom Work click sounds and colourful general themes in the Shop, starting at Rank 20." },
     { text: "Certain ranks (10, 25, 100, 200) hand you a free milestone upgrade automatically when you reach them." },
@@ -48,7 +48,9 @@ const ALL_TIPS = [
     { text: "Check the Guide in Settings for a rundown of how everything works - Working, Ranking Up, Reputation, Prestige, and more." },
     { text: "Turn on Browser Notifications in Settings to get alerted about departures, arrivals, delays, events or rank-ups even when the tab's in the background." },
     { text: "Announcements play for final calls, delays, and more. You can tune them or turn them off completely in Settings." },
-    { text: "Hold on to your Reputation when you can - every 2 you're sitting on is worth +1% to city and development income, shown as \"Reputation bonus\" on both pages." },
+    { text: "Hold on to your Reputation when you can - every 2 you're sitting on is worth +1% to city and development income. Hover the Reputation counter at the top to see what yours is worth." },
+    { text: "From Rank 18, Global Events boost or cut the income of cities around the world while they last - a boost in one of your scheduled cities brings in Reputation too. The Events button at the top lists them all." },
+    { text: "Settings has accessibility options too: colour-blind friendly colours, three text sizes and Reduce Motion." },
 ]
 
 export const TIPS = ALL_TIPS.map(t => t.text)

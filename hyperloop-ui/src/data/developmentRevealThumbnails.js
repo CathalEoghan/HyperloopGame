@@ -211,10 +211,10 @@ import ScarfShop from '../assets/developments-reveal/ScarfShop.jpg'
 import RouteImprovements from '../assets/developments-reveal/RouteImprovements.jpg'
 import EmbassyHotlineCentre from '../assets/developments-reveal/EmbassyHotlineCentre.jpg'
 import AutumnGetawayPackages from '../assets/developments-reveal/AutumnGetawayPackages.jpg'
-import ArtsAndCraftsStore from '../assets/developments-reveal/ArtsAndCraftsStore.jpg'
+import LuggageStore from '../assets/developments-reveal/LuggageStore.jpg'
 import MuralCommissions from '../assets/developments-reveal/MuralCommissions.jpg'
 import OutdoorGarden from '../assets/developments-reveal/OutdoorGarden.jpg'
-import PaintedCeramicsStore from '../assets/developments-reveal/PaintedCeramicsStore.jpg'
+import VeganRestaurant from '../assets/developments-reveal/VeganRestaurant.jpg'
 import MaintenanceImprovements from '../assets/developments-reveal/MaintenanceImprovements.jpg'
 import SecurityStreamlining from '../assets/developments-reveal/SecurityStreamlining.jpg'
 import SnowGlobeStore from '../assets/developments-reveal/SnowGlobeStore.jpg'
@@ -619,10 +619,10 @@ const developmentRevealImages = {
     "Map Room": RouteImprovements,
     "Embassy Hotline Centre": EmbassyHotlineCentre,
     "Autumn Getaway Packages": AutumnGetawayPackages,
-    "Arts and Crafts Store": ArtsAndCraftsStore,
+    "Luggage Store": LuggageStore,
     "Mural Commissions": MuralCommissions,
     "Outdoor Garden": OutdoorGarden,
-    "Painted Ceramics Store": PaintedCeramicsStore,
+    "Vegan Restaurant": VeganRestaurant,
     "Maintenance Improvements": MaintenanceImprovements,
     "Security Streamlining": SecurityStreamlining,
     "Snow Globe Store": SnowGlobeStore,

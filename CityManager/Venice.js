@@ -5,7 +5,7 @@ import { waterTaxiTransfers } from "../UpgradeManager/WaterTaxiTransfers.js";
 
 export const Venice = new City(
     "Venice",
-    2600000,
+    250000,
     [waterTaxiTransfers],
     "Italy",
     "Europe",

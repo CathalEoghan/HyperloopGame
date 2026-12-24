@@ -532,10 +532,9 @@ html.reduce-motion .MysterySpot:hover::before { transform: none; }
 .ShopButton.JournalButton { min-width: 0; margin: 0; position: relative; }
 /* The Journal's wrap keeps the margins every button wrap has (EmailsButtonWrap), so the gaps between Shop, Emails, Global
    Events and the Journal are all the same whatever their order */
-@media (max-width: 1850px) {
-    .TopBanner:has(.GlobalEventsButton) .ShopButton.JournalButton { width: 46px; padding: 0; gap: 0; }
-    .TopBanner:has(.GlobalEventsButton) .ShopButton.JournalButton > span { display: none; }
-}
+/* A round icon when there isn't room for its label (TopBanner.jsx measures the room) */
+.TopBanner .ShopButton.JournalButton.JournalButtonCompact { width: 46px; padding: 0; gap: 0; }
+.TopBanner .ShopButton.JournalButton.JournalButtonCompact > span { display: none; }
 /* Four buttons: "Events" rather than "Global Events" below 1600px, so the terminal's name keeps its one line */
 @media (max-width: 1600px) { .TopBanner:has(.JournalButton) .GlobalEventsLabelFirst { display: none; } }
 /* ...and on a narrow window the last button kept clear of the Work button beside it */
@@ -543,6 +542,12 @@ html.reduce-motion .MysterySpot:hover::before { transform: none; }
     .TopBanner:has(.JournalButton) .EmailsButtonWrap:last-child { margin-right: 10px; }
     .TopBanner:has(.JournalButton) .MysterySpot { flex-basis: 140px; min-width: 60px; }
 }
+
+/* The first button after the divider keeps a clear gap from it at every width. The narrower windows' margins (above) pull
+   each wrap a little to the left, which put the first one on top of the divider line */
+.TopBanner .work-divider + .EmailsButtonWrap.EmailsButtonWrap { margin-left: 14px; }
+@media (max-width: 1400px) { .TopBanner .work-divider + .EmailsButtonWrap.EmailsButtonWrap { margin-left: 10px; } }
+@media (max-width: 860px) { .TopBanner .work-divider + .EmailsButtonWrap.EmailsButtonWrap { margin-left: 6px; } }
 
 /* The Shop sits in a wrap like the others (after Global Events, as it unlocks last), so it takes the wraps' margins, not
    its own */

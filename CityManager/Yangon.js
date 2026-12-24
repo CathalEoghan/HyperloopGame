@@ -1,15 +1,15 @@
 
 // Yangon
 import { City } from "./City.js";
-import { artsAndCraftsStore } from "../DevelopmentManager/ArtsAndCraftsStore.js";
+import { luggageStore } from "../DevelopmentManager/LuggageStore.js";
 
 export const Yangon = new City(
     "Yangon",
     7400000,
-    [artsAndCraftsStore],
+    [luggageStore],
     "Myanmar",
     "Asia",
     2,
-    "Yangon's famous Shwedagon Pagoda is covered in hundreds of gold plates and topped with thousands of diamonds and rubies.",
+    "Yangon's famous Shwedagon Pagoda is covered in thousands of gold plates and topped with thousands of diamonds and rubies.",
     false
 );

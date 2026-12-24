@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { formatClock } from '../utils/units.js'
+import { matchesText } from '../utils/search.js'
 import './Emails.css'
 import emailIcon from '../assets/misc/email.png'
 import bellIcon from '../assets/misc/bell.png'
@@ -204,7 +205,7 @@ export default function EmailsModal({ emails, onRespond, onRead, onClose, toneCh
     const selected = emails.find(e => e.id === selectedId) || null
     // The email being read stays in the list it was opened from, even once reading it has moved it out of the Inbox
     // A search looks through every email, in both tabs, by subject or sender
-    const matches = (e) => e.subject.toLowerCase().includes(q) || e.sender.name.toLowerCase().includes(q)
+    const matches = (e) => matchesText(e.subject, q) || matchesText(e.sender.name, q)
     const shown = q
         ? sorted.filter(matches)
         : sorted.filter(e => (tab === 'inbox') === inInboxNow(e) || (e.id === selectedId && !(tab === 'resolved' && isOpen(e))))

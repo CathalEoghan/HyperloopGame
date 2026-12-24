@@ -94,7 +94,7 @@ export const PRESTIGE_UPGRADES = [
     { id: 'viralSuperstar', icon: '🌟', layer: 2, name: 'Viral Superstar', description: `${mult(V.viralSuperstar)} cash and Reputation from Progress rewards.` },
 
     // Layer 3
-    { id: 'automatedScheduling', icon: '🗓️', layer: 3, name: 'Skeleton Staff', description: 'No cap on offline earnings.' },
+    { id: 'localPromoters', icon: '📣', layer: 3, name: 'Local Promoters', description: `Global Event boosts in your cities are +${V.localPromotersBoost} stronger (x2 becomes x2.5), and cuts half as harsh.` },
     { id: 'trophyCabinet', icon: '🏆', layer: 3, name: 'Trophy Cabinet', description: `City and development income multiplied by an extra ${pct(V.trophyCabinetPerAchievement)} per achievement unlocked (x${1 + 50 * V.trophyCabinetPerAchievement} at 50).` },
     { id: 'pizzaParties', icon: '🍕', layer: 3, name: 'Pizza Parties', description: 'Positive events are twice as strong.' },
     { id: 'irresistibleDiscounts', icon: '🏷️', layer: 3, name: 'Irresistible Discounts', description: `${mult(V.irresistibleDiscounts)} development income.` },
@@ -118,7 +118,7 @@ export const PRESTIGE_UPGRADES = [
     { id: 'streamingMastery', icon: '🎬', layer: 4, name: 'Streaming Mastery', description: `The Livestream Everything bonus is doubled, and now paid every ${V.streamingMasteryEvery} Work clicks instead of every ${V.livestreamEvery}.` },
     { id: 'crisisAvoidanceSpecialists', icon: '🚨', layer: 4, name: 'Crisis Avoidance Specialists', description: 'No negative events, ever.' },
     { id: 'intimidatingAura', icon: '😎', layer: 4, name: 'Intimidating Aura', description: 'Twice as long to answer press conference questions, and emails you agree to never run out of time.' },
-    { id: 'localPromoters', icon: '📣', layer: 4, name: 'Local Promoters', description: `Global Event boosts in your cities are +${V.localPromotersBoost} stronger (x2 becomes x2.5), and cuts half as harsh.` },
+    { id: 'automatedScheduling', icon: '🗓️', layer: 4, name: 'Skeleton Staff', description: 'No cap on offline earnings.' },
 ].map(u => ({
     ...u,
     cost: PRESTIGE_LAYERS.find(l => l.layer === u.layer).cost,

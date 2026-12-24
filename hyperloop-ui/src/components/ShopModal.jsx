@@ -1,5 +1,6 @@
 import MaskIcon from './MaskIcon.jsx'
 import playIcon from '../assets/misc/play.png'
+import { matchesText } from '../utils/search.js'
 import stopIcon from '../assets/misc/stop.png'
 import openEyeIcon from '../assets/misc/open-eye.png'
 import departureBoardImg from '../assets/misc/DepartureBoard.jpg'
@@ -223,7 +224,7 @@ function ShopModal({ reputation, cosmetics, onBuy, onEquip, onBuyBundle, onEquip
     // small - no need for anything fancier), and the Owned view just hides anything not already owned so this
     // doubles as a quick "what have I actually collected" view.
     const query = search.trim().toLowerCase()
-    const matchesSearch = (name) => !query || name.toLowerCase().includes(query)
+    const matchesSearch = (name) => !query || matchesText(name, query)
     // Whether something owned (or not) shows in the current view
     const inView = (owned) => viewMode === 'shop' || (viewMode === 'owned') === owned
     const visibleItems = items.filter(item => matchesSearch(item.name) && inView(isOwned(cosmetics, categoryId, item.id)))

@@ -42,7 +42,7 @@ function owedFrom(day, now = new Date()) {
     if (!day || !Number.isFinite(at) || day === now.toDateString()) return null
     const yesterday = new Date(now); yesterday.setDate(yesterday.getDate() - 1)
     if (day === yesterday.toDateString()) return "YESTERDAY'S BONUS"
-    return `DAILY BONUS · ${new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }).toUpperCase()}`
+    return `DAILY BONUS · ${new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }).toUpperCase()}`   // "19 DECEMBER": there's always room for the full month
 }
 
 // "13h 22m" until midnight, when the next bonus is ready

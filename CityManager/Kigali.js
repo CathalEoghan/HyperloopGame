@@ -10,6 +10,6 @@ export const Kigali = new City(
     "Rwanda",
     "Africa",
     2,
-    "Kigali has banned non-biodegradable plastic bags and packaging since 2008, making it widely recognized as one of the cleanest cities in Africa.",
+    "Rwanda banned plastic bags in 2008 and most single-use plastics in 2019, and Kigali is widely recognized as one of the cleanest cities in Africa.",
     true
 );

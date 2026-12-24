@@ -14,6 +14,8 @@ import './utils/reduceMotion.js'
 // And Colour-Blind Friendly's (utils/colourBlind.js), and the Text Size (utils/textSize.js)
 import './utils/colourBlind.js'
 import './utils/textSize.js'
+// F11 switches the game's fullscreen on and off (utils/display.js)
+import './utils/display.js'
 import App from './App.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import { applyCosmetics } from './utils/cosmetics.js'
