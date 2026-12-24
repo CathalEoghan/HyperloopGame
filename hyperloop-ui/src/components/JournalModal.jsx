@@ -227,7 +227,7 @@ export default function JournalModal({ onClose, offered = null, initialTab = 'ci
                         <div className="journal-grid">
                             {rows.list.map(r => (
                                 <button key={r.name} className={`journal-card journal-card-${r.state}${selected?.tab === tab && selected.name === r.name ? ' journal-card-on' : ''}${tab === 'countries' ? ' journal-card-country' : ''}`}
-                                    onMouseEnter={() => playHoverSound()} onClick={() => pick(tab, r.name)}>
+                                    title={r.state === 'unknown' ? undefined : r.name} onMouseEnter={() => playHoverSound()} onClick={() => pick(tab, r.name)}>
                                     {r.state === 'unknown' ? (
                                         <>
                                             <span className="journal-card-art journal-card-unknown">

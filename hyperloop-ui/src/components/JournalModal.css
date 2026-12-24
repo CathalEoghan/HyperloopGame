@@ -82,7 +82,7 @@
 .journal-category-line { margin: -2px 0 2px; font-size: 0.78rem; font-style: italic; line-height: 1.4; color: #888; }
 
 .journal-card {
-    display: flex; flex-direction: column; align-items: stretch; gap: 3px; padding: 5px 5px 7px; height: 128px; box-sizing: border-box;
+    display: flex; flex-direction: column; align-items: stretch; gap: 3px; padding: 5px 5px 7px; height: 146px; box-sizing: border-box;
     background: #fff; border: 1.5px solid rgba(0, 0, 0, 0.18); border-radius: 9px; font-family: inherit; text-align: left;
     cursor: var(--cursor-pointer, pointer); transition: transform 0.1s ease, border-color 0.1s ease;
 }
@@ -90,6 +90,7 @@
 .journal-card-on, .journal-card-on:hover { border-color: var(--ui-accent, #f5a623); box-shadow: 0 0 0 2px var(--ui-accent, #f5a623); }
 .journal-card-art {
     display: flex; align-items: center; justify-content: center; height: 66px; border-radius: 6px; overflow: hidden; background: #eee;
+    flex: none;   /* a long name used to squash the picture to make room */
 }
 .journal-card-art img { width: 100%; height: 100%; object-fit: cover; border: none; border-radius: 0; }
 .journal-card-flagart { background: #f4f4f4; }
@@ -102,10 +103,16 @@
     position: absolute; top: 5px; right: 5px; width: 18px; height: 18px; border-radius: 50%; background: #fff; color: #aaa;
     font-size: 0.72rem; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(0,0,0,0.12);
 }
-.journal-card-name { display: flex; align-items: center; gap: 4px; font-size: 0.78rem; font-weight: 700; color: #222; line-height: 1.2; min-height: 2.4em; }
+/* Up to three lines, always starting just under the picture: a three-line name ("Advertising Campaign: Indonesia") used to
+   shrink the picture and push the category off the bottom, so the cards are a line taller to fit one. Anything longer
+   still ends in "..." (the full name is its tooltip and on its page). */
+.journal-card-name {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
+    font-size: 0.78rem; font-weight: 700; color: #222; line-height: 1.2; min-height: 2.4em; flex: none;
+}
 .journal-card-name-unknown { color: #aaa; font-style: italic; font-weight: 600; min-height: 0; }
-.journal-card-flag { width: 15px; height: 10px; object-fit: cover; border-radius: 1px; border: none; flex: none; }
-.journal-card-sub { font-size: 0.68rem; color: #888; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.journal-card-flag { display: inline-block; width: 15px; height: 10px; object-fit: cover; border-radius: 1px; border: none; vertical-align: 0; margin-right: 4px; }
+.journal-card-sub { margin-top: auto; flex: none; line-height: 1.3; font-size: 0.68rem; color: #888; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .journal-card-unknown + .journal-card-name { min-height: 0; }
 
 /* The page on the right */
