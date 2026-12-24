@@ -939,7 +939,7 @@ export const POSTS = {
         'the loop to {departedCity} hasnt crashed yet at least',
         'smooth journey so far! #{departedCity}',
         'what language do they speak in {departedCity}? no im serious',
-        'just met the loveliest man in the loop to {departedCity}!',
+        'just met the loveliest man on the loop to {departedCity}!',
         'yep just realised i left my hair curlers on at home. guess im staying in {departedCity} for now lol',
         'First #loop ever to #{departedCity}. Smooth and enjoyable so far!',
         'Bon voyage! That\'s me off to {departedCity}!',
@@ -3146,7 +3146,7 @@ export const POSTS = {
     // Unlocked at Rank 50 and bought with Reputation (these were the Rank 50 milestone posts)
     earlyRetirement: [
         'Is it just me or is the manager already looking at retirement brochures??',
-        'Rank 50 and the boss is quietly eyeing the exit. Who runs this place after?',
+        'Heard the manager is thinking about leaving... who runs this place after?',
         'Saw retirement leaflets on the manager\'s desk. Not saying anything. Just saying',
     ],
 
