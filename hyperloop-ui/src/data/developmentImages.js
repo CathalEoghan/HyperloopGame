@@ -217,7 +217,7 @@ const developmentImages = {
     "Arts and Crafts Store": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/ArtsAndCraftsStore.jpg",
     "Mural Commissions": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/MuralCommissions.jpg",
     "Outdoor Garden": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/OutdoorGarden.jpg",
-    "Painted Ceramics Store": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/PaintedCeramicsStore.jpg",
+    "Vegan Restaurant": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/VeganRestaurant.jpg",
     "Maintenance Improvements": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/MaintenanceImprovements.jpg",
     "Security Streamlining": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/SecurityStreamlining.jpg",
     "Snow Globe Store": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/SnowGlobeStore.jpg",

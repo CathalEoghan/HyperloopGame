@@ -1,12 +1,12 @@
 
 // Porto
 import { City } from "./City.js";
-import { paintedCeramicsStore } from "../DevelopmentManager/PaintedCeramicsStore.js";
+import { veganRestaurant } from "../DevelopmentManager/VeganRestaurant.js";
 
 export const Porto = new City(
     "Porto",
     1900000,
-    [paintedCeramicsStore],
+    [veganRestaurant],
     "Portugal",
     "Europe",
     2,

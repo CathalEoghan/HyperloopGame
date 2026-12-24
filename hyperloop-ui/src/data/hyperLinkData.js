@@ -3118,6 +3118,12 @@ export const POSTS = {
         'How is this marzipan? The one question I\'ve had in my head since coming into this shop',
     ],
 
+    veganRestaurant: [
+        'The vegan restaurant at {terminalName} does a jackfruit burger that genuinely fooled my best friend 😂 #vegan',
+        'Finally a terminal that feeds vegans something other than a sad bag of chips!! 🌱',
+        'Not even vegan but the mushroom curry at the vegan place in {terminalName} was unreal',
+    ],
+
     ceramicsStore: [
         'How do i transport this bowl home? #ceramicsstore',
         'the ceramics store at {terminalName} has a mug with a tiny frog sitting inside it 🐸',

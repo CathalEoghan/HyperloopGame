@@ -37,6 +37,8 @@ const RENAMES = {
     // their old file names, the same as Bali's
     'Complementary Onboard Coffee': 'Complimentary Onboard Coffee',
     'Complementary Afternoon Staff Meals': 'Complimentary Afternoon Staff Meals',
+    // Porto's development: too close to Lisbon's Ceramics Store, and the game had no vegan food
+    'Painted Ceramics Store': 'Vegan Restaurant',
 }
 const currentName = name => RENAMES[name] ?? name
 // Lists of names stored outside the save itself, brought up to date on load along with it (see loadGame)

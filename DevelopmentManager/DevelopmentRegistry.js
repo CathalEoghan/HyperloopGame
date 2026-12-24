@@ -158,7 +158,7 @@ import { wineBar } from './WineBar.js'
 import { bikingAccessoriesStore } from './BikingAccessoriesStore.js'
 import { indoorSurfing } from './IndoorSurfing.js'
 import { scarfShop } from './ScarfShop.js'
-import { paintedCeramicsStore } from './PaintedCeramicsStore.js'
+import { veganRestaurant } from './VeganRestaurant.js'
 import { artsAndCraftsStore } from './ArtsAndCraftsStore.js'
 import { snowGlobeStore } from './SnowGlobeStore.js'
 import { caviarBar } from './CaviarBar.js'
@@ -389,7 +389,7 @@ export const allDevelopments = [
     bikingAccessoriesStore,
     indoorSurfing,
     scarfShop,
-    paintedCeramicsStore,
+    veganRestaurant,
     artsAndCraftsStore,
     snowGlobeStore,
     caviarBar,

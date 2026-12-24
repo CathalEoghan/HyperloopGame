@@ -153,6 +153,7 @@ const DEV_KEY_MAP = {
     'Party Shop': 'partyShop',
     'Phone Repair': 'phoneRepair',
     'Salad Bar': 'saladBar',
+    'Vegan Restaurant': 'veganRestaurant',
     'Ski Store': 'skiStore',
     'Frozen Cocktail Stand': 'frozenCocktailStand',
     'Cupcake Store': 'cupcakeStore',

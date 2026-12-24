@@ -65,6 +65,7 @@ const DEVELOPMENT_ALIASES = [
     ['capsule', 'sleepingpods'], ['nap', 'sleepingpods'], ['office', 'coworking'], ['doctor', 'healthclinic'], ['medical', 'healthclinic'],
     ['firstaid', 'healthclinic'], ['souvenir', 'giftshop'], ['flower', 'florist'], ['bouldering', 'climbing'], ['skiing', 'skistore'],
     ['pingpong', 'tabletennis'], ['kids', 'childrens'], ['children', 'childrens'], ['playarea', 'softplay'],
+    ['vegetarian', 'vegan'], ['veggie', 'vegan'], ['plantbased', 'vegan'],
 ]
 
 // The Development page's search: as matchesSearch, but also finding a development by another spelling or name for it
