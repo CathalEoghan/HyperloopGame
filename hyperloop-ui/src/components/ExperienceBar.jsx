@@ -22,7 +22,7 @@ function ExperienceBar({current, max, nextRank, activeEvent, nextReward = null})
             {/* .text above switches off pointer-events for the whole bar (so clicks pass through); this
                 number is the one part of it that needs hovering to reveal the exact XP, so it turns
                 them back on just for itself. */}
-            <AbbreviatedNumber value={xpRemaining} suffix=" XP" style={{ pointerEvents: 'auto' }} /> to Rank {nextRank}
+            <AbbreviatedNumber value={xpRemaining} suffix=" XP" style={{ pointerEvents: 'auto' }} /> <span className="xp-joiner">to</span> Rank {nextRank}
         </>
     );
 

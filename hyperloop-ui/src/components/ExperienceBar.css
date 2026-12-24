@@ -29,6 +29,9 @@
 }
 
 /* The copy over the fill (see ExperienceBar.jsx): never hoverable, so the exact-XP hover stays with the one below */
+/* "to" between the amount and the rank is a joining word, so it's left unbolded, like "Next:" and "at" beside it */
+.text .xp-joiner { font-weight: 400; }
+
 .text-on-fill, .text-on-fill * {
     pointer-events: none !important;
 }
