@@ -618,7 +618,6 @@ SnowGlobeStore.jpg - Photo by Tim Heckmann via Pexels
 MaintenanceImprovements.jpg - Photo by Bulat843 🌙 via Pexels
 MuralCommissions.jpg - Photo by Felicity Tai via Pexels
 EmbassyHotlineCentre.jpg - Photo by Tima Miroshnichenko via Pexels
-ArtsAndCraftsStore.jpg - Photo by Маргарита Константинова via Pexels
 AutumnGetawayPackages.jpg - Photo by Alexander Popadin via Pexels
 WinterEscapePackages.jpg - Photo by Mustafa Mašetić via Pexels
 SpringVacationPackages.jpg - Photo by Marcelo Verfe via Pexels
