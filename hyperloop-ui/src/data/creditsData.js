@@ -283,6 +283,54 @@ export const WIKIMEDIA_CREDITS = [
         url: 'https://commons.wikimedia.org/wiki/File:US_Woodland_pattern.svg'
     },
     {
+        name: 'Daejeon',
+        author: 'Paul Evans',
+        license: 'Public domain',
+        url: 'https://commons.wikimedia.org/wiki/File:Daejeon_Skyline.JPG'
+    },
+    {
+        name: 'Sendai',
+        author: 'Nryate',
+        license: 'CC BY-SA 4.0',
+        url: 'https://commons.wikimedia.org/wiki/File:SendaiCity_Skylines_from_Mukaiyama2018.jpg'
+    },
+    {
+        name: 'Hilo',
+        author: 'Prayitno',
+        license: 'CC BY 2.0',
+        url: 'https://commons.wikimedia.org/wiki/File:HILO,_Big_Island_Hawaii.jpg'
+    },
+    {
+        name: 'Odesa',
+        author: 'Konstantin Brizhnichenko',
+        license: 'CC BY-SA 4.0',
+        url: 'https://commons.wikimedia.org/wiki/File:%D0%91%D1%83%D0%B4%D0%B8%D0%BD%D0%BE%D0%BA_%D1%82%D0%B5%D0%B0%D1%82%D1%80%D1%83_%D0%BE%D0%BF%D0%B5%D1%80%D0%B8_%D1%82%D0%B0_%D0%B1%D0%B0%D0%BB%D0%B5%D1%82%D1%83_DJI_0023_(cropped).jpg'
+    },
+    {
+        name: 'Rovaniemi',
+        author: 'MattiKSinisalo',
+        license: 'CC BY-SA 3.0, resized and cropped',
+        url: 'https://commons.wikimedia.org/wiki/File:Rovaniemi_06101999_rescanned.jpg'
+    },
+    {
+        name: 'Cairns',
+        author: 'Frances76',
+        license: 'CC BY-SA 3.0',
+        url: 'https://commons.wikimedia.org/wiki/File:Cairns-copperlode.JPG'
+    },
+    {
+        name: 'Nadi',
+        author: 'Henning Blatt',
+        license: 'CC BY-SA 3.0',
+        url: 'https://commons.wikimedia.org/wiki/File:Nadi.jpg'
+    },
+    {
+        name: 'AlUla',
+        author: 'Sammy Six',
+        license: 'CC BY 2.0',
+        url: 'https://commons.wikimedia.org/wiki/File:Al_Ula_(6748577917).jpg'
+    },
+    {
         name: 'Hyperloop Pod Refurbishments (development)',
         author: 'Sameboat',
         license: 'CC0 1.0 (Public Domain)',
@@ -313,6 +361,23 @@ export const WIKIMEDIA_CREDITS = [
         url: 'https://commons.wikimedia.org/wiki/File:Flag_of_Japan_(1).jpg'
     },
     {
+        name: 'Dry Cleaner (development)',
+        author: 'Simon Law',
+        license: 'CC BY-SA 2.0',
+        url: 'https://commons.wikimedia.org/wiki/File:Dry_clean_rack.jpg'
+    },
+    {
+        name: 'Trampoline Park (development)',
+        author: 'Senior Master Sgt. David H. Lipp, U.S. Air National Guard',
+        license: 'Public domain',
+        url: 'https://commons.wikimedia.org/wiki/File:119th_Wing_Airman_promotes_mentoring_youth_150416-Z-WA217-038.jpg'
+    },
+    {
+        name: 'Utopia theme',
+        author: 'Michael Holley',
+        license: 'Public domain',
+    },
+    {
         name: 'Terminal Board graphic',
         author: 'Neuhausengroup',
         license: 'CC BY 4.0',
@@ -320,9 +385,9 @@ export const WIKIMEDIA_CREDITS = [
     },
 ]
 
-// Sound effects sourced from Freesound. The CC BY ones are cleared for commercial use; the CC BY-NC ones
-// (commercial: false) are the split-flap board sounds, pending a reply from the author about commercial use -
-// noted under each in Credits. Swap or remove this entry once that's resolved either way.
+// Sound effects sourced from Freesound. The CC BY ones are cleared for commercial use. The split-flap board sounds are
+// CC BY-NC, used with matucha's permission (commercial: true now that it has been given; false would add a
+// "noncommercial only" note under the entry in Credits).
 export const FREESOUND_CC_CREDITS = [
     {
         name: 'Button Click 02',
@@ -362,16 +427,16 @@ export const FREESOUND_CC_CREDITS = [
     {
         name: 'Split-flap board (long)',
         author: 'matucha',
-        license: 'CC BY-NC 4.0',
+        license: "CC BY-NC 4.0, used with the author's permission",
         url: 'https://freesound.org/people/matucha/sounds/174056/',
-        commercial: false
+        commercial: true
     },
     {
         name: 'Split-flap board (short)',
         author: 'matucha',
-        license: 'CC BY-NC 4.0',
+        license: "CC BY-NC 4.0, used with the author's permission",
         url: 'https://freesound.org/people/matucha/sounds/174056/',
-        commercial: false
+        commercial: true
     },
 ]
 
@@ -380,15 +445,22 @@ export const FREESOUND_CC_CREDITS = [
 // list. Alphabetical, not by icon count, so no one author reads as more important than another.
 export const FLATICON_AUTHORS = [
     'Afian Rochmah Afif',
+    'Aldo Cervantes',
     'Amethyst prime',
+    'andinur',
     'Andrean Prabowo',
     'Andrejs Kirma',
+    'apien',
+    'Aranagraphics',
     'ariefstudio',
+    'Assia Benkerroum',
     'berkahicon',
     'bukeicon',
     'Canticons',
     'DailyPm Studio',
     'Dandy Ivan Anggriawan',
+    'Darius Dan',
+    'dDara',
     'Design Circle',
     'Dewi Sari',
     'Dwi ridwanto',
@@ -397,8 +469,12 @@ export const FLATICON_AUTHORS = [
     'Flat Icons',
     'flatart_icons',
     'Fragneel',
+    'Futuer',
     'Gajah Mada',
+    'GOFOX',
     'Good Ware',
+    'GOWI',
+    'Grand Iconic',
     'gravisio',
     'Gregor Cresnar',
     'Gulraiz',
@@ -407,31 +483,48 @@ export const FLATICON_AUTHORS = [
     'Ian Anandara',
     'iconixar',
     'Iconjam',
+    'IconMarketPK',
     'Icons_Field',
+    'IconsNova',
     'Indielogy',
+    'itim2101',
     'juicy_fish',
     'justicon',
     'Kalashnyk',
     'Karyative',
     'kmg design',
     'kosonicon',
+    'lapiyee',
     'logisstudio',
     'Magnific',
     'Marz Gallery',
+    'Maxim Basinski Premium',
     'meaicon',
+    'microstd',
+    'mnauliady',
     'monkik',
+    'nangicon',
     'noomtah',
+    'Parzival’ 1997',
+    'Phoenix Group',
     'photo3idea_studio',
+    'Pixel perfect',
     'pojok d',
+    'popo2021',
     'Prashanth Rapolu 15',
     'Puckung',
+    'Royyan Wijaya',
+    'rsetiawan',
     'Sergei Kokota',
     'Smashicons',
+    'Sofyan Rofiq',
     'srip',
     'Stockio',
     'Sukma Aditia',
+    'Sumitsaengtong',
     'surang',
     'syafii5758',
+    'Taufik Ramadhan',
     'the best icon',
     'Three musketeers',
     'Umeicon',
@@ -440,5 +533,6 @@ export const FLATICON_AUTHORS = [
     'Vector Squad',
     'Vectors Tank',
     'Vitaly Gorbachev',
-    'xnimrodx'
+    'xnimrodx',
+    'zero_wing',
 ]
