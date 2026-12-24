@@ -811,7 +811,7 @@ VeganRestaurant.jpg - Photo by The Castlebar via Pexels
 LuggageStore.jpg - Photo by Tom Fisk via Pexels
 24HourDiner.jpg - Photo by Sami Abdullah via Pexels
 BoardGameCafe.jpg - Photo by Golboo Maghooli via Pexels
-SnookerHall.jpg - Photo by Joshua Santos via Pexels
+PoolHall.jpg - Photo by Joshua Santos via Pexels
 
 
 PRESTIGE UPGRADES

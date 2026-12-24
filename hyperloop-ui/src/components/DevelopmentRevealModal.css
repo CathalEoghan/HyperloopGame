@@ -38,3 +38,6 @@
     color: #555;
     text-align: center;
 }
+
+/* Above the Journal (z-index 320 in JournalModal.css), where the Pool Hall is found */
+.App > .modal-overlay.reveal-overlay-secret { z-index: 330; }

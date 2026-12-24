@@ -307,6 +307,9 @@ export const POSTS = {
         // Hints at the secret developments (DevelopmentManager/SecretDevelopments.js)
         'Swear I just heard someone at {terminalName} whisper "swordfish" to the search bar... is that a password for something?? 🐟',
         'There\'s a rumor going around that tapping the scrolling announcements three times really fast does something. I tried twice and felt silly',
+        'Kept rerolling my options at {terminalName} like I was rolling dice and now I really want to play a board game?? 🎲',
+        'Anyone else read the "Did you know?" bits in the Journal? A friend swears the little globe on the Welsh one does something',
+        'It\'s 3am, I can\'t sleep and I\'m craving pancakes. If only {terminalName} had somewhere open right now...',
     ],
 
     morning: [
@@ -3130,6 +3133,24 @@ export const POSTS = {
         'Took me three goes to remember the password but I FINALLY got into the speakeasy at {terminalName} 🥃 #secret',
         'No sign, no menu on the door, just a bartender who asked for the password. Best old fashioned I\'ve ever had',
         'Not telling anyone how to get into the speakeasy here. Ok fine, it involves a fish. That\'s all you\'re getting',
+    ],
+
+    poolHall: [
+        'Lost three games in a row at the pool hall in {terminalName} and I\'m still smiling. Best layover ever 🎱',
+        'The pool hall here is so quiet you can hear the balls click from the corridor. Weirdly relaxing',
+        'Called the 8-ball, sank it, missed my loop. No regrets at the pool hall 🎱',
+    ],
+
+    boardGameCafe: [
+        'Missed my loop because we were one turn away from winning at the board game café. worth it 🎲',
+        'The board game café at {terminalName} has over 200 games and a staff member who explains the rules for you. Heaven',
+        'Pro tip: never play Monopoly with your travel buddy at the board game café before a long trip. We are no longer speaking',
+    ],
+
+    twentyFourHourDiner: [
+        '4am pancakes at the 24-hour diner in {terminalName}. No regrets, only syrup 🥞',
+        'Shoutout to the night shift at the 24-hour diner here for refilling my coffee five times without judging me',
+        'The 24-hour diner is the only place in this terminal where it always feels like the middle of the night, in the best way',
     ],
 
     newsagent: [
