@@ -132,6 +132,40 @@ function TopBanner({ terminalName, balance, rank, activeTab, onSelect, reputatio
         document.fonts?.ready.then(refit)
         return () => { live = false; resizes.disconnect(); cancelAnimationFrame(frame) }
     }, [terminalName])
+    // The Journal's label shows whenever there's room for it between the last button and Work, and the button is a round icon
+    // otherwise. It used to be the icon on every window under 1850px wide, which left a laptop's bar with space to spare.
+    // Measured rather than set by window width, since the room depends on the terminal's name, how many buttons are unlocked
+    // and how wide Work and the readouts are. Set on the button directly (not state), so it's decided before the bar is drawn.
+    const bannerRef = useRef(null)
+    const journalLabelWidth = useRef(70)
+    // Which buttons are unlocked, as one value: a new one changes the room
+    const unlockedButtons = [onOpenJournal, onOpenEmails, onOpenGlobalEvents, onOpenShop].map(Boolean).join()
+    useLayoutEffect(() => {
+        const root = bannerRef.current
+        const journal = root?.querySelector('.JournalButton')
+        if (!journal) return
+        const fit = () => {
+            const work = root.querySelector('.work-banner-btn')
+            const wraps = root.querySelectorAll('.TopBannerLeft > .EmailsButtonWrap')
+            if (!work || !wraps.length) return
+            const room = work.getBoundingClientRect().left - wraps[wraps.length - 1].getBoundingClientRect().right
+            const compact = journal.classList.contains('JournalButtonCompact')
+            // With the label showing: keep it unless it has run out of room. As an icon: show the label only when it would
+            // still leave a clear gap (the two thresholds apart, so it never flickers between the two)
+            if (!compact) {
+                journalLabelWidth.current = Math.max(40, journal.offsetWidth - 46)
+                if (room < 14) journal.classList.add('JournalButtonCompact')
+            } else if (room - journalLabelWidth.current >= 28) journal.classList.remove('JournalButtonCompact')
+        }
+        fit()
+        let frame = 0
+        const refit = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(fit) }
+        const resizes = new ResizeObserver(refit)
+        resizes.observe(root)
+        root.querySelectorAll('.work-banner-btn, .rightSideDetails, .TopBannerLeft').forEach(el => resizes.observe(el))
+        document.fonts?.ready.then(refit)
+        return () => { resizes.disconnect(); cancelAnimationFrame(frame) }
+    }, [terminalName, unlockedButtons])
     const [floats, setFloats] = useState([])
     // Seconds until the event's real end time, so a restored event does not restart its count after the loading screen (bug #122)
     const eventRemaining = (ev) => ev?.expiresAt ? Math.max(0, Math.ceil((ev.expiresAt - Date.now()) / 1000)) : (ev?.durationSeconds || 0)
@@ -339,7 +373,7 @@ function TopBanner({ terminalName, balance, rank, activeTab, onSelect, reputatio
 
     return (
         <>
-        <div className="TopBanner">
+        <div className="TopBanner" ref={bannerRef}>
             <div className="TopBannerLeft">
             {/* The terminal's name takes you back to Home from any other tab */}
             <div
