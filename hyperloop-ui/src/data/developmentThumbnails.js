@@ -212,7 +212,7 @@ import ExteriorBeautificationProject from '../assets/developments-thumb/Exterior
 import ScarfShop from '../assets/developments-thumb/ScarfShop.jpg'
 import RouteImprovements from '../assets/developments-thumb/RouteImprovements.jpg'
 import AutumnGetawayPackages from '../assets/developments-thumb/AutumnGetawayPackages.jpg'
-import ArtsAndCraftsStore from '../assets/developments-thumb/ArtsAndCraftsStore.jpg'
+import LuggageStore from '../assets/developments-thumb/LuggageStore.jpg'
 import SnowGlobeStore from '../assets/developments-thumb/SnowGlobeStore.jpg'
 import EmbassyHotlineCentre from '../assets/developments-thumb/EmbassyHotlineCentre.jpg'
 import SecurityStreamlining from '../assets/developments-thumb/SecurityStreamlining.jpg'
@@ -621,7 +621,7 @@ const developmentImages = {
     "Map Room": RouteImprovements,
     "Embassy Hotline Centre": EmbassyHotlineCentre,
     "Autumn Getaway Packages": AutumnGetawayPackages,
-    "Arts and Crafts Store": ArtsAndCraftsStore,
+    "Luggage Store": LuggageStore,
     "Mural Commissions": MuralCommissions,
     "Outdoor Garden": OutdoorGarden,
     "Vegan Restaurant": VeganRestaurant,

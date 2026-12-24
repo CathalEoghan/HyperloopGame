@@ -154,6 +154,7 @@ const DEV_KEY_MAP = {
     'Phone Repair': 'phoneRepair',
     'Salad Bar': 'saladBar',
     'Vegan Restaurant': 'veganRestaurant',
+    'Luggage Store': 'luggageStore',
     'Ski Store': 'skiStore',
     'Frozen Cocktail Stand': 'frozenCocktailStand',
     'Cupcake Store': 'cupcakeStore',

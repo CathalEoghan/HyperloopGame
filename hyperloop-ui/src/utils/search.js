@@ -56,7 +56,7 @@ const DEVELOPMENT_ALIASES = [
     ['mobile', 'phone'], ['cellphone', 'phone'], ['laundromat', 'laundry'], ['launderette', 'laundry'],
     ['boba', 'bubbletea'], ['gelato', 'icecream'], ['fries', 'chips'], ['fitness', 'gym'],
     // Everyday words for what a development is, that aren't in its name
-    ['leftluggage', 'luggage'], ['lockers', 'luggagestorage'], ['drycleaning', 'drycleaner'], ['laundrette', 'laundry'],
+    ['leftluggage', 'luggagestorage'], ['lockers', 'luggagestorage'], ['drycleaning', 'drycleaner'], ['laundrette', 'laundry'],
     ['groceries', 'supermarket'], ['grocery', 'supermarket'], ['pizza', 'pizzeria'], ['motel', 'budgethotel'],
     ['shisha', 'hookah'], ['perfume', 'fragrance'], ['makeup', 'cosmetics'], ['eyewear', 'optician'], ['tobacco', 'cigar'],
     ['videogame', 'gaming'], ['lgbt', 'gay'], ['bicycle', 'bike'], ['cycling', 'bike'], ['taxi', 'rideshare'], ['uber', 'rideshare'],
@@ -66,6 +66,7 @@ const DEVELOPMENT_ALIASES = [
     ['firstaid', 'healthclinic'], ['souvenir', 'giftshop'], ['flower', 'florist'], ['bouldering', 'climbing'], ['skiing', 'skistore'],
     ['pingpong', 'tabletennis'], ['kids', 'childrens'], ['children', 'childrens'], ['playarea', 'softplay'],
     ['vegetarian', 'vegan'], ['veggie', 'vegan'], ['plantbased', 'vegan'],
+    ['suitcase', 'luggagestore'], ['travelgoods', 'luggagestore'], ['travelbag', 'luggagestore'], ['baggage', 'luggage'],
 ]
 
 // The Development page's search: as matchesSearch, but also finding a development by another spelling or name for it

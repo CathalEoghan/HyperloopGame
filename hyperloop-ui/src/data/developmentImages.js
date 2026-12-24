@@ -214,7 +214,7 @@ const developmentImages = {
     "Map Room": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/RouteImprovements.jpg",
     "Embassy Hotline Centre": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/EmbassyHotlineCentre.jpg",
     "Autumn Getaway Packages": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/AutumnGetawayPackages.jpg",
-    "Arts and Crafts Store": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/ArtsAndCraftsStore.jpg",
+    "Luggage Store": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/LuggageStore.jpg",
     "Mural Commissions": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/MuralCommissions.jpg",
     "Outdoor Garden": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/OutdoorGarden.jpg",
     "Vegan Restaurant": "https://res.cloudinary.com/s25xbw85/image/upload/f_auto,q_auto/VeganRestaurant.jpg",

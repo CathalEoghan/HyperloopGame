@@ -3118,6 +3118,12 @@ export const POSTS = {
         'How is this marzipan? The one question I\'ve had in my head since coming into this shop',
     ],
 
+    luggageStore: [
+        'My suitcase wheel snapped on the way in and the luggage store at {terminalName} had a new one in my hands in 5 mins. Lifesaver 🧳',
+        'Went into the luggage store "just to look" and came out with a carry-on in neon green. no regrets',
+        'Overpacked again so I had to buy an extra bag at the luggage store... every single trip lol #overpacker',
+    ],
+
     veganRestaurant: [
         'The vegan restaurant at {terminalName} does a jackfruit burger that genuinely fooled my best friend 😂 #vegan',
         'Finally a terminal that feeds vegans something other than a sad bag of chips!! 🌱',

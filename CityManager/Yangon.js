@@ -1,12 +1,12 @@
 
 // Yangon
 import { City } from "./City.js";
-import { artsAndCraftsStore } from "../DevelopmentManager/ArtsAndCraftsStore.js";
+import { luggageStore } from "../DevelopmentManager/LuggageStore.js";
 
 export const Yangon = new City(
     "Yangon",
     7400000,
-    [artsAndCraftsStore],
+    [luggageStore],
     "Myanmar",
     "Asia",
     2,
