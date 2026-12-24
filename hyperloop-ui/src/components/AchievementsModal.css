@@ -104,29 +104,9 @@
     font-weight: 600;
     cursor: var(--cursor-pointer, pointer);
 }
-.achievements-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.achievements-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 10px;
-    border: 1.5px solid #cfcfcf;
-    border-radius: 999px;
-    background: #fff;
-    font-family: 'Inter', sans-serif;
-    font-size: 0.76rem;
-    font-weight: 700;
-    color: #444;
-    cursor: var(--cursor-pointer, pointer);
-    transition: border-color 0.15s, background 0.15s;
-}
-.achievements-chip span { font-weight: 600; color: #999; font-variant-numeric: tabular-nums; }
-.achievements-chip:hover { border-color: var(--ui-accent, #f5a623); }
-.achievements-chip.active { background: #222; border-color: #222; color: #fff; }
-.achievements-chip.active span { color: var(--ui-accent-readable, var(--ui-accent, #f5a623)); }
-/* A group with every achievement in it unlocked */
-.achievements-chip.complete:not(.active) { border-color: var(--good-soft-border); background: var(--good-soft); }
-.achievements-chip.complete:not(.active) span { color: var(--good-dark); }
+/* A category picked: marked like the selected All/Unlocked/Locked button, so it's clear the list is narrowed */
+.achievements-group.active { border-color: #222; box-shadow: inset 0 0 0 1px #222; }
+.achievements-group { max-width: 220px; }
 
 .achievements-close {
     background: rgba(255, 255, 255, 0.2);

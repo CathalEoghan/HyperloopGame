@@ -211,26 +211,18 @@ export default function AchievementsModal({ achievementManager, purchasedUpgrade
                                 <button key={id} className={status === id ? 'active' : ''} onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); setStatus(id) }}>{label}</button>
                             ))}
                         </div>
+                        {/* The groups as one dropdown with their counts: they used to be 27 chips over three rows */}
+                        <select className={`achievements-sort achievements-group${group !== 'all' ? ' active' : ''}`} value={group} onMouseEnter={() => playHoverSound()} onChange={e => { playClickSound2(); setGroup(e.target.value) }} aria-label="Category">
+                            {['all', ...GROUPS].map(g => {
+                                const c = groupCount(g)
+                                return <option key={g} value={g}>{g === 'all' ? 'All categories' : GROUP_LABEL[g] || g}  {c.done}/{c.total}{g !== 'all' && c.done === c.total ? ' ✓' : ''}</option>
+                            })}
+                        </select>
                         <select className="achievements-sort" value={sort} onMouseEnter={() => playHoverSound()} onChange={e => { playClickSound2(); setSort(e.target.value) }} aria-label="Sort">
                             <option value="az">A to Z</option>
                             <option value="closest">Nearly there</option>
                             <option value="recent">Recently unlocked</option>
                         </select>
-                    </div>
-                    <div className="achievements-chips">
-                        {['all', ...GROUPS].map(g => {
-                            const c = groupCount(g)
-                            return (
-                                <button
-                                    key={g}
-                                    className={`achievements-chip${group === g ? ' active' : ''}${c.done === c.total ? ' complete' : ''}`}
-                                    onMouseEnter={() => playHoverSound()}
-                                    onClick={() => { playClickSound2(); setGroup(g) }}
-                                >
-                                    {g === 'all' ? 'All' : GROUP_LABEL[g] || g} <span>{c.done}/{c.total}</span>
-                                </button>
-                            )
-                        })}
                     </div>
                 </div>
                 <div className="achievements-body" ref={bodyFade}>

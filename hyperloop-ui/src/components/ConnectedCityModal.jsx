@@ -76,8 +76,9 @@ export default function ConnectedCityModal({ city, economyManager, progressionMa
         return (
             <div className="devinfo-stats">
                 {!earning ? (
-                    <p className="devinfo-status" style={{ color: '#c0392b' }}>
-                        Not on the timetable: earning nothing until it has a scheduled departure. The income below is what it earns once it does.
+                    // One short line (it was three lines of bold red): the Schedule departure button below is the fix
+                    <p className="devinfo-status" style={{ color: '#c0392b', fontWeight: 600 }}>
+                        Earns this once it's on the timetable.
                     </p>
                 ) : capacity && (
                     <p className="devinfo-status" style={{ color: '#555', fontWeight: 500 }}>

@@ -334,16 +334,26 @@ export default function EmailsModal({ emails, onRespond, onRead, onClose, toneCh
                                 {selected.state === 'new' && typingId !== selected.id && (
                                     <div className="emails-decision">
                                         {requestCard}
-                                        <div className="emails-stakes">
-                                            <span className="emails-stakes-group"><i>Agree</i><span className="emails-chip emails-chip-up"><Rep n={`+${selected.agreeBonus}`} /> now</span><span className="emails-chip emails-chip-up"><Rep n={`+${selected.reward}`} /> {selected.type === 'payUpfront' ? 'once paid' : 'if done'}</span>{selected.type !== 'payUpfront' && <span className="emails-chip emails-chip-down"><Rep n={`−${selected.penalty}`} /> if missed</span>}</span>
-                                            <span className="emails-stakes-group"><i>Refuse</i>{toneChecker ? <span className="emails-chip">No penalty</span> : <span className="emails-chip emails-chip-down"><Rep n={`−${selected.refusePenalty}`} /></span>}</span>
-                                        </div>
                                         {blockedReason && <div className="emails-blocked" role="note">{withCashIcon(blockedReason)} You can't agree to it now.</div>}
-                                        <div className="emails-actions">
-                                            <button className="emails-btn-agree" aria-disabled={!!blockedReason} onClick={() => respond(selected, true)} onMouseEnter={() => playHoverSound()}>Agree</button>
-                                            <button className="emails-btn-refuse" onClick={() => respond(selected, false)} onMouseEnter={() => playHoverSound()}>Refuse</button>
+                                        {/* Each answer with what it means right under it: the stakes used to be a row of chips above both
+                                            buttons, labelled Agree and Refuse again, with a separate note under them about not answering */}
+                                        <div className="emails-choices">
+                                            <div className="emails-choice">
+                                                <button className="emails-btn-agree" aria-disabled={!!blockedReason} onClick={() => respond(selected, true)} onMouseEnter={() => playHoverSound()}>Agree</button>
+                                                <span className="emails-choice-stakes">
+                                                    <span className="emails-up"><Rep n={`+${selected.agreeBonus}`} /> now</span>
+                                                    <span className="emails-up"><Rep n={`+${selected.reward}`} /> {selected.type === 'payUpfront' ? 'once paid' : 'if done'}</span>
+                                                    {selected.type !== 'payUpfront' && <span className="emails-down"><Rep n={`−${selected.penalty}`} /> if missed</span>}
+                                                </span>
+                                            </div>
+                                            <div className="emails-choice">
+                                                <button className="emails-btn-refuse" onClick={() => respond(selected, false)} onMouseEnter={() => playHoverSound()}>Refuse</button>
+                                                <span className="emails-choice-stakes">
+                                                    {toneChecker ? <span>No penalty</span> : <span className="emails-down"><Rep n={`−${selected.refusePenalty}`} /></span>}
+                                                    <span>(also if not answered in time)</span>
+                                                </span>
+                                            </div>
                                         </div>
-                                        <div className="emails-note">Not answering in time counts as a refusal.</div>
                                     </div>
                                 )}
                             </>
