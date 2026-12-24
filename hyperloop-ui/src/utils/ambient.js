@@ -47,8 +47,8 @@ const QUIZ_FADE_OUT_MS = 1500                      //   and out once the quiz is
 const SHOP_FADE_MS = 2000                          // opening the Shop: a playing track fades away over this long and stops
 const PREVIEW_FADE_MS = 1000                       // a Shop preview: quicker, as the preview is already starting
                                                    //   (both on a curve, so the music eases away rather than dropping out)
-const QUIZ_HUSH_MS = 300                           // the soundtrack fading away as the quiz starts (quick: Attend shouldn't
-                                                   //   leave it playing under the quiz music, which waits for it)
+const QUIZ_HUSH_MS = 1000                          // the soundtrack fading away as the quiz starts (the quiz music waits for
+                                                   //   it; at 0.3 seconds it sounded cut off)
 
 const TRACKS = [music1, music2, music3, music4]
 const TICK_MS = 100
@@ -70,6 +70,7 @@ let lastTick = 0
 let fadeOutMs = 0                                  // > 0 while the Shop or a preview is fading the track out (over this long)
 let fadeGain = 1                                   // that fade, 1 → 0 (squared for the volume, which sounds even to the ear)
 let announcing = false                             // a station announcement is playing (setAmbientAnnouncing)
+let pausedHidden = false                          // paused while the tab is hidden (Sounds in Background off)
 let shopOpen = false                               // the Shop is open: no music at all (setAmbientShopOpen)
 const AFTER_SHOP_MS = 30 * 1000                    // at least this long after the Shop closes before a track can start
 
@@ -131,8 +132,16 @@ function tick() {
     tickQuiz(dt)
     const allowed = volumeOf()
 
+    // Quiet only because the tab is hidden (Sounds in Background off): the track pauses where it is and fades back in
+    // when the tab is back, rather than being dropped and the player waiting out a whole new gap for the next one
+    if (allowed <= 0 && audio && typeof document !== 'undefined' && document.hidden) {
+        if (!audio.paused) { audio.pause(); level = 0; heldReleasedAt = now; pausedHidden = true }
+        return
+    }
+    if (pausedHidden && audio && allowed > 0) { pausedHidden = false; audio.play().catch(() => {}) }
     // Off or muted: stop, and start the countdown over for when it's turned back on
     if (allowed <= 0) {
+        pausedHidden = false
         if (audio) stopTrack(randomGap())
         else if (gapLeft < GAP_MIN_MS) gapLeft = randomGap()
         return

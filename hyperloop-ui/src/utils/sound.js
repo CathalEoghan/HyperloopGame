@@ -222,6 +222,22 @@ const lastPlayed = new Map()   // src -> { at, audio }
 // clip already playing, like the Opening audio, carried on at full volume. Now a change in Settings reaches these at once.
 // (Work clicks aren't listed: workVoices.js sets their volumes itself, and they're only a moment long.)
 const playingSounds = new Map()   // audio -> category
+// Fades a sound away and stops it. On a curve (the volume falls fast at first, then tails off): a straight line sounds to
+// the ear like it holds and then drops out, which is how these fades used to come across - as the sound being cut off.
+// The timer is a chain of timeouts that carries on from wherever the clock has got to, so a slowed one just steps further.
+function easeOut(audio, fadeMs) {
+    if (!audio || audio.paused || audio.ended) return
+    playingSounds.delete(audio)   // so a volume change in Settings can't turn it back up mid-fade
+    const from = audio.volume, start = performance.now()
+    const step = () => {
+        const t = Math.min(1, (performance.now() - start) / fadeMs)
+        audio.volume = Math.max(0, from * (1 - t) * (1 - t))
+        if (t < 1 && !audio.paused) setTimeout(step, 30)
+        else audio.pause()
+    }
+    step()
+}
+
 function trackPlaying(audio, category) {
     playingSounds.set(audio, category)
     audio.addEventListener('ended', () => playingSounds.delete(audio), { once: true })
@@ -393,7 +409,8 @@ export function playPreviewSound(src) {
 // playing on top of the game once the player has left it.
 export function stopPreviewSound() {
     workVoices.stopPreviews()
-    if (previewAudio) { previewAudio.pause(); previewAudio.currentTime = 0; previewAudio = null }
+    // A quick fade rather than a hard stop mid-clip
+    if (previewAudio) { easeOut(previewAudio, 300); previewAudio = null }
 }
 // The Terminal Board's own buttons (schedule, automate, the board tabs, Farewell, Delay) use these instead of the
 // generic click/hover, so an equipped board theme's own sounds (if it sets any) are heard there and nowhere else.
@@ -466,31 +483,14 @@ export function fadeOutAllSounds(fadeMs = 1200) {
     const fading = [...playingSounds.keys()].filter(a => !a.paused && !a.ended)
     if (openingPlaying && !fading.includes(openingPlaying)) fading.push(openingPlaying)
     openingPlaying = null
-    fading.forEach(audio => {
-        playingSounds.delete(audio)   // so a volume change in Settings can't turn it back up mid-fade
-        const from = audio.volume, start = performance.now()
-        const step = () => {
-            const t = Math.min(1, (performance.now() - start) / fadeMs)
-            audio.volume = Math.max(0, from * (1 - t))
-            if (t < 1 && !audio.paused) setTimeout(step, 50)
-            else audio.pause()
-        }
-        step()
-    })
+    fading.forEach(audio => easeOut(audio, fadeMs))
 }
 // Fades out the Opening audio if it's still playing, and stops it for good: attending the press conference shouldn't
 // leave it playing under the press conference's music, and it doesn't come back afterwards
-export function fadeOutOpeningAudio(fadeMs = 500) {
+export function fadeOutOpeningAudio(fadeMs = 1000) {
     const audio = openingPlaying
     openingPlaying = null
-    if (!audio || audio.paused || audio.ended) return
-    playingSounds.delete(audio)   // so a volume change in Settings can't turn it back up mid-fade
-    const from = audio.volume, start = performance.now()
-    const fade = setInterval(() => {
-        const t = (performance.now() - start) / fadeMs
-        if (t >= 1) { clearInterval(fade); audio.pause(); return }
-        audio.volume = Math.max(0, from * (1 - t))
-    }, 30)
+    easeOut(audio, fadeMs)
 }
 export function playAutomatedScheduleSound()    { play(automatedScheduleSound, 'departureBoard') }
 export function playDevelopmentUnlockedSound()  { play(developmentUnlocked, 'progressClaim') }

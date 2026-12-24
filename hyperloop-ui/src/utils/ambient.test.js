@@ -76,3 +76,24 @@ describe('the ambient music and Shop previews', () => {
         expect(playing()).toHaveLength(0)
     })
 })
+
+describe('the ambient music in a hidden tab with Sounds in Background off', () => {
+    it('pauses the track where it is and fades it back in on return, instead of dropping it', () => {
+        let hidden = false
+        vi.stubGlobal('document', { get hidden() { return hidden } })
+        ambient.startAmbient(() => (hidden ? 0 : 1))   // sound.js's check: nothing allowed while hidden
+        vi.advanceTimersByTime(5 * MIN + 200)
+        const track = playing()[0]
+        const full = track.volume
+        hidden = true
+        vi.advanceTimersByTime(10 * MIN)                     // away for a while
+        expect(track.paused).toBe(true)
+        expect(played).toHaveLength(1)                       // no new track started meanwhile
+        hidden = false
+        vi.advanceTimersByTime(300)
+        expect(track.paused).toBe(false)                     // the same track carries on
+        expect(track.volume).toBeLessThan(full)              //   easing back in
+        vi.advanceTimersByTime(3000)
+        expect(track.volume).toBeCloseTo(full)
+    })
+})

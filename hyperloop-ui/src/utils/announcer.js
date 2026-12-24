@@ -317,8 +317,8 @@ async function play(announcement, voice, { level = soundLevel('announcements'), 
             const now = ac.currentTime
             if (!finished) {
                 // Cut short (a Preview pressed again, or the setting switched off): a quick fade rather than a click
-                out.gain.cancelScheduledValues(now); out.gain.setValueAtTime(out.gain.value, now); out.gain.linearRampToValueAtTime(0, now + 0.15)
-                if (crowd) { crowd.fade.gain.cancelScheduledValues(now); crowd.fade.gain.setValueAtTime(crowd.fade.gain.value, now); crowd.fade.gain.linearRampToValueAtTime(0, now + 0.3) }
+                out.gain.cancelScheduledValues(now); out.gain.setValueAtTime(out.gain.value, now); out.gain.linearRampToValueAtTime(0, now + 0.4)
+                if (crowd) { crowd.fade.gain.cancelScheduledValues(now); crowd.fade.gain.setValueAtTime(crowd.fade.gain.value, now); crowd.fade.gain.linearRampToValueAtTime(0, now + 0.6) }
             }
             setTimeout(() => {
                 sources.forEach(s => { try { s.stop() } catch { /* not started */ } })
@@ -329,7 +329,7 @@ async function play(announcement, voice, { level = soundLevel('announcements'), 
                     try { crowd.fade.disconnect() } catch { /* already gone */ }
                     crowd.el.removeAttribute('src'); crowd.el.load()
                 }
-            }, finished ? 0 : 350)
+            }, finished ? 0 : 650)
             setAmbientAnnouncing(false)
             current = null
             resolve('played')
