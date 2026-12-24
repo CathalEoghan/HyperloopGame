@@ -10,6 +10,6 @@ export const Marseille = new City(
     "France",
     "Europe",
     2,
-    "Marseille is home to France's largest and the world's longest bench, the Banc de la Corniche. It stretches for nearly 3 kilometers (nearly 2 miles) along the Mediterranean coast.",
+    "Marseille's Corniche Kennedy has a stone bench that runs for nearly 3 kilometers (nearly 2 miles) along the Mediterranean. Locals call it the longest bench in the world, though Guinness doesn't agree, because steps and gaps break it up.",
     false
 );

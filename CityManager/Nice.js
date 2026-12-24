@@ -10,7 +10,7 @@ export const Nice = new City(
     "France",
     "Europe",
     2,
-    "Nice only officially became part of France in 1860 after a historic vote, having previously belonged to the Italian House of Savoy.",
+    "Nice only officially became part of France in 1860 after a historic vote, having previously belonged to the Kingdom of Sardinia, ruled by the House of Savoy.",
     false
 );
 

@@ -10,6 +10,6 @@ export const TheHague = new City(
     "The Netherlands",
     "Europe",
     2,
-    "The Huis ten Bosch Palace, which serves as the official residence for the Dutch King, was formerly utilized as a brothel and prison.",
+    "The Huis ten Bosch Palace, which serves as the official residence for the Dutch King, once had its east wing rented out as a brothel, and it briefly served as a prison after a coup in 1798.",
     false
 );
