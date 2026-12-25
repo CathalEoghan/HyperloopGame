@@ -685,7 +685,7 @@ function App() {
   // anything at all right now. Set once here to start in step with hasEnteredRef above - the Loading screen then
   // flips it the moment it's actually clicked (not 500ms later, once its own fade-out finishes and onComplete
   // below fires), so the click's own opening-audio sound isn't the one thing this silences.
-  useState(() => { setEntered(!isLoading); return null });
+  useState(() => { setEntered(!isLoading, false); return null });
   // Station announcements' welcome each time the player steps in, and the once-a-day special-day greeting, from now on
   // (utils/announcer.js); like every other sound they wait until the player is in
   useEffect(() => {

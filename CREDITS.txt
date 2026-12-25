@@ -1150,7 +1150,6 @@ chasingTheCrowd.png - <a href="https://www.flaticon.com/free-icons/running" titl
 journalist.png - <a href="https://www.flaticon.com/free-icons/journal" title="journal icons">Journal icons created by Magnific - Flaticon</a>
 medal.png - <a href="https://www.flaticon.com/free-icons/medal" title="medal icons">Medal icons created by Magnific - Flaticon</a>
 passwordPlease.png - <a href="https://www.flaticon.com/free-icons/secret" title="secret icons">Secret icons created by Magnific - Flaticon</a>
-insider.png - <a href="https://www.flaticon.com/free-icons/secret" title="secret icons">Secret icons created by Magnific - Flaticon</a>
 
 MISC ICONS
 
