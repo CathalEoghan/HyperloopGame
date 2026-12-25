@@ -283,6 +283,7 @@ export const ACHIEVEMENTS = [
     // Secrets
     { id: 'surprise', group: 'Secrets', name: 'Surprise!', description: 'Claim the surprise in Credits, in Settings.' },
     { id: 'passwordPlease', group: 'Secrets', name: 'Password Please', description: 'Unlock a secret development.' },
+    { id: 'insider', group: 'Secrets', name: 'Insider', description: 'Unlock all secret developments.' },
 ]
 
 export const ACHIEVEMENT_IDS = new Set(ACHIEVEMENTS.map(a => a.id))
