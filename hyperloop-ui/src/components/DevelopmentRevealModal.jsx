@@ -37,7 +37,7 @@ function DevelopmentRevealModal({ development, onContinue, waiting = 0, onClaimA
                 <p className="pk-tag">{secret ? 'SECRET DEVELOPMENT UNLOCKED' : 'NEW DEVELOPMENT'}</p>
                 <h2 className="pk-title">{development.name}</h2>
                 {secret && SECRET_UNLOCKED_BY[development.name] && <p className="reveal-secret-how">{SECRET_UNLOCKED_BY[development.name]}</p>}
-                {secret && <p className="reveal-secret">You found one of the terminal's secrets. No city unlocks it, and it's yours for good: it comes back in every run.</p>}
+                {secret && <p className="reveal-secret">You found a secret! The new development is yours for good. It comes back in every run!</p>}
                 <p className="reveal-category">{development.category}</p>
                 <img
                     className="reveal-image"
