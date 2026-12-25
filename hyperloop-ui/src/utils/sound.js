@@ -35,6 +35,7 @@ import typingKey4 from '../assets/sounds/typing4.mp3'
 import splitFlapLong from '../assets/sounds/splitFlapLong.wav'
 import splitFlapShort from '../assets/sounds/splitFlapShort.wav'
 import bigMomentSound from '../assets/sounds/bigMoment.mp3'
+import secretDevelopmentSound from '../assets/sounds/secretDevelopment.mp3'
 import clockTickingSound from '../assets/sounds/clockTicking.mp3'
 import cameraShuttersSound from '../assets/sounds/cameraShutters.mp3'
 import goodApplauseSound from '../assets/sounds/goodApplause.mp3'
@@ -499,6 +500,8 @@ export function playTier3CitySound()            { play(tier3CitySound, 'progress
 // The big celebratory sting: a prestige run landing back on the home screen, a development/city line hitting its
 // maximum level, and the "you've connected every city!" reveal before Antarctic Peninsula.
 export function playBigMomentSound()            { play(bigMomentSound, 'progressClaim') }
+// A secret development found (DevelopmentRevealModal's "SECRET DEVELOPMENT UNLOCKED" popup)
+export function playSecretDevelopmentSound()    { play(secretDevelopmentSound, 'progressClaim') }
 export function playDailyLoginSound()           { play(dailyLoginSound, 'dailyBonus') }
 export function playNotEnoughFundsSound()       { play(notEnoughFundsSound, 'clickSounds') }
 export function playSplitFlapLong()  { return play(splitFlapLong, 'departureBoard') }
