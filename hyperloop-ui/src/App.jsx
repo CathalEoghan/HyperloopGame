@@ -2451,10 +2451,13 @@ function App() {
       }
 
       const currentUnlocked = [...progressionManager.unlockedDevelopments, ...progressionManager.unlockedUpgrades];
-      if (progressionManager.purchasedCities.length > 1 && !claimedCityRef.current) {
+      // Only once a second city is connected (the home city's own unlocks aren't announced) - except a secret development,
+      // which has its popup the moment it's found, however early (DevelopmentManager/SecretDevelopments.js)
+      if (progressionManager.purchasedCities.length > 0 && !claimedCityRef.current) {
         const homeCityRewardNames = new Set((progressionManager.purchasedCities[0]?.rewards || []).map(r => r.name));
         const alreadyShown = new Set(readStoredList('hyperloop_shown_reveals'));
         const newOnes = currentUnlocked.filter(d =>
+          (progressionManager.purchasedCities.length > 1 || isSecretDevelopment(d.name)) &&
           !homeCityRewardNames.has(d.name) &&
           !alreadyShown.has(d.name) &&
           !queuedRevealNames.current.has(d.name)
