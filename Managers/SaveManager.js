@@ -86,6 +86,27 @@ function renameSideData() {
     scheduleKeys.forEach(key => rewrite(key, v => Array.isArray(v)
         ? v.map(e => e && typeof e === 'object' && typeof e.name === 'string' ? { ...e, name: currentName(e.name) } : e) : undefined))
     rewrite('hyperloop_rankup_offer', v => v && Array.isArray(v.names) ? { ...v, names: v.names.map(currentName) } : undefined)
+    // The Journal ({ cities: { name: { seen, connected } }, devs: { name: { seen, built } } }, utils/journal.js), kept for
+    // good: without this a city or development renamed after a retire lost its entry (the old name was no longer listed,
+    // and the new one hadn't been seen or built this run). An entry under both names keeps the earliest time of each
+    rewrite('hyperloop_journal', v => {
+        if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined
+        const renameBook = book => {
+            if (!book || typeof book !== 'object' || Array.isArray(book)) return book
+            const out = {}
+            Object.entries(book).forEach(([name, entry]) => {
+                const n = currentName(name)
+                if (!out[n] || typeof out[n] !== 'object' || !entry || typeof entry !== 'object') { out[n] = out[n] ?? entry; return }
+                const merged = { ...out[n] }
+                Object.entries(entry).forEach(([field, t]) => {
+                    if (typeof t === 'number' && (typeof merged[field] !== 'number' || t < merged[field])) merged[field] = t
+                })
+                out[n] = merged
+            })
+            return out
+        }
+        return { ...v, cities: renameBook(v.cities), devs: renameBook(v.devs) }
+    })
 }
 
 const AUX_KEYS = [
