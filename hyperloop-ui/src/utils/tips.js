@@ -51,6 +51,7 @@ const ALL_TIPS = [
     { text: "Hold on to your Reputation when you can - every 2 you're sitting on is worth +1% to city and development income. Hover the Reputation counter at the top to see what yours is worth." },
     { text: "From Rank 18, Global Events boost or cut the income of cities around the world while they last - a boost in one of your scheduled cities brings in Reputation too. The Events button at the top lists them all." },
     { text: "Settings has accessibility options too: colour-blind friendly colours, three text sizes and Reduce Motion." },
+    { text: "Keep exploring! You might even stumble across a few secret developments..." },
 ]
 
 export const TIPS = ALL_TIPS.map(t => t.text)
