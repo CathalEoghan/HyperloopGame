@@ -111,7 +111,7 @@ import { getRandomEvent } from "./data/events.js"
 import cityCoordinates from "./data/cityCoordinates.js"
 import { allUpgrades } from "../../UpgradeManager/UpgradeRegistry.js"
 import { allDevelopments } from "../../DevelopmentManager/DevelopmentRegistry.js"
-import { isSecretDevelopment, markSecretFound, unlockFoundSecrets, SECRET_FOUND_EVENT, BOARD_GAME_CAFE_REROLLS, DINER_HOUR } from "../../DevelopmentManager/SecretDevelopments.js"
+import { isSecretDevelopment, markSecretFound, readFoundSecrets, unlockFoundSecrets, SECRET_FOUND_EVENT, BOARD_GAME_CAFE_REROLLS, DINER_HOUR } from "../../DevelopmentManager/SecretDevelopments.js"
 import monitorIcon from './assets/misc/monitor.png'
 import savedIcon from './assets/misc/save.png'
 import warningIcon from './assets/misc/warning.png'
@@ -1995,8 +1995,10 @@ function App() {
     if (blockedRef.current || !isSecretDevelopment(name) || progressionManager.purchasedCities.length === 0) return;
     const isNew = markSecretFound(name);
     unlockFoundSecrets(progressionManager);
-    if (isNew) triggerSave();
+    if (isNew) { unlockAchievement('passwordPlease'); triggerSave(); }
   };
+  // Password Please for a secret found before the achievement existed: checked once, after entering the terminal
+  const passwordPleaseCheckedRef = useRef(false);
   useEffect(() => {
     const onFound = e => discoverSecretRef.current?.(e.detail);
     // The Speakeasy: its password, "swordfish", typed into any search box (spaces, capitals and punctuation don't matter)
@@ -2436,6 +2438,10 @@ function App() {
       // The 24-Hour Diner, a secret development: found by having the game open in the small hours (the player's own clock)
       if (hasEnteredRef.current && new Date().getHours() === DINER_HOUR) discoverSecretRef.current?.('24-Hour Diner');
       if (progressionManager.purchasedCities.length > 0) {
+        if (hasEnteredRef.current && !passwordPleaseCheckedRef.current) {
+          passwordPleaseCheckedRef.current = true;
+          if (readFoundSecrets().length > 0) unlockAchievement('passwordPlease');
+        }
         const back = unlockFoundSecrets(progressionManager);
         if (back.length > 0) {
           const shownList = readStoredList('hyperloop_shown_reveals');
