@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import developmentImages from '../data/developmentImages.js'
-import { playClickSound2, playDevelopmentUnlockedSound, playBigMomentSound, playHoverSound } from '../utils/sound.js'
+import { playClickSound2, playDevelopmentUnlockedSound, playSecretDevelopmentSound, playHoverSound } from '../utils/sound.js'
 import { isSecretDevelopment, SECRET_UNLOCKED_BY } from 'DevelopmentManager/SecretDevelopments.js'
 import developmentThumbnails from '../data/developmentThumbnails.js'
 import developmentRevealThumbnails from '../data/developmentRevealThumbnails.js'
@@ -19,10 +19,10 @@ export const CLAIM_ALL_DEVS_FROM = 3
 function DevelopmentRevealModal({ development, onContinue, waiting = 0, onClaimAll }) {
     // Escape = Continue (this one only, not Claim all)
     useEscapeToClose(() => { playClickSound2(); onContinue() })
-    // A secret development (DevelopmentManager/SecretDevelopments.js) gets its own heading and the bigger fanfare
+    // A secret development (DevelopmentManager/SecretDevelopments.js) gets its own heading and its own sound
     const secret = isSecretDevelopment(development.name)
     useEffect(() => {
-        if (secret) playBigMomentSound()
+        if (secret) playSecretDevelopmentSound()
         else playDevelopmentUnlockedSound()
     }, [secret])
 
