@@ -1992,7 +1992,8 @@ function App() {
   const rerollsThisOfferRef = useRef(0);
   useEffect(() => { if (!cityChoices) rerollsThisOfferRef.current = 0; }, [cityChoices]);
   discoverSecretRef.current = (name) => {
-    if (blockedRef.current || !isSecretDevelopment(name) || progressionManager.purchasedCities.length === 0) return;
+    // Not before the new game's welcome walkthrough is dismissed: at 3am the 24-Hour Diner's popup came up ahead of it
+    if (blockedRef.current || !isSecretDevelopment(name) || progressionManager.purchasedCities.length === 0 || onboardingPending()) return;
     const isNew = markSecretFound(name);
     unlockFoundSecrets(progressionManager);
     if (isNew) { unlockAchievement('passwordPlease'); triggerSave(); }
