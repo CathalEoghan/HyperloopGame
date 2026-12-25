@@ -9,6 +9,7 @@ import { POSTS } from '../data/hyperLinkData.js'
 import developmentThumbnails from '../data/developmentThumbnails.js'
 import developmentRevealThumbnails from '../data/developmentRevealThumbnails.js'
 import developmentImages from '../data/developmentImages.js'
+import { startPrestigeRun, clearGameState } from 'Managers/SaveManager.js'
 
 const pm = () => new ProgressionManager(new RankManager())
 const speakeasy = secretDevelopments.find(d => d.name === 'Speakeasy')
@@ -75,5 +76,13 @@ describe('secret developments', () => {
         p.purchaseDevelopment(speakeasy)
         expect(p.purchasedDevelopments).toContain(speakeasy)
         expect(p.unlockedDevelopments).not.toContain(speakeasy)
+    })
+
+    it('stay found through a retire, and a brand-new game starts without them', () => {
+        markSecretFound('Speakeasy')
+        startPrestigeRun('Test Central', 'London')
+        expect(readFoundSecrets()).toEqual(['Speakeasy'])
+        clearGameState()
+        expect(readFoundSecrets()).toEqual([])
     })
 })
