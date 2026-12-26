@@ -812,6 +812,12 @@ LuggageStore.jpg - Photo by Tom Fisk via Pexels
 24HourDiner.jpg - Photo by Sami Abdullah via Pexels
 BoardGameCafe.jpg - Photo by Golboo Maghooli via Pexels
 PoolHall.jpg - Photo by Joshua Santos via Pexels
+SportsBar.jpg - Photo by Magda Ehlers via Pexels
+BagelShop.jpg - Photo by bynamnamnam via Pexels
+FortuneTeller.jpg - Photo by Pavel Danilyuk via Pexels
+PretzelStand.jpg - Photo by Rahadian raditya via Pexels
+ItalianRestaurant.jpg - Photo by mustafa türkeri via Pexels
+
 
 
 PRESTIGE UPGRADES
@@ -893,7 +899,8 @@ iddea photo, Kateryna Naidenko, Lisa Fotios, Vikesh zen, Анастасія, Ale
 kovac .soul, Hoài Nam, Los Muertos Crew, Maria Lourdes Peyregne, Suzy Hazelwood, Alina Skazka, Bảo Huỳnh, Muhammed Baltakıran, Weavehall Collective,
 Léa Claisse, Christopher Welsch Leveroni, Israel Torres, Alexandru Cojanu, Alfredo Dacosta, Yaroslav Shuraev, Alex Moschopoulos, Тямаев Миша,
 Alexander Grey, Pedro Inacio, Douglas Santiago, Luis Morales Torres, The Earthy Jay, SHABA, Ashford Marx, mesut çiçen, Julia Larson, stayhereforu,
-Monica Oprea, Дарина Лясковська, rumeysa coşkun, Melike, SHVETS production, Mert Coşkun, Ryanniel Masucol, Felix Mittermeier, Bastian Riccardi 
+Monica Oprea, Дарина Лясковська, rumeysa coşkun, Melike, SHVETS production, Mert Coşkun, Ryanniel Masucol, Felix Mittermeier, Bastian Riccardi,
+Andrea Piacquadio
 
 THEME PICTURES
 kitty.jpg - Photo by Pixabay via Pexels
