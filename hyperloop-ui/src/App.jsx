@@ -47,7 +47,7 @@ import VideoMessageToast from "./components/VideoMessageToast"
 import NotEnoughRepModal from "./components/NotEnoughRepModal"
 import { NOT_ENOUGH_REP_EVENT, refuseForReputation } from './utils/notEnoughRep.js'
 import ShopModal from "./components/ShopModal"
-import { readCosmetics, writeCosmetics, applyCosmetics, isOwned, withPurchase, withEquipped, bundlePieces, isBundleOwned, bundlePrice, bundleCounts } from "./utils/cosmetics.js"
+import { readCosmetics, writeCosmetics, applyCosmetics, getEquippedItem, isOwned, withPurchase, withEquipped, bundlePieces, isBundleOwned, bundlePrice, bundleCounts } from "./utils/cosmetics.js"
 import UpgradeRevealModal from "./components/UpgradeRevealModal"
 import EventModal from "./components/EventModal"
 import DailyLoginModal from "./components/DailyLoginModal"
@@ -64,7 +64,7 @@ import { globalEventIcon } from "./utils/globalEventIcons.js"
 import planetIcon from "./assets/misc/planet-earth.png"
 import giftIcon from './assets/misc/gift.png'
 import * as emailEngine from "./utils/emailEngine.js"
-import { SHOP_ITEMS } from "./data/shopCatalog.js"
+import { SHOP_ITEMS, SHOP_CATEGORIES } from "./data/shopCatalog.js"
 import { pickDelayReason } from "./data/delayReasons.js"
 import { generateHyperLinkPost, generateOfficialEventPost, UPGRADE_KEY_MAP } from "./utils/hyperLinkEngine.js"
 import { CAMEO_PFP_ID } from "./assets/hyperLinkAssets.js"
@@ -111,7 +111,7 @@ import { getRandomEvent } from "./data/events.js"
 import cityCoordinates from "./data/cityCoordinates.js"
 import { allUpgrades } from "../../UpgradeManager/UpgradeRegistry.js"
 import { allDevelopments } from "../../DevelopmentManager/DevelopmentRegistry.js"
-import { isSecretDevelopment, markSecretFound, unlockFoundSecrets, SECRET_FOUND_EVENT, BOARD_GAME_CAFE_REROLLS, DINER_HOUR } from "../../DevelopmentManager/SecretDevelopments.js"
+import { isSecretDevelopment, markSecretFound, unlockFoundSecrets, readFoundSecrets, SECRET_FOUND_EVENT, BOARD_GAME_CAFE_REROLLS, DINER_HOUR, WITCHING_HOUR, PRETZEL_CITY, PRETZEL_LINE_LEVEL, BAGEL_HOME_CITY, BAGEL_RANK, RUN_FOOD_STARTED_KEY, SPORTS_BAR_THEME, SPORTS_BAR_EVENT, isTonys } from "../../DevelopmentManager/SecretDevelopments.js"
 import monitorIcon from './assets/misc/monitor.png'
 import savedIcon from './assets/misc/save.png'
 import warningIcon from './assets/misc/warning.png'
@@ -1992,6 +1992,7 @@ function App() {
   const rerollsThisOfferRef = useRef(0);
   useEffect(() => { if (!cityChoices) rerollsThisOfferRef.current = 0; }, [cityChoices]);
   // Secret developments already found come back in every run, put back quietly: their popup was shown the time they were found
+  const secretRunChecksAtRef = useRef(0);
   const restoreFoundSecretsQuietly = () => {
     const back = unlockFoundSecrets(progressionManager);
     if (back.length === 0) return;
@@ -2111,6 +2112,8 @@ function App() {
   useEffect(() => {
     constructionManager.onDevelopmentStart = (development) => {
       const isFood = d => d.category === 'Food';
+      // Noted for the Bagel Shop secret: a Food development started this run, even if it's later removed
+      if (isFood(development)) { try { localStorage.setItem(RUN_FOOD_STARTED_KEY, '1'); } catch { /* storage full */ } }
       const foodBuilt = progressionManager.purchasedDevelopments.filter(isFood).length + progressionManager.developmentsUnderConstruction.filter(d => d !== development && isFood(d)).length;
       startedBuildAchievements(development, { activeEventId: activeEventRef.current?.id ?? null, foodBuilt }).forEach(unlockAchievement);
     };
@@ -2448,6 +2451,33 @@ function App() {
       // quietly: their popup was shown the time they were found
       // The 24-Hour Diner, a secret development: found by having the game open in the small hours (the player's own clock)
       if (hasEnteredRef.current && new Date().getHours() === DINER_HOUR) discoverSecretRef.current?.('24-Hour Diner');
+      // The secrets found by how the run is going, checked every few seconds (each reads the save's side data)
+      if (hasEnteredRef.current && progressionManager.purchasedCities.length > 0 && Date.now() - secretRunChecksAtRef.current >= 5000) {
+        secretRunChecksAtRef.current = Date.now();
+        const found = new Set(readFoundSecrets());
+        // The Pretzel Stand: Philadelphia's line upgraded to Level 5
+        if (!found.has('Pretzel Stand') && (progressionManager.cityLineLevels?.[PRETZEL_CITY] ?? 0) >= PRETZEL_LINE_LEVEL) discoverSecretRef.current?.('Pretzel Stand');
+        // The Bagel Shop: Rank 10 from a New York terminal, with no Food development started all run
+        if (!found.has('Bagel Shop') && progressionManager.purchasedCities[0]?.name === BAGEL_HOME_CITY && rankManager.rank >= BAGEL_RANK) {
+          const isFood = d => d.category === 'Food';
+          const foodThisRun = localStorage.getItem(RUN_FOOD_STARTED_KEY) === '1'
+            || progressionManager.purchasedDevelopments.some(isFood) || progressionManager.developmentsUnderConstruction.some(isFood);
+          if (!foodThisRun) discoverSecretRef.current?.('Bagel Shop');
+        }
+        // The Sports Bar: a piece of the Varsity theme equipped while a loop still to leave today goes to a city with a
+        // Sports Final on (once Global Events have opened up)
+        if (!found.has('Sports Bar') && featureOn('globalEvents')) {
+          const cosmetics = readCosmetics();
+          const varsity = SHOP_CATEGORIES.some(c => getEquippedItem(c.id, cosmetics)?.id === SPORTS_BAR_THEME);
+          if (varsity) {
+            const now = Date.now();
+            const connected = new Set(progressionManager.purchasedCities.map(c => c.name));
+            const toFinal = readSchedule(departuresKey(now)).some(e => connected.has(e?.name) && entryTimestamp(e, now) >= now
+              && globalEventAt(globalEventsNow(), e.name, now)?.type === SPORTS_BAR_EVENT);
+            if (toFinal) discoverSecretRef.current?.('Sports Bar');
+          }
+        }
+      }
       if (progressionManager.purchasedCities.length > 0) {
         restoreFoundSecretsQuietly();
       }
@@ -3555,6 +3585,8 @@ function App() {
             // development is the original category (e.g. "Pharmacy"); developmentName is the player's new name
             const renamedData = { development: development.name, developmentName: progressionManager.hasCustomDevelopmentName(development) ? progressionManager.getDevelopmentName(development) : undefined }
             hyperLinkTriggerRef.current = { type: 'development_renamed', data: renamedData }
+            // The Italian Restaurant, a secret development: a Pizzeria renamed Tony's
+            if (development.name === 'Pizzeria' && isTonys(progressionManager.getDevelopmentName(development))) discoverSecretRef.current?.('Italian Restaurant')
           }}
           onRemove={(development) => {
             // Back in Ready to develop, but not as a NEW one: it's been built before
@@ -4289,6 +4321,8 @@ function App() {
             const newFeed = [...readStoredList('hyperloop_hyperlink_feed'), post];
             try { localStorage.setItem('hyperloop_hyperlink_feed', JSON.stringify(newFeed)); } catch { /* storage full: it still shows */ }
             setHyperLinkFeed(newFeed);
+            // The Fortune Teller, a secret development: a post made in the witching hour (the player's own clock)
+            if (new Date().getHours() === WITCHING_HOUR) discoverSecretRef.current?.('Fortune Teller');
             // How it landed: its Reputation, and the announcement at the top of the screen a moment later (after the post
             // has had a little time "out there")
             const outcome = outcomeOf(post.outcome);

@@ -310,6 +310,11 @@ export const POSTS = {
         'Kept rerolling my options at {terminalName} like I was rolling dice and now I really want to play a board game?? 🎲',
         'Anyone else read the "Did you know?" bits in the Journal? A friend swears the little globe on the Welsh one does something',
         'It\'s 3am, I can\'t sleep and I\'m craving pancakes. If only {terminalName} had somewhere open right now...',
+        'Wore my old varsity jacket to {terminalName} on the day of the big final. Wish there was somewhere here to watch it with a crowd 🏈',
+        'Posted on here just after midnight and I swear the lights flickered. The witching hour is no joke 🔮',
+        'Philly folks at {terminalName}, where do I get a proper soft pretzel? Rumor has it the faster the line to Philadelphia, the closer you get 🥨',
+        'The pizzeria at {terminalName} should really be called Tony\'s. Every great Italian place is called Tony\'s 🍝',
+        'A real New Yorker would skip every food stand in the terminal and hold out for a proper bagel 🥯',
     ],
 
     morning: [
@@ -3145,6 +3150,36 @@ export const POSTS = {
         'Missed my loop because we were one turn away from winning at the board game café. worth it 🎲',
         'The board game café at {terminalName} has over 200 games and a staff member who explains the rules for you. Heaven',
         'Pro tip: never play Monopoly with your travel buddy at the board game café before a long trip. We are no longer speaking',
+    ],
+
+    sportsBar: [
+        'Caught the whole final at the sports bar in {terminalName}. Strangers hugging strangers when the winner went in 📺',
+        'The sports bar here has a screen for every game on the planet. My loop left without me and I genuinely didn\'t notice',
+        'Wings, a cold drink and extra time at the {terminalName} sports bar. Layover goals ⚽',
+    ],
+
+    fortuneTeller: [
+        'The fortune teller at {terminalName} said I was about to go on a long journey. I was holding a loop ticket, but still 🔮',
+        'Got my palm read between loops. Apparently I have a long life line and terrible taste in snacks. Both accurate',
+        'Asked the fortune teller here if my loop would be on time. She just smiled. It was delayed 20 minutes 🃏',
+    ],
+
+    pretzelStand: [
+        'A warm soft pretzel with mustard from the stand at {terminalName}. Tastes exactly like being back in Philly 🥨',
+        'The pretzel stand here twists every pretzel by hand and you can watch them do it. Mesmerizing',
+        'Bought one pretzel for the loop. Went back for two more before boarding. No regrets 🥨',
+    ],
+
+    italianRestaurant: [
+        'Had the spaghetti at the Italian restaurant in {terminalName}. The owner came out to ask if I liked it. I did. Very much 🍝',
+        'The Italian place here does candles on every table and someone was playing the accordion. Most romantic layover ever',
+        'Fresh pasta, red-checked tablecloths and a tiramisu I\'ll be thinking about for weeks. Bravo, {terminalName} 🇮🇹',
+    ],
+
+    bagelShop: [
+        'Everything bagel, schmear, done. The bagel shop at {terminalName} gets it right 🥯',
+        'The bagels at {terminalName} are boiled then baked like they should be. As a New Yorker, I approve',
+        'Grabbed a dozen bagels for the people I\'m visiting. Ate one on the loop. And then another 🥯',
     ],
 
     twentyFourHourDiner: [

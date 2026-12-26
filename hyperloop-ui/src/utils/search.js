@@ -67,6 +67,7 @@ const DEVELOPMENT_ALIASES = [
     ['pingpong', 'tabletennis'], ['kids', 'childrens'], ['children', 'childrens'], ['playarea', 'softplay'],
     ['vegetarian', 'vegan'], ['veggie', 'vegan'], ['plantbased', 'vegan'],
     ['billiards', 'poolhall'], ['billiard', 'poolhall'], ['snooker', 'poolhall'], ['poolroom', 'poolhall'], ['boardgames', 'boardgame'], ['tabletop', 'boardgame'], ['allnight', '24hourdiner'], ['latenight', '24hourdiner'], ['24hr', '24hour'],
+    ['sportspub', 'sportsbar'], ['psychic', 'fortuneteller'], ['tarot', 'fortuneteller'], ['palmreader', 'fortuneteller'], ['pretzel', 'pretzelstand'], ['pasta', 'italianrestaurant'], ['trattoria', 'italianrestaurant'], ['bagels', 'bagelshop'],
     ['newsstand', 'newsagent'], ['newspaper', 'newsagent'], ['magazine', 'newsagent'], ['hiddenbar', 'speakeasy'], ['secretbar', 'speakeasy'],
     ['suitcase', 'luggagestore'], ['travelgoods', 'luggagestore'], ['travelbag', 'luggagestore'], ['baggage', 'luggage'],
 ]

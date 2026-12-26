@@ -127,6 +127,9 @@ const AUX_KEYS = [
     // upgrades already owned.
     'hyperloop_prestige_upgrade_rewards',
     'hyperloop_dev_portrait_bonus',
+    // A Food development has started building this run (the Bagel Shop secret, DevelopmentManager/SecretDevelopments.js).
+    // Not in PRESTIGE_KEEP_KEYS: each run starts without it
+    'hyperloop_run_food_started',
     'hyperloop_hyperlink_feed',
     'hyperloop_hyperlink_unread',
     'hyperloop_hyperlink_used_posts',
@@ -562,6 +565,7 @@ const AUX_SHAPES = {
     hyperloop_pending_rankups: v => Number.isFinite(v),
     hyperloop_rankup_offer: v => isObj(v) && listOfStrings(v.names) && typeof v.freeReroll === 'boolean',
     hyperloop_dev_portrait_bonus: v => v === 1,
+    hyperloop_run_food_started: v => v === 1,
     hyperloop_livestream_clicks: v => Number.isFinite(v) && v >= 0,
     hyperloop_prestige: v => v !== null && typeof v === 'object' && !Array.isArray(v) && Number.isFinite(v.points) && Array.isArray(v.owned),
     hyperloop_pending_daily: v => v !== null && typeof v === 'object' && Number.isFinite(v.cashBonus) && Number.isFinite(v.repBonus),

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { secretDevelopments, isSecretDevelopment, readFoundSecrets, markSecretFound, foundSecretDevelopments, unlockFoundSecrets, SECRET_DEVELOPMENTS_KEY, SECRET_HOW } from 'DevelopmentManager/SecretDevelopments.js'
+import { secretDevelopments, isSecretDevelopment, readFoundSecrets, markSecretFound, foundSecretDevelopments, unlockFoundSecrets, SECRET_DEVELOPMENTS_KEY, SECRET_HOW, isTonys } from 'DevelopmentManager/SecretDevelopments.js'
 import { allDevelopments } from 'DevelopmentManager/DevelopmentRegistry.js'
 import { allCities } from 'CityManager/CityRegistry.js'
 import { ProgressionManager } from 'Managers/ProgressionManager/ProgressionManager.js'
@@ -84,5 +84,10 @@ describe('secret developments', () => {
         expect(readFoundSecrets()).toEqual(['Speakeasy'])
         clearGameState()
         expect(readFoundSecrets()).toEqual([])
+    })
+
+    it('finds the Italian Restaurant whichever way Tony\'s is typed', () => {
+        for (const name of ["Tony's", 'tonys', 'TONY’S', ' Tony s ']) expect(isTonys(name)).toBe(true)
+        for (const name of ['Tony', "Tony's Pizza", 'Toni\'s', '', null]) expect(isTonys(name)).toBe(false)
     })
 })
