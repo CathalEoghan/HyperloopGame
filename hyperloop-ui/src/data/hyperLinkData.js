@@ -1,6 +1,6 @@
 
 export const FIRST_NAMES_MALE = [
-    'James', 'Oliver', 'Harry', 'Noah', 'Jack', 'Stanislav', 'Sterling',
+    'James', 'Oliver', 'Harry', 'Noah', 'Jack', 'Stanislav', 'Sterling', 'Oskar', 'Tao', 'Dmitri', 'Yosef', 'Luka', 'Kostas',
     'George', 'Charlie', 'Jacob', 'Alfie', 'Freddie', 'Flint', 'Clifton', 'Alonso', 'Lorcan', 'Ioan', 'Ciaran', 'Ciarán',
     'Oscar', 'Theo', 'Archie', 'Henry', 'Leo', 'Sam', 'Chester', 'Leslie', 'Nabil', 'Brett', 'Clyde',
     'Jeremy', 'August', 'Kyle', 'Jerome', 'Sean', 'Juan', 'Joaquín', 'Pranav', 'Ayaan', 'Teddy', 'Eli', 'Conall',
