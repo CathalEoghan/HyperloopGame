@@ -295,6 +295,7 @@ export const POSTS = {
         'why does no one know how to dress',
         'DONT MESS WITH ME TODAY',
         'i just miss him so badly :(',
+        'the managers profile pic on this... im screaming',
         'do you think she still thinks about me',
         'seagull or shrew',
         'whats with the #TROLLS? manager sort it',
@@ -309,10 +310,10 @@ export const POSTS = {
         'There\'s a rumor going around that tapping the scrolling announcements three times really fast does something. I tried twice and felt silly',
         'Kept rerolling my options at {terminalName} like I was rolling dice and now I really want to play a board game?? 🎲',
         'Anyone else read the "Did you know?" bits in the Journal? A friend swears the little globe on the Welsh one does something',
-        'It\'s 3am, I can\'t sleep and I\'m craving pancakes. If only {terminalName} had somewhere open right now...',
+        'I can\'t nap and I\'m craving pancakes. If only {terminalName} had somewhere open right now...',
         'Wore my old varsity jacket to {terminalName} on the day of the big final. Wish there was somewhere here to watch it with a crowd 🏈',
         'Posted on here just after midnight and I swear the lights flickered. The witching hour is no joke 🔮',
-        'Philly folks at {terminalName}, where do I get a proper soft pretzel? Rumor has it the faster the line to Philadelphia, the closer you get 🥨',
+        'Philly folks at {terminalName}, where do I get a proper soft pretzel? Do I have to jump on a line to Philadelphia?? 🥨',
         'The pizzeria at {terminalName} should really be called Tony\'s. Every great Italian place is called Tony\'s 🍝',
         'A real New Yorker would skip every food stand in the terminal and hold out for a proper bagel 🥯',
     ],
@@ -347,6 +348,7 @@ export const POSTS = {
         'i need sleep',
         'Early start, big plans!! Lets gooo 💪',
         'Is anyone actually awake',
+        'the morning rush hour to the terminal is sending me',
         'can still hear my alarm echoing in my head lol',
         'Rise n grind!! #MorningVibes',
         'yeah... i wouldnt recommend skipping breakfast... !',
@@ -382,6 +384,7 @@ export const POSTS = {
         'Good afternoon!! Hope everyone\'s having a productive one 💼',
         'why is the afternoon the longest part of the day',
         'just had the best lunch 👌',
+        'the afternoon rays coming through the big windows.. im gagged',
         'help me settle a debate when is brunch and when is lunch',
         'trying to look busy until the eve lol',
         'Afternoon sun coming through the windows is so nice rn ☀️',
@@ -438,6 +441,7 @@ export const POSTS = {
 
     night: [
         'Unpopular opinion but night journeys are the worst',
+        'The amount of people snoring at this gate is sending me',
         'Gonna try and sleep a bit in this loop',
         'whats everyones fave midnight snack',
         'Thank god everything is still open this place is insane',
@@ -3197,6 +3201,7 @@ export const POSTS = {
     veganRestaurant: [
         'The vegan restaurant at {terminalName} does a jackfruit burger that genuinely fooled my best friend 😂 #vegan',
         'Finally a terminal that feeds vegans something other than a sad bag of chips!! 🌱',
+        'Literally obsessed with the new vegan restaurant',
         'Not even vegan but the mushroom curry at the vegan place in {terminalName} was unreal',
     ],
 
