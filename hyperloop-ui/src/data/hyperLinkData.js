@@ -3135,21 +3135,21 @@ export const POSTS = {
     ],
 
     speakeasy: [
-        'Took me three goes to remember the password but I FINALLY got into the speakeasy at {terminalName} 🥃 #secret',
+        'Took me three goes to remember the password but I FINALLY got into the speakeasy at {terminalName} 🥃 #secret #notsharing',
         'No sign, no menu on the door, just a bartender who asked for the password. Best old fashioned I\'ve ever had',
-        'Not telling anyone how to get into the speakeasy here. Ok fine, it involves a fish. That\'s all you\'re getting',
+        'Not telling anyone how to get into the speakeasy here. Ok fine, it involves a fish. That\'s all you\'re getting!',
     ],
 
     poolHall: [
-        'Lost three games in a row at the pool hall in {terminalName} and I\'m still smiling. Best layover ever 🎱',
-        'The pool hall here is so quiet you can hear the balls click from the corridor. Weirdly relaxing',
-        'Called the 8-ball, sank it, missed my loop. No regrets at the pool hall 🎱',
+        'Lost three games in a row at the pool hall in {terminalName} and I\'m still smiling! 🎱',
+        'The pool hall here is so quiet you can hear the balls click from the corridor, weirdly relaxing',
+        'Called the 8-ball 🎱',
     ],
 
     boardGameCafe: [
-        'Missed my loop because we were one turn away from winning at the board game café. worth it 🎲',
+        'Missed my loop because we were one turn away from winning at the board game café. #worth 🎲',
         'The board game café at {terminalName} has over 200 games and a staff member who explains the rules for you. Heaven',
-        'Pro tip: never play Monopoly with your travel buddy at the board game café before a long trip. We are no longer speaking',
+        'Pro tip: never play Monopoly with your travel buddy at the board game café before a long trip ...',
     ],
 
     sportsBar: [
@@ -3160,37 +3160,37 @@ export const POSTS = {
 
     fortuneTeller: [
         'The fortune teller at {terminalName} said I was about to go on a long journey. I was holding a loop ticket, but still 🔮',
-        'Got my palm read between loops. Apparently I have a long life line and terrible taste in snacks. Both accurate',
-        'Asked the fortune teller here if my loop would be on time. She just smiled. It was delayed 20 minutes 🃏',
+        'Got my palm read between loops. Apparently I have a long life line and terrible taste in snacks?',
+        'Asked the fortune teller here if my loop would be on time lol',
     ],
 
     pretzelStand: [
         'A warm soft pretzel with mustard from the stand at {terminalName}. Tastes exactly like being back in Philly 🥨',
-        'The pretzel stand here twists every pretzel by hand and you can watch them do it. Mesmerizing',
-        'Bought one pretzel for the loop. Went back for two more before boarding. No regrets 🥨',
+        'The pretzel stand here twists every pretzel by hand and you can watch them do it! woaah',
+        'Bought one pretzel for the loop. Went back for two more. No regrets !🥨',
     ],
 
     italianRestaurant: [
-        'Had the spaghetti at the Italian restaurant in {terminalName}. The owner came out to ask if I liked it. I did. Very much 🍝',
-        'The Italian place here does candles on every table and someone was playing the accordion. Most romantic layover ever',
-        'Fresh pasta, red-checked tablecloths and a tiramisu I\'ll be thinking about for weeks. Bravo, {terminalName} 🇮🇹',
+        'Had the spaghetti at the Italian restaurant in {terminalName} 🍝',
+        'The Italian place here does candles on every table and someone was playing the accordion. Most romantic layover ever and i was on my own lol',
+        'Fresh pasta, red-checked tablecloths and a tiramisu I\'ll be thinking about for weeks. Bravo, {terminalName} !! 🇮🇹',
     ],
 
     bagelShop: [
-        'Everything bagel, schmear, done. The bagel shop at {terminalName} gets it right 🥯',
-        'The bagels at {terminalName} are boiled then baked like they should be. As a New Yorker, I approve',
-        'Grabbed a dozen bagels for the people I\'m visiting. Ate one on the loop. And then another 🥯',
+        'Everything bagel, schmear, done. The bagel shop at {terminalName} gets it right !🥯',
+        'The bagels at {terminalName} are boiled then baked like they should be. As a New Yorker, I approve.',
+        'Grabbed a dozen bagels for the people I\'m visiting. Ate one on the loop. And then another. And then maybe one more 🥯',
     ],
 
     twentyFourHourDiner: [
-        '4am pancakes at the 24-hour diner in {terminalName}. No regrets, only syrup 🥞',
-        'Shoutout to the night shift at the 24-hour diner here for refilling my coffee five times without judging me',
-        'The 24-hour diner is the only place in this terminal where it always feels like the middle of the night, in the best way',
+        '4am pancakes at the 24-hour diner in {terminalName} hit different 🥞',
+        'Shoutout to the night shift at the 24-hour diner here for refilling my coffee five times without judging me lol',
+        'The 24-hour diner is the only place in this terminal where it always feels like the middle of the night, in the best way ofc',
     ],
 
     newsagent: [
         'Bought a paper at the newsagent in {terminalName} like it\'s 1995 and honestly it was very relaxing 📰',
-        'The newsagent here sells crosswords, gum and a magazine about trains. Everything a traveler could need',
+        'The newsagent here sells crosswords, gum and a magazine about pretty much everything. Everything a traveler could need!',
         'How did I not notice there\'s a newsagent here?? It\'s like it appeared out of nowhere',
     ],
 
