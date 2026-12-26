@@ -5,6 +5,7 @@ import { allCities } from '../../CityManager/CityRegistry.js'
 import { allUpgrades } from '../../UpgradeManager/UpgradeRegistry.js'
 import { allDevelopments } from '../../DevelopmentManager/DevelopmentRegistry.js'
 import { readLivestreamClicks } from '../PrestigeManager/livestream.js'
+import { readFoundSecrets, secretDevelopments } from '../../DevelopmentManager/SecretDevelopments.js'
 
 export const ACHIEVEMENTS_KEY = 'hyperloop_achievements'
 export const COUNTERS_KEY = 'hyperloop_achievement_counters'
@@ -264,6 +265,9 @@ export class AchievementManager {
             prestigeTotal: PRESTIGE_UPGRADES.length,
             journalComplete: journalComplete(),
             journalTotal: JOURNAL_TOTAL,
+            // Secret developments found, ever, and how many there are (Password Please, Insider)
+            secretsFound: readFoundSecrets().length,
+            secretsTotal: secretDevelopments.length,
         }
     }
 

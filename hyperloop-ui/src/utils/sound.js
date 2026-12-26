@@ -90,12 +90,23 @@ export const hasEntered = () => entered
 const enterListeners = []
 // Something to do each time the player steps into the game (the station announcer's welcome)
 export function onEnter(fn) { enterListeners.push(fn) }
-export function setEntered(value) {
+// The ambient soundtrack's own idea of "in": only once the player has clicked through the Loading or Construction screen.
+// `entered` alone won't do, as a new game's welcome, naming and city screens count as entered (their clicks make sounds)
+let ambientInGame = false
+// inGame: whether this puts the player in the game proper (the Loading and Construction screens' Enter), rather than on
+// a screen before it (App's first render, picking a city)
+export function setEntered(value, inGame = value) {
     const was = entered
     entered = value
+    ambientInGame = value && inGame
     if (value && !was) enterListeners.forEach(fn => { try { fn() } catch { /* one listener's trouble isn't the game's */ } })
-    // The ambient soundtrack starts its countdown once the player is in (utils/ambient.js)
-    if (value) startAmbient(() => (canPlay() ? categoryMultiplier('ambient') : 0), () => (canPlay() ? categoryMultiplier('quizMusic') : 0))
+    // The ambient soundtrack (utils/ambient.js) counts down and plays only while the player is in the game. A new game's
+    // countdown used to start on the welcome screen and run on behind the Construction screen, so a track could start
+    // there - and Enter then played the Opening audio over it. The same after a retire, whose Construction screen came
+    // with the soundtrack still going. Silent counts as off in ambient.js: a playing track stops, and the countdown
+    // waits until the player is in again
+    const inGameVolume = category => () => (ambientInGame && canPlay() ? categoryMultiplier(category) : 0)
+    startAmbient(inGameVolume('ambient'), inGameVolume('quizMusic'))
 }
 
 // Every distinct sound in the game belongs to one of these categories, each with its own volume slider and mute

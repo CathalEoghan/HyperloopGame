@@ -282,7 +282,9 @@ export const ACHIEVEMENTS = [
 
     // Secrets
     { id: 'surprise', group: 'Secrets', name: 'Surprise!', description: 'Claim the surprise in Credits, in Settings.' },
-    { id: 'passwordPlease', group: 'Secrets', name: 'Password Please', description: 'Unlock a secret development.' },
+    // The secret developments found, ever (DevelopmentManager/SecretDevelopments.js): kept through a retire and in exported saves
+    { id: 'passwordPlease', group: 'Secrets', name: 'Password Please', description: 'Unlock a secret development.', check: atLeast('secretsFound', 1) },
+    { id: 'insider', group: 'Secrets', name: 'Insider', description: 'Unlock all secret developments.', check: counting('secretsFound', ctx => ctx.secretsFound, ctx => ctx.secretsTotal, ctx => ctx.secretsTotal > 0 && ctx.secretsFound >= ctx.secretsTotal, (value, target) => `${value} / ${target} found`) },
 ]
 
 export const ACHIEVEMENT_IDS = new Set(ACHIEVEMENTS.map(a => a.id))

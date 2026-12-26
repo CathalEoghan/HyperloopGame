@@ -182,8 +182,8 @@ function tick() {
     else if (!hushed && audio.paused) audio.play().catch(() => {})
 }
 
-// Called once the player is in the game (sound.js, when it's told the player has entered). `getVolume` is sound.js's
-// own Master × Ambient Music check, so a slider moved in Settings is picked up on the next tick.
+// Called by sound.js whenever it's told whether the player has entered. `getVolume` is sound.js's own Master × Ambient
+// Music check, which is 0 until the player is in the game proper, so a slider moved in Settings is picked up on the next tick.
 export function startAmbient(getVolume, getQuizVolume = () => 0) {
     volumeOf = getVolume
     quizVolumeOf = getQuizVolume

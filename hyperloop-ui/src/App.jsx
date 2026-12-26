@@ -111,7 +111,7 @@ import { getRandomEvent } from "./data/events.js"
 import cityCoordinates from "./data/cityCoordinates.js"
 import { allUpgrades } from "../../UpgradeManager/UpgradeRegistry.js"
 import { allDevelopments } from "../../DevelopmentManager/DevelopmentRegistry.js"
-import { isSecretDevelopment, markSecretFound, readFoundSecrets, unlockFoundSecrets, SECRET_FOUND_EVENT, BOARD_GAME_CAFE_REROLLS, DINER_HOUR } from "../../DevelopmentManager/SecretDevelopments.js"
+import { isSecretDevelopment, markSecretFound, unlockFoundSecrets, SECRET_FOUND_EVENT, BOARD_GAME_CAFE_REROLLS, DINER_HOUR } from "../../DevelopmentManager/SecretDevelopments.js"
 import monitorIcon from './assets/misc/monitor.png'
 import savedIcon from './assets/misc/save.png'
 import warningIcon from './assets/misc/warning.png'
@@ -685,7 +685,7 @@ function App() {
   // anything at all right now. Set once here to start in step with hasEnteredRef above - the Loading screen then
   // flips it the moment it's actually clicked (not 500ms later, once its own fade-out finishes and onComplete
   // below fires), so the click's own opening-audio sound isn't the one thing this silences.
-  useState(() => { setEntered(!isLoading); return null });
+  useState(() => { setEntered(!isLoading, false); return null });
   // Station announcements' welcome each time the player steps in, and the once-a-day special-day greeting, from now on
   // (utils/announcer.js); like every other sound they wait until the player is in
   useEffect(() => {
@@ -1991,15 +1991,25 @@ function App() {
   // Re-rolls of the rank-up offer on screen (the Board Game Café, below): starts again with each new offer
   const rerollsThisOfferRef = useRef(0);
   useEffect(() => { if (!cityChoices) rerollsThisOfferRef.current = 0; }, [cityChoices]);
+  // Secret developments already found come back in every run, put back quietly: their popup was shown the time they were found
+  const restoreFoundSecretsQuietly = () => {
+    const back = unlockFoundSecrets(progressionManager);
+    if (back.length === 0) return;
+    const shownList = readStoredList('hyperloop_shown_reveals');
+    back.forEach(d => { if (!shownList.includes(d.name)) shownList.push(d.name) });
+    localStorage.setItem('hyperloop_shown_reveals', JSON.stringify(shownList));
+  };
   discoverSecretRef.current = (name) => {
     // Not before the new game's welcome walkthrough is dismissed: at 3am the 24-Hour Diner's popup came up ahead of it
     if (blockedRef.current || !isSecretDevelopment(name) || progressionManager.purchasedCities.length === 0 || onboardingPending()) return;
+    // The ones found in earlier runs go back first, quietly, so only this one gets a popup: found in a new run's first
+    // tick (the 24-Hour Diner at 3am), it used to put them all back unannounced-yet and bring up every one's popup again
+    restoreFoundSecretsQuietly();
     const isNew = markSecretFound(name);
     unlockFoundSecrets(progressionManager);
-    if (isNew) { unlockAchievement('passwordPlease'); triggerSave(); }
+    // Password Please and Insider follow from the found list (their checks in achievements.js, within a second)
+    if (isNew) triggerSave();
   };
-  // Password Please for a secret found before the achievement existed: checked once, after entering the terminal
-  const passwordPleaseCheckedRef = useRef(false);
   useEffect(() => {
     const onFound = e => discoverSecretRef.current?.(e.detail);
     // The Speakeasy: its password, "swordfish", typed into any search box (spaces, capitals and punctuation don't matter)
@@ -2439,16 +2449,7 @@ function App() {
       // The 24-Hour Diner, a secret development: found by having the game open in the small hours (the player's own clock)
       if (hasEnteredRef.current && new Date().getHours() === DINER_HOUR) discoverSecretRef.current?.('24-Hour Diner');
       if (progressionManager.purchasedCities.length > 0) {
-        if (hasEnteredRef.current && !passwordPleaseCheckedRef.current) {
-          passwordPleaseCheckedRef.current = true;
-          if (readFoundSecrets().length > 0) unlockAchievement('passwordPlease');
-        }
-        const back = unlockFoundSecrets(progressionManager);
-        if (back.length > 0) {
-          const shownList = readStoredList('hyperloop_shown_reveals');
-          back.forEach(d => { if (!shownList.includes(d.name)) shownList.push(d.name) });
-          localStorage.setItem('hyperloop_shown_reveals', JSON.stringify(shownList));
-        }
+        restoreFoundSecretsQuietly();
       }
 
       const currentUnlocked = [...progressionManager.unlockedDevelopments, ...progressionManager.unlockedUpgrades];
