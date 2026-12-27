@@ -1614,6 +1614,27 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
             </div>
             <div className="globe-right-controls" ref={rightControlsRef}>
                 <div className="globe-controls-row">
+                {/* Always laid out, so nothing moves when the view changes; hidden in Active Loops, where it has no effect. It sits
+                    first, so in Active Loops the gap it leaves is at the far end and Spin stays next to the view switch */}
+                <button
+                        className={`globe-toggle-btn ${showOwned === 'all' ? 'globe-toggle-active' : ''}`}
+                        style={globeView === 'connections' ? undefined : { visibility: 'hidden' }}
+                        tabIndex={globeView === 'connections' ? 0 : -1}
+                        aria-hidden={globeView !== 'connections'}
+                        onMouseEnter={() => playHoverSound()}
+                        onClick={() => {
+                            playClickSound2()
+                            setShowOwned(prev => {
+                                const next = GLOBE_CITY_FILTERS[(GLOBE_CITY_FILTERS.indexOf(prev) + 1) % GLOBE_CITY_FILTERS.length]
+                                showOwnedRef.current = next
+                                try { localStorage.setItem('globeCityFilter', next) } catch { /* storage blocked, ignore */ }
+                                return next
+                            })
+                        }}
+                    >
+                        <img src={eyeIcon} alt="" className="globe-toggle-eye" aria-hidden="true" />
+                        {GLOBE_CITY_FILTER_LABELS[showOwned]}
+                    </button>
                 {/* Spin: the globe turns slowly while you play (utils/globeSpin.js). Greyed out with Reduce Motion on, which
                     stops every spin */}
                 {/* aria-disabled rather than disabled: a disabled button gets no mouse events, so its tooltip saying why
@@ -1637,26 +1658,6 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                     {liveSpin && !reduceMotion() ? 'Spin: On' : 'Spin: Off'}
                     {tip.show('spin', reduceMotion() ? 'Reduce Motion is on in Settings, so the globe stays still' : liveSpin ? 'Stop the globe turning' : 'Turn the globe slowly while you play')}
                 </button>
-                {/* Always laid out, so the switch doesn't move when the view changes; hidden in Active Loops, where it has no effect */}
-                <button
-                        className={`globe-toggle-btn ${showOwned === 'all' ? 'globe-toggle-active' : ''}`}
-                        style={globeView === 'connections' ? undefined : { visibility: 'hidden' }}
-                        tabIndex={globeView === 'connections' ? 0 : -1}
-                        aria-hidden={globeView !== 'connections'}
-                        onMouseEnter={() => playHoverSound()}
-                        onClick={() => {
-                            playClickSound2()
-                            setShowOwned(prev => {
-                                const next = GLOBE_CITY_FILTERS[(GLOBE_CITY_FILTERS.indexOf(prev) + 1) % GLOBE_CITY_FILTERS.length]
-                                showOwnedRef.current = next
-                                try { localStorage.setItem('globeCityFilter', next) } catch { /* storage blocked, ignore */ }
-                                return next
-                            })
-                        }}
-                    >
-                        <img src={eyeIcon} alt="" className="globe-toggle-eye" aria-hidden="true" />
-                        {GLOBE_CITY_FILTER_LABELS[showOwned]}
-                    </button>
                 <div className="globe-view-switch" role="tablist" aria-label="Globe view">
                     <button
                         role="tab"
