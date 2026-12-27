@@ -3,7 +3,7 @@ import { reduceMotion, setReduceMotion, applyReduceMotion } from '../utils/reduc
 import { colourBlind, setColourBlind } from '../utils/colourBlind.js'
 import { textSize, setTextSize } from '../utils/textSize.js'
 import { POPUP_KEYS, popupsOn, setPopupsOn } from '../utils/popupSettings.js'
-import { globeSpinOn, setGlobeSpinOn, GLOBE_SPIN_KEY } from '../utils/globeSpin.js'
+import { globeSpinOn, setGlobeSpinOn, GLOBE_SPIN_KEY, GLOBE_LIVE_SPIN_KEY, GLOBE_SPIN_EVENT } from '../utils/globeSpin.js'
 import { cameraFlashesSetting, setCameraFlashes } from '../utils/cameraFlashes.js'
 import { globeEventRingsOn, setGlobeEventRings } from '../utils/globeEventRings.js'
 import MaskIcon from '../components/MaskIcon.jsx'
@@ -225,7 +225,7 @@ function ShortcutsModal({ onClose, prestigeOnBar }) {
 const RESET_SETTING_KEYS = ['soundEnabled', 'soundVolumes', 'soundMuted', 'hyperloop_announcements', 'hyperloop_announcer_voice', 'hyperloop_notifications',
     'globeQuality', 'globeNightMode', 'globeClouds', 'globeLiveClouds', 'globeEventRings', 'hyperloop_event_tint', 'splitFlap',
     'reduceMotion', 'cameraFlashes', 'colourBlind', 'textSize', 'distanceUnit', 'timeFormat',
-    BACKGROUND_SOUND_KEY, ...Object.values(POPUP_KEYS), GLOBE_SPIN_KEY]
+    BACKGROUND_SOUND_KEY, ...Object.values(POPUP_KEYS), GLOBE_SPIN_KEY, GLOBE_LIVE_SPIN_KEY]
 
 function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [], onTerminalNameChange, lastSaved, onDeleteSave, onExportSave, onImportSave, onManualSave, onReputationBonus, onSurprise, topOffset = 113 }) {
     const [logOpen, setLogOpen] = useState(false)
@@ -580,6 +580,12 @@ function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [
     const [bgSound, setBgSoundState] = useState(() => backgroundSoundOn())
     const [globeSpin, setGlobeSpinState] = useState(() => globeSpinOn())
     const handleGlobeSpin = (on) => { setGlobeSpinOn(on); setGlobeSpinState(on) }
+    // The Home screen's Spin button sets this too
+    useEffect(() => {
+        const sync = () => setGlobeSpinState(globeSpinOn())
+        window.addEventListener(GLOBE_SPIN_EVENT, sync)
+        return () => window.removeEventListener(GLOBE_SPIN_EVENT, sync)
+    }, [])
     const handleBgSound = (on) => { setBackgroundSound(on); setBgSoundState(on) }
     const [popups, setPopupsState] = useState(() => ({ achievements: popupsOn('achievements'), globalEvents: popupsOn('globalEvents'), emails: popupsOn('emails') }))
     const handlePopups = (kind, on) => { setPopupsOn(kind, on); setPopupsState(p => ({ ...p, [kind]: on })) }
@@ -1069,7 +1075,7 @@ function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
                         <span className="settings-label-title">Idle Globe Spin<ResetLink show={!globeSpin} onReset={() => handleGlobeSpin(true)} what="Idle Globe Spin" /></span>
-                        <span className="settings-label-desc">The globe turns slowly when you haven't touched anything for 30 seconds, and stops as soon as you do.</span>
+                        <span className="settings-label-desc">The globe turns slowly when you haven't touched anything for 30 seconds, and stops as soon as you do. The Spin button on the Home screen sets this too.</span>
                         {reduceMotionOn && <span className="settings-label-desc settings-needs">Turned off while Reduce Motion is on.</span>}
                     </div>
                     <Toggle on={globeSpin && !reduceMotionOn} onChange={handleGlobeSpin} label="Idle Globe Spin" disabled={reduceMotionOn} />

@@ -47,7 +47,7 @@ import { formatEventEffect } from '../data/globalEvents.js'
 import { globalEventIcon } from '../utils/globalEventIcons.js'
 import { useScrollFade } from '../components/useScrollFade.js'
 import { goodColour, COLOUR_BLIND_EVENT } from '../utils/colourBlind.js'
-import { globeSpinOn, GLOBE_SPIN_IDLE_MS, GLOBE_SPIN_DEG_PER_SEC, liveSpinOn, setLiveSpinOn, GLOBE_LIVE_SPIN_RESUME_MS } from '../utils/globeSpin.js'
+import { globeSpinOn, GLOBE_SPIN_IDLE_MS, GLOBE_SPIN_DEG_PER_SEC, liveSpinOn, GLOBE_LIVE_SPIN_RESUME_MS, spinMode as readSpinMode, setSpinMode, nextSpinMode, GLOBE_SPIN_EVENT } from '../utils/globeSpin.js'
 
 // Departures are drawn in the game's gold, arrivals in blue
 // Every route is white; the ones being pointed at (on the globe or in the list) light up: gold for a departure, blue for an arrival
@@ -59,6 +59,13 @@ let arcColors = getArcColors()
 if (typeof window !== 'undefined') window.addEventListener(COSMETICS_EVENT, () => { arcColors = getArcColors() })
 const loopColor = (kind) => kind === 'arrival' ? arcColors.arrival : arcColors.departure
 // How close (in pixels) the mouse must be to an arc to count as pointing at it
+// The Spin button's wording for each setting, and its tooltip: what it does now, and what a click changes it to
+const SPIN_LABELS = { on: 'Spin: On', idle: 'Spin: When idle', off: 'Spin: Off' }
+const SPIN_TIPS = {
+    on: 'The globe turns slowly while you play. Click to turn it only when idle',
+    idle: 'The globe turns slowly after 30 seconds untouched. Click to turn it all the time',
+    off: 'The globe stays still. Click to turn it when idle',
+}
 const ARC_HIT_PX = 10
 // The route's two tube radii that matter for resting a pod on top of it rather than inside it: the
 // always-visible "under" tube, and the wider "halo" that only shows up while highlighted. placePods
@@ -311,8 +318,14 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
     const showOwnedRef = useRef(showOwned)
     // The Spin button (utils/globeSpin.js): the globe turning while the player uses the game. The ref is what the
     // animation loop reads
-    const [liveSpin, setLiveSpin] = useState(liveSpinOn)
-    const liveSpinRef = useRef(liveSpin)
+    // The Spin button's setting ('on', 'idle' or 'off', utils/globeSpin.js); the Settings switch can change it too
+    const [spinMode, setSpinModeState] = useState(readSpinMode)
+    const liveSpinRef = useRef(liveSpinOn())
+    useEffect(() => {
+        const sync = () => { setSpinModeState(readSpinMode()); liveSpinRef.current = liveSpinOn() }
+        window.addEventListener(GLOBE_SPIN_EVENT, sync)
+        return () => window.removeEventListener(GLOBE_SPIN_EVENT, sync)
+    }, [])
     const purchasedCitiesRef = useRef(purchasedCities)
     const unlockedCitiesRef = useRef(unlockedCities)
     const disabledRef = useRef(disabled)
@@ -1642,23 +1655,19 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                 {/* aria-disabled rather than disabled: a disabled button gets no mouse events, so its tooltip saying why
                     could never show */}
                 <button
-                    className={`globe-toggle-btn globe-spin-btn ${liveSpin && !reduceMotion() ? 'globe-toggle-active' : ''}`}
-                    aria-pressed={liveSpin && !reduceMotion()}
+                    className={`globe-toggle-btn globe-spin-btn ${spinMode === 'on' && !reduceMotion() ? 'globe-toggle-active' : ''}`}
                     aria-disabled={reduceMotion()}
                     onMouseEnter={e => { if (!reduceMotion()) playHoverSound(); tip.enter(e, 'spin') }}
                     onMouseLeave={tip.leave}
                     onClick={() => {
                         if (reduceMotion()) return
                         playClickSound2()
-                        const next = !liveSpinRef.current
-                        liveSpinRef.current = next
-                        setLiveSpinOn(next)
-                        setLiveSpin(next)
+                        setSpinMode(nextSpinMode(spinMode))   // tells the listener above, which updates the button and the ref
                     }}
                 >
                     <img src={spinIcon} alt="" className="globe-toggle-eye globe-spin-icon" aria-hidden="true" />
-                    {liveSpin && !reduceMotion() ? 'Spin: On' : 'Spin: Off'}
-                    {tip.show('spin', reduceMotion() ? 'Reduce Motion is on in Settings, so the globe stays still' : liveSpin ? 'Stop the globe turning' : 'Turn the globe slowly while you play')}
+                    {reduceMotion() ? 'Spin: Off' : SPIN_LABELS[spinMode]}
+                    {tip.show('spin', reduceMotion() ? 'Reduce Motion is on in Settings, so the globe stays still' : SPIN_TIPS[spinMode])}
                 </button>
                 <div className="globe-view-switch" role="tablist" aria-label="Globe view">
                     <button
