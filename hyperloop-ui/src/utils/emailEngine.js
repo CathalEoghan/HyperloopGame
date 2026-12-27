@@ -539,9 +539,12 @@ const GENERATORS = {
         if (ctx.fixedCategory && !options.includes(ctx.fixedCategory)) return null
         const category = ctx.fixedCategory || pick(options, rnd)
         if (!category) return null
-        // The Enterprise category is called a business venture in the game's own words
+        // The Enterprise category is called a business venture in the game's own words (the subject keeps that), but the
+        // request card says exactly what to do: every Enterprise item is an upgrade, launched from the Development page
         const noun = category === 'Enterprise' ? 'business venture' : `${category} development`
-        const ask = target > 1 ? `build ${target} ${noun}s at the terminal` : `build ${/^[AEIOU]/i.test(noun) ? 'an' : 'a'} ${noun} at the terminal`
+        const ask = category === 'Enterprise'
+            ? (target > 1 ? `launch ${target} Enterprise upgrades from the Development page` : 'launch an Enterprise upgrade from the Development page')
+            : target > 1 ? `build ${target} ${noun}s at the terminal` : `build ${/^[AEIOU]/i.test(noun) ? 'an' : 'a'} ${noun} at the terminal`
         return { type: 'build', target, extra: { category }, subject: `New ${noun}`, ask, hours: between(36, 48, rnd) }
     },
     greet: (ctx, rnd) => {
