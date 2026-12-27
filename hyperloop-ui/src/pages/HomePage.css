@@ -26,6 +26,9 @@
 }
 
 .globe-hint {
+    /* Only as wide as its words (still centred), so the check that hides it near the controls (HomePage.jsx) measures
+       the text rather than the whole bar */
+    align-self: center;
     color: rgba(255, 255, 255, 0.45);
     font-family: 'Inter', sans-serif;
     font-size: 0.85rem;
@@ -255,6 +258,16 @@
 
 .globe-toggle-active {
     background: rgba(0, 0, 0, 0.2);
+}
+
+/* The Spin button with Reduce Motion on: greyed out, and no grow on hover */
+.globe-spin-btn:disabled {
+    opacity: 0.45;
+    cursor: var(--cursor-default, default);
+}
+.globe-spin-btn:disabled:hover {
+    background: rgba(0, 0, 0, 0.6);
+    transform: none;
 }
 
 /* Same gold fill and small grow as the Hyper-Link phone button */

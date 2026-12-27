@@ -46,7 +46,7 @@ import { formatEventEffect } from '../data/globalEvents.js'
 import { globalEventIcon } from '../utils/globalEventIcons.js'
 import { useScrollFade } from '../components/useScrollFade.js'
 import { goodColour, COLOUR_BLIND_EVENT } from '../utils/colourBlind.js'
-import { globeSpinOn, GLOBE_SPIN_IDLE_MS, GLOBE_SPIN_DEG_PER_SEC } from '../utils/globeSpin.js'
+import { globeSpinOn, GLOBE_SPIN_IDLE_MS, GLOBE_SPIN_DEG_PER_SEC, liveSpinOn, setLiveSpinOn, GLOBE_LIVE_SPIN_RESUME_MS } from '../utils/globeSpin.js'
 
 // Departures are drawn in the game's gold, arrivals in blue
 // Every route is white; the ones being pointed at (on the globe or in the list) light up: gold for a departure, blue for an arrival
@@ -308,6 +308,10 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
     const spritesRef = useRef([])
     const prevHoveredCity = useRef(null)
     const showOwnedRef = useRef(showOwned)
+    // The Spin button (utils/globeSpin.js): the globe turning while the player uses the game. The ref is what the
+    // animation loop reads
+    const [liveSpin, setLiveSpin] = useState(liveSpinOn)
+    const liveSpinRef = useRef(liveSpin)
     const purchasedCitiesRef = useRef(purchasedCities)
     const unlockedCitiesRef = useRef(unlockedCities)
     const disabledRef = useRef(disabled)
@@ -1283,6 +1287,12 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
         const noteInput = () => { lastInputAt = performance.now() }
         const INPUT_EVENTS = ['pointermove', 'pointerdown', 'wheel', 'keydown', 'touchstart']
         INPUT_EVENTS.forEach(ev => window.addEventListener(ev, noteInput, { passive: true }))
+        // The Spin button's turn holds still for a moment after the globe itself is grabbed, let go of or scrolled
+        let lastGlobeTouchAt = 0
+        const noteGlobeTouch = () => { lastGlobeTouchAt = performance.now() }
+        mount.addEventListener('pointerdown', noteGlobeTouch, { passive: true })
+        mount.addEventListener('wheel', noteGlobeTouch, { passive: true })
+        window.addEventListener('pointerup', noteGlobeTouch, { passive: true })
         const animate = () => {
             animFrameId = requestAnimationFrame(animate)
             const frameAt = performance.now()
@@ -1296,7 +1306,12 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
             easeCamera()
             // Nobody has touched anything for a while: turn slowly west to east (the camera goes the other way). Not while
             // it's easing to a city or loop, mid-drag, or with Reduce Motion on.
-            if (!camTarget && pointers.size === 0 && frameAt - lastInputAt > GLOBE_SPIN_IDLE_MS && globeSpinOn() && !reduceMotion()) {
+            // Or the Spin button is on: the same turn while the player uses the game, held while the pointer is over a
+            // city or a loop and for a moment after the globe is grabbed or scrolled
+            const idleSpin = frameAt - lastInputAt > GLOBE_SPIN_IDLE_MS && globeSpinOn()
+            const liveSpinNow = liveSpinRef.current && !prevHoveredCity.current && hoveredLoopsRef.current.size === 0
+                && frameAt - lastGlobeTouchAt > GLOBE_LIVE_SPIN_RESUME_MS
+            if (!camTarget && pointers.size === 0 && (idleSpin || liveSpinNow) && !reduceMotion()) {
                 camLon -= GLOBE_SPIN_DEG_PER_SEC * frameSeconds
                 updateCamera()
             }
@@ -1427,6 +1442,9 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
             cloudMesh.geometry.dispose()
             mount.removeEventListener('pointerdown', onPointerDown)
             INPUT_EVENTS.forEach(ev => window.removeEventListener(ev, noteInput))
+            mount.removeEventListener('pointerdown', noteGlobeTouch)
+            mount.removeEventListener('wheel', noteGlobeTouch)
+            window.removeEventListener('pointerup', noteGlobeTouch)
             mount.removeEventListener('pointerleave', onPointerLeave)
             window.removeEventListener('pointermove', onPointerMove)
             window.removeEventListener('pointerup', onPointerUp)
@@ -1528,9 +1546,21 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
     // The medal (Achievements) button is fixed to the bottom of the window, but the globe can sit lower than expected (a long
     // terminal name wraps onto more lines on a narrow window). Keep the controls column ending above the medal.
     const rightControlsRef = useRef(null)
+    const globeHintRef = useRef(null)
     useEffect(() => {
         const fit = () => {
             const el = rightControlsRef.current
+            // The "Drag to rotate" hint sits in the middle of the bar: on a narrow window (or with large text) it would run
+            // into the controls at either end, so it's hidden while it would touch them
+            const hint = globeHintRef.current
+            if (hint && el) {
+                hint.style.visibility = ''
+                const h = hint.getBoundingClientRect()
+                const left = el.parentElement?.querySelector('.globe-left-controls')?.getBoundingClientRect()
+                const right = el.querySelector('.globe-controls-row')?.getBoundingClientRect()
+                const clash = (r) => r && r.width > 0 && h.left < r.right + 12 && h.right > r.left - 12
+                if (clash(left) || clash(right)) hint.style.visibility = 'hidden'
+            }
             const box = el?.parentElement?.getBoundingClientRect()
             if (!box) return
             // Trophy: 110px up from the bottom of the window and --phone-btn-size tall (HyperLink.css), plus a little gap
@@ -1551,6 +1581,7 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
             <div className="globe-top-info">
                 {globeHint !== 'gone' && (
                     <p
+                        ref={globeHintRef}
                         className={`globe-hint${globeHint === 'fading' ? ' globe-hint-fading' : ''}`}
                         onTransitionEnd={() => setGlobeHint(h => (h === 'fading' ? 'gone' : h))}
                     >
@@ -1582,6 +1613,25 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
             </div>
             <div className="globe-right-controls" ref={rightControlsRef}>
                 <div className="globe-controls-row">
+                {/* Spin: the globe turns slowly while you play (utils/globeSpin.js). Greyed out with Reduce Motion on, which
+                    stops every spin */}
+                <button
+                    className={`globe-toggle-btn globe-spin-btn ${liveSpin && !reduceMotion() ? 'globe-toggle-active' : ''}`}
+                    aria-pressed={liveSpin && !reduceMotion()}
+                    disabled={reduceMotion()}
+                    title={reduceMotion() ? 'Reduce Motion is on in Settings, so the globe stays still' : liveSpin ? 'Stop the globe turning' : 'Turn the globe slowly while you play'}
+                    onMouseEnter={() => playHoverSound()}
+                    onClick={() => {
+                        playClickSound2()
+                        const next = !liveSpinRef.current
+                        liveSpinRef.current = next
+                        setLiveSpinOn(next)
+                        setLiveSpin(next)
+                    }}
+                >
+                    <img src={globeIcon} alt="" className="globe-toggle-eye" aria-hidden="true" />
+                    {liveSpin && !reduceMotion() ? 'Spin: On' : 'Spin: Off'}
+                </button>
                 {/* Always laid out, so the switch doesn't move when the view changes; hidden in Active Loops, where it has no effect */}
                 <button
                         className={`globe-toggle-btn ${showOwned === 'all' ? 'globe-toggle-active' : ''}`}
