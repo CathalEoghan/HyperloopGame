@@ -124,7 +124,7 @@ FILLERS = {
     'f_smoking': 'Smoking, including electronic cigarettes and vaping devices, is not permitted anywhere inside the terminal building.',
     'f_children': 'Children must not be left unattended in the terminal. If you become separated from a member of your party, please contact the nearest member of staff.',
     'f_liquids': 'All liquids must be carried in a clear, resealable plastic bag and presented separately at security.',
-    'f_ontime': 'All pods depart at their scheduled time. Boarding gates close two minutes before departure.',
+    'f_ontime': 'All pods depart at their scheduled time. Boarding gates close five minutes before departure.',
     'f_suitcase': 'Would the owner of a large blue suitcase on the upper concourse please return to collect it immediately.',
     'f_lost': 'Lost property is held at the Lost and Found Office. Passengers who have misplaced an item should enquire there.',
     'f_wifi': 'Free Wi-Fi is available throughout the terminal. Connect to the terminal network and follow the instructions on screen.',

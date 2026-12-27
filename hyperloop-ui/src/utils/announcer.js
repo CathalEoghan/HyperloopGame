@@ -51,7 +51,7 @@ const VOICE_LEVEL = 0.69              // the voice's loudness through the PA (un
 const CHIME_LEVEL = 0.32              //   and the chime's
 const DRY = 0.64                      // the voice straight from the PA speaker...
 const WET = 0.0105                     //   ...and its echo round the hall
-const CLIP_VERSION = 1                // bump when the recordings change, so browsers fetch the new ones
+const CLIP_VERSION = 2                // bump when the recordings change, so browsers fetch the new ones
 
 // ---- Settings ----
 export function announcementMode() {
