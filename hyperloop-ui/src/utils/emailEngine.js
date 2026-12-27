@@ -720,7 +720,7 @@ const GENERATORS = {
         const room = ctx.devLevelsLeft ?? ctx.devsWithUpgrade ?? 0
         if (room < 1 || (ctx.fixed && ctx.fixed > room)) return null
         const target = ctx.fixed ?? Math.min(room, between(1, 2, rnd))
-        return { type: 'upgradeDev', target, extra: {}, subject: 'Development upgrades', ask: `upgrade a development ${target} ${plural(target, 'time', 'times')}`, hours: between(24, 48, rnd) }
+        return { type: 'upgradeDev', target, extra: {}, subject: 'Development upgrades', ask: target === 1 ? 'upgrade a development' : `buy ${target} development upgrades, on one development or spread across several`, hours: between(24, 48, rnd) }
     },
     // One development the player owns that can still be upgraded, named in the email as {development}
     upgradeSpecific: (ctx, rnd) => {
@@ -748,7 +748,7 @@ const GENERATORS = {
         const room = ctx.cityLevelsLeft ?? Infinity
         if (room < 1 || (ctx.fixed && ctx.fixed > room)) return null
         const target = ctx.fixed ?? Math.min(room, between(1, 2, rnd))
-        return { type: 'upgradeCity', target, extra: {}, subject: 'Line upgrades', ask: `upgrade a city's line ${target} ${plural(target, 'time', 'times')}`, hours: between(24, 48, rnd) }
+        return { type: 'upgradeCity', target, extra: {}, subject: 'Line upgrades', ask: target === 1 ? "upgrade a city's line" : `buy ${target} line upgrades, on one city's line or spread across several`, hours: between(24, 48, rnd) }
     },
     shop: (ctx, rnd) => {
         if (!(ctx.shopCheapest > 0) || ctx.shopCheapest > 25) return null
