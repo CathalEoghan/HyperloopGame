@@ -1164,7 +1164,7 @@ MISC ICONS
 
 DepartureBoard.jpg - Photo by Neuhausengroup via Wikimedia Commons (Creative Commons Attribution 4.0 International license. Link: https://commons.wikimedia.org/wiki/File:Na19-Apr-Hyperloop.jpg)
 reputation.png - <a href="https://www.flaticon.com/free-icons/clean" title="clean icons">Clean icons created by Smashicons - Flaticon</a>
-globeIcon.png - Photo by pngtree via pngtree
+globeIcon.png (the game's logo, also the official Hyper-Link account's picture) and favicon-16/32/180.png (the browser tab icons) - designed by Cathal McGlone
 hello.png - Photo by Magnific via flaticon.com (Flaticon license), <a href="https://www.flaticon.com/free-icons/hello" title="hello icons">Hello icons created by Kalashnyk - Flaticon</a>
 pin.png - Photo by Vitaly Gorbachev via flaticon.com (Flaticon license), <a href="https://www.flaticon.com/free-icons/location" title="location icons">Location icons created by Vitaly Gorbachev - Flaticon</a>
 construction.png - Photo by Magnific via flaticon.com (Flaticon license), <a href="https://www.flaticon.com/free-icons/construction" title="construction icons">Construction icons created by Magnific - Flaticon</a>

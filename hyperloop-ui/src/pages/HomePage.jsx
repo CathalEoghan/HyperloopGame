@@ -28,6 +28,7 @@ import cityIcon from '../assets/misc/city.png'
 // The night sky behind the globe: Solar System Scope's star map (CC BY 4.0, based on NASA data; see CREDITS.txt)
 import starMapUrl from '../assets/misc/stars_milky_way.jpg'
 import globeIcon from '../assets/misc/globe.png'
+import spinIcon from '../assets/misc/spin.png'
 import padlockIcon from '../assets/misc/padlock.png'
 import './HomePage.css'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
@@ -1615,13 +1616,16 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                 <div className="globe-controls-row">
                 {/* Spin: the globe turns slowly while you play (utils/globeSpin.js). Greyed out with Reduce Motion on, which
                     stops every spin */}
+                {/* aria-disabled rather than disabled: a disabled button gets no mouse events, so its tooltip saying why
+                    could never show */}
                 <button
                     className={`globe-toggle-btn globe-spin-btn ${liveSpin && !reduceMotion() ? 'globe-toggle-active' : ''}`}
                     aria-pressed={liveSpin && !reduceMotion()}
-                    disabled={reduceMotion()}
-                    title={reduceMotion() ? 'Reduce Motion is on in Settings, so the globe stays still' : liveSpin ? 'Stop the globe turning' : 'Turn the globe slowly while you play'}
-                    onMouseEnter={() => playHoverSound()}
+                    aria-disabled={reduceMotion()}
+                    onMouseEnter={e => { if (!reduceMotion()) playHoverSound(); tip.enter(e, 'spin') }}
+                    onMouseLeave={tip.leave}
                     onClick={() => {
+                        if (reduceMotion()) return
                         playClickSound2()
                         const next = !liveSpinRef.current
                         liveSpinRef.current = next
@@ -1629,8 +1633,9 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                         setLiveSpin(next)
                     }}
                 >
-                    <img src={globeIcon} alt="" className="globe-toggle-eye" aria-hidden="true" />
+                    <img src={spinIcon} alt="" className="globe-toggle-eye globe-spin-icon" aria-hidden="true" />
                     {liveSpin && !reduceMotion() ? 'Spin: On' : 'Spin: Off'}
+                    {tip.show('spin', reduceMotion() ? 'Reduce Motion is on in Settings, so the globe stays still' : liveSpin ? 'Stop the globe turning' : 'Turn the globe slowly while you play')}
                 </button>
                 {/* Always laid out, so the switch doesn't move when the view changes; hidden in Active Loops, where it has no effect */}
                 <button

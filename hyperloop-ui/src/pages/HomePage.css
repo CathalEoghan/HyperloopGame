@@ -260,12 +260,20 @@
     background: rgba(0, 0, 0, 0.2);
 }
 
+/* The spin arrows are thin, with a thick dark outline: at the eye's size only the outline showed, so they're drawn
+   bigger (and nudged back up, as they're centred where the eye sits low) */
+.globe-spin-icon {
+    height: 1.5em;
+    margin-right: 5px;
+    transform: none;
+}
+
 /* The Spin button with Reduce Motion on: greyed out, and no grow on hover */
-.globe-spin-btn:disabled {
+.globe-spin-btn[aria-disabled="true"] {
     opacity: 0.45;
     cursor: var(--cursor-default, default);
 }
-.globe-spin-btn:disabled:hover {
+.globe-spin-btn[aria-disabled="true"]:hover {
     background: rgba(0, 0, 0, 0.6);
     transform: none;
 }
