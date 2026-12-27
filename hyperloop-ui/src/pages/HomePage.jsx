@@ -6,7 +6,7 @@ import { globeEventRingsOn } from '../utils/globeEventRings.js'
 import MaskIcon from '../components/MaskIcon.jsx'
 import caretIcon from '../assets/misc/caret.png'
 import ArrowIcon from '../components/ArrowIcon.jsx'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { refuseForReputation } from '../utils/notEnoughRep.js'
 import { createPortal } from 'react-dom'
 import * as THREE from 'three'
@@ -334,7 +334,9 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
     const hoveredLoopsRef = useRef(new Set())
     const hoverSourceRef = useRef('panel') // 'globe' or 'panel': only the globe scrolls the list
     const [loopsFade, loopsListRef] = useScrollFade({ top: 24, bottom: 36 })
-    const connectedCountryCount = useMemo(() => new Set(purchasedCities.map(c => c.country)).size, [purchasedCities])
+    // Worked out fresh every render (a few hundred cities at most): purchasedCities is the same array all game long, with
+    // each new city added to it, so a useMemo keyed on it kept the count from when the page first loaded
+    const connectedCountryCount = new Set(purchasedCities.map(c => c.country)).size
     // The Active Loops list's edges fade where there's more of it to scroll to (components/useScrollFade.js)
     // 'shown', 'fading' (fading out after the last drag that counts) or 'gone'
     const [globeHint, setGlobeHint] = useState(() => (readGlobeDrags() < GLOBE_DRAGS_TO_HIDE_HINT ? 'shown' : 'gone'))
