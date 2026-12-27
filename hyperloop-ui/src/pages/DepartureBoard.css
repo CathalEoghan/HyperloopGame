@@ -104,7 +104,10 @@
     justify-content: center;
     color: var(--board-accent, #f5a623);
     transform-origin: center top;
-    animation: charFlipIn 0.5s ease-out both;
+    /* backwards, not both: hidden until its own turn, then back to a plain tile once it has flipped. Kept at its last
+       frame ("both"), every tile stayed a 3D-transformed layer of its own for as long as the board was open - over 2,000
+       on a full board - and the browser recomposited them all on every frame, so a busy board crawled */
+    animation: charFlipIn 0.5s ease-out backwards;
     animation-delay: var(--delay, 0ms);
     z-index: 1;
 }
