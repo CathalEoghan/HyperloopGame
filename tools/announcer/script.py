@@ -54,6 +54,8 @@ FIXES = {
     'Heraklion': ('hɪɹˈakliɒn', 'hɪɹˈækliɑːn'), 'Curitiba': 'kˌʊɹɪtʃˈiːbə', 'Rovaniemi': ('ɹˈɒvənjˌɛmi', 'ɹˈoʊvənjˌɛmi'),
     'Rennes': 'ɹˈɛn', 'Iquitos': ('iːkˈiːtɒs', 'iːkˈiːtoʊs'), 'Łódź': 'wˈʊdʒ',
     'Guangzhou': ('ɡwˌaŋdʒˈəʊ', 'ɡwˌɑːŋdʒˈoʊ'),
+    # "KRAK-off", close to the Polish, rather than the voices' "CRA-cow"
+    'Kraków': ('kɹˈakɒf', 'kɹˈækɑːf'),
 }
 # Only one accent got these wrong: the other keeps its own reading
 FIX_ONLY = {'Birmingham': 'us', 'Karachi': 'us', 'Managua': 'gb'}
