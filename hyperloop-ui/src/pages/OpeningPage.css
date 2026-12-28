@@ -385,3 +385,19 @@
     color: var(--ui-accent-contrast, #222222);
     filter: none;
 }
+
+/* "Have a save file? Import it": quiet, under Continue, for a returning player (new players can ignore it) */
+.opening-import-link {
+    display: block;
+    margin: 16px auto 0;
+    background: none;
+    border: none;
+    padding: 4px 6px;
+    font: 600 0.8rem 'Inter', sans-serif;
+    color: #777;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+.opening-import-link:hover, .opening-import-link:focus-visible { color: var(--ui-accent-on-light, var(--ui-accent, #f5a623)); }
+.opening-import-error { margin: 8px 0 0; font-size: 0.8rem; color: #c0392b; }

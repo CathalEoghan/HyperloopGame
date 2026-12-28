@@ -10,7 +10,7 @@ import cashIcon from '../assets/misc/cash.png'
 import reputationIcon from '../assets/misc/reputation.png'
 
 // "Import this save?": the file picked in Settings > Import Save, next to the game it would replace, before anything
-// is changed. `file` and `current` come from utils/saveSummary.js (either may have nulls, shown as a dash).
+// is changed - or, from the first screen of a new game, with no game to replace (`current` null). `file` and `current` come from utils/saveSummary.js (either may have nulls, shown as a dash).
 // Escape and the backdrop cancel, as nothing has happened yet.
 const DASH = <span className="importsave-none">-</span>
 const count = v => (v === null || v === undefined ? DASH : v.toLocaleString('en-GB'))
@@ -64,16 +64,19 @@ export default function ImportSaveModal({ fileName, file, current, onConfirm, on
                 {!file.hasExtras && (
                     <p className="pk-sub importsave-note">This file is from an older version of the game, so it only has the run itself: achievements, emails and other extras stay as they are here.</p>
                 )}
-                <div className="info-confirm">
-                    <p className="info-confirm-title">
-                        {behind ? 'This save is behind your current game.' : 'Your current game will be replaced.'}
-                    </p>
-                    <p className="info-confirm-text">
-                        {behind ? 'Your current game will be replaced. ' : ''}Its progress will be lost unless you export it first.
-                    </p>
-                </div>
+                {/* With no game here yet (the first screen's "Import it"), there's nothing to warn about replacing */}
+                {current && (
+                    <div className="info-confirm">
+                        <p className="info-confirm-title">
+                            {behind ? 'This save is behind your current game.' : 'Your current game will be replaced.'}
+                        </p>
+                        <p className="info-confirm-text">
+                            {behind ? 'Your current game will be replaced. ' : ''}Its progress will be lost unless you export it first.
+                        </p>
+                    </div>
+                )}
                 <div className="pk-actions">
-                    <button className="pk-btn info-danger-btn" onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onConfirm() }}>Replace my game</button>
+                    <button className={`pk-btn${current ? ' info-danger-btn' : ''}`} onMouseEnter={() => playHoverSound()} onClick={() => { playClickSound2(); onConfirm() }}>{current ? 'Replace my game' : 'Load this save'}</button>
                     <button className="pk-btn-secondary" onMouseEnter={() => playHoverSound()} onClick={cancel}>Cancel</button>
                 </div>
             </div>

@@ -3295,7 +3295,15 @@ function App() {
   // It's rendered as an overlay further down instead, on top of the real dashboard (including the globe) as
   // they build behind it, so there's nothing left to build - no stutter - by the time it's clicked through.
   if (progressionManager.purchasedCities.length === 0 && pickedCity === null) {
-    return <OpeningPage constructionManager={constructionManager} runStart={runStart} setPickedCity={city => {
+    return <OpeningPage constructionManager={constructionManager} runStart={runStart}
+      // The first screen's "Have a save file? Import it" - the same import as Settings', then a reload into the save
+      onImportSave={async (file) => {
+        stopTick();
+        try { await importSave(file); } catch (err) { startTick(); throw err; }
+        leavingRef.current = true;
+        window.location.reload();
+      }}
+      setPickedCity={city => {
       // A prestige run skips the first-time walkthrough
       if (!runStart) localStorage.setItem('hyperloop_onboarding_pending', '1');
       if (city?.name === 'Palikir' || city?.name === 'Apia') unlockAchievement('islander');
