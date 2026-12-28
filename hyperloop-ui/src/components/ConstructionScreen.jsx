@@ -14,11 +14,7 @@ import clockIcon from '../assets/misc/clock.png'
 import reputationIcon from '../assets/misc/reputation.png'
 import starIcon from '../assets/misc/star.png'
 import departureBoardImg from '../assets/misc/DepartureBoard.jpg'
-import hyperloopLogo from '../assets/misc/hyperloop.png'
-import portfolioIcon from '../assets/misc/portfolio.png'
-import growthIcon from '../assets/misc/growth.png'
-import planetEarthIcon from '../assets/misc/planet-earth.png'
-import constructionIcon from '../assets/misc/construction.png'
+import { ONBOARDING_IMAGES } from '../data/onboardingImages.js'
 
 // The beginner tips, from the same list as the tips bar and the loading screen
 const TIPS = EARLY_TIPS
@@ -40,7 +36,7 @@ const BUILD_SHARE = 0.85
 // The pictures the first screen and the welcome walkthrough show straight away (like the Loading screen's)
 const FIRST_SCREEN_IMAGES = [
     cashIcon, clockIcon, reputationIcon, starIcon, departureBoardImg,
-    hyperloopLogo, portfolioIcon, growthIcon, planetEarthIcon, constructionIcon,
+    ...ONBOARDING_IMAGES,
 ]
 
 // A new terminal being built in its first city. terminalName is what the player has just called it. Once the city is

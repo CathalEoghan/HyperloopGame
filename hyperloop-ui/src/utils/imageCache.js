@@ -39,3 +39,20 @@ export function preloadInBackground(srcs, concurrency = 4) {
     }
     return Promise.all(Array.from({ length: Math.min(concurrency, srcs.length) }, worker))
 }
+
+// Downloads (if needed) and decodes images, so they paint the moment they're put on screen instead of a frame or two
+// after: a popup that waits for this opens with every picture already in it (the welcome popup, OnboardingModal).
+// Resolves once all have settled, a failure included; `timeoutMs` caps the wait, so a slow image never holds anything up.
+export function decodeImages(srcs, timeoutMs = 1500) {
+    const decodeOne = src => new Promise(resolve => {
+        const img = new Image()
+        img.src = src
+        if (img.decode) img.decode().then(resolve, resolve)
+        else { img.onload = img.onerror = resolve }
+        decoded.push(img)
+    })
+    return Promise.race([Promise.all(srcs.map(decodeOne)), new Promise(r => setTimeout(r, timeoutMs))])
+}
+// Kept for the session: a decoded image only stays decoded (and instant to paint) while something holds on to it.
+// Only the handful of small pictures passed to decodeImages, so this stays tiny.
+const decoded = []

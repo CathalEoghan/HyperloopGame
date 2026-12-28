@@ -1,17 +1,24 @@
 import ArrowIcon from './ArrowIcon.jsx'
 import { playClickSound2, playHoverSound } from '../utils/sound.js'
-import hyperloopLogo from '../assets/misc/hyperloop.png'
-import portfolioIcon from '../assets/misc/portfolio.png'
-import growthIcon from '../assets/misc/growth.png'
-import planetEarthIcon from '../assets/misc/planet-earth.png'
-import constructionIcon from '../assets/misc/construction.png'
+import { ONBOARDING_IMAGES, hyperloopLogo, portfolioIcon, growthIcon, planetEarthIcon, constructionIcon } from '../data/onboardingImages.js'
 import './PopupKit.css'
 import './OnboardingModal.css'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
+import { useEffect, useState } from 'react'
+import { decodeImages } from '../utils/imageCache.js'
 
 function OnboardingModal({ onDismiss }) {
     // A notice, so Escape does what its button does
     useEscapeToClose(() => { playClickSound2(); onDismiss() })
+    // Shown once its pictures are decoded, so it never opens with the icons still blank and popping in a moment later.
+    // They're normally fetched already; decodeImages gives up after a moment rather than hold the welcome back.
+    const [ready, setReady] = useState(false)
+    useEffect(() => {
+        let cancelled = false
+        decodeImages(ONBOARDING_IMAGES).then(() => { if (!cancelled) setReady(true) })
+        return () => { cancelled = true }
+    }, [])
+    if (!ready) return null
     return (
         <div className="modal-overlay">
             <div className="pk-panel onboarding-panel" role="dialog" aria-label="Welcome">
