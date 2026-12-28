@@ -11,5 +11,9 @@
 // trap for a new player. Developments pay back in about 7h, so cities now sit level with them or a little behind.
 export const STARTING_BALANCE = 1_500_000
 
-// Tier 0 is the secret Antarctic Peninsula finale
-export const TIER_CONNECTION_COST = { 0: 2_500_000, 1: 50_000, 2: 250_000, 3: 750_000 }
+// Tier 0 is the secret Antarctic Peninsula finale. It only turns up once all 399 other cities are connected - around
+// Rank 400, some £180 billion earned - so it's priced as the game's last big purchase, something to save up for:
+// £25 billion and 100 Reputation (more than any other Reputation purchase: Early Retirement is 50). It was £2.5 million,
+// a few seconds' income by then. (Line upgrades price off this table too, but the Peninsula's line can't be upgraded.)
+export const TIER_CONNECTION_COST = { 0: 25_000_000_000, 1: 50_000, 2: 250_000, 3: 750_000 }
+export const TIER_CONNECTION_REP_COST = { 0: 100 }

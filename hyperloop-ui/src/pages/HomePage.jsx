@@ -1866,12 +1866,19 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                         earnsPerHour={economyManager ? perHour(economyManager.withFoundersHall(economyManager.calculateCityIncome(selectedUnlockedCity))) : 0}
                         rewardStatus={cityRewardStatus(selectedUnlockedCity, constructionManager.progressionManager)}
                         cost={constructionManager.calculateTierConnectionCost(selectedUnlockedCity)}
+                        repCost={constructionManager.calculateTierConnectionRepCost(selectedUnlockedCity)}
                         balance={balance}
+                        reputation={constructionManager.progressionManager.reputation}
                         onClose={() => setSelectedUnlockedCity(null)}
                         onConnect={() => {
                             // The balance shown on screen refreshes once a second, so check the real one (bug #122).
-                            // Can't afford it: only the cannot-afford sound, not a click as well.
-                            if (constructionManager.progressionManager.balance < constructionManager.calculateTierConnectionCost(selectedUnlockedCity)) { playNotEnoughFundsSound(); return }
+                            // Can't afford it: only the cannot-afford sound, not a click as well (and the Reputation help
+                            // when it's the Reputation that's short - only the Antarctic Peninsula costs any)
+                            if (!constructionManager.canAffordConnection(selectedUnlockedCity)) {
+                                if (constructionManager.progressionManager.balance >= constructionManager.calculateTierConnectionCost(selectedUnlockedCity)) refuseForReputation()
+                                else playNotEnoughFundsSound()
+                                return
+                            }
                             playClickSound2()
                             constructionManager.startStationConstruction(selectedUnlockedCity)
                             if (constructionManager.progressionManager.citiesUnderConstruction.includes(selectedUnlockedCity)) {

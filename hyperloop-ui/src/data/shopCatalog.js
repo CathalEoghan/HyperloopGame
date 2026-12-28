@@ -692,7 +692,7 @@ export const SHOP_ITEMS = {
         workSound('wartime', 'Wartime click', 25, [wartime1, wartime2, wartime3, wartime4, wartime5, wartime7], 'Intense battle sounds. Part of the Wartime bundle.'),
         workSound('gingerbread', 'Gingerbread click', 25, [gingerbread1, gingerbread2, gingerbread3, gingerbread4, gingerbread5], 'Christmas magic! Part of the Gingerbread bundle.'),
         workSound('dystopia', 'Dystopia click', 25, [dystopia1, dystopia2, dystopia3, dystopia4, dystopia5], 'Synthy beats. Part of the Dystopia bundle.'),
-        workSound('aurora', 'Aurora click', 25, [aurora1, aurora2, aurora3, aurora4, aurora5], 'Shimmering Arctic chimes. Part of the Aurora bundle.'),
+        workSound('aurora', 'Aurora click', 25, [aurora1, aurora2, aurora3, aurora4, aurora5], 'Shimmering polar chimes. Part of the Aurora bundle.'),
         workSound('circus', 'Circus click', 25, [circus1, circus2, circus3, circus4, circus5], 'Honk honk! Part of the Circus bundle.'),
         workSound('clover', 'Clover click', 25, [clover1, clover2, clover3], 'A wee tune on the tin whistle. Part of the Clover bundle.'),
         workSound('greenhouse', 'Greenhouse click', 25, [greenhouse1, greenhouse2, greenhouse3, greenhouse4], 'Tweet tweet. Part of the Greenhouse bundle.'),
@@ -722,7 +722,7 @@ export const SHOP_ITEMS = {
         openingSound('wartime', 'Wartime opening', 25, wartimeOpening, 'It means business. Part of the Wartime bundle.'),
         openingSound('gingerbread', 'Gingerbread opening', 25, gingerbreadOpening, 'Festive cheer! Part of the Gingerbread bundle.'),
         openingSound('dystopia', 'Dystopia opening', 25, dystopiaOpening, 'Straight out of a dystopian future. Part of the Dystopia bundle.'),
-        openingSound('aurora', 'Aurora opening', 25, auroraOpening, 'Chill vibes under the northern lights. Part of the Aurora bundle.'),
+        openingSound('aurora', 'Aurora opening', 25, auroraOpening, 'Chill vibes under the polar lights. Part of the Aurora bundle.'),
         openingSound('circus', 'Circus opening', 25, circusOpening, 'Roll up, roll up! Part of the Circus bundle.'),
         openingSound('clover', 'Clover opening', 25, cloverOpening, 'Strike up a jig! Part of the Clover bundle.'),
         openingSound('greenhouse', 'Greenhouse opening', 25, greenhouseOpening, 'A morning chorus among the plants. Part of the Greenhouse bundle.'),
@@ -896,12 +896,12 @@ export const SHOP_ITEMS = {
             tickerBg: '#000000', tickerText: '#ff2fd1',
             departureArc: '#ff2fd1', arrivalArc: '#b06ee0',
         }, 'Deep violet and cool grey. Part of the Dystopia bundle.'),
-        // A deep Arctic teal rather than Starlight's near-black indigo, with the aurora's green and violet
+        // A deep polar teal rather than Starlight's near-black indigo, with the aurora's green and violet
         generalTheme('aurora', 'Aurora', 75, {
             barBg: 'rgb(10, 36, 46)', barText: '#e6fff6', barTextMuted: '#8fd9c0', accent: '#3ee6a0',
             tickerBg: '#04111a', tickerText: '#b48cff',
             departureArc: '#3ee6a0', arrivalArc: '#b48cff',
-        }, 'Arctic night, aurora green and violet. Part of the Aurora bundle.'),
+        }, 'Polar night, aurora green and violet. Part of the Aurora bundle.'),
         // A bold big-top red bar (Rockstar's is black) with marquee-gold buttons
         generalTheme('circus', 'Circus', 75, {
             barBg: 'rgb(178, 24, 38)', barText: '#fff7e6', barTextMuted: '#ffd9a0', accent: '#ffc928',

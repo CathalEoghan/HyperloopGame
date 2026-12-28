@@ -6,6 +6,7 @@ import cityThumbnails from '../data/cityThumbnails.js'
 import countryFlags from '../data/countryFlags.js'
 import { flagSrc } from '../utils/flagSrc.js'
 import cashIcon from '../assets/misc/cash.png'
+import reputationIcon from '../assets/misc/reputation.png'
 import boardIcon from '../assets/misc/board.png'
 import constructionIcon from '../assets/misc/construction.png'
 import planetIcon from '../assets/misc/planet-earth.png'
@@ -22,10 +23,12 @@ import { globalEventIcon } from '../utils/globalEventIcons.js'
 // `earnsPerHour`: what it earns at most once scheduled, as its card says (the Cities page passes it)
 // `rewardStatus`: where the development it brings stands (utils/cityReward.js): a city reconnected after a disconnect can
 // have it built, or being built, already
-export default function ConnectCityModal({ city, cost, balance, onConnect, onClose, cityEvent = null, earnsPerHour = 0, rewardStatus = 'new' }) {
+// `repCost` / `reputation`: Reputation on top of the cash - only the Antarctic Peninsula finale has any (economyConstants.js)
+export default function ConnectCityModal({ city, cost, balance, onConnect, onClose, cityEvent = null, earnsPerHour = 0, rewardStatus = 'new', repCost = 0, reputation = 0 }) {
     const close = () => { playClickSound2(); onClose() }
-    const canAfford = balance >= cost
+    const canAfford = balance >= cost && reputation >= repCost
     const short = Math.max(0, Math.ceil(cost - balance))
+    const repShort = Math.max(0, repCost - reputation)
     const reward = city.rewards?.[0]
     const article = reward && /^[AEIOU]/i.test(reward.category) ? 'an' : 'a'
     const kind = reward?.revenue ? 'development' : 'upgrade'
@@ -61,10 +64,13 @@ export default function ConnectCityModal({ city, cost, balance, onConnect, onClo
                         onMouseEnter={() => { if (canAfford) playHoverSound() }}
                         onClick={onConnect}
                     >
-                        Connect (<img src={cashIcon} alt="£" /><AbbreviatedNumber value={cost} exact={false} />)
+                        Connect (<img src={cashIcon} alt="£" /><AbbreviatedNumber value={cost} exact={false} />{repCost > 0 && <>{'\u00a0+\u00a0'}<img src={reputationIcon} alt="Reputation" />{repCost}</>})
                     </button>
-                    {!canAfford && (
+                    {short > 0 && (
                         <p className="connectcity-short">Need <img src={cashIcon} alt="£" /><AbbreviatedNumber value={short} /><span>&nbsp;more</span></p>
+                    )}
+                    {repShort > 0 && (
+                        <p className="connectcity-short">Need <img src={reputationIcon} alt="Reputation" />{repShort}<span>&nbsp;more Reputation</span></p>
                     )}
                     <button className="pk-btn-secondary" onMouseEnter={() => playHoverSound()} onClick={close}>Close</button>
                 </div>

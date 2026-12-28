@@ -200,6 +200,8 @@ const AUX_KEYS = [
     'hyperloop_journal',
     // The secret developments found (DevelopmentManager/SecretDevelopments.js)
     'hyperloop_secret_developments',
+    // The Antarctic Peninsula's Aurora reward, claimed once per save (hyperloop-ui/src/utils/antarcticReward.js)
+    'hyperloop_antarctic_reward',
     'hyperloop_hyperlink_muted',
     'hyperloop_emails_muted',
     // Lifetime cash/Reputation earned (ProgressionManager's own keys - see its LIFETIME_CASH_KEY/LIFETIME_REP_KEY)
@@ -458,6 +460,8 @@ const PRESTIGE_KEEP_KEYS = [
     'hyperloop_journal',
     // The secret developments found: found once, found for good (DevelopmentManager/SecretDevelopments.js)
     'hyperloop_secret_developments',
+    // The Antarctic Peninsula's Aurora reward: once per save, not once per run
+    'hyperloop_antarctic_reward',
     'hyperloop_hyperlink_muted',
     'hyperloop_emails_muted',
     'hyperloop_progress_collapsed',

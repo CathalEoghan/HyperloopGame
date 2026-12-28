@@ -47,12 +47,14 @@ import VideoMessageToast from "./components/VideoMessageToast"
 import NotEnoughRepModal from "./components/NotEnoughRepModal"
 import { NOT_ENOUGH_REP_EVENT, refuseForReputation } from './utils/notEnoughRep.js'
 import ShopModal from "./components/ShopModal"
-import { readCosmetics, writeCosmetics, applyCosmetics, getEquippedItem, isOwned, withPurchase, withEquipped, bundlePieces, isBundleOwned, bundlePrice, bundleCounts } from "./utils/cosmetics.js"
+import { readCosmetics, writeCosmetics, applyCosmetics, getEquippedItem, isOwned, withPurchase, withEquipped, bundlePieces, isBundleOwned, isBundleEquipped, bundlePrice, bundleCounts } from "./utils/cosmetics.js"
 import UpgradeRevealModal from "./components/UpgradeRevealModal"
 import EventModal from "./components/EventModal"
 import DailyLoginModal from "./components/DailyLoginModal"
 import OnboardingModal from "./components/OnboardingModal"
 import SecretCityModal from "./components/SecretCityModal"
+import NetworkCompleteModal from "./components/NetworkCompleteModal.jsx"
+import { claimAntarcticReward, antarcticRewardClaimed } from "./utils/antarcticReward.js"
 import MilestoneModal from "./components/MilestoneModal"
 import DevelopmentMilestoneModal from "./components/DevelopmentMilestoneModal"
 import { DEVELOPMENT_MILESTONES, MILESTONE_CATEGORIES, CITY_MILESTONES, CONTINENT_MILESTONES, builtCount } from "./data/developmentMilestones.js"
@@ -872,6 +874,8 @@ function App() {
   useEffect(() => { setDailyBonusWaiting(!!dailyLoginData) }, [dailyLoginData]);
   const [showMobileWarning, setShowMobileWarning] = useState(() => window.innerWidth < 900);
   const [showSecretCityModal, setShowSecretCityModal] = useState(false);
+  // The Antarctic Peninsula connected: the finale's payoff popup, with the Aurora reward it gave (utils/antarcticReward.js)
+  const [networkComplete, setNetworkComplete] = useState(null);
   const [preSelectedCity, setPreSelectedCity] = useState(null);
   const [milestoneQueue, setMilestoneQueue] = useState([]);
   // Development-count milestones waiting to be shown (see checkDevelopmentMilestones and data/developmentMilestones.js)
@@ -2526,6 +2530,16 @@ function App() {
         secretCityTriggered.current = true;
         setShowSecretCityModal(true);
       }
+      // The Antarctic Peninsula is connected (built, not just paid for): its Aurora reward, once per save. This also
+      // catches a save that connected it before the reward existed, the first time it's loaded.
+      if (!antarcticRewardClaimed() && !onboardingPending() && progressionManager.purchasedCities.some(c => c.continent === 'Antarctica')) {
+        const reward = claimAntarcticReward();
+        if (reward) {
+          if (reward.reputation > 0) progressionManager.addReputation(reward.reputation);
+          setCosmetics(readCosmetics());
+          setNetworkComplete(reward);
+        }
+      }
 
       if (progressionManager.purchasedCities.length > prevPurchasedCount.current) {
         const newCities = progressionManager.purchasedCities.slice(prevPurchasedCount.current);
@@ -3107,7 +3121,7 @@ function App() {
   const otherPopupOpenBase = firstLoopVisible || showOnboarding || showDepartureBoard || showMobileWarning || showNotEnoughRep || showShop
     || !!dailyLoginData || (showOfflineModal && !!offlineData) || !!activeDelay || !!activeDeparture
     || revealedUpgradeQueue.length > 0 || devRevealQueue.length > 0 || !!claimedCity || !!claimAllCities || !!claimAllDevs || (pendingRankUps > 0 && !autoClaimOn)
-    || milestoneQueue.length > 0 || devMilestoneQueue.length > 0 || showSecretCityModal
+    || milestoneQueue.length > 0 || devMilestoneQueue.length > 0 || showSecretCityModal || !!networkComplete
     // The Achievements panel and the Hyper-Link phone sit above the event popup, so an event fired while either was
     // open ran its course hidden (and Escape closed the hidden event instead of the panel or phone)
     || achievementsOpen || hyperLinkOpen || showGlobalEvents || !!showJournal
@@ -3148,7 +3162,7 @@ function App() {
   const ambientHeld = !!dailyLoginData || (showOfflineModal && !!offlineData) || !!activeDelay
     || revealedUpgradeQueue.length > 0 || devRevealQueue.length > 0 || !!claimedCity || !!claimAllCities || !!claimAllDevs
     || (pendingRankUps > 0 && !autoClaimOn) || (!!cityChoices && pendingRankUps > 0) || showCityPicker || milestoneQueue.length > 0 || devMilestoneQueue.length > 0
-    || showSecretCityModal || showFeatureUnlock || (showEventModal && !!activeEvent)
+    || showSecretCityModal || !!networkComplete || showFeatureUnlock || (showEventModal && !!activeEvent)
   useEffect(() => { setAmbientHeld(ambientHeld) }, [ambientHeld])
   // No soundtrack while the Shop is open: it's where sounds are tried out (utils/ambient.js)
   useEffect(() => { setAmbientShopOpen(showShop) }, [showShop])
@@ -4223,6 +4237,21 @@ function App() {
         />
       )}
 
+      {/* The finale's payoff, once the Antarctic Peninsula is built: waits for its own reveal and anything else it brought, as the popup below does */}
+      {!dailyLoginData && !showOfflineModal && networkComplete && !showSecretCityModal && milestoneQueue.length === 0 && devMilestoneQueue.length === 0 && devRevealQueue.length === 0 && revealedUpgradeQueue.length === 0 && !claimedCity && !claimAllCities && !claimAllDevs && !cityClaimPending && (() => {
+        const aurora = networkComplete.bundle;
+        const owned = readCosmetics();
+        const expTech = [...progressionManager.unlockedDevelopments, ...progressionManager.unlockedUpgrades].some(d => d.name === 'Experimental Technology');
+        return (
+          <NetworkCompleteModal
+            reward={networkComplete}
+            expTechWaiting={expTech}
+            canEquip={!!aurora && isBundleOwned(owned, aurora) && !isBundleEquipped(owned, aurora)}
+            onEquip={() => handleBundleEquip(aurora)}
+            onClose={() => { setNetworkComplete(null); setReputation(shownReputation()); triggerSave(); }}
+          />
+        );
+      })()}
       {/* Waits for everything the last city brought with it (its reveal, the developments it unlocked, the Passenger Appreciation popup)
           and for any milestone still waiting, so the finale lands last and never on top of another popup */}
       {!dailyLoginData && !showOfflineModal && showSecretCityModal && milestoneQueue.length === 0 && devMilestoneQueue.length === 0 && devRevealQueue.length === 0 && revealedUpgradeQueue.length === 0 && !claimedCity && !claimAllCities && !claimAllDevs && !cityClaimPending && (
