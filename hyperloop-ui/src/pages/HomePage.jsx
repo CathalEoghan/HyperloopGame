@@ -6,7 +6,7 @@ import { globeEventRingsOn } from '../utils/globeEventRings.js'
 import MaskIcon from '../components/MaskIcon.jsx'
 import caretIcon from '../assets/misc/caret.png'
 import ArrowIcon from '../components/ArrowIcon.jsx'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { refuseForReputation } from '../utils/notEnoughRep.js'
 import { createPortal } from 'react-dom'
 import * as THREE from 'three'
@@ -28,6 +28,7 @@ import cityIcon from '../assets/misc/city.png'
 // The night sky behind the globe: Solar System Scope's star map (CC BY 4.0, based on NASA data; see CREDITS.txt)
 import starMapUrl from '../assets/misc/stars_milky_way.jpg'
 import globeIcon from '../assets/misc/globe.png'
+import spinIcon from '../assets/misc/spin.png'
 import padlockIcon from '../assets/misc/padlock.png'
 import './HomePage.css'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
@@ -46,7 +47,7 @@ import { formatEventEffect } from '../data/globalEvents.js'
 import { globalEventIcon } from '../utils/globalEventIcons.js'
 import { useScrollFade } from '../components/useScrollFade.js'
 import { goodColour, COLOUR_BLIND_EVENT } from '../utils/colourBlind.js'
-import { globeSpinOn, GLOBE_SPIN_IDLE_MS, GLOBE_SPIN_DEG_PER_SEC, liveSpinOn, setLiveSpinOn, GLOBE_LIVE_SPIN_RESUME_MS } from '../utils/globeSpin.js'
+import { globeSpinOn, GLOBE_SPIN_IDLE_MS, GLOBE_SPIN_DEG_PER_SEC, liveSpinOn, GLOBE_LIVE_SPIN_RESUME_MS, spinMode as readSpinMode, setSpinMode, nextSpinMode, GLOBE_SPIN_EVENT } from '../utils/globeSpin.js'
 
 // Departures are drawn in the game's gold, arrivals in blue
 // Every route is white; the ones being pointed at (on the globe or in the list) light up: gold for a departure, blue for an arrival
@@ -58,6 +59,13 @@ let arcColors = getArcColors()
 if (typeof window !== 'undefined') window.addEventListener(COSMETICS_EVENT, () => { arcColors = getArcColors() })
 const loopColor = (kind) => kind === 'arrival' ? arcColors.arrival : arcColors.departure
 // How close (in pixels) the mouse must be to an arc to count as pointing at it
+// The Spin button's wording for each setting, and its tooltip: what it does now, and what a click changes it to
+const SPIN_LABELS = { on: 'Spin: On', idle: 'Spin: When idle', off: 'Spin: Off' }
+const SPIN_TIPS = {
+    on: 'The globe turns slowly while you play. Click to turn it only when idle',
+    idle: 'The globe turns slowly after 30 seconds untouched. Click to turn it all the time',
+    off: 'The globe stays still. Click to turn it when idle',
+}
 const ARC_HIT_PX = 10
 // The route's two tube radii that matter for resting a pod on top of it rather than inside it: the
 // always-visible "under" tube, and the wider "halo" that only shows up while highlighted. placePods
@@ -310,8 +318,14 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
     const showOwnedRef = useRef(showOwned)
     // The Spin button (utils/globeSpin.js): the globe turning while the player uses the game. The ref is what the
     // animation loop reads
-    const [liveSpin, setLiveSpin] = useState(liveSpinOn)
-    const liveSpinRef = useRef(liveSpin)
+    // The Spin button's setting ('on', 'idle' or 'off', utils/globeSpin.js); the Settings switch can change it too
+    const [spinMode, setSpinModeState] = useState(readSpinMode)
+    const liveSpinRef = useRef(liveSpinOn())
+    useEffect(() => {
+        const sync = () => { setSpinModeState(readSpinMode()); liveSpinRef.current = liveSpinOn() }
+        window.addEventListener(GLOBE_SPIN_EVENT, sync)
+        return () => window.removeEventListener(GLOBE_SPIN_EVENT, sync)
+    }, [])
     const purchasedCitiesRef = useRef(purchasedCities)
     const unlockedCitiesRef = useRef(unlockedCities)
     const disabledRef = useRef(disabled)
@@ -333,7 +347,9 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
     const hoveredLoopsRef = useRef(new Set())
     const hoverSourceRef = useRef('panel') // 'globe' or 'panel': only the globe scrolls the list
     const [loopsFade, loopsListRef] = useScrollFade({ top: 24, bottom: 36 })
-    const connectedCountryCount = useMemo(() => new Set(purchasedCities.map(c => c.country)).size, [purchasedCities])
+    // Worked out fresh every render (a few hundred cities at most): purchasedCities is the same array all game long, with
+    // each new city added to it, so a useMemo keyed on it kept the count from when the page first loaded
+    const connectedCountryCount = new Set(purchasedCities.map(c => c.country)).size
     // The Active Loops list's edges fade where there's more of it to scroll to (components/useScrollFade.js)
     // 'shown', 'fading' (fading out after the last drag that counts) or 'gone'
     const [globeHint, setGlobeHint] = useState(() => (readGlobeDrags() < GLOBE_DRAGS_TO_HIDE_HINT ? 'shown' : 'gone'))
@@ -1613,26 +1629,8 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
             </div>
             <div className="globe-right-controls" ref={rightControlsRef}>
                 <div className="globe-controls-row">
-                {/* Spin: the globe turns slowly while you play (utils/globeSpin.js). Greyed out with Reduce Motion on, which
-                    stops every spin */}
-                <button
-                    className={`globe-toggle-btn globe-spin-btn ${liveSpin && !reduceMotion() ? 'globe-toggle-active' : ''}`}
-                    aria-pressed={liveSpin && !reduceMotion()}
-                    disabled={reduceMotion()}
-                    title={reduceMotion() ? 'Reduce Motion is on in Settings, so the globe stays still' : liveSpin ? 'Stop the globe turning' : 'Turn the globe slowly while you play'}
-                    onMouseEnter={() => playHoverSound()}
-                    onClick={() => {
-                        playClickSound2()
-                        const next = !liveSpinRef.current
-                        liveSpinRef.current = next
-                        setLiveSpinOn(next)
-                        setLiveSpin(next)
-                    }}
-                >
-                    <img src={globeIcon} alt="" className="globe-toggle-eye" aria-hidden="true" />
-                    {liveSpin && !reduceMotion() ? 'Spin: On' : 'Spin: Off'}
-                </button>
-                {/* Always laid out, so the switch doesn't move when the view changes; hidden in Active Loops, where it has no effect */}
+                {/* Always laid out, so nothing moves when the view changes; hidden in Active Loops, where it has no effect. It sits
+                    first, so in Active Loops the gap it leaves is at the far end and Spin stays next to the view switch */}
                 <button
                         className={`globe-toggle-btn ${showOwned === 'all' ? 'globe-toggle-active' : ''}`}
                         style={globeView === 'connections' ? undefined : { visibility: 'hidden' }}
@@ -1652,6 +1650,25 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                         <img src={eyeIcon} alt="" className="globe-toggle-eye" aria-hidden="true" />
                         {GLOBE_CITY_FILTER_LABELS[showOwned]}
                     </button>
+                {/* Spin: the globe turns slowly while you play (utils/globeSpin.js). Greyed out with Reduce Motion on, which
+                    stops every spin */}
+                {/* aria-disabled rather than disabled: a disabled button gets no mouse events, so its tooltip saying why
+                    could never show */}
+                <button
+                    className={`globe-toggle-btn globe-spin-btn ${spinMode === 'on' && !reduceMotion() ? 'globe-toggle-active' : ''}`}
+                    aria-disabled={reduceMotion()}
+                    onMouseEnter={e => { if (!reduceMotion()) playHoverSound(); tip.enter(e, 'spin') }}
+                    onMouseLeave={tip.leave}
+                    onClick={() => {
+                        if (reduceMotion()) return
+                        playClickSound2()
+                        setSpinMode(nextSpinMode(spinMode))   // tells the listener above, which updates the button and the ref
+                    }}
+                >
+                    <img src={spinIcon} alt="" className="globe-toggle-eye globe-spin-icon" aria-hidden="true" />
+                    {reduceMotion() ? 'Spin: Off' : SPIN_LABELS[spinMode]}
+                    {tip.show('spin', reduceMotion() ? 'Reduce Motion is on in Settings, so the globe stays still' : SPIN_TIPS[spinMode])}
+                </button>
                 <div className="globe-view-switch" role="tablist" aria-label="Globe view">
                     <button
                         role="tab"
@@ -1849,12 +1866,19 @@ function HomePage({ purchasedCities, unlockedCities, purchasedCitiesCount, disab
                         earnsPerHour={economyManager ? perHour(economyManager.withFoundersHall(economyManager.calculateCityIncome(selectedUnlockedCity))) : 0}
                         rewardStatus={cityRewardStatus(selectedUnlockedCity, constructionManager.progressionManager)}
                         cost={constructionManager.calculateTierConnectionCost(selectedUnlockedCity)}
+                        repCost={constructionManager.calculateTierConnectionRepCost(selectedUnlockedCity)}
                         balance={balance}
+                        reputation={constructionManager.progressionManager.reputation}
                         onClose={() => setSelectedUnlockedCity(null)}
                         onConnect={() => {
                             // The balance shown on screen refreshes once a second, so check the real one (bug #122).
-                            // Can't afford it: only the cannot-afford sound, not a click as well.
-                            if (constructionManager.progressionManager.balance < constructionManager.calculateTierConnectionCost(selectedUnlockedCity)) { playNotEnoughFundsSound(); return }
+                            // Can't afford it: only the cannot-afford sound, not a click as well (and the Reputation help
+                            // when it's the Reputation that's short - only the Antarctic Peninsula costs any)
+                            if (!constructionManager.canAffordConnection(selectedUnlockedCity)) {
+                                if (constructionManager.progressionManager.balance >= constructionManager.calculateTierConnectionCost(selectedUnlockedCity)) refuseForReputation()
+                                else playNotEnoughFundsSound()
+                                return
+                            }
                             playClickSound2()
                             constructionManager.startStationConstruction(selectedUnlockedCity)
                             if (constructionManager.progressionManager.citiesUnderConstruction.includes(selectedUnlockedCity)) {

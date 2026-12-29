@@ -1,6 +1,6 @@
 import { PrestigeManager } from '../PrestigeManager/PrestigeManager.js'
 import { FIVE_SECONDS, TEN_SECONDS, TWENTY_SECONDS, FORTY_FIVE_SECONDS, TWO_MINUTES, FIVE_MINUTES } from '../TimeManager/TimeManager.js'
-import { TIER_CONNECTION_COST } from '../ProgressionManager/economyConstants.js'
+import { TIER_CONNECTION_COST, TIER_CONNECTION_REP_COST } from '../ProgressionManager/economyConstants.js'
 
 // Finishing a build early costs Reputation by the time left: 1 per 5 seconds, never less than 2
 export const SKIP_MS_PER_REP = 5000
@@ -53,8 +53,11 @@ export class ConstructionManager {
         // Only a city you have been offered can be connected (the Antarctic Peninsula finale is the exception).
         if (city.tier !== 0 && !pm.unlockedCities.includes(city)) return false;
         const connectionCost = this.calculateTierConnectionCost(city);
-        const canAfford = this.progressionManager.spendCash(connectionCost);
-        if (!canAfford) return false;
+        const repCost = this.calculateTierConnectionRepCost(city);
+        // Both checked before either is spent, so a refusal never takes the cash and keeps the Reputation (or the other way round)
+        if (pm.balance < connectionCost || pm.reputation < repCost) return false;
+        pm.spendCash(connectionCost);
+        if (repCost > 0) pm.spendReputation(repCost);
 
         // Tunnel Boring Machines: connected immediately (finishes on the next tick). Advanced Engineering did this too until
         // December 2026; it's developments only now
@@ -102,6 +105,16 @@ export class ConstructionManager {
         const cost = TIER_CONNECTION_COST[city.tier]
         if (cost === undefined) throw new Error("Error: tier not recognised.")
         return cost
+    }
+
+    // Reputation on top of the cash: only the Antarctic Peninsula has any (economyConstants.js)
+    calculateTierConnectionRepCost(city) {
+        return TIER_CONNECTION_REP_COST[city.tier] || 0
+    }
+
+    canAffordConnection(city) {
+        const pm = this.progressionManager
+        return pm.balance >= this.calculateTierConnectionCost(city) && pm.reputation >= this.calculateTierConnectionRepCost(city)
     }
 
     startDevelopmentConstruction(development, discountedCost) {

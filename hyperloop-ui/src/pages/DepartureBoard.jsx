@@ -138,6 +138,16 @@ function DepartureBoard({ purchasedCities, homeCity, terminalName, purchasedUpgr
     const switchedRef = useRef(false)
     const lagMapRef = useRef({})
     const [boardInitialized, setBoardInitialized] = useState(false)
+    // A full board is thousands of tiles. Only the rows that fit on the screen flip (more than ever fit, with a few
+    // spare): the rest are drawn already settled, as they would be by the time anyone scrolled down to them. And when the
+    // board opens, it first draws just those rows, then the rest straight after, so it appears without the wait
+    const flapRows = Math.ceil(window.innerHeight / 36) + 4
+    const [allRowsDrawn, setAllRowsDrawn] = useState(false)
+    useEffect(() => {
+        let id2
+        const id = requestAnimationFrame(() => { id2 = setTimeout(() => setAllRowsDrawn(true), 0) })
+        return () => { cancelAnimationFrame(id); clearTimeout(id2) }
+    }, [])
     // The Schedule loop screen, how many connected cities are on the departure timetable, and the last Automate result
     // Asked to open on Schedule loop (the "schedule a loop" nudge) on the very first visit: the board's intro comes first, and
     // the Schedule screen opens as it's closed, so the two never sit one on top of the other
@@ -401,8 +411,8 @@ function DepartureBoard({ purchasedCities, homeCity, terminalName, purchasedUpgr
         return () => ro?.disconnect()
     }, [tab, destWidth, pairs.length])
 
-    const renderCells = (entry) => {
-        const enabled = splitFlapEnabled()
+    const renderCells = (entry, flaps = true) => {
+        const enabled = flaps && splitFlapEnabled()
         if (!entry) return (
             <>
                 <td className="flip-cell"><div className="flip-card"><StaticText text={' '.repeat(destWidth)} /></div></td>
@@ -607,11 +617,11 @@ function DepartureBoard({ purchasedCities, homeCity, terminalName, purchasedUpgr
                         </tr>
                     </thead>
                     <tbody>
-                        {pairs.map(([l, r], i) => (
+                        {(allRowsDrawn ? pairs : pairs.slice(0, flapRows)).map(([l, r], i) => (
                             <tr key={i}>
-                                {renderCells(l)}
+                                {renderCells(l, i < flapRows)}
                                 <td className="board-col-divider"></td>
-                                {renderCells(r)}
+                                {renderCells(r, i < flapRows)}
                             </tr>
                         ))}
                     </tbody>

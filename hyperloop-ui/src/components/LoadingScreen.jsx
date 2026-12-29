@@ -25,6 +25,7 @@ import reputationWorkBonus from '../assets/sounds/reputationBonusWork.mp3'
 import bottomNavbarHover from '../assets/sounds/bottomNavbarHover.mp3'
 import { playOpeningAudio, warmOpeningAudio, setEntered } from '../utils/sound.js'
 import { preloadImages, preloadInBackground } from '../utils/imageCache.js'
+import { ONBOARDING_IMAGES } from '../data/onboardingImages.js'
 import { MALE_PFPS, FEMALE_PFPS } from '../assets/hyperLinkAssets.js'
 import developmentRevealThumbnails from '../data/developmentRevealThumbnails.js'
 import { SplashBackdrop, Wordmark, SplashProgress, EnterButton } from './Splash.jsx'
@@ -87,6 +88,8 @@ function LoadingScreen({ onComplete, globeReady = true, welcome = null, prepare 
         const imageSrcs = [
             ...globeTextures,
             cashIcon, clockIcon, reputationIcon, starIcon, departureBoardImg,
+            // A new game reloaded before its welcome was closed opens on the welcome again: its pictures too, so they're there
+            ...(localStorage.getItem('hyperloop_onboarding_pending') === '1' ? ONBOARDING_IMAGES : []),
         ]
         // Skipped entirely on a data-saver or slow connection: those images then load when first shown instead.
         const conn = navigator.connection

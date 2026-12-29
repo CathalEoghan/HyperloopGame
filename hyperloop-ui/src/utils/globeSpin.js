@@ -10,8 +10,13 @@ export function globeSpinOn() {
     try { return localStorage.getItem(GLOBE_SPIN_KEY) !== 'off' } catch { return true }
 }
 
+// Sent whenever either spin setting changes, so the Home screen's Spin button and the Settings switch stay in step
+export const GLOBE_SPIN_EVENT = 'hyperloop-globe-spin-changed'
+const announce = () => { try { window.dispatchEvent(new Event(GLOBE_SPIN_EVENT)) } catch { /* no window (tests) */ } }
+
 export function setGlobeSpinOn(on) {
     try { if (on) localStorage.removeItem(GLOBE_SPIN_KEY); else localStorage.setItem(GLOBE_SPIN_KEY, 'off') } catch { /* storage unavailable */ }
+    announce()
 }
 
 // "Spin" (the button beside the globe's city filter, on the Home screen): the same slow turn, but while the player is
@@ -27,4 +32,22 @@ export function liveSpinOn() {
 
 export function setLiveSpinOn(on) {
     try { if (on) localStorage.setItem(GLOBE_LIVE_SPIN_KEY, 'on'); else localStorage.removeItem(GLOBE_LIVE_SPIN_KEY) } catch { /* storage unavailable */ }
+    announce()
 }
+
+// The Spin button's three settings, made from the two above: 'on' (turning all the time), 'idle' (only after
+// GLOBE_SPIN_IDLE_MS untouched - the Settings switch) or 'off' (never). 'idle' is how a new game starts.
+export const SPIN_MODES = ['idle', 'on', 'off']   // the order a click steps through them
+export function spinMode() {
+    return liveSpinOn() ? 'on' : globeSpinOn() ? 'idle' : 'off'
+}
+export function setSpinMode(mode) {
+    try {
+        if (mode === 'on') localStorage.setItem(GLOBE_LIVE_SPIN_KEY, 'on')
+        else localStorage.removeItem(GLOBE_LIVE_SPIN_KEY)
+        if (mode === 'off') localStorage.setItem(GLOBE_SPIN_KEY, 'off')
+        else if (mode === 'idle') localStorage.removeItem(GLOBE_SPIN_KEY)
+    } catch { /* storage unavailable */ }
+    announce()
+}
+export const nextSpinMode = (mode) => SPIN_MODES[(SPIN_MODES.indexOf(mode) + 1) % SPIN_MODES.length]

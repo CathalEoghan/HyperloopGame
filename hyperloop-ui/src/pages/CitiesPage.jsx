@@ -26,6 +26,7 @@ import cityThumbnails from '../data/cityThumbnails.js'
 import countryFlags from '../data/countryFlags.js'
 import { matchesPlace } from '../utils/search.js'
 import cashIcon from '../assets/misc/cash.png'
+import reputationIcon from '../assets/misc/reputation.png'
 import crowdIcon from '../assets/misc/crowd.png'
 import { perHour } from '../utils/income.js'
 import boardIcon from '../assets/misc/board.png'
@@ -166,10 +167,12 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
 
     // What "Connect all affordable" would spend, right now, on the whole available list - regardless of the
     // search box or the continent filter, since those only narrow what's shown, not what the button means.
-    // Connecting never costs Reputation, and a city's cost doesn't change as others are connected, so this is
-    // just "cheapest first, while the money lasts" - see utils/bulkBuy.js.
+    // A city's cost doesn't change as others are connected, so this is just "cheapest first, while the money lasts" -
+    // see utils/bulkBuy.js. The Antarctic Peninsula is left out: at £25 billion and 100 Reputation it's the game's finale,
+    // a purchase to make on purpose from its own Connect, not one to sweep up in a batch. Nothing else costs Reputation.
+    const bulkConnectable = available.filter(city => city.tier !== 0)
     const connectAllPlan = planBulkBuy(
-        available,
+        bulkConnectable,
         city => ({ cash: constructionManager.calculateTierConnectionCost(city) }),
         { cash: balance },
     )
@@ -192,7 +195,7 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
         // Re-plan against the real balance at the moment of the click (bug #122: the displayed balance can be
         // up to a second stale), then connect each one - startStationConstruction re-checks affordability itself,
         // so nothing is lost even if something elsewhere spent cash in between.
-        const plan = planBulkBuy(available, city => ({ cash: constructionManager.calculateTierConnectionCost(city) }), { cash: pm.balance })
+        const plan = planBulkBuy(bulkConnectable, city => ({ cash: constructionManager.calculateTierConnectionCost(city) }), { cash: pm.balance })
         let connectedAny = false
         plan.toBuy.forEach(city => { if (constructionManager.startStationConstruction(city)) connectedAny = true })
         // Nothing affordable: only the cannot-afford sound, not a click as well
@@ -277,10 +280,18 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
     // A connected card leaves the cities to connect, and the next one moves up under the pointer: the rest of a double-click
     // mustn't connect that one too
     const quickConnectGuard = useDoubleClickGuard()
+    // Can't connect it (the real balance and Reputation, not the ones on screen): the not-enough-cash popup when it's
+    // the cash that's short, otherwise the Reputation help (only the Antarctic Peninsula costs Reputation). True if refused.
+    const refuseConnect = (city) => {
+        const pm = constructionManager.progressionManager
+        const cost = constructionManager.calculateTierConnectionCost(city)
+        if (pm.balance < cost) { setShowNoFunds({ cost, balance: pm.balance }); playNotEnoughFundsSound(); return true }
+        if (pm.reputation < constructionManager.calculateTierConnectionRepCost(city)) { refuseForReputation(); return true }
+        return false
+    }
     const connectNow = (city) => {
         if (quickConnectGuard.tooSoon()) return
-        const cost = constructionManager.calculateTierConnectionCost(city)
-        if (constructionManager.progressionManager.balance < cost) { setShowNoFunds({ cost, balance: constructionManager.progressionManager.balance }); playNotEnoughFundsSound(); return }
+        if (refuseConnect(city)) return
         playClickSound2()
         constructionManager.startStationConstruction(city)
         if (constructionManager.progressionManager.citiesUnderConstruction.includes(city)) { playConstructionSound(); onSave(); quickConnectGuard.shown() }
@@ -298,7 +309,8 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
         // ProgressionManager.js), matching the same treatment a maxed-out development gets.
         const isMaxed = !isUnderConstruction && !isAvailable && lineLevel === 10
         const cost = isAvailable ? constructionManager.calculateTierConnectionCost(city) : 0
-        const canAfford = balance >= cost
+        const repCost = isAvailable ? constructionManager.calculateTierConnectionRepCost(city) : 0
+        const canAfford = balance >= cost && reputation >= repCost
         return (
             <button
                 className={`cg-card${isAvailable ? ' cg-card-avail' : ''}${isMaxed ? ' cg-card-maxed' : ''}`}
@@ -343,7 +355,8 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                     {isAvailable ? (
                         <>
                         <div className="cg-line">
-                            <span className={`cg-cash${canAfford ? '' : ' cg-cash-short'}`}><img src={cashIcon} alt="£" /><AbbreviatedNumber value={cost} /></span>
+                            <span className={`cg-cash${canAfford ? '' : ' cg-cash-short'}`}><img src={cashIcon} alt="£" /><AbbreviatedNumber value={cost} />
+                                {repCost > 0 && <>{'\u00a0+\u00a0'}<img src={reputationIcon} alt="Reputation" />{repCost}</>}</span>
                             {/* Mouse shortcut to the Connect in the city's popup (a click anywhere else on the card opens that popup) */}
                             <span className="cg-connect" aria-hidden="true" onClick={e => { e.stopPropagation(); connectNow(city) }}>Connect</span>
                         </div>
@@ -478,13 +491,14 @@ function CitiesPage({ purchasedCities, constructionManager, unlockedCities, bala
                         earnsPerHour={perHour(cityIncome(selectedCity))}
                         rewardStatus={cityRewardStatus(selectedCity, constructionManager.progressionManager)}
                         cost={constructionManager.calculateTierConnectionCost(selectedCity)}
+                        repCost={constructionManager.calculateTierConnectionRepCost(selectedCity)}
                         balance={balance}
+                        reputation={reputation}
                         onClose={closeModal}
                         onConnect={() => {
-                            const cost = constructionManager.calculateTierConnectionCost(selectedCity)
                             // The balance shown on screen refreshes once a second, so check the real one (bug #122).
                             // Can't afford it: only the cannot-afford sound, not a click as well.
-                            if (constructionManager.progressionManager.balance < cost) { setShowNoFunds({ cost, balance: constructionManager.progressionManager.balance }); playNotEnoughFundsSound(); closeModal() }
+                            if (refuseConnect(selectedCity)) closeModal()
                             else {
                                 playClickSound2()
                                 constructionManager.startStationConstruction(selectedCity)

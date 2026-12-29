@@ -13,6 +13,9 @@ import rightArrow from '../assets/misc/rightArrow.png'
 import './OpeningPage.css'
 import { flagSrc } from '../utils/flagSrc.js'
 import { PLAYER_NAME_KEY, PLAYER_TITLE_KEY, PLAYER_TITLES } from '../utils/emailEngine.js'
+import ImportSaveModal from '../components/ImportSaveModal.jsx'
+import { summariseSave } from '../utils/saveSummary.js'
+import { useDoubleClickGuard } from '../utils/doubleClick.js'
 
 // runStart: set after a prestige. The terminal name carries over, and the new run continues from the same home
 // city the retiring run had - "home" can be any city, not just one of the six usual starters, if Personal
@@ -33,7 +36,8 @@ function BackButton({ onClick }) {
     )
 }
 
-function OpeningPage({ constructionManager, setPickedCity, setTerminalName, runStart = null }) {
+// onImportSave(file): App's own import (the same one Settings uses), for someone coming back on a new device or browser
+function OpeningPage({ constructionManager, setPickedCity, setTerminalName, runStart = null, onImportSave }) {
     const [step, setStep] = useState(runStart ? 2 : 1)
     const [localName, setLocalName] = useState(runStart?.terminalName || "")
     const home = runStart ? allCities.find(c => c.name === runStart.city) : null
@@ -51,6 +55,34 @@ function OpeningPage({ constructionManager, setPickedCity, setTerminalName, runS
     const [pendingCity, setPendingCity] = useState(null)
     const [playerName, setPlayerName] = useState(() => { try { return localStorage.getItem(PLAYER_NAME_KEY) || '' } catch { return '' } })
     const [playerTitle, setPlayerTitle] = useState(() => { try { const t = localStorage.getItem(PLAYER_TITLE_KEY); return PLAYER_TITLES.includes(t) ? t : '' } catch { return '' } })
+
+    // "Have a save file? Import it": the file is read and checked first, in the same "Import this save?" popup as Settings
+    // (only there's no game here yet to replace), and only imported once that's confirmed
+    const importInputRef = useRef(null)
+    const [pendingImport, setPendingImport] = useState(null)
+    const [importError, setImportError] = useState(null)
+    const importGuard = useDoubleClickGuard()
+    const importFailed = err => setImportError(err?.message === 'Could not read file'
+        ? 'Could not read that file. Please try again.'
+        : "That isn't a Hyperloop Empire save file. Please choose another.")
+    const pickImport = async (e) => {
+        const file = e.target.files[0]
+        e.target.value = ''
+        if (!file) return
+        setImportError(null)
+        try {
+            const data = JSON.parse(await file.text())
+            if (!data || typeof data !== 'object' || !Array.isArray(data.purchasedCities)) throw new Error('Invalid save file')
+            importGuard.shown()
+            setPendingImport({ file, fileName: file.name, summary: summariseSave(data, data._aux && typeof data._aux === 'object' && !Array.isArray(data._aux) ? data._aux : null) })
+        } catch (err) { importFailed(err) }
+    }
+    const confirmImport = async () => {
+        if (!pendingImport || importGuard.tooSoon()) return
+        const { file } = pendingImport
+        setPendingImport(null)
+        try { await onImportSave(file) } catch (err) { importFailed(err) }
+    }
 
     // runStart is only truthy the moment this screen is reached because a run was just retired - celebrate it once.
     useEffect(() => {
@@ -124,7 +156,20 @@ function OpeningPage({ constructionManager, setPickedCity, setTerminalName, runS
                     >
                         Continue <ArrowIcon style={{ marginLeft: '7px' }} />
                     </button>
+                    {/* Coming back on a new computer or browser: straight to the save, instead of setting up a game to throw away */}
+                    {onImportSave && (
+                        <>
+                            <input type="file" accept=".json" ref={importInputRef} style={{ display: 'none' }} onChange={pickImport} />
+                            <button type="button" className="opening-import-link" onMouseEnter={() => playHoverSound()}
+                                onClick={() => { playClickSound2(); importInputRef.current?.click() }}>
+                                Have a save file? Import it
+                            </button>
+                            {importError && <p className="opening-import-error" role="alert">{importError}</p>}
+                        </>
+                    )}
                 </div>
+                {pendingImport && <ImportSaveModal fileName={pendingImport.fileName} file={pendingImport.summary} current={null}
+                    onConfirm={confirmImport} onCancel={() => setPendingImport(null)} />}
             </div>
         )
     }

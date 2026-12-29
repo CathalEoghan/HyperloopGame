@@ -166,8 +166,9 @@
 .achievement-bonus-what { font-size: 0.72rem; color: #ccc; }
 
 .achievement-bonus-value {
-    font-family: 'Courier New', monospace;
-    font-weight: 700;
+    font-family: 'Inter', sans-serif;
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
     font-size: 1.3rem;
     color: var(--ui-accent-readable, var(--ui-accent, #f5a623));
 }
