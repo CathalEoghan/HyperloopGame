@@ -413,7 +413,7 @@ function App() {
   useEffect(() => {
     const announce = () => {
       const awards = PrestigeManager.unannounced.splice(0);
-      if (!awards.length) return;
+      if (!awards.length || !popupsOn('all')) return;
       setAchievementQueue(prev => [...prev, ...awards.map((a, i) => {
         const factor = a.boosts.reduce((total, [, f]) => total * f, 1);
         return {
@@ -1139,7 +1139,7 @@ function App() {
     setReputation(shownReputation())
     triggerSave()
     const name = playerName().trim().split(' ')[0]
-    setAchievementQueue(prev => [...prev, {
+    if (popupsOn('all')) setAchievementQueue(prev => [...prev, {
       key: `birthday-${year}`, label: 'Birthday Gift', icon: giftIcon, sound: playGlobalEventSound,
       title: `Happy birthday${name ? `, ${name}` : ''}! The whole terminal is celebrating.`,
       subtitle: `+${rep} Reputation · ×${PRESTIGE_VALUES.birthdayGiftIncome} income all day`,
@@ -2814,7 +2814,7 @@ function App() {
             const retinue = economyManager.getFirstLoopBonus();
             giveFarewellRef.current(depEntry, repGain);
             // Settings can switch the toast off: it is still sent and paid above, just with nothing shown
-            if (videoMessagePopupsEnabled()) setVideoMessageFlashQueue(queue => [...queue, { ...depEntry, repGain, retinue, boosts: economyManager.getFarewellRepBoosts() }]);
+            if (videoMessagePopupsEnabled() && popupsOn('all')) setVideoMessageFlashQueue(queue => [...queue, { ...depEntry, repGain, retinue, boosts: economyManager.getFarewellRepBoosts() }]);
             return;
           }
           setDepartureQueue(queue => {
@@ -2863,7 +2863,7 @@ function App() {
             const repGain = economyManager.getFarewellRepGain(5, !!arrEntry.vip);
             const retinue = economyManager.getFirstLoopBonus();
             giveFarewellRef.current(arrEntry, repGain);
-            if (videoMessagePopupsEnabled()) setVideoMessageFlashQueue(queue => [...queue, { ...arrEntry, repGain, retinue, boosts: economyManager.getFarewellRepBoosts() }]);
+            if (videoMessagePopupsEnabled() && popupsOn('all')) setVideoMessageFlashQueue(queue => [...queue, { ...arrEntry, repGain, retinue, boosts: economyManager.getFarewellRepBoosts() }]);
             return;
           }
           setDepartureQueue(queue => {
@@ -3256,6 +3256,24 @@ function App() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [activeTab, showDepartureBoard, popupCoversApp, prestigeOnBar]);
+
+  // Settings > All Pop-Ups off: nothing waiting slides in afterwards, and a Reputation bonus whose banner won't show lands
+  // straight away (with its sound) instead of waiting on the counter for it
+  const allPopups = popupsOn('all');
+  useEffect(() => {
+    if (allPopups) return;
+    const t = setTimeout(() => { setAchievementQueue(q => q.length ? [] : q); setVideoMessageFlashQueue(q => q.length ? [] : q) });
+    return () => clearTimeout(t);
+  }, [allPopups]);
+  useEffect(() => {
+    if (allPopups || !paBonus || landedBonuses.current.has(paBonus)) return;
+    landedBonuses.current.add(paBonus);
+    heldRepRef.current = Math.max(0, heldRepRef.current - paBonus.amount);
+    setReputation(shownReputation());
+    playReputationWorkBonusSound();
+    setBonusQueue(prev => prev.slice(1));
+    triggerSave();
+  }, [allPopups, paBonus]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (blockedByOtherTab) {
     return (
@@ -4196,7 +4214,7 @@ function App() {
           never takes a click, rather than a "Cool!" popup after every rank-up. It takes turns with the achievement and Video
           Message banners, going before Video Message's (whose queue can be busy in a big network). The Reputation lands
           as it appears - once, even if the banner is cut off by the press conference and shown again after it. */}
-      {bonusBannerReady && (achievementQueue.length === 0 || bonusBannerUp) && !videoBannerUp && (
+      {allPopups && bonusBannerReady && (achievementQueue.length === 0 || bonusBannerUp) && !videoBannerUp && (
         <RepBonusToast
           key={paBonus.id}
           bonus={paBonus}
@@ -4380,7 +4398,7 @@ function App() {
               // "Bombed" / "Your post is getting virtually no attention… how embarrassing! (-5 Reputation)"
               // Nothing for a post that changed nothing ("Meh" used to end "(+0 Reputation)")
               const rep = post.repChange ? ` (${post.repChange > 0 ? '+' : ''}${post.repChange} Reputation${cult ? ', Cult of Celebrity' : ''})` : '';
-              setAchievementQueue(prev => [...prev, {
+              if (popupsOn('hyperLink')) setAchievementQueue(prev => [...prev, {
                 key: `post-${post.id}`, label: 'Hyper-Link', icon: phoneIcon,
                 sound: playHyperLinkPostUpdateSound,
                 title: outcome.title, subtitle: `${outcome.subtitle}${rep}`,

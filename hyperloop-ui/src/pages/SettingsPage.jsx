@@ -2,7 +2,7 @@ import '../components/PopupKit.css'
 import { reduceMotion, setReduceMotion, applyReduceMotion } from '../utils/reduceMotion.js'
 import { colourBlind, setColourBlind } from '../utils/colourBlind.js'
 import { textSize, setTextSize } from '../utils/textSize.js'
-import { POPUP_KEYS, popupsOn, setPopupsOn } from '../utils/popupSettings.js'
+import { POPUP_KEYS, popupSwitchOn, setPopupsOn } from '../utils/popupSettings.js'
 import { globeSpinOn, setGlobeSpinOn, GLOBE_SPIN_KEY, GLOBE_LIVE_SPIN_KEY, GLOBE_SPIN_EVENT } from '../utils/globeSpin.js'
 import { cameraFlashesSetting, setCameraFlashes } from '../utils/cameraFlashes.js'
 import { globeEventRingsOn, setGlobeEventRings } from '../utils/globeEventRings.js'
@@ -587,7 +587,7 @@ function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [
         return () => window.removeEventListener(GLOBE_SPIN_EVENT, sync)
     }, [])
     const handleBgSound = (on) => { setBackgroundSound(on); setBgSoundState(on) }
-    const [popups, setPopupsState] = useState(() => ({ achievements: popupsOn('achievements'), globalEvents: popupsOn('globalEvents'), emails: popupsOn('emails') }))
+    const [popups, setPopupsState] = useState(() => Object.fromEntries(Object.keys(POPUP_KEYS).map(k => [k, popupSwitchOn(k)])))
     const handlePopups = (kind, on) => { setPopupsOn(kind, on); setPopupsState(p => ({ ...p, [kind]: on })) }
     const handleTextSize = (size) => { setTextSize(size); setTextSizeChoice(size) }
     const handleColourBlindToggle = (on) => { setColourBlind(on); setColourBlindOn(on) }
@@ -876,7 +876,7 @@ function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [
                             <span className="settings-label-title">Video Message Banners</span>
                             <span className="settings-label-desc">Video Message still sends every farewell and welcome for you. Off just hides the banner at the top, and its sound.</span>
                         </div>
-                        <Toggle on={videoMessagePopups} onChange={handleVideoMessagePopupsToggle} label="Video Message Banners" />
+                        <Toggle on={popups.all && videoMessagePopups} disabled={!popups.all} onChange={handleVideoMessagePopupsToggle} label="Video Message Banners" />
                     </div>
                 )}
             </div>
@@ -1004,24 +1004,38 @@ function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [
                 </div>
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
+                        <span className="settings-label-title">All Pop-Ups<ResetLink show={!popups.all} onReset={() => handlePopups('all', true)} what="All Pop-Ups" /></span>
+                        <span className="settings-label-desc">Every pop-up that slides in at the top: achievements, Global Events, emails, Hyper-Link, Video Message and Reputation bonuses. Off: everything still happens, just without them.</span>
+                    </div>
+                    <Toggle on={popups.all} onChange={v => handlePopups('all', v)} label="All Pop-Ups" />
+                </div>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
                         <span className="settings-label-title">Achievement Pop-Ups<ResetLink show={!popups.achievements} onReset={() => handlePopups('achievements', true)} what="Achievement Pop-Ups" /></span>
                         <span className="settings-label-desc">A pop-up when you unlock an achievement. Off: they still unlock, with a count on the medal button.</span>
                     </div>
-                    <Toggle on={popups.achievements} onChange={v => handlePopups('achievements', v)} label="Achievement Pop-Ups" />
+                    <Toggle on={popups.all && popups.achievements} disabled={!popups.all} onChange={v => handlePopups('achievements', v)} label="Achievement Pop-Ups" />
                 </div>
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
                         <span className="settings-label-title">Global Event Pop-Ups<ResetLink show={!popups.globalEvents} onReset={() => handlePopups('globalEvents', true)} what="Global Event Pop-Ups" /></span>
                         <span className="settings-label-desc">A pop-up when a Global Event campaign starts in one of your cities. Off: its Reputation is still paid.</span>
                     </div>
-                    <Toggle on={popups.globalEvents} onChange={v => handlePopups('globalEvents', v)} label="Global Event Pop-Ups" />
+                    <Toggle on={popups.all && popups.globalEvents} disabled={!popups.all} onChange={v => handlePopups('globalEvents', v)} label="Global Event Pop-Ups" />
                 </div>
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
                         <span className="settings-label-title">Email Pop-Ups<ResetLink show={!popups.emails} onReset={() => handlePopups('emails', true)} what="Email Pop-Ups" /></span>
                         <span className="settings-label-desc">"New email!" and pop-ups when a request is fulfilled, failed or settled. Off: emails still arrive, with their sound and count.</span>
                     </div>
-                    <Toggle on={popups.emails} onChange={v => handlePopups('emails', v)} label="Email Pop-Ups" />
+                    <Toggle on={popups.all && popups.emails} disabled={!popups.all} onChange={v => handlePopups('emails', v)} label="Email Pop-Ups" />
+                </div>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
+                        <span className="settings-label-title">Hyper-Link Pop-Ups<ResetLink show={!popups.hyperLink} onReset={() => handlePopups('hyperLink', true)} what="Hyper-Link Pop-Ups" /></span>
+                        <span className="settings-label-desc">A pop-up when your own post takes off (or doesn't). Off: its Reputation still lands, and the post is still in your feed.</span>
+                    </div>
+                    <Toggle on={popups.all && popups.hyperLink} disabled={!popups.all} onChange={v => handlePopups('hyperLink', v)} label="Hyper-Link Pop-Ups" />
                 </div>
             </div>
 

@@ -5,10 +5,22 @@ export const POPUP_KEYS = {
     achievements: 'hyperloop_popups_achievements',     // "Achievement unlocked"
     globalEvents: 'hyperloop_popups_global_events',    // a Global Event campaign starting in one of your cities
     emails: 'hyperloop_popups_emails',                 // "New email!", and a request fulfilled, failed or settled
+    hyperLink: 'hyperloop_popups_hyperlink',           // how your own Hyper-Link post did ("Solid", "Viral!")
+    // The master switch: off hides every pop-up above and the rest too (Video Message, the Reputation bonus banners,
+    // Prestige Points, the Birthday Gift), leaving each one's own switch as it was for when it's turned back on
+    all: 'hyperloop_popups_all',
 }
 
+const stored = kind => localStorage.getItem(POPUP_KEYS[kind]) !== 'off'
+
+// Whether this kind of pop-up shows: its own switch and the master switch both on
 export function popupsOn(kind) {
-    try { return localStorage.getItem(POPUP_KEYS[kind]) !== 'off' } catch { return true }
+    try { return stored('all') && stored(kind) } catch { return true }
+}
+
+// A switch's own setting, as Settings shows it (popupsOn also asks the master switch)
+export function popupSwitchOn(kind) {
+    try { return stored(kind) } catch { return true }
 }
 
 export function setPopupsOn(kind, on) {
