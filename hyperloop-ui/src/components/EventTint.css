@@ -1,0 +1,32 @@
+/* The wash: as it always was */
+.event-wash {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 15;
+    transition: background 0.5s ease;
+}
+.event-wash-good { background: rgba(245, 166, 35, 0.1); }
+.event-wash-bad { background: rgba(192, 57, 43, 0.18); }
+
+.event-glow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 15;
+    box-shadow: inset 0 0 90px 18px rgba(var(--glow-rgb), 0.32), inset 0 0 22px 2px rgba(var(--glow-rgb), 0.28);
+    animation: event-glow-arrive 1.8s ease-out;
+}
+/* Over a popup's dimmed backdrop (a delay), where the glow under it would be lost */
+.event-glow-above {
+    z-index: 331;
+    box-shadow: inset 0 0 70px 8px rgba(var(--glow-rgb), 0.24), inset 0 0 18px 1px rgba(var(--glow-rgb), 0.22);
+}
+.event-glow-good { --glow-rgb: var(--good-bright-rgb); }
+.event-glow-bad { --glow-rgb: 231, 76, 60; }
+
+@keyframes event-glow-arrive {
+    0% { opacity: 0; }
+    30% { opacity: 1; box-shadow: inset 0 0 150px 40px rgba(var(--glow-rgb), 0.5), inset 0 0 30px 4px rgba(var(--glow-rgb), 0.4); }
+    100% { opacity: 1; }
+}

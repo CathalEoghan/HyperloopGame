@@ -43,7 +43,7 @@ function EventModal({ event, onContinue, terminalName }) {
     const durationTag = event.durationModifier
         ? `${event.durationModifier.direction === 'longer' ? '+' : ''}${event.durationModifier.percent}% ${event.durationModifier.direction}`
         : null
-    // Pizza Parties doubles a boost's extra, not the whole multiple (6× becomes 11×, see fireEvent), so a multiple shows
+    // Pizza Parties doubles a boost's extra, not the whole multiple (8× becomes 15×, see fireEvent), so a multiple shows
     // what it was before; a lump sum is doubled outright
     const times = (m) => `${Math.round(m * 10) / 10}×`
     const boosted = event.effect?.multiplier
@@ -68,7 +68,7 @@ function EventModal({ event, onContinue, terminalName }) {
         // The loss is capped at the balance, so with an empty treasury there is nothing to take
         if (event.effectType === 'instantCashLoss' && event.instantCashAmount === 0) return <>Nothing taken: your balance is already {cashIconEl}<AbbreviatedNumber value={0} /></>
         if (event.effectType === 'instantCashLoss') return <>{cashIconEl}{Number.isFinite(event.instantCashAmount) && <AbbreviatedNumber value={Math.abs(event.instantCashAmount)} />} taken from your balance</>
-        // A boost reads as a plain multiple (6× is quicker to take in than +500%); a cut stays a percentage (-50%)
+        // A boost reads as a plain multiple (8× is quicker to take in than +700%); a cut stays a percentage (-50%)
         if (event.effectType === 'passiveBoost') return `${times(event.effect.multiplier)} passive income for ${forTime(secondsLeft)}`
         if (event.effectType === 'passivePenalty') return `-${Math.round((1 - event.effect.multiplier) * 100)}% passive income for ${forTime(secondsLeft)}`
         if (event.effectType === 'workBoost') return `${times(event.effect.multiplier)} work earnings for ${forTime(secondsLeft)}`

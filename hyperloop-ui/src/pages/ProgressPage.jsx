@@ -631,7 +631,7 @@ function ProgressPage({ terminalName = 'My terminal', purchasedCities, unlockedC
             },
             { label: 'Daily Bonus Reputation', value: sum('dailyLoginRep') > 0 ? `+${sum('dailyLoginRep')} Reputation a day` : '—' },
             { label: 'Delay Compensation Cut', value: sum('delayCompensationReduction') > 0 ? `-${Math.round(sum('delayCompensationReduction') * 100)}%` : '—' },
-            { label: 'Delay Reputation Cost Cut', value: sum('delayRepCostReduction') > 0 ? `-${sum('delayRepCostReduction')} Reputation` : '—' },
+            { label: 'Delay Reputation Cost Cut', value: sum('delayRepCostReduction') > 0 ? `-${Math.round(Math.min(sum('delayRepCostReduction') / 20, 1) * 100)}% Reputation` : '—' },
             { label: 'Development Build Discount', value: sum('developmentDiscount') > 0 ? `-${Math.round(sum('developmentDiscount') * 100)}%` : '—' },
             { label: 'Development Continent Connections', value: sum('devContinentBoost') > 0 ? `+${Math.round(sum('devContinentBoost') * uniqueContinents * 100)}% (${plural(uniqueContinents, 'continent', 'continents')})` : '—' },
             // Legal Loopholes - already baked into getRenameRepCost() wherever a development is renamed, but

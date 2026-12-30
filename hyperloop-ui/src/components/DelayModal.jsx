@@ -5,24 +5,26 @@ import reputationIcon from '../assets/misc/reputation.png'
 import AbbreviatedNumber from './AbbreviatedNumber.jsx'
 import './DelayModal.css'
 import { useEscapeToClose } from '../utils/useEscapeToClose.js'
+import { delayRefusalRepCost } from '../utils/delayCosts.js'
 
-// Base reputation cost for refusing compensation outright, before any delayRepCostReduction upgrade.
-const BASE_DELAY_REP_COST = 20
-
-function DelayModal({ delay, onCompensate, onDismiss, economyManager, balance }) {
+// rank: what refusing costs climbs with it (utils/delayCosts.js). firstDelay: the terminal's first one ever, which says
+// delays are a thing now - there's no "unlocked" popup for them any more.
+function DelayModal({ delay, onCompensate, onDismiss, economyManager, balance, rank, firstDelay = false }) {
+    // Reputation lost for refusing outright, before any delayRepCostReduction upgrade
+    const baseRepCost = delayRefusalRepCost(rank)
     // Escape does nothing here (a delay has to be answered), but it is caught so it doesn't close a panel hidden underneath
     useEscapeToClose(() => {})
     const adjustedCompensation = economyManager
         ? economyManager.calculateDelayCompensation(delay.compensation)
         : delay.compensation
     const adjustedRepCost = economyManager
-        ? economyManager.calculateDelayRepCost(BASE_DELAY_REP_COST)
-        : BASE_DELAY_REP_COST
+        ? economyManager.calculateDelayRepCost(baseRepCost)
+        : baseRepCost
 
     // What owned upgrades have taken off, so the buttons can say so: a percentage off the compensation (Quiet Room, Prayer
-    // Room...), and a flat amount off the Reputation lost for refusing (Service Delivery Training)
+    // Room...), and a share off the Reputation lost for refusing (Service Delivery Training)
     const compensationCutPct = Math.round((economyManager?.getDelayCompensationReduction?.() ?? 0) * 100)
-    const repCostCut = BASE_DELAY_REP_COST - adjustedRepCost
+    const repCostCutPct = Math.round((economyManager?.getDelayRepCostReduction?.() ?? 0) * 100)
 
     const canAffordCompensation = balance >= adjustedCompensation
 
@@ -46,6 +48,7 @@ function DelayModal({ delay, onCompensate, onDismiss, economyManager, balance })
                 <p className="delay-subtext">
                     Passengers are angry and some are demanding compensation.
                 </p>
+                {firstDelay && <p className="delay-first-note">Your terminal is busy enough now that loops can be delayed from time to time.</p>}
                 <div className="delay-buttons">
                     {/* Can't afford it: a greyed button that says why, rather than the accent button at half opacity, whose
                         hover fill showed through as a muddy brown */}
@@ -68,7 +71,7 @@ function DelayModal({ delay, onCompensate, onDismiss, economyManager, balance })
                         <span className="delay-btn-label" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
                             Refuse compensation <span className="delay-btn-cost">(-<img src={reputationIcon} alt="rep" style={{ width: '14px', height: '14px', verticalAlign: 'middle', border: 'none', borderRadius: '0' }} />{adjustedRepCost})</span>
                         </span>
-                        {repCostCut > 0 && <span className="delay-btn-note">-{repCostCut} reduced cost</span>}
+                        {repCostCutPct > 0 && <span className="delay-btn-note">-{repCostCutPct}% reduced cost</span>}
                     </button>
                 </div>
             </div>

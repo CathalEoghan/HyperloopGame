@@ -1108,9 +1108,15 @@ export class EconomyManager {
         return Math.min(this.getUpgradeSum('delayCompensationReduction'), 1)
     }
 
+    // Service Delivery Training's 10 was a flat 10 off a flat 20. The cost now climbs with rank (utils/delayCosts.js), so
+    // the upgrade keeps its worth as a share instead: 10 of the original 20, half, off whatever refusing costs now.
     calculateDelayRepCost(baseRepCost) {
-        const reduction = this.getUpgradeSum('delayRepCostReduction');
-        return Math.max(0, baseRepCost - reduction);
+        return Math.max(0, Math.round(baseRepCost * (1 - this.getDelayRepCostReduction())));
+    }
+
+    // The share of the Reputation a refusal costs that the owned upgrades cut (0.5 = half), capped at all of it
+    getDelayRepCostReduction() {
+        return Math.min(this.getUpgradeSum('delayRepCostReduction') / 20, 1);
     }
 
     getWorkRepChance() {

@@ -136,3 +136,10 @@
 /* The cost in brackets, kept together as one piece: the label lays its parts out with a gap, which used to land inside
    the brackets as well ("(- 🏆 20)") */
 .delay-btn-cost { display: inline-flex; align-items: center; white-space: nowrap; }
+
+/* The first delay ever: delays open with no "unlocked" popup, so this one line says they're a thing now */
+.delay-first-note {
+    margin: -16px 0 24px;
+    font-size: 0.8rem;
+    color: #e8c98a;
+}

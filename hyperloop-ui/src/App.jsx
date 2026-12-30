@@ -65,6 +65,9 @@ import { ensureGlobalEvents, nextGlobalEventChange, globalEventAt, currentGlobal
 import { globalEventIcon } from "./utils/globalEventIcons.js"
 import planetIcon from "./assets/misc/planet-earth.png"
 import giftIcon from './assets/misc/gift.png'
+import increaseIcon from './assets/misc/increase.png'
+import decreaseIcon from './assets/misc/decrease.png'
+import { formatCompact } from './utils/formatCompact.js'
 import * as emailEngine from "./utils/emailEngine.js"
 import { SHOP_ITEMS, SHOP_CATEGORIES } from "./data/shopCatalog.js"
 import { pickDelayReason } from "./data/delayReasons.js"
@@ -198,7 +201,7 @@ const MIN_DAILY_BONUS = 25000;
 // above which scale with a day's income. Instead this pays out DELAY_COMPENSATION_MULTIPLIER times whatever
 // income that delay's share of a day would have earned - angry passengers expect more than just their fare
 // back - floored the same way as the other instant-cash effects so it's never £0 for a new/quiet terminal.
-const DELAY_COMPENSATION_MULTIPLIER = 2;
+const DELAY_COMPENSATION_MULTIPLIER = 3;
 const MIN_DELAY_COMPENSATION = 2500;
 // The Antarctic finale unlocks once every regular city is connected (bug #115).
 const REGULAR_CITY_COUNT = allCities.filter(c => c.continent !== 'Antarctica').length;
@@ -1270,7 +1273,7 @@ function App() {
       // Good events happen from EVENT_MIN_RANK on (and are the only kind with Crisis Avoidance)
       positiveEventChance: (rankManager.rank < EVENT_MIN_RANK || !hasScheduledLoop()) ? 0 : (perkActive('crisisAvoidanceSpecialists') ? 1 : 0.5),
       // The terminal's usual income: the next day's earnings averaged, with no event running (an income event can multiply it
-      // six times for a few minutes, and the evening rush is a third above the day's average), for the cash and rank requests
+      // eight times for a few minutes, and the evening rush is a third above the day's average), for the cash and rank requests
       incomePerHour: usualIncomePerHour(),
       // How many loops arrive and leave a day (one per connected city, one per timetabled loop), for greetings and farewells
       arrivalsPerDay: Math.max(0, pm.purchasedCities.length - 1),
@@ -1483,7 +1486,7 @@ function App() {
   const nextRankReward = (() => {
     const highest = highestRankReached(rankSet);
     const upcoming = [
-      ...FEATURES.filter(f => f.rank > highest).map(f => ({ rank: f.rank, text: f.name })),
+      ...FEATURES.filter(f => f.rank > highest && !f.silent).map(f => ({ rank: f.rank, text: f.name })),
       ...MILESTONES.filter(m => m.rank > rankSet).map(m => ({ rank: m.rank, text: m.upgradeName })),
     ];
     if (upcoming.length === 0) return null;
@@ -1631,6 +1634,34 @@ function App() {
   // Bumped every time fireEvent starts a new event, so a still-pending expiry setTimeout from an event Opening
   // Party cut short can tell it is no longer the current one and skip clearing the event that replaced it.
   const eventGenerationRef = useRef(0);
+  // A timed event's tally, for the pop-up when it ends ("Profits Through the Roof earned you +£1.2 million"): the boost or
+  // cut makes passive income and Work earnings change on their own, which nobody can feel unless they're told the total.
+  // Work: the extra (or lost) from each click, added up as it's earned. Passive: the event's own figures (its usual income
+  // per second, kept on the event when it fired, times the time it ran), so a reload partway through still counts it all.
+  const eventWorkTallyRef = useRef(0);
+  const eventsSummarised = useRef(new Set());
+  const summariseTimedEvent = (ev) => {
+    if (!ev || !(ev.durationSeconds > 0) || !ev.effect || eventsSummarised.current.has(ev.expiresAt)) return;
+    eventsSummarised.current.add(ev.expiresAt);
+    const mult = ev.effect.multiplier;
+    let amount = 0;
+    if (ev.effectType === 'passiveBoost' || ev.effectType === 'passivePenalty') {
+      const ran = Math.max(0, (Math.min(Date.now(), ev.expiresAt) - (ev.startedAt || ev.expiresAt)) / 1000);
+      amount = (ev.baseIncome || 0) * (mult - 1) * ran;
+    } else if (ev.effectType === 'workBoost' || ev.effectType === 'workPenalty') {
+      amount = eventWorkTallyRef.current;
+    }
+    eventWorkTallyRef.current = 0;
+    amount = Math.round(amount);
+    if (!amount || !popupsOn('terminalEvents')) return;
+    const positive = amount > 0;
+    const what = ev.effectType.startsWith('work') ? 'your Work earnings' : 'passive income';
+    setAchievementQueue(prev => [...prev, {
+      key: `event-over-${ev.expiresAt}`, label: 'Event over', icon: positive ? increaseIcon : decreaseIcon,
+      title: `${ev.title} is over`,
+      subtitle: positive ? `It earned you an extra £${formatCompact(amount)} in ${what}` : `It cost you £${formatCompact(-amount)} in ${what}`,
+    }]);
+  };
 
   // Tracks which unlocked development/upgrade names have already been queued
   // for a reveal popup (whether or not the player has dismissed it yet).
@@ -1811,6 +1842,11 @@ function App() {
     // Nothing is earned until the welcome popup is closed (bug #159)
     if (onboardingPending()) return;
     const earned = economyManager.calculateWorkClickEarnings();
+    // What a running Work event added to (or took off) this click, for its pop-up when it ends (summariseTimedEvent)
+    const workEvent = activeEventRef.current;
+    if ((workEvent?.effectType === 'workBoost' || workEvent?.effectType === 'workPenalty') && workEvent.effect?.multiplier > 0) {
+      eventWorkTallyRef.current += earned - earned / workEvent.effect.multiplier;
+    }
     if (!auto) achievements.addCounter('work');
     // Livestream Everything / Streaming Mastery: a guaranteed bonus every so many clicks this run, manual or auto
     const livestreamRep = livestreamRepFor(bumpLivestreamClicks(), id => PrestigeManager.owns(id));
@@ -2189,7 +2225,8 @@ function App() {
       try { localStorage.setItem('hyperloop_active_event', JSON.stringify(fullEvent)); } catch { /* storage full: the event still runs this session */ }
       playEventSound();
       setActiveEvent(fullEvent);
-      setShowEventModal(true);
+      // Settings > Terminal Event Pop-Ups off: the event still runs, shown by the strip under the top bar and the screen glow
+      setShowEventModal(popupsOn('terminalEvents'));
       if (POSTS.officialEvent?.[event.id]) pendingEventPostRef.current = { type: 'officialEvent', data: { eventId: event.id, occasion: event.occasion } };
       // Also clears the React state keeping the popup on screen (not just the ref the next event check gates
       // on) - without this, a player who left the "cash added" popup open past 8 seconds would see it silently
@@ -2214,7 +2251,8 @@ function App() {
       try { localStorage.setItem('hyperloop_active_event', JSON.stringify(fullEvent)); } catch { /* storage full: the event still runs this session */ }
       playEventSound();
       setActiveEvent(fullEvent);
-      setShowEventModal(true);
+      // Settings > Terminal Event Pop-Ups off: the event still runs, shown by the strip under the top bar and the screen glow
+      setShowEventModal(popupsOn('terminalEvents'));
       if (POSTS.officialEvent?.[event.id]) pendingEventPostRef.current = { type: 'officialEvent', data: { eventId: event.id, occasion: event.occasion } };
       // See the instantCash branch above for why the React state and localStorage are cleared here too, not
       // just the ref.
@@ -2229,15 +2267,24 @@ function App() {
       // Pizza Parties already doubled event.effect.multiplier above (scaledEvent) - flagged the same way
       // the duration upgrades are, so the percentage isn't the only boosted thing on this popup with
       // nothing saying why.
-      const fullEvent = { ...event, durationSeconds, durationModifier, expiresAt: Date.now() + durationSeconds * 1000, eventRepBonus: eventRep, eventRepLoss, pizzaBoosted: pizza };
+      // The terminal's usual income per second with no event running, and when this one began, for what it earned or cost
+      // when it ends (summariseTimedEvent)
+      const runningEvent = economyManager.activeEvent;
+      economyManager.activeEvent = null;
+      let baseIncome;
+      try { baseIncome = economyManager.calculateDailyIncome(null, lifetimeCreatedAt) || 0; } finally { economyManager.activeEvent = runningEvent; }
+      eventWorkTallyRef.current = 0;
+      const fullEvent = { ...event, durationSeconds, durationModifier, expiresAt: Date.now() + durationSeconds * 1000, startedAt: Date.now(), baseIncome, eventRepBonus: eventRep, eventRepLoss, pizzaBoosted: pizza };
       activeEventRef.current = fullEvent;
       try { localStorage.setItem('hyperloop_active_event', JSON.stringify(fullEvent)); } catch { /* storage full: the event still runs this session */ }
       playEventSound();
       setActiveEvent(fullEvent);
-      setShowEventModal(true);
+      // Settings > Terminal Event Pop-Ups off: the event still runs, shown by the strip under the top bar and the screen glow
+      setShowEventModal(popupsOn('terminalEvents'));
       if (POSTS.officialEvent?.[event.id]) pendingEventPostRef.current = { type: 'officialEvent', data: { eventId: event.id, occasion: event.occasion }, until: fullEvent.expiresAt };
       setTimeout(() => {
         if (eventGenerationRef.current !== myGeneration) return;
+        summariseTimedEvent(activeEventRef.current);
         activeEventRef.current = null;
         setActiveEvent(null);
         setShowEventModal(false);
@@ -3473,6 +3520,7 @@ function App() {
         hasFarewellPending={!!activeDeparture}
         activeEvent={activeEvent}
         onEventExpire={() => {
+          summariseTimedEvent(activeEventRef.current);
           activeEventRef.current = null;
           setActiveEvent(null);
           setShowEventModal(false);
@@ -4066,6 +4114,8 @@ function App() {
           delay={activeDelay}
           economyManager={economyManager}
           balance={balance}
+          rank={rankSet}
+          firstDelay={achievements.counter('delaysCompensated') + achievements.counter('delaysRefused') === 0}
           onCompensate={(cost) => { if (progressionManager.balance < cost) { playNotEnoughFundsSound(); return; } unlockAchievement('sorry'); achievements.addCounter('delaysCompensated'); progressionManager.addCash(-cost); localStorage.removeItem('hyperloop_pending_delay'); setActiveDelay(null); triggerSave(); hyperLinkTriggerRef.current = { type: activeDelay?.kind === 'arrival' ? 'arrivalDelayCompensated' : 'delayCompensated', data: { delayedCity: activeDelay?.name } }; fireOfficialHyperLinkPost({ type: activeDelay?.kind === 'arrival' ? 'officialDelayCompensatedArrival' : 'officialDelayCompensated', data: { delayedCity: activeDelay?.name, loopCode: delayLoopCode(activeDelay) } }); }}
           onDismiss={(repCost) => { unlockAchievement('toughLuck'); achievements.addCounter('delaysRefused'); progressionManager.addReputation(-repCost); setReputation(shownReputation()); localStorage.removeItem('hyperloop_pending_delay'); setActiveDelay(null); triggerSave(); hyperLinkTriggerRef.current = { type: activeDelay?.kind === 'arrival' ? 'arrivalDelayNotCompensated' : 'delayNotCompensated', data: { delayedCity: activeDelay?.name, terminalName } }; fireOfficialHyperLinkPost({ type: activeDelay?.kind === 'arrival' ? 'officialDelayArrival' : 'officialDelay', data: { delayedCity: activeDelay?.name, loopCode: delayLoopCode(activeDelay) } }); }}
         />
@@ -4436,9 +4486,9 @@ function App() {
         />
       )}
 
-      {activeEvent && localStorage.getItem('hyperloop_event_tint') !== 'false' && (
-        <EventTint positive={activeEvent.type === 'positive'} />
-      )}
+      {localStorage.getItem('hyperloop_event_tint') !== 'false' && (activeDelay
+        ? <EventTint positive={false} above />
+        : activeEvent && <EventTint key={activeEvent.expiresAt} positive={activeEvent.type === 'positive'} />)}
 
       {showMobileWarning && (
         <div style={{

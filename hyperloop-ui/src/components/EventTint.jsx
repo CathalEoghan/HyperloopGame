@@ -1,12 +1,16 @@
-// The faint wash over the whole screen while an event is on, space included: gold for a positive event and red for a
-// negative one. The same two colours with every theme (it used to take the equipped theme's accent, turning a positive
-// event pink, green and so on depending on the theme).
-export default function EventTint({ positive }) {
+import './EventTint.css'
+
+// While an event is on (or a delay is waiting): the faint wash over the whole screen, space included - gold for a positive
+// event, red for a negative one, the same with every theme - and on top of it a soft glow round the edges in the game's
+// "good" colour (green, or blue with Colour-Blind Friendly, like every other good thing) or red. The glow swells once as
+// it arrives and then settles; with Reduce Motion it just appears. Settings > Graphics > Event Screen Glow turns both off.
+// above: over a popup's dimmed backdrop (a delay), where it would otherwise be lost - the glow only, as the backdrop
+// already darkens the screen.
+export default function EventTint({ positive, above = false }) {
     return (
-        <div style={{
-            position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 15,
-            background: positive ? 'rgba(245, 166, 35, 0.1)' : 'rgba(192, 57, 43, 0.18)',
-            transition: 'background 0.5s ease',
-        }} />
+        <>
+            {!above && <div className={`event-wash ${positive ? 'event-wash-good' : 'event-wash-bad'}`} aria-hidden="true" />}
+            <div className={`event-glow ${positive ? 'event-glow-good' : 'event-glow-bad'}${above ? ' event-glow-above' : ''}`} aria-hidden="true" />
+        </>
     )
 }

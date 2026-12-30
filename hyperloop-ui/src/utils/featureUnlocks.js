@@ -4,12 +4,13 @@
 import { PrestigeManager } from 'Managers/PrestigeManager/PrestigeManager.js'
 
 // In the order they open. `title` and `text` are what the "You've unlocked..." popup says; `name` is the short name used
-// when several open at once (with `text` as its tooltip).
+// when several open at once (with `text` as its tooltip). A `silent` one opens with no popup and isn't named on the XP bar
+// as the next reward: delays aren't a treat to look forward to, so they just start happening (the first one says so).
 export const FEATURES = [
     { id: 'hyperlink', rank: 3, name: 'Hyper-Link', title: "You've unlocked Hyper-Link!", text: 'Read what passengers are posting about your terminal!' },
     { id: 'journal', rank: 4, name: 'Journal', title: "You've unlocked the Journal!", text: 'Every city, country and development you come across is recorded in it, for good: even retiring keeps it. Open it from the top bar to look up facts and plan which cities to pick.' },
     { id: 'dailyBonus', rank: 5, name: 'Daily Bonus', title: "You've unlocked the Daily Bonus feature!", text: 'Check in every day for extra cash, and attend the daily press conference for Reputation!' },
-    { id: 'delays', rank: 8, name: 'Delays', title: "You've unlocked the Delays feature!", text: "It's uncommon, but now some arriving and departing loops can get delayed!" },
+    { id: 'delays', rank: 8, silent: true, name: 'Delays', title: "You've unlocked the Delays feature!", text: "It's uncommon, but now some arriving and departing loops can get delayed!" },
     { id: 'hyperlinkPosting', rank: 10, name: 'Hyper-Link posting', title: "You've unlocked the Hyper-Link posting feature!", text: 'Post from your own Hyper-Link account for extra Reputation! Careful though - not every post gets the attention you want.' },
     { id: 'vip', rank: 12, name: 'VIP passengers', title: "You've unlocked the VIP passengers feature!", text: 'Now and then a VIP passes through your terminal. Give them a farewell or greeting for 5x the usual Reputation!' },
     { id: 'emails', rank: 15, name: 'Emails', title: "You've unlocked Emails!", text: 'Tackle up to three requests a day to earn extra Reputation!' },
@@ -50,7 +51,7 @@ export function takeNewlyUnlocked(currentRank) {
     lastRankChecked = currentRank
     const reached = FEATURES.filter(f => highestRankReached(currentRank) >= f.rank)
     let announced = readAnnounced()
-    const fresh = announced ? reached.filter(f => !announced.has(f.id)) : []
+    const fresh = announced ? reached.filter(f => !announced.has(f.id) && !f.silent) : []
     if (!announced) announced = new Set()
     reached.forEach(f => announced.add(f.id))
     try { localStorage.setItem(FEATURES_ANNOUNCED_KEY, JSON.stringify([...announced])) } catch { /* storage full */ }

@@ -1005,7 +1005,7 @@ function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
                         <span className="settings-label-title">All Pop-Ups<ResetLink show={!popups.all} onReset={() => handlePopups('all', true)} what="All Pop-Ups" /></span>
-                        <span className="settings-label-desc">Every pop-up that slides in at the top: achievements, Global Events, emails, Hyper-Link, Video Message and Reputation bonuses. Off: everything still happens, just without them.</span>
+                        <span className="settings-label-desc">Every pop-up that slides in at the top (achievements, Global Events, emails, Hyper-Link, Video Message and Reputation bonuses), and terminal events' popups. Off: everything still happens, just without them.</span>
                     </div>
                     <Toggle on={popups.all} onChange={v => handlePopups('all', v)} label="All Pop-Ups" />
                 </div>
@@ -1036,6 +1036,13 @@ function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [
                         <span className="settings-label-desc">A pop-up when your own post takes off (or doesn't). Off: its Reputation still lands, and the post is still in your feed.</span>
                     </div>
                     <Toggle on={popups.all && popups.hyperLink} disabled={!popups.all} onChange={v => handlePopups('hyperLink', v)} label="Hyper-Link Pop-Ups" />
+                </div>
+                <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
+                    <div className="settings-label">
+                        <span className="settings-label-title">Terminal Event Pop-Ups<ResetLink show={!popups.terminalEvents} onReset={() => handlePopups('terminalEvents', true)} what="Terminal Event Pop-Ups" /></span>
+                        <span className="settings-label-desc">The popup when a positive or negative event starts at your terminal, and the one saying what a timed event earned or cost when it ends. Off: events still happen, shown in the strip under the top bar and by the screen tint.</span>
+                    </div>
+                    <Toggle on={popups.all && popups.terminalEvents} disabled={!popups.all} onChange={v => handlePopups('terminalEvents', v)} label="Terminal Event Pop-Ups" />
                 </div>
             </div>
 
@@ -1149,10 +1156,10 @@ function SettingsPage({ prestigeOnBar = false, terminalName, connectedCities = [
                 </div>
                 <div className="settings-row" style={{ borderTop: '1px solid #e8d8c8' }}>
                     <div className="settings-label">
-                        <span className="settings-label-title">Event Screen Tint<ResetLink show={!eventTint} onReset={() => handleEventTintToggle(true)} what="Event Screen Tint" /></span>
-                        <span className="settings-label-desc">Subtle gold or red tint when a positive or negative event is active.</span>
+                        <span className="settings-label-title">Event Screen Glow<ResetLink show={!eventTint} onReset={() => handleEventTintToggle(true)} what="Event Screen Glow" /></span>
+                        <span className="settings-label-desc">A faint tint over the screen, gold or red, and a soft glow round its edge ({colourBlindOn ? 'blue' : 'green'} or red) during a positive or negative event or a delay.</span>
                     </div>
-                    <Toggle on={eventTint} onChange={handleEventTintToggle} label="Event Screen Tint" />
+                    <Toggle on={eventTint} onChange={handleEventTintToggle} label="Event Screen Glow" />
                 </div>
             </div>
 

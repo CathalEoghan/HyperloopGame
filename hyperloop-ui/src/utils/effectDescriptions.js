@@ -37,7 +37,7 @@ export const EFFECT_DESCRIPTIONS = {
     offlineCapExtension: () => `+24 hours offline earnings cap`,
     developmentDiscount: (v) => `-${pct(v)}% development construction cost (excludes Experimental Technology)`,
     delayCompensationReduction: (v) => `-${pct(v)}% delay compensation cost`,
-    delayRepCostReduction: (v) => `Refusing compensation for loop delays costs ${v} less Reputation`,
+    delayRepCostReduction: (v) => `Refusing compensation for loop delays costs ${Math.round(Math.min(v / 20, 1) * 100)}% less Reputation`,
     bonusDurationExtension: (v) => `Bonus events last ${pct(v)}% longer`,
     // Also extends the greeting window on arrivals (App.jsx derives both from this same effect), so the
     // wording says so rather than naming only the farewell half.

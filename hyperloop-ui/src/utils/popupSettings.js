@@ -6,8 +6,10 @@ export const POPUP_KEYS = {
     globalEvents: 'hyperloop_popups_global_events',    // a Global Event campaign starting in one of your cities
     emails: 'hyperloop_popups_emails',                 // "New email!", and a request fulfilled, failed or settled
     hyperLink: 'hyperloop_popups_hyperlink',           // how your own Hyper-Link post did ("Solid", "Viral!")
-    // The master switch: off hides every pop-up above and the rest too (Video Message, the Reputation bonus banners,
-    // Prestige Points, the Birthday Gift), leaving each one's own switch as it was for when it's turned back on
+    terminalEvents: 'hyperloop_popups_terminal_events', // a terminal event's popup as it starts, and what a timed one earned or cost as it ends
+    // The master switch: off hides every pop-up above (terminal events' own popup included) and the rest too (Video
+    // Message, the Reputation bonus banners, Prestige Points, the Birthday Gift), leaving each one's own switch as it was
+    // for when it's turned back on
     all: 'hyperloop_popups_all',
 }
 

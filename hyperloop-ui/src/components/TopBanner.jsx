@@ -340,7 +340,7 @@ function TopBanner({ terminalName, balance, rank, activeTab, onSelect, reputatio
         // Pizza Parties' doubling, already in the figures below - tagged here too, same as on the event popup itself,
         // since this banner stays up for the whole event after the popup is closed
         const pizza = activeEvent.pizzaBoosted ? ' · ×2 (Pizza Parties)' : ''
-        // Worded as on the event popup: a boost as a multiple ("6×"), a cut as a percentage ("-50%")
+        // Worded as on the event popup: a boost as a multiple ("8×"), a cut as a percentage ("-80%")
         const times = (m) => `${Math.round(m * 10) / 10}×`
         const cut = (m) => `-${Math.round((1 - m) * 100)}%`
         // Amounts abbreviated as on the event popup itself ("10.91 million"), rather than every digit
